@@ -24,6 +24,7 @@ export default function Visits() {
   const [selectedKey, setSelectedKey] = useState("");
   const [selectedLocker, setSelectedLocker] = useState("");
   const [useMembership, setUseMembership] = useState(true);
+  const [chargeAtPos, setChargeAtPos] = useState(false);
 
   // Quick-create customer
   const [quickOpen, setQuickOpen] = useState(false);
@@ -149,7 +150,7 @@ export default function Visits() {
       const fee = feePreview?.final ?? 0;
 
       // If no membership covers entry and there is a non-zero fee, create a POS sale.
-      if (!willUseMembership && fee > 0) {
+      if (!willUseMembership && fee > 0 && !chargeAtPos) {
         // Attach to operator's open shift if any
         const { data: shift } = await supabase
           .from("cashbox_sessions")
@@ -195,7 +196,7 @@ export default function Visits() {
     },
     onSuccess: () => {
       toast.success("Checked in");
-      setSelectedCustomer(""); setSelectedKey(""); setSelectedLocker(""); setSearch(""); setKeySearch("");
+      setSelectedCustomer(""); setSelectedKey(""); setSelectedLocker(""); setSearch(""); setKeySearch(""); setChargeAtPos(false);
       qc.invalidateQueries({ queryKey: ["open-visits"] });
       qc.invalidateQueries({ queryKey: ["available-keys"] });
       qc.invalidateQueries({ queryKey: ["available-lockers"] });
