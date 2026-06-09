@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { NotificationsBell } from "@/components/NotificationsBell";
+import { ImpersonationBanner } from "@/components/admin/ImpersonationBanner";
 import {
   LayoutDashboard,
   Users,
@@ -124,6 +125,7 @@ export function AppShell({ variant = "tenant" }: Props) {
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
+        <ImpersonationBanner />
         <header className="md:hidden flex items-center justify-between border-b bg-card px-4 py-3">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">

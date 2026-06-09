@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { NotificationsBell } from "@/components/NotificationsBell";
+import { ImpersonationBanner } from "@/components/admin/ImpersonationBanner";
 import { User, BadgeCheck, LogIn as LogInIcon, ShoppingBag, LogOut, Waves, Calendar } from "lucide-react";
 
 export function CustomerShell() {
@@ -26,6 +27,7 @@ export function CustomerShell() {
 
   return (
     <div className="min-h-screen bg-muted/30 flex flex-col">
+      <ImpersonationBanner />
       <header className="bg-card border-b">
         <div className="max-w-4xl mx-auto flex items-center justify-between px-4 py-3 gap-3">
           <div className="flex items-center gap-2">
