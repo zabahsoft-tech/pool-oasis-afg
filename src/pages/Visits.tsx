@@ -391,6 +391,11 @@ export default function Visits() {
                   )}
                 </div>
               </div>
+              <label className="flex items-center gap-2 text-sm shrink-0">
+                <input type="checkbox" className="h-4 w-4 rounded border-input"
+                  checked={chargeAtPos} onChange={(e) => setChargeAtPos(e.target.checked)} />
+                {t("visits.chargeAtPos")}
+              </label>
             </div>
           )}
 
