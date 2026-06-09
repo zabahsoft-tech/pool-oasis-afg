@@ -1,77 +1,65 @@
-# Phase 5 — Accounting, Expenses, Exports & Notifications
+# Phase 6 — Reservations, Lockers & Operational Polish
 
-Phases 1–4 covered front desk, POS, customer portal and audit. Phase 5 turns the raw transactional data into something an owner can actually run the business on: a real cash book, monthly P&L, exports, expiry reminders, and a smarter dashboard.
+Phases 1–5 covered front desk, POS, cashbox, customer portal, audit, accounting and notifications. Phase 6 adds the two things that come up next in every real pool: **time-slot reservations** (so the pool stops being walk-in chaos at peak hours) and **locker assignment** alongside the existing key system, plus a few quality-of-life fixes that have been piling up.
 
 ## Scope
 
-### 1. Expenses & cash book
-A tenant_admin / shopkeeper-managed ledger of money going **out** (salaries, utilities, chlorine, repairs, supplier purchases).
+### 1. Reservations / session calendar
+A simple time-slot booking system for either the whole pool or named "sessions" (e.g. women's hours, kids class, lap swim).
 
-- Table `expenses` (tenant_id, category, amount, paid_at, payment_method, vendor, note, attachment_url, cashbox_session_id nullable, created_by).
-- Categories enum: `salary`, `utilities`, `supplies`, `maintenance`, `rent`, `marketing`, `other`.
-- Page `/app/expenses`: list with date/category filters, add/edit/delete dialog.
-- When recorded against an open shift with `payment_method = 'cash'`, the cashbox close calculation subtracts it from expected cash (update `close_shift` RPC).
+- Table `session_slots` (tenant_id, name, starts_at, ends_at, capacity, gender_restriction: `any|male|female`, price_override nullable, status: `scheduled|cancelled`, color, notes).
+- Table `reservations` (tenant_id, session_slot_id, customer_id, status: `reserved|checked_in|no_show|cancelled`, source: `staff|customer_portal`, created_by, checked_in_visit_id nullable).
+- `/app/sessions` — tenant_admin + receptionist:
+  - Week view (7 columns × hours) with colored slot blocks.
+  - "New slot" dialog with quick presets (1h / 90m / 2h).
+  - Click a slot → side panel with the reservation list, count `X / capacity`, "Add reservation" combobox over customers, mark no-show / cancel.
+- Visits page integration: when checking a customer in, if they have a `reserved` reservation in the current slot it auto-flips to `checked_in` and links the visit. Otherwise the visit is recorded as walk-in like today.
+- Customer portal: new `/me/book` page lists upcoming slots that are still open + their own upcoming reservations with a Cancel button (allowed until 2 hours before start).
+- RPC `public.book_slot(_slot_id uuid)` (customer) + `public.cancel_reservation(_id uuid)`.
 
-### 2. Monthly accounting / P&L
-Page `/app/accounting` (tenant_admin only).
+### 2. Lockers
+Lockers are like keys but separate (some pools rent lockers on top of pool entry).
 
-- Month picker (defaults to current month).
-- Revenue block: sales totals split by payment method, membership vs product revenue, # of sales, # of memberships sold.
-- Expense block: totals by category.
-- **Net profit** = revenue − expenses, with a sparkline of the last 6 months.
-- RPC `public.monthly_pnl(_year int, _month int)` returns one JSON row with all aggregates so the page is one query.
+- Table `lockers` (tenant_id, code, zone: `male|female|family|other`, status: `available|assigned|maintenance|out_of_order`).
+- Extend `visits` with `locker_id uuid nullable references lockers`. Trigger flips locker to `assigned`/`available` mirroring the existing key triggers.
+- `/app/lockers` — CRUD list (admin) + at-a-glance grid colored by status.
+- Visits page check-in dialog: an optional locker dropdown next to the key dropdown, filtered to `available` lockers in the customer's gender zone (when set).
 
-### 3. Exports (CSV)
-Pure-client CSV export buttons on:
-- `/app/reports` — daily sales (sale id, time, customer, total, payment, operator).
-- `/app/accounting` — monthly P&L line items.
-- `/app/expenses` — filtered expense list.
-- `/app/customers` — customer roster.
-- `/app/memberships` — memberships with status.
+### 3. Operational polish
+- **Customer search**: real server-side search on `/app/customers` (debounced; matches `full_name`, `member_code`, `phone`).
+- **Visits history page** at `/app/visits/history` — paginated full visit log with date range filter + CSV export.
+- **Receipt print**: after a sale completes in `/app/pos`, a "Print receipt" button opens a print-friendly window (tenant name, items, total, payment, date, member code). Pure CSS print, no PDF lib.
+- **Dashboard tile**: today's reservations count + check-in rate (`checked_in / reserved`).
+- **Audit triggers**: wire `write_audit` on `session_slots`, `reservations`, `lockers`.
 
-One small `lib/csv.ts` helper (no extra dep). PDF/Excel stays out of scope.
-
-### 4. Notifications (in-app only)
-Reuse the announcements bell. Add automatic system notifications written by triggers / a scheduled RPC:
-
-- Table `system_notifications` (tenant_id, user_id nullable, audience, kind, title, body, link, read_at, created_at). `kind` ∈ `low_stock`, `membership_expiring`, `shift_variance`, `daily_summary`.
-- Trigger on `products` update: if `stock_qty` crosses below `low_stock_threshold`, write one notification to all tenant_admin + shopkeeper users.
-- Trigger on `cashbox_sessions` close: if `abs(variance) > 100`, write a notification to tenant_admin.
-- RPC `public.scan_expiring_memberships()` writes a notification per customer whose membership expires within 3 days or has ≤ 2 entries left. Called daily from a button in Settings ("Run reminders now") — no cron in this phase.
-- The header bell merges announcements + system_notifications; unread badge reflects both.
-
-### 5. Smarter dashboard
-- Add tiles: month-to-date revenue, month-to-date expenses, MTD net profit, low-stock count.
-- Add a tiny revenue line chart (last 14 days) using recharts (already a dep).
-- Add "needs attention" panel: count of memberships expiring this week + low-stock items, each a link.
-
-## Out of scope (later)
-PDF/Excel export, supplier purchase orders, email/SMS/push delivery, multi-currency, tax/VAT module, bank reconciliation, payroll runs.
+## Out of scope (Phase 7+)
+Recurring reservations / class series, group bookings, payment-at-booking, locker fees on POS, push/SMS reminders for bookings, multi-pool/zone capacity rules, equipment rentals, calendar export (.ics).
 
 ## Technical notes
 
 ### Migrations
-1. `create type expense_category as enum (...)`; `create table public.expenses(...)` + GRANT + RLS (tenant members read; tenant_admin + shopkeeper write).
-2. `create table public.system_notifications(...)` + GRANT + RLS (user reads own + audience-matching tenant rows; service_role/trigger writes).
-3. Trigger `products_low_stock_notify` on `products` after update.
-4. Trigger `cashbox_variance_notify` on `cashbox_sessions` after update when status flips to `closed`.
-5. RPC `monthly_pnl(int, int)` returning jsonb.
-6. RPC `scan_expiring_memberships()` (SECURITY DEFINER, scoped to `current_tenant_id()`).
-7. Update `close_shift` RPC: `expected = opening_float + cash_sales − cash_expenses`.
-8. Wire `write_audit` triggers on `expenses`.
+1. `create table public.lockers(...)` + GRANT + RLS (tenant-scoped read; admin write).
+2. `alter table public.visits add column locker_id uuid references public.lockers(id)`.
+3. Triggers `handle_visit_locker_entry` (set locker to `assigned`) and `handle_visit_locker_exit` (flip back to `available`).
+4. `create type session_gender as enum ('any','male','female')`, `create table public.session_slots(...)` + GRANT + RLS (read: tenant members; write: tenant_admin + receptionist).
+5. `create type reservation_status as enum ('reserved','checked_in','no_show','cancelled')`, `create table public.reservations(...)` + GRANT + RLS (read: tenant members **or** `is_my_customer(customer_id)`; staff write; customer can insert/cancel own).
+6. RPCs `book_slot(_slot_id)`, `cancel_reservation(_id)` — both SECURITY DEFINER, enforce capacity, 2-hour cancel window, gender restriction.
+7. Trigger on `visits` insert: if a `reserved` reservation exists for the customer matching the current time, flip it to `checked_in` and stamp `checked_in_visit_id`.
+8. `write_audit` triggers on `session_slots`, `reservations`, `lockers`.
 
 ### Frontend
-- New pages: `Expenses.tsx`, `Accounting.tsx`.
-- New helper: `src/lib/csv.ts` (`toCsv(rows, headers)` + `downloadCsv(filename, csv)`).
-- Update `Reports.tsx`, `Customers.tsx`, `Memberships.tsx` with export buttons.
-- Update `NotificationsBell.tsx` to merge two sources and mark-as-read.
-- Update `Dashboard.tsx` with new tiles + recharts line chart + attention panel.
-- Update `AppShell.tsx` nav: add **Expenses** (tenant_admin + shopkeeper) and **Accounting** (tenant_admin).
-- Update `Settings.tsx` with "Run reminders now" button calling `scan_expiring_memberships()`.
-- i18n keys added to `fa.json` / `ps.json` / `en.json`.
+- New pages: `Sessions.tsx` (admin/receptionist week view), `Lockers.tsx` (admin CRUD + grid), `VisitsHistory.tsx`, `CustomerBook.tsx` (customer portal).
+- New components: `SessionSlotDialog.tsx`, `ReservationPanel.tsx`, `ReceiptPrint.tsx` (window.open + `document.write` print-only HTML).
+- Update `Visits.tsx` check-in dialog (key + optional locker; auto-link reservation).
+- Update `Customers.tsx` (debounced server search).
+- Update `POS.tsx` (Print receipt button on the post-sale success state).
+- Update `Dashboard.tsx` (reservations tile).
+- Update `AppShell.tsx` (Sessions + Lockers + Visits history links) and `CustomerShell.tsx` (Book link).
+- Update `App.tsx` routes.
+- i18n keys in `fa.json` / `ps.json` / `en.json`.
 
 ### Verification
-After ship: add an expense, close a shift with cash expenses recorded and confirm variance maths; open `/app/accounting` for current month and confirm totals match `/app/reports`; export each CSV and open in a spreadsheet; lower a product below threshold and confirm a notification appears in the bell; run the reminders button and confirm a notification for an expiring membership.
+After build I will: create a 1-hour session slot for tonight (capacity 5), reserve a test customer through staff UI, log in as that customer and reserve a second slot, then cancel it, then check the first customer in at `/app/visits` and confirm the reservation flips to `checked_in` and a locker can be assigned. Then open a receipt print from a POS sale and confirm the layout. Then add a few customers and confirm search returns the right rows.
 
 ## Deliverable
-Migration first (approval required), then a single frontend pass, then the verification dry-run.
+Migration first (approval required), then a single frontend pass, then the verification dry-run above.

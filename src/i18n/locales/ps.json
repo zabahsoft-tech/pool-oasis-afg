@@ -20,7 +20,10 @@
     "staff": "کارکوونکي",
     "settings": "تنظیمات",
     "tenants": "حوضونه",
-    "signOut": "وتل"
+    "signOut": "وتل",
+    "sessions": "غونډې",
+    "lockers": "کمدونه",
+    "visitsHistory": "د لیدنو تاریخ"
   },
   "announcements": {
     "title": "اعلانونه",
@@ -53,7 +56,13 @@
     "signupTitle": "خپل حساب جوړ کړئ",
     "signupDesc": "د دې حوض سره د یوځای کیدو لپاره نوم لیکنه وکړئ:",
     "signupSuccess": "ښه راغلاست!",
-    "noSlug": "دا لینک معتبر نه دی. مهرباني وکړئ تازه لینک وغواړئ."
+    "noSlug": "دا لینک معتبر نه دی. مهرباني وکړئ تازه لینک وغواړئ.",
+    "book": "رزرو",
+    "booked": "رزرو شو",
+    "cancelled": "رزرو لغو شو",
+    "myReservations": "زما رزروې",
+    "upcomingSlots": "راتلونکې غونډې",
+    "full": "ډک"
   },
   "common": {
     "save": "خوندي کول",
@@ -118,7 +127,8 @@
     "mtdNet": "خالص دې میاشتې",
     "revenueTrend": "د تېرو ۱۴ ورځو عاید",
     "attention": "پاملرنه ته اړتیا لري",
-    "lowStock": "د لږ موجودۍ توکي"
+    "lowStock": "د لږ موجودۍ توکي",
+    "reservationsToday": "د نن رزروې (حاضر/ټول)"
   },
   "products": {
     "title": "توکي",
@@ -163,7 +173,8 @@
     "shiftSales": "د دې شفټ پلورل",
     "variance": "توپیر",
     "noShift": "د پلور پیل لپاره یو شفټ پرانیستئ.",
-    "membershipNeedsCustomer": "د غړیتوب پلور لپاره یو پېرودونکی وټاکئ."
+    "membershipNeedsCustomer": "د غړیتوب پلور لپاره یو پېرودونکی وټاکئ.",
+    "printReceipt": "د رسید چاپ"
   },
   "reports": {
     "title": "راپورونه",
@@ -249,7 +260,11 @@
     "exitTime": "وتل",
     "duration": "موده",
     "operator": "اپراتور",
-    "noOne": "اوس مهال څوک په حوض کې نشته."
+    "noOne": "اوس مهال څوک په حوض کې نشته.",
+    "history": "د لیدنو تاریخ",
+    "from": "له",
+    "to": "تر",
+    "selectLocker": "کمد (اختیاري)"
   },
   "settings": {
     "title": "تنظیمات",
@@ -316,5 +331,39 @@
     "membershipRevenue": "غړیتوبونه",
     "membershipsSold": "پلورل شوي غړیتوبونه",
     "trend": "د ۶ میاشتو رجحان"
+  },
+  "sessions": {
+    "title": "غونډې او رزروې",
+    "new": "نوې غونډه",
+    "startsAt": "د پیل وخت",
+    "duration": "موده",
+    "capacity": "ظرفیت",
+    "gender": "جنسیت",
+    "any": "ټول",
+    "addCustomer": "پېرودونکی اضافه کړئ",
+    "gender_any": "ټول",
+    "gender_male": "یوازې نارینه",
+    "gender_female": "یوازې ښځینه"
+  },
+  "reservation": {
+    "reserved": "رزرو شوی",
+    "checked_in": "حاضر شو",
+    "no_show": "حاضر نه شو",
+    "cancelled": "لغو شو"
+  },
+  "lockers": {
+    "title": "کمدونه",
+    "new": "نوی کمد",
+    "code": "د کمد کود",
+    "zone": "ساحه",
+    "grid": "د کمدونو نقشه",
+    "zone_male": "نارینه",
+    "zone_female": "ښځینه",
+    "zone_family": "کورنۍ",
+    "zone_other": "نور",
+    "status_available": "آزاد",
+    "status_assigned": "نیول شوی",
+    "status_maintenance": "ترمیم",
+    "status_out_of_order": "د کار نه دی"
   }
 }

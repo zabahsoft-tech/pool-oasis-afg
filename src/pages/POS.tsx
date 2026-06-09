@@ -15,7 +15,8 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock } from "lucide-react";
+import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer } from "lucide-react";
+import { printReceipt } from "@/lib/receipt";
 
 type CartLine = {
   key: string;
@@ -28,8 +29,9 @@ type CartLine = {
 
 export default function POS() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, tenant } = useAuth();
   const qc = useQueryClient();
+  const [lastSaleId, setLastSaleId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [customerId, setCustomerId] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "other">("cash");
@@ -193,9 +195,11 @@ export default function POS() {
       }));
       const { error: ie } = await supabase.from("sale_items").insert(items);
       if (ie) throw ie;
+      return sale.id as string;
     },
-    onSuccess: () => {
+    onSuccess: (saleId) => {
       toast.success(t("pos.saleComplete"));
+      setLastSaleId(saleId);
       setCart([]);
       setDiscount(0);
       setCustomerId("");
@@ -361,6 +365,31 @@ export default function POS() {
               <Button className="w-full" disabled={!shift || cart.length === 0 || checkout.isPending} onClick={() => checkout.mutate()}>
                 <Wallet className="h-4 w-4 me-2" />{t("pos.checkout")}
               </Button>
+              {lastSaleId && (
+                <Button variant="outline" className="w-full" onClick={async () => {
+                  const [{ data: sale }, { data: items }, { data: tenantRow }] = await Promise.all([
+                    supabase.from("sales").select("*, customers(full_name, member_code)").eq("id", lastSaleId).maybeSingle(),
+                    supabase.from("sale_items").select("qty, unit_price, line_total, products(name), packages(name)").eq("sale_id", lastSaleId),
+                    tenant ? supabase.from("tenants").select("name, phone, city").eq("id", tenant.id).maybeSingle() : Promise.resolve({ data: null } as any),
+                  ]);
+                  if (!sale) return;
+                  printReceipt({
+                    tenant: { name: tenantRow?.name ?? "", phone: tenantRow?.phone, city: tenantRow?.city },
+                    saleId: sale.id,
+                    date: sale.created_at,
+                    customer: (sale as any).customers?.full_name ?? null,
+                    memberCode: (sale as any).customers?.member_code ?? null,
+                    payment: t(`pos.${sale.payment_method === "cash" ? "cash" : sale.payment_method === "card" ? "card" : "otherPay"}`),
+                    items: (items ?? []).map((i: any) => ({
+                      name: i.products?.name ?? i.packages?.name ?? "—",
+                      qty: i.qty, unit_price: i.unit_price, line_total: i.line_total,
+                    })),
+                    subtotal: sale.subtotal, discount: sale.discount, total: sale.total,
+                  });
+                }}>
+                  <Printer className="h-4 w-4 me-2" />{t("pos.printReceipt")}
+                </Button>
+              )}
               {!shift && <p className="text-xs text-amber-600 text-center">{t("pos.noShift")}</p>}
             </CardContent>
           </Card>
