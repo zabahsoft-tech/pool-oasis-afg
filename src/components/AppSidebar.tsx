@@ -32,12 +32,14 @@ type Group = { label: string; items: Item[] };
 interface Props { variant?: "tenant" | "admin" }
 
 export function AppSidebar({ variant = "tenant" }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { signOut, tenant, user, roles } = useAuth();
   const { state } = useSidebar();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const collapsed = state === "collapsed";
+
+  const isRtl = i18n.language === "fa-AF" || i18n.language === "ps";
 
   const isAdmin = roles.includes("tenant_admin");
   const isShopkeeper = roles.includes("shopkeeper");
@@ -109,7 +111,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
   const handleSignOut = async () => { await signOut(); navigate("/auth", { replace: true }); };
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" side={isRtl ? "right" : "left"}>
       <SidebarHeader>
         <div className="flex items-center gap-2 px-2 py-2">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
