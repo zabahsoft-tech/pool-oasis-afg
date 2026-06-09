@@ -241,7 +241,11 @@
   "settings": {
     "title": "Settings",
     "poolProfile": "Pool profile",
-    "language": "Language preference"
+    "language": "Language preference",
+    "customerSignup": "Customer signup link",
+    "customerSignupHint": "Share this link so your customers can register and access their own portal.",
+    "copy": "Copy",
+    "copied": "Link copied"
   },
   "superAdmin": {
     "title": "Platform tenants",
