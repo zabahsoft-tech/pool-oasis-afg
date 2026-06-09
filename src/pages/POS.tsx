@@ -302,17 +302,32 @@ export default function POS() {
       }));
       const { error: ie } = await supabase.from("sale_items").insert(items);
       if (ie) throw ie;
+
+      // Settle any tab charges that were rolled into this sale
+      if (tabChargeIds.length) {
+        await supabase.from("visit_charges" as any)
+          .update({ settled_sale_id: sale.id })
+          .in("id", tabChargeIds);
+      }
+      // Clear payment_due flag if entry was paid
+      if (openVisit?.payment_due && cart.some((l) => l.kind === "entry")) {
+        await supabase.from("visits").update({ payment_due: false }).eq("id", openVisit.id);
+      }
       return sale.id as string;
     },
-    onSuccess: (saleId) => {
+    onSuccess: async (saleId) => {
       toast.success(t("pos.saleComplete"));
       setLastSaleId(saleId);
       setCart([]);
       setDiscount(0);
       setCustomerId("");
       setKeyHint(null);
+      setOpenVisit(null);
+      setTabChargeIds([]);
+      try { await printSaleReceipt(saleId); } catch {}
       qc.invalidateQueries({ queryKey: ["shift-sales"] });
       qc.invalidateQueries({ queryKey: ["pos-products"] });
+      qc.invalidateQueries({ queryKey: ["open-visits"] });
     },
     onError: (e: any) => toast.error(e.message),
   });
