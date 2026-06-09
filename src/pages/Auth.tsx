@@ -36,7 +36,7 @@ export default function Auth() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    const { error } = await signIn(email, password);
+    const { error } = await signIn(email, password, rememberMe);
     setSubmitting(false);
     if (error) toast.error(error);
   };
