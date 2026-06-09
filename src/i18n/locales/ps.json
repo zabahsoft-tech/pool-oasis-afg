@@ -279,8 +279,27 @@
     "history": "د لیدنو تاریخ",
     "from": "له",
     "to": "تر",
-    "selectLocker": "کمد (اختیاري)"
+    "selectLocker": "کمد (اختیاري)",
+    "quickCreate": "چټک اضافه",
+    "searchKey": "د کیلي لټون…",
+    "entryCategory": "د ننوتلو ډله",
+    "auto": "اوتومات",
+    "entryFee": "د ننوتلو لګښت"
   },
+  "entryFees": {
+    "title": "د ننوتلو لګښتونه",
+    "hint": "د هرې ډلې لپاره لومړنی لګښت وټاکئ. صفر یعنې غیرفعال.",
+    "cat_male": "نارینه", "cat_female": "ښځینه", "cat_kid": "ماشوم", "cat_senior": "زوړ",
+    "discounts": "د ننوتلو تخفیفونه",
+    "name": "نوم", "namePh": "خوشحاله ساعت",
+    "percent": "د تخفیف سلنه",
+    "window": "وخت",
+    "days": "ورځې",
+    "daysHint": "خالي پریږدئ ترڅو په هره ورځ پلی شي.",
+    "appliesTo": "پلی کیږي پر",
+    "catsHint": "خالي پریږدئ ترڅو په ټولو ډلو پلی شي.",
+    "addDiscount": "تخفیف اضافه کړئ",
+    "dow_sun": "یو", "dow_mon": "دوه", "dow_tue": "درې", "dow_wed": "څلور", "dow_thu": "پنځه", "dow_fri": "جمعه", "dow_sat": "شنبه"
   "settings": {
     "title": "تنظیمات",
     "poolProfile": "د حوض پروفایل",
