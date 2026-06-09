@@ -25,7 +25,7 @@ export default function Dashboard() {
 
       const [
         inside, available, occupied, todayVisits, customers, staff, recent,
-        activeMem, expiring, revenue, mtdSales, mtdExpenses, products, salesTrend,
+        activeMem, expiring, revenue, mtdSales, mtdExpenses, products, salesTrend, reservations,
       ] = await Promise.all([
         supabase.from("visits").select("id", { count: "exact", head: true }).is("exit_time", null),
         supabase.from("pool_keys").select("id", { count: "exact", head: true }).eq("status", "available"),
@@ -45,17 +45,17 @@ export default function Dashboard() {
         (supabase as any).from("expenses").select("amount").gte("paid_at", monthStart),
         supabase.from("products").select("id, name, stock_qty, low_stock_threshold").not("stock_qty", "is", null),
         supabase.from("sales").select("total, created_at").eq("status", "completed").gte("created_at", since14.toISOString()),
-        (supabase as any).from("reservations").select("status")
-          .gte("created_at", today.toISOString()),
+        (supabase as any).from("reservations").select("status").gte("created_at", today.toISOString()),
       ]);
-
-      const todaysRes = (arguments as any); // unused — placeholder fix below
 
       const mtdRev = (mtdSales.data ?? []).reduce((s: number, x: any) => s + x.total, 0);
       const mtdExp = (mtdExpenses.data ?? []).reduce((s: number, x: any) => s + x.amount, 0);
       const lowStock = (products.data ?? []).filter((p: any) =>
         p.low_stock_threshold && p.stock_qty <= p.low_stock_threshold,
       );
+      const resRows = reservations.data ?? [];
+      const todayReservations = resRows.length;
+      const checkedIn = resRows.filter((r: any) => r.status === "checked_in").length;
 
       const trendMap: Record<string, number> = {};
       for (let i = 13; i >= 0; i--) {
@@ -81,6 +81,7 @@ export default function Dashboard() {
         mtdRev, mtdExp, mtdNet: mtdRev - mtdExp,
         lowStock,
         trend,
+        todayReservations, checkedIn,
         recent: recent.data ?? [],
       };
     },
