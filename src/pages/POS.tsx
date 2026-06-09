@@ -253,6 +253,9 @@ export default function POS() {
         }
       }
     }
+    if ((visit as any)?.payment_due) {
+      toast.warning(t("pos.payLaterScanned"), { duration: 6000 });
+    }
     setKeyCode("");
   };
 
