@@ -17,7 +17,6 @@ import {
 import { toast } from "sonner";
 import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer } from "lucide-react";
 import { printReceipt } from "@/lib/receipt";
-import { useAuth as _ } from "@/lib/auth/AuthContext";
 
 type CartLine = {
   key: string;
@@ -30,8 +29,9 @@ type CartLine = {
 
 export default function POS() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, tenant } = useAuth();
   const qc = useQueryClient();
+  const [lastSaleId, setLastSaleId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [customerId, setCustomerId] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "other">("cash");
@@ -195,9 +195,11 @@ export default function POS() {
       }));
       const { error: ie } = await supabase.from("sale_items").insert(items);
       if (ie) throw ie;
+      return sale.id as string;
     },
-    onSuccess: () => {
+    onSuccess: (saleId) => {
       toast.success(t("pos.saleComplete"));
+      setLastSaleId(saleId);
       setCart([]);
       setDiscount(0);
       setCustomerId("");
