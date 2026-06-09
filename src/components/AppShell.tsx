@@ -99,7 +99,10 @@ export function AppShell({ variant = "tenant" }: Props) {
           )}
         </nav>
         <div className="p-3 border-t space-y-2">
-          <LanguageSwitcher />
+          <div className="flex items-center justify-between">
+            <LanguageSwitcher />
+            <NotificationsBell />
+          </div>
           <div className="px-3 py-2 text-xs text-muted-foreground truncate">{user?.email}</div>
           <Button variant="ghost" className="w-full justify-start" onClick={handleSignOut}>
             <LogOut className="h-4 w-4 me-2" /> {t("nav.signOut")}
