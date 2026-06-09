@@ -42,7 +42,7 @@ export default function Keys() {
 
   const create = useMutation({
     mutationFn: async () => {
-      const { data: tenantId } = await supabase.rpc("current_tenant_id");
+      const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
       if (!tenantId) throw new Error("No tenant");
       const { error } = await supabase.from("pool_keys").insert({
         tenant_id: tenantId, key_code: code, notes,

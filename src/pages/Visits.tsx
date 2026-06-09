@@ -60,7 +60,7 @@ export default function Visits() {
   const checkIn = useMutation({
     mutationFn: async () => {
       if (!selectedCustomer || !selectedKey) throw new Error("Select customer and key");
-      const { data: tenantId } = await supabase.rpc("current_tenant_id");
+      const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
       if (!tenantId) throw new Error("No tenant");
       const { error } = await supabase.from("visits").insert({
         tenant_id: tenantId,
