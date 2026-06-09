@@ -55,6 +55,62 @@ export type Database = {
           },
         ]
       }
+      cashbox_sessions: {
+        Row: {
+          closed_at: string | null
+          closing_amount: number | null
+          created_at: string
+          expected_cash: number | null
+          id: string
+          notes: string | null
+          opened_at: string
+          opening_float: number
+          operator_id: string
+          status: Database["public"]["Enums"]["cashbox_status"]
+          tenant_id: string
+          updated_at: string
+          variance: number | null
+        }
+        Insert: {
+          closed_at?: string | null
+          closing_amount?: number | null
+          created_at?: string
+          expected_cash?: number | null
+          id?: string
+          notes?: string | null
+          opened_at?: string
+          opening_float?: number
+          operator_id: string
+          status?: Database["public"]["Enums"]["cashbox_status"]
+          tenant_id: string
+          updated_at?: string
+          variance?: number | null
+        }
+        Update: {
+          closed_at?: string | null
+          closing_amount?: number | null
+          created_at?: string
+          expected_cash?: number | null
+          id?: string
+          notes?: string | null
+          opened_at?: string
+          opening_float?: number
+          operator_id?: string
+          status?: Database["public"]["Enums"]["cashbox_status"]
+          tenant_id?: string
+          updated_at?: string
+          variance?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cashbox_sessions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           auth_user_id: string | null
@@ -339,6 +395,62 @@ export type Database = {
           },
         ]
       }
+      products: {
+        Row: {
+          active: boolean
+          category: Database["public"]["Enums"]["product_category"]
+          cost: number | null
+          created_at: string
+          id: string
+          image_url: string | null
+          low_stock_threshold: number | null
+          name: string
+          price: number
+          sku: string | null
+          stock_qty: number | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category?: Database["public"]["Enums"]["product_category"]
+          cost?: number | null
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          low_stock_threshold?: number | null
+          name: string
+          price?: number
+          sku?: string | null
+          stock_qty?: number | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: Database["public"]["Enums"]["product_category"]
+          cost?: number | null
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          low_stock_threshold?: number | null
+          name?: string
+          price?: number
+          sku?: string | null
+          stock_qty?: number | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           active: boolean
@@ -370,6 +482,154 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "profiles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sale_items: {
+        Row: {
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["sale_item_kind"]
+          line_total: number
+          membership_id: string | null
+          package_id: string | null
+          product_id: string | null
+          qty: number
+          sale_id: string
+          tenant_id: string
+          unit_price: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: Database["public"]["Enums"]["sale_item_kind"]
+          line_total?: number
+          membership_id?: string | null
+          package_id?: string | null
+          product_id?: string | null
+          qty?: number
+          sale_id: string
+          tenant_id: string
+          unit_price?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["sale_item_kind"]
+          line_total?: number
+          membership_id?: string | null
+          package_id?: string | null
+          product_id?: string | null
+          qty?: number
+          sale_id?: string
+          tenant_id?: string
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sale_items_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_items_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_items_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_items_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales: {
+        Row: {
+          cashbox_session_id: string | null
+          created_at: string
+          customer_id: string | null
+          discount: number
+          id: string
+          notes: string | null
+          operator_id: string
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          status: Database["public"]["Enums"]["sale_status"]
+          subtotal: number
+          tenant_id: string
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          cashbox_session_id?: string | null
+          created_at?: string
+          customer_id?: string | null
+          discount?: number
+          id?: string
+          notes?: string | null
+          operator_id: string
+          payment_method?: Database["public"]["Enums"]["payment_method"]
+          status?: Database["public"]["Enums"]["sale_status"]
+          subtotal?: number
+          tenant_id: string
+          total?: number
+          updated_at?: string
+        }
+        Update: {
+          cashbox_session_id?: string | null
+          created_at?: string
+          customer_id?: string | null
+          discount?: number
+          id?: string
+          notes?: string | null
+          operator_id?: string
+          payment_method?: Database["public"]["Enums"]["payment_method"]
+          status?: Database["public"]["Enums"]["sale_status"]
+          subtotal?: number
+          tenant_id?: string
+          total?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_cashbox_session_id_fkey"
+            columns: ["cashbox_session_id"]
+            isOneToOne: false
+            referencedRelation: "cashbox_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -547,6 +807,30 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      close_shift: {
+        Args: { _closing_amount: number; _session_id: string }
+        Returns: {
+          closed_at: string | null
+          closing_amount: number | null
+          created_at: string
+          expected_cash: number | null
+          id: string
+          notes: string | null
+          opened_at: string
+          opening_float: number
+          operator_id: string
+          status: Database["public"]["Enums"]["cashbox_status"]
+          tenant_id: string
+          updated_at: string
+          variance: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "cashbox_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       current_tenant_id: { Args: never; Returns: string }
       expire_stale_memberships: { Args: never; Returns: undefined }
       has_role: {
@@ -561,6 +845,31 @@ export type Database = {
         Returns: boolean
       }
       is_super_admin: { Args: never; Returns: boolean }
+      open_shift: {
+        Args: { _opening_float: number }
+        Returns: {
+          closed_at: string | null
+          closing_amount: number | null
+          created_at: string
+          expected_cash: number | null
+          id: string
+          notes: string | null
+          opened_at: string
+          opening_float: number
+          operator_id: string
+          status: Database["public"]["Enums"]["cashbox_status"]
+          tenant_id: string
+          updated_at: string
+          variance: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "cashbox_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      today_revenue: { Args: never; Returns: number }
     }
     Enums: {
       app_role:
@@ -569,10 +878,15 @@ export type Database = {
         | "receptionist"
         | "shopkeeper"
         | "customer"
+      cashbox_status: "open" | "closed"
       customer_status: "active" | "inactive"
       key_status: "available" | "assigned" | "maintenance" | "lost"
       membership_status: "active" | "expired" | "exhausted" | "cancelled"
       package_type: "single" | "multi_entry" | "time_based"
+      payment_method: "cash" | "card" | "other"
+      product_category: "drink" | "food" | "gear" | "service" | "other"
+      sale_item_kind: "product" | "membership"
+      sale_status: "completed" | "voided"
       tenant_status: "pending" | "active" | "suspended"
     }
     CompositeTypes: {
@@ -708,10 +1022,15 @@ export const Constants = {
         "shopkeeper",
         "customer",
       ],
+      cashbox_status: ["open", "closed"],
       customer_status: ["active", "inactive"],
       key_status: ["available", "assigned", "maintenance", "lost"],
       membership_status: ["active", "expired", "exhausted", "cancelled"],
       package_type: ["single", "multi_entry", "time_based"],
+      payment_method: ["cash", "card", "other"],
+      product_category: ["drink", "food", "gear", "service", "other"],
+      sale_item_kind: ["product", "membership"],
+      sale_status: ["completed", "voided"],
       tenant_status: ["pending", "active", "suspended"],
     },
   },
