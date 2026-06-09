@@ -20,7 +20,10 @@
     "staff": "کارمندان",
     "settings": "تنظیمات",
     "tenants": "استخرها",
-    "signOut": "خروج"
+    "signOut": "خروج",
+    "sessions": "نوبت‌ها",
+    "lockers": "کمدها",
+    "visitsHistory": "تاریخچهٔ بازدیدها"
   },
   "announcements": {
     "title": "اطلاعیه‌ها",
@@ -53,7 +56,13 @@
     "signupTitle": "ایجاد حساب",
     "signupDesc": "برای پیوستن به این استخر ثبت‌نام کنید:",
     "signupSuccess": "خوش آمدید!",
-    "noSlug": "این لینک ثبت‌نام نامعتبر است. لطفاً از استخر خود لینک تازه بخواهید."
+    "noSlug": "این لینک ثبت‌نام نامعتبر است. لطفاً از استخر خود لینک تازه بخواهید.",
+    "book": "رزرو",
+    "booked": "رزرو شد",
+    "cancelled": "رزرو لغو شد",
+    "myReservations": "رزروهای من",
+    "upcomingSlots": "نوبت‌های پیش رو",
+    "full": "تکمیل"
   },
   "common": {
     "save": "ذخیره",
@@ -118,7 +127,8 @@
     "mtdNet": "خالص ماه جاری",
     "revenueTrend": "درآمد ۱۴ روز گذشته",
     "attention": "نیازمند توجه",
-    "lowStock": "اجناس کم‌موجود"
+    "lowStock": "اجناس کم‌موجود",
+    "reservationsToday": "رزروهای امروز (حاضر/مجموع)"
   },
   "products": {
     "title": "اجناس",
@@ -163,7 +173,8 @@
     "shiftSales": "فروش‌های این شیفت",
     "variance": "تفاوت",
     "noShift": "برای شروع فروش یک شیفت باز کنید.",
-    "membershipNeedsCustomer": "برای فروش عضویت یک مشتری را انتخاب کنید."
+    "membershipNeedsCustomer": "برای فروش عضویت یک مشتری را انتخاب کنید.",
+    "printReceipt": "چاپ رسید"
   },
   "reports": {
     "title": "گزارش‌ها",
@@ -249,7 +260,11 @@
     "exitTime": "خروج",
     "duration": "مدت",
     "operator": "اپراتور",
-    "noOne": "در حال حاضر کسی داخل استخر نیست."
+    "noOne": "در حال حاضر کسی داخل استخر نیست.",
+    "history": "تاریخچهٔ بازدیدها",
+    "from": "از",
+    "to": "تا",
+    "selectLocker": "کمد (اختیاری)"
   },
   "settings": {
     "title": "تنظیمات",
@@ -316,5 +331,39 @@
     "membershipRevenue": "عضویت‌ها",
     "membershipsSold": "تعداد عضویت فروش‌رفته",
     "trend": "روند ۶ ماهه"
+  },
+  "sessions": {
+    "title": "نوبت‌ها و رزروها",
+    "new": "نوبت جدید",
+    "startsAt": "زمان شروع",
+    "duration": "مدت",
+    "capacity": "ظرفیت",
+    "gender": "جنسیت",
+    "any": "همه",
+    "addCustomer": "افزودن مشتری",
+    "gender_any": "همه",
+    "gender_male": "فقط آقایان",
+    "gender_female": "فقط بانوان"
+  },
+  "reservation": {
+    "reserved": "رزرو شده",
+    "checked_in": "حاضر شد",
+    "no_show": "غایب",
+    "cancelled": "لغو شد"
+  },
+  "lockers": {
+    "title": "کمدها",
+    "new": "کمد جدید",
+    "code": "کود کمد",
+    "zone": "بخش",
+    "grid": "نقشهٔ کمدها",
+    "zone_male": "آقایان",
+    "zone_female": "بانوان",
+    "zone_family": "خانوادگی",
+    "zone_other": "متفرقه",
+    "status_available": "آزاد",
+    "status_assigned": "اشغال",
+    "status_maintenance": "ترمیم",
+    "status_out_of_order": "خارج از خدمت"
   }
 }

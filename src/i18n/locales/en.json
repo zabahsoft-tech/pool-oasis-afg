@@ -20,7 +20,10 @@
     "staff": "Staff",
     "settings": "Settings",
     "tenants": "Pools",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "sessions": "Sessions",
+    "lockers": "Lockers",
+    "visitsHistory": "Visits history"
   },
   "announcements": {
     "title": "Announcements",
@@ -53,7 +56,13 @@
     "signupTitle": "Create your account",
     "signupDesc": "Sign up to join",
     "signupSuccess": "Welcome!",
-    "noSlug": "This signup link is invalid. Please ask your pool for a fresh one."
+    "noSlug": "This signup link is invalid. Please ask your pool for a fresh one.",
+    "book": "Book",
+    "booked": "Booked",
+    "cancelled": "Reservation cancelled",
+    "myReservations": "My reservations",
+    "upcomingSlots": "Upcoming sessions",
+    "full": "Full"
   },
   "common": {
     "save": "Save",
@@ -118,7 +127,8 @@
     "mtdNet": "Month-to-date net",
     "revenueTrend": "Revenue (last 14 days)",
     "attention": "Needs attention",
-    "lowStock": "Low-stock products"
+    "lowStock": "Low-stock products",
+    "reservationsToday": "Reservations today (in/total)"
   },
   "products": {
     "title": "Products",
@@ -163,7 +173,8 @@
     "shiftSales": "Sales this shift",
     "variance": "Variance",
     "noShift": "Open a shift to start selling.",
-    "membershipNeedsCustomer": "Select a customer to sell a membership."
+    "membershipNeedsCustomer": "Select a customer to sell a membership.",
+    "printReceipt": "Print receipt"
   },
   "reports": {
     "title": "Reports",
@@ -249,7 +260,11 @@
     "exitTime": "Exit",
     "duration": "Duration",
     "operator": "Operator",
-    "noOne": "No one is inside the pool right now."
+    "noOne": "No one is inside the pool right now.",
+    "history": "Visits history",
+    "from": "From",
+    "to": "To",
+    "selectLocker": "Locker (optional)"
   },
   "settings": {
     "title": "Settings",
@@ -316,5 +331,39 @@
     "membershipRevenue": "Memberships",
     "membershipsSold": "Memberships sold",
     "trend": "6-month trend"
+  },
+  "sessions": {
+    "title": "Sessions & reservations",
+    "new": "New session",
+    "startsAt": "Starts at",
+    "duration": "Duration",
+    "capacity": "Capacity",
+    "gender": "Gender",
+    "any": "Any",
+    "addCustomer": "Add customer",
+    "gender_any": "Any",
+    "gender_male": "Male only",
+    "gender_female": "Female only"
+  },
+  "reservation": {
+    "reserved": "Reserved",
+    "checked_in": "Checked in",
+    "no_show": "No-show",
+    "cancelled": "Cancelled"
+  },
+  "lockers": {
+    "title": "Lockers",
+    "new": "New locker",
+    "code": "Locker code",
+    "zone": "Zone",
+    "grid": "Locker map",
+    "zone_male": "Male",
+    "zone_female": "Female",
+    "zone_family": "Family",
+    "zone_other": "Other",
+    "status_available": "Available",
+    "status_assigned": "Assigned",
+    "status_maintenance": "Maintenance",
+    "status_out_of_order": "Out of order"
   }
 }
