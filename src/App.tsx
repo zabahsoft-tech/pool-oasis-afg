@@ -33,6 +33,8 @@ import Settings from "@/pages/Settings";
 import Staff from "@/pages/Staff";
 import Insights from "@/pages/Insights";
 import SuperAdmin from "@/pages/SuperAdmin";
+import Support from "@/pages/Support";
+import SupportInbox from "@/pages/admin/SupportInbox";
 import CustomerPortal from "@/pages/CustomerPortal";
 import CustomerMemberships from "@/pages/CustomerMemberships";
 import CustomerVisits from "@/pages/CustomerVisits";
@@ -82,6 +84,7 @@ export default function App() {
                   <Route path="/app/staff" element={<Staff />} />
                   <Route path="/app/wallet" element={<Wallet />} />
                   <Route path="/app/locked" element={<LockedFeature />} />
+                  <Route path="/app/support" element={<Support />} />
                   <Route path="/app/settings" element={<Settings />} />
                 </Route>
               </Route>
@@ -99,6 +102,7 @@ export default function App() {
               <Route element={<ProtectedRoute requireSuperAdmin />}>
                 <Route element={<AppShell variant="admin" />}>
                   <Route path="/admin" element={<SuperAdmin />} />
+                  <Route path="/admin/support" element={<SupportInbox />} />
                 </Route>
               </Route>
 
