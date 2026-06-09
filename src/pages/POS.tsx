@@ -128,6 +128,73 @@ export default function POS() {
     setCart((c) => c.map((l) => (l.key === k ? { ...l, qty: Math.max(1, l.qty + delta) } : l)));
   const remove = (k: string) => setCart((c) => c.filter((l) => l.key !== k));
 
+  const addEntryLine = (label: string, amount: number) => {
+    setCart((c) => {
+      if (c.some((l) => l.kind === "entry")) return c;
+      return [...c, { key: `entry:${Date.now()}`, kind: "entry", refId: null, name: label, qty: 1, unit_price: amount }];
+    });
+  };
+
+  const lookupKey = async (raw: string) => {
+    const code = raw.trim();
+    if (!code) return;
+    const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
+    if (!tenantId) return;
+    const { data: key } = await supabase
+      .from("pool_keys")
+      .select("id, key_code")
+      .eq("tenant_id", tenantId)
+      .ilike("key_code", code)
+      .maybeSingle();
+    if (!key) {
+      toast.error(t("pos.keyNotFound"));
+      return;
+    }
+    // 1) open visit?
+    const { data: visit } = await supabase
+      .from("visits")
+      .select("customer_id, membership_id, customers(id, full_name)")
+      .eq("key_id", key.id)
+      .is("exit_time", null)
+      .order("entry_time", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    let custId: string | null = visit?.customer_id ?? null;
+    let source: "open" | "last" = "open";
+    let hasMembership = !!visit?.membership_id;
+    if (!custId) {
+      source = "last";
+      const { data: assign } = await supabase
+        .from("key_assignments")
+        .select("customer_id")
+        .eq("key_id", key.id)
+        .order("assigned_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      custId = assign?.customer_id ?? null;
+    }
+    if (!custId) {
+      toast.error(t("pos.keyNotFound"));
+      return;
+    }
+    setCustomerId(custId);
+    setKeyHint({ code: key.key_code, source });
+    // Auto-add entry fee only when open visit + no membership coverage
+    if (source === "open" && !hasMembership) {
+      const { data: fee } = await (supabase.rpc as any)("compute_entry_fee", { _customer_id: custId });
+      const finalAmt = (fee as any)?.final ?? 0;
+      if (finalAmt > 0) {
+        const cat = (fee as any)?.category;
+        const discName = (fee as any)?.discount_name;
+        const label = `${t("pos.entryLine")} — ${t(`entryFees.cat_${cat}`)}${discName ? ` · ${discName}` : ""}`;
+        addEntryLine(label, finalAmt);
+      }
+    }
+    setKeyCode("");
+  };
+
+
+
   const openShift = useMutation({
     mutationFn: async () => {
       const { error } = await (supabase.rpc as any)("open_shift", { _opening_float: floatAmt || 0 });
