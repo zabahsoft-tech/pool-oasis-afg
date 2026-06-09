@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { RefreshCw, Database, Activity, HardDrive, Users, ShieldAlert, Clock, Info } from "lucide-react";
+import { MaintenanceCard } from "@/components/admin/MaintenanceCard";
 
 type Snapshot = {
   checked_at: string;
