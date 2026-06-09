@@ -279,8 +279,27 @@
     "history": "تاریخچهٔ بازدیدها",
     "from": "از",
     "to": "تا",
-    "selectLocker": "کمد (اختیاری)"
+    "selectLocker": "کمد (اختیاری)",
+    "quickCreate": "افزودن سریع",
+    "searchKey": "جست‌وجوی کلید…",
+    "entryCategory": "دسته ورودی",
+    "auto": "خودکار",
+    "entryFee": "هزینه ورودی"
   },
+  "entryFees": {
+    "title": "هزینه‌های ورودی",
+    "hint": "هزینه پایه ورودی را برای هر دسته تنظیم کنید. صفر یعنی غیرفعال.",
+    "cat_male": "مرد", "cat_female": "زن", "cat_kid": "کودک", "cat_senior": "سالمند",
+    "discounts": "تخفیف‌های ورودی",
+    "name": "نام", "namePh": "ساعت خوش",
+    "percent": "درصد تخفیف",
+    "window": "بازه زمانی",
+    "days": "روزها",
+    "daysHint": "خالی بگذارید تا همه روزها اعمال شود.",
+    "appliesTo": "اعمال بر",
+    "catsHint": "خالی بگذارید تا روی همه دسته‌ها اعمال شود.",
+    "addDiscount": "افزودن تخفیف",
+    "dow_sun": "یک", "dow_mon": "دو", "dow_tue": "سه", "dow_wed": "چهار", "dow_thu": "پنج", "dow_fri": "جمعه", "dow_sat": "شنبه"
   "settings": {
     "title": "تنظیمات",
     "poolProfile": "مشخصات استخر",
