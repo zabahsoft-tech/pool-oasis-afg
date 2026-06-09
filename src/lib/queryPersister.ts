@@ -42,8 +42,8 @@ export function shouldDehydrateQuery(query: Query) {
 function makeIdbStorage(prefix: string): AsyncStorage<string> {
   return {
     getItem: (key) => get<string>(`${prefix}:${key}`).then((v) => v ?? null),
-    setItem: (key, value) => set(`${prefix}:${key}`, value),
-    removeItem: (key) => del(`${prefix}:${key}`),
+    setItem: async (key, value) => { await set(`${prefix}:${key}`, value); },
+    removeItem: async (key) => { await del(`${prefix}:${key}`); },
   };
 }
 
