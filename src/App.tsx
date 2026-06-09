@@ -1,13 +1,15 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AppShell } from "@/components/AppShell";
+import { CustomerShell } from "@/components/CustomerShell";
 import Landing from "@/pages/Landing";
 import Auth from "@/pages/Auth";
 import SignupPool from "@/pages/SignupPool";
+import CustomerSignup from "@/pages/CustomerSignup";
 import PendingApproval from "@/pages/PendingApproval";
 import Dashboard from "@/pages/Dashboard";
 import Customers from "@/pages/Customers";
@@ -19,9 +21,15 @@ import Memberships from "@/pages/Memberships";
 import Products from "@/pages/Products";
 import POS from "@/pages/POS";
 import Reports from "@/pages/Reports";
+import Announcements from "@/pages/Announcements";
+import Audit from "@/pages/Audit";
 import Settings from "@/pages/Settings";
 import Staff from "@/pages/Staff";
 import SuperAdmin from "@/pages/SuperAdmin";
+import CustomerPortal from "@/pages/CustomerPortal";
+import CustomerMemberships from "@/pages/CustomerMemberships";
+import CustomerVisits from "@/pages/CustomerVisits";
+import CustomerPurchases from "@/pages/CustomerPurchases";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient({
@@ -39,6 +47,7 @@ export default function App() {
               <Route path="/" element={<Landing />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/signup-pool" element={<SignupPool />} />
+              <Route path="/customer-signup" element={<CustomerSignup />} />
               <Route path="/pending" element={<PendingApproval />} />
 
               <Route element={<ProtectedRoute />}>
@@ -53,8 +62,19 @@ export default function App() {
                   <Route path="/app/products" element={<Products />} />
                   <Route path="/app/pos" element={<POS />} />
                   <Route path="/app/reports" element={<Reports />} />
+                  <Route path="/app/announcements" element={<Announcements />} />
+                  <Route path="/app/audit" element={<Audit />} />
                   <Route path="/app/staff" element={<Staff />} />
                   <Route path="/app/settings" element={<Settings />} />
+                </Route>
+              </Route>
+
+              <Route element={<ProtectedRoute requireCustomer />}>
+                <Route element={<CustomerShell />}>
+                  <Route path="/me" element={<CustomerPortal />} />
+                  <Route path="/me/memberships" element={<CustomerMemberships />} />
+                  <Route path="/me/visits" element={<CustomerVisits />} />
+                  <Route path="/me/purchases" element={<CustomerPurchases />} />
                 </Route>
               </Route>
 

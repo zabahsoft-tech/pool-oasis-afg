@@ -13,10 +13,41 @@
     "reports": "Reports",
     "keys": "Pool Keys",
     "visits": "Entrance / Exit",
+    "announcements": "Announcements",
+    "audit": "Audit log",
     "staff": "Staff",
     "settings": "Settings",
     "tenants": "Pools",
     "signOut": "Sign out"
+  },
+  "announcements": {
+    "title": "Announcements",
+    "new": "New announcement",
+    "titleField": "Title",
+    "body": "Message",
+    "audience": "Audience",
+    "pin": "Pin to top",
+    "expires": "Expires on",
+    "aud": { "all": "Everyone", "staff": "Staff", "customers": "Customers" }
+  },
+  "audit": {
+    "title": "Audit log",
+    "table": "Module",
+    "payload": "Details",
+    "next": "Next"
+  },
+  "portal": {
+    "profile": "Profile",
+    "visits": "My visits",
+    "purchases": "My purchases",
+    "status": "Pool status",
+    "pool": "Pool",
+    "notInside": "You are not in the pool right now.",
+    "noProfile": "Your account is not linked to a pool yet. Ask your pool for a signup link.",
+    "signupTitle": "Create your account",
+    "signupDesc": "Sign up to join",
+    "signupSuccess": "Welcome!",
+    "noSlug": "This signup link is invalid. Please ask your pool for a fresh one."
   },
   "common": {
     "save": "Save",
@@ -210,7 +241,11 @@
   "settings": {
     "title": "Settings",
     "poolProfile": "Pool profile",
-    "language": "Language preference"
+    "language": "Language preference",
+    "customerSignup": "Customer signup link",
+    "customerSignupHint": "Share this link so your customers can register and access their own portal.",
+    "copy": "Copy",
+    "copied": "Link copied"
   },
   "superAdmin": {
     "title": "Platform tenants",

@@ -8,17 +8,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { toast } from "sonner";
+import { Copy } from "lucide-react";
 
 export default function Settings() {
   const { t } = useTranslation();
   const { tenant, refresh } = useAuth();
   const [form, setForm] = useState({ name: "", city: "", phone: "", email: "" });
+  const [slug, setSlug] = useState<string>("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!tenant) return;
-    supabase.from("tenants").select("name, city, phone, email").eq("id", tenant.id).maybeSingle()
-      .then(({ data }) => { if (data) setForm({ name: data.name ?? "", city: data.city ?? "", phone: data.phone ?? "", email: data.email ?? "" }); });
+    supabase.from("tenants").select("name, city, phone, email, slug").eq("id", tenant.id).maybeSingle()
+      .then(({ data }) => {
+        if (data) {
+          setForm({ name: data.name ?? "", city: data.city ?? "", phone: data.phone ?? "", email: data.email ?? "" });
+          setSlug((data as any).slug ?? "");
+        }
+      });
   }, [tenant]);
 
   const save = async () => {
@@ -28,6 +35,13 @@ export default function Settings() {
     setSaving(false);
     if (error) toast.error(error.message);
     else { toast.success("Saved"); refresh(); }
+  };
+
+  const signupLink = slug ? `${window.location.origin}/customer-signup?tenant=${slug}` : "";
+
+  const copy = () => {
+    navigator.clipboard.writeText(signupLink);
+    toast.success(t("settings.copied"));
   };
 
   return (
@@ -46,6 +60,19 @@ export default function Settings() {
           <div className="space-y-1"><Label>{t("common.email")}</Label>
             <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
           <Button onClick={save} disabled={saving}>{t("common.save")}</Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle className="text-base">{t("settings.customerSignup")}</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          <p className="text-sm text-muted-foreground">{t("settings.customerSignupHint")}</p>
+          <div className="flex gap-2">
+            <Input readOnly value={signupLink} />
+            <Button variant="outline" onClick={copy} disabled={!signupLink}>
+              <Copy className="h-4 w-4 me-2" />{t("settings.copy")}
+            </Button>
+          </div>
         </CardContent>
       </Card>
 

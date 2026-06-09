@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { NotificationsBell } from "@/components/NotificationsBell";
 import {
   LayoutDashboard,
   Users,
@@ -18,6 +19,8 @@ import {
   ShoppingCart,
   Boxes,
   BarChart3,
+  Megaphone,
+  ScrollText,
 } from "lucide-react";
 
 interface Props {
@@ -40,6 +43,8 @@ export function AppShell({ variant = "tenant" }: Props) {
     ...(isAdmin ? [{ to: "/app/products", icon: Boxes, label: t("nav.products") }] : []),
     { to: "/app/keys", icon: KeyRound, label: t("nav.keys") },
     ...(isAdmin ? [{ to: "/app/reports", icon: BarChart3, label: t("nav.reports") }] : []),
+    ...(isAdmin ? [{ to: "/app/announcements", icon: Megaphone, label: t("nav.announcements") }] : []),
+    ...(isAdmin ? [{ to: "/app/audit", icon: ScrollText, label: t("nav.audit") }] : []),
     { to: "/app/staff", icon: UserCog, label: t("nav.staff") },
     { to: "/app/settings", icon: SettingsIcon, label: t("nav.settings") },
   ];
@@ -94,7 +99,10 @@ export function AppShell({ variant = "tenant" }: Props) {
           )}
         </nav>
         <div className="p-3 border-t space-y-2">
-          <LanguageSwitcher />
+          <div className="flex items-center justify-between">
+            <LanguageSwitcher />
+            <NotificationsBell />
+          </div>
           <div className="px-3 py-2 text-xs text-muted-foreground truncate">{user?.email}</div>
           <Button variant="ghost" className="w-full justify-start" onClick={handleSignOut}>
             <LogOut className="h-4 w-4 me-2" /> {t("nav.signOut")}
@@ -110,9 +118,12 @@ export function AppShell({ variant = "tenant" }: Props) {
             </div>
             <span className="font-semibold">{t("app.name")}</span>
           </div>
-          <Button variant="ghost" size="sm" onClick={handleSignOut}>
-            <LogOut className="h-4 w-4" />
-          </Button>
+          <div className="flex items-center gap-1">
+            <NotificationsBell />
+            <Button variant="ghost" size="sm" onClick={handleSignOut}>
+              <LogOut className="h-4 w-4" />
+            </Button>
+          </div>
         </header>
 
         <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto">

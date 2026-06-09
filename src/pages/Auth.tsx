@@ -20,7 +20,9 @@ export default function Auth() {
 
   useEffect(() => {
     if (!loading && session) {
-      if (roles.includes("super_admin") && !tenant) navigate("/admin", { replace: true });
+      const customerOnly = roles.length > 0 && roles.every((r) => r === "customer");
+      if (customerOnly) navigate("/me", { replace: true });
+      else if (roles.includes("super_admin") && !tenant) navigate("/admin", { replace: true });
       else if (tenant && tenant.status !== "active") navigate("/pending", { replace: true });
       else navigate("/app", { replace: true });
     }
