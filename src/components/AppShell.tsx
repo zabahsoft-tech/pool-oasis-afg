@@ -115,9 +115,12 @@ export function AppShell({ variant = "tenant" }: Props) {
             </div>
             <span className="font-semibold">{t("app.name")}</span>
           </div>
-          <Button variant="ghost" size="sm" onClick={handleSignOut}>
-            <LogOut className="h-4 w-4" />
-          </Button>
+          <div className="flex items-center gap-1">
+            <NotificationsBell />
+            <Button variant="ghost" size="sm" onClick={handleSignOut}>
+              <LogOut className="h-4 w-4" />
+            </Button>
+          </div>
         </header>
 
         <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto">
