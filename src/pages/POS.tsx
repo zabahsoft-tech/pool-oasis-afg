@@ -15,13 +15,13 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer } from "lucide-react";
+import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer, KeyRound, Search } from "lucide-react";
 import { printReceipt } from "@/lib/receipt";
 
 type CartLine = {
   key: string;
-  kind: "product" | "membership";
-  refId: string;
+  kind: "product" | "membership" | "entry";
+  refId: string | null;
   name: string;
   qty: number;
   unit_price: number;
