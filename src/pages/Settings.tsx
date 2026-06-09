@@ -27,12 +27,13 @@ interface TenantForm {
   brand_color: string;
   receipt_header: string;
   receipt_footer: string;
+  receipt_format: "thermal" | "a4";
 }
 
 const EMPTY: TenantForm = {
   name: "", slug: "", city: "", address: "", phone: "", email: "",
   website: "", tax_id: "", logo_url: "", brand_color: "",
-  receipt_header: "", receipt_footer: "",
+  receipt_header: "", receipt_footer: "", receipt_format: "thermal",
 };
 
 export default function Settings() {
