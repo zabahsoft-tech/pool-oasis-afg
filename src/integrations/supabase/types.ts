@@ -1278,7 +1278,9 @@ export type Database = {
       }
       tenants: {
         Row: {
+          address: string | null
           billing_notes: string | null
+          brand_color: string | null
           city: string | null
           created_at: string
           created_by: string | null
@@ -1291,13 +1293,19 @@ export type Database = {
           phone: string | null
           plan_id: string | null
           plan_tier: Database["public"]["Enums"]["plan_tier"]
+          receipt_footer: string | null
+          receipt_header: string | null
           slug: string | null
           staff_cap: number | null
           status: Database["public"]["Enums"]["tenant_status"]
+          tax_id: string | null
           updated_at: string
+          website: string | null
         }
         Insert: {
+          address?: string | null
           billing_notes?: string | null
+          brand_color?: string | null
           city?: string | null
           created_at?: string
           created_by?: string | null
@@ -1310,13 +1318,19 @@ export type Database = {
           phone?: string | null
           plan_id?: string | null
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
+          receipt_footer?: string | null
+          receipt_header?: string | null
           slug?: string | null
           staff_cap?: number | null
           status?: Database["public"]["Enums"]["tenant_status"]
+          tax_id?: string | null
           updated_at?: string
+          website?: string | null
         }
         Update: {
+          address?: string | null
           billing_notes?: string | null
+          brand_color?: string | null
           city?: string | null
           created_at?: string
           created_by?: string | null
@@ -1329,10 +1343,14 @@ export type Database = {
           phone?: string | null
           plan_id?: string | null
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
+          receipt_footer?: string | null
+          receipt_header?: string | null
           slug?: string | null
           staff_cap?: number | null
           status?: Database["public"]["Enums"]["tenant_status"]
+          tax_id?: string | null
           updated_at?: string
+          website?: string | null
         }
         Relationships: [
           {
