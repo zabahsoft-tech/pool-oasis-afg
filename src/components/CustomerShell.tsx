@@ -5,11 +5,12 @@ import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { NotificationsBell } from "@/components/NotificationsBell";
 import { ImpersonationBanner } from "@/components/admin/ImpersonationBanner";
-import { User, BadgeCheck, LogIn as LogInIcon, ShoppingBag, LogOut, Waves, Calendar } from "lucide-react";
+import { TenantLogo } from "@/components/TenantLogo";
+import { User, BadgeCheck, LogIn as LogInIcon, ShoppingBag, LogOut, Calendar } from "lucide-react";
 
 export function CustomerShell() {
   const { t } = useTranslation();
-  const { signOut, user } = useAuth();
+  const { signOut, user, tenant } = useAuth();
   const navigate = useNavigate();
 
   const nav = [
@@ -30,12 +31,11 @@ export function CustomerShell() {
       <ImpersonationBanner />
       <header className="bg-card border-b">
         <div className="max-w-4xl mx-auto flex items-center justify-between px-4 py-3 gap-3">
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Waves className="h-5 w-5" />
-            </div>
-            <span className="font-semibold">{t("app.name")}</span>
+          <div className="flex items-center gap-2 min-w-0">
+            <TenantLogo logoUrl={tenant?.logo_url} name={tenant?.name} size={36} />
+            <span className="font-semibold truncate">{tenant?.name || t("app.name")}</span>
           </div>
+
           <div className="flex items-center gap-2">
             <NotificationsBell />
             <div className="hidden md:block w-32"><LanguageSwitcher /></div>
