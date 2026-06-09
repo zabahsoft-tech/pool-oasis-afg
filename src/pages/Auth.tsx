@@ -38,6 +38,8 @@ export default function Auth() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">
+      <SEO title="Sign in — AquaPool" description="Sign in to your AquaPool account to manage your pool, memberships, visits, and point-of-sale." path="/auth" />
+      <h1 className="sr-only">{t("auth.signInTitle")}</h1>
       <div className="w-full max-w-md">
         <div className="flex justify-between items-center mb-6">
           <Link to="/" className="flex items-center gap-2">
