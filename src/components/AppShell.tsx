@@ -21,6 +21,8 @@ import {
   BarChart3,
   Megaphone,
   ScrollText,
+  Receipt,
+  Calculator,
 } from "lucide-react";
 
 interface Props {
@@ -33,6 +35,7 @@ export function AppShell({ variant = "tenant" }: Props) {
   const navigate = useNavigate();
 
   const isAdmin = roles.includes("tenant_admin");
+  const isShopkeeper = roles.includes("shopkeeper");
   const tenantNav = [
     { to: "/app", icon: LayoutDashboard, label: t("nav.dashboard"), end: true },
     { to: "/app/visits", icon: LogInIcon, label: t("nav.visits") },
@@ -42,7 +45,9 @@ export function AppShell({ variant = "tenant" }: Props) {
     { to: "/app/memberships", icon: BadgeCheck, label: t("nav.memberships") },
     ...(isAdmin ? [{ to: "/app/products", icon: Boxes, label: t("nav.products") }] : []),
     { to: "/app/keys", icon: KeyRound, label: t("nav.keys") },
+    ...(isAdmin || isShopkeeper ? [{ to: "/app/expenses", icon: Receipt, label: t("nav.expenses") }] : []),
     ...(isAdmin ? [{ to: "/app/reports", icon: BarChart3, label: t("nav.reports") }] : []),
+    ...(isAdmin ? [{ to: "/app/accounting", icon: Calculator, label: t("nav.accounting") }] : []),
     ...(isAdmin ? [{ to: "/app/announcements", icon: Megaphone, label: t("nav.announcements") }] : []),
     ...(isAdmin ? [{ to: "/app/audit", icon: ScrollText, label: t("nav.audit") }] : []),
     { to: "/app/staff", icon: UserCog, label: t("nav.staff") },

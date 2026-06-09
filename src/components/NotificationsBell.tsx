@@ -7,8 +7,21 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { Bell, Pin } from "lucide-react";
+import { Bell, Pin, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { Link } from "react-router-dom";
+
+interface BellItem {
+  id: string;
+  kind: "announcement" | "system";
+  title: string;
+  body?: string | null;
+  date: string;
+  pinned?: boolean;
+  link?: string | null;
+  read: boolean;
+  systemKind?: string;
+}
 
 export function NotificationsBell() {
   const { t } = useTranslation();
@@ -44,15 +57,66 @@ export function NotificationsBell() {
     enabled: !!user,
   });
 
-  const unread = anns.filter((a: any) => !reads.includes(a.id));
+  const { data: sys = [] } = useQuery({
+    queryKey: ["system-notifications", user?.id],
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from("system_notifications")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(30);
+      return data ?? [];
+    },
+    enabled: !!user,
+    refetchInterval: 60_000,
+  });
+
+  const items: BellItem[] = [
+    ...anns.map((a: any) => ({
+      id: "a-" + a.id,
+      kind: "announcement" as const,
+      title: a.title,
+      body: a.body,
+      date: a.published_at,
+      pinned: a.pinned,
+      read: reads.includes(a.id),
+      _origId: a.id,
+    })),
+    ...sys.map((n: any) => ({
+      id: "s-" + n.id,
+      kind: "system" as const,
+      title: n.title,
+      body: n.body,
+      date: n.created_at,
+      link: n.link,
+      systemKind: n.kind,
+      read: !!n.read_at,
+      _origId: n.id,
+    })),
+  ].sort((a: any, b: any) =>
+    (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || new Date(b.date).getTime() - new Date(a.date).getTime(),
+  );
+
+  const unread = items.filter((i) => !i.read);
 
   const markAll = useMutation({
     mutationFn: async () => {
-      const rows = unread.map((a: any) => ({ user_id: user!.id, announcement_id: a.id }));
-      if (rows.length === 0) return;
-      await supabase.from("announcement_reads").insert(rows);
+      const annRows = anns
+        .filter((a: any) => !reads.includes(a.id))
+        .map((a: any) => ({ user_id: user!.id, announcement_id: a.id }));
+      if (annRows.length > 0) await supabase.from("announcement_reads").insert(annRows);
+      const unreadSys = sys.filter((n: any) => !n.read_at).map((n: any) => n.id);
+      if (unreadSys.length > 0) {
+        await (supabase as any)
+          .from("system_notifications")
+          .update({ read_at: new Date().toISOString() })
+          .in("id", unreadSys);
+      }
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["ann-reads"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["ann-reads"] });
+      qc.invalidateQueries({ queryKey: ["system-notifications"] });
+    },
   });
 
   useEffect(() => {
@@ -75,27 +139,37 @@ export function NotificationsBell() {
       <DropdownMenuContent align="end" className="w-80">
         <DropdownMenuLabel>{t("announcements.title")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {anns.length === 0 ? (
+        {items.length === 0 ? (
           <div className="p-4 text-sm text-muted-foreground text-center">—</div>
         ) : (
           <ul className="max-h-96 overflow-y-auto">
-            {anns.map((a: any) => (
-              <li key={a.id} className="px-3 py-2 border-b last:border-0">
+            {items.map((it) => {
+              const inner = (
                 <div className="flex items-start gap-2">
-                  {a.pinned && <Pin className="h-3 w-3 mt-1 text-amber-600" />}
+                  {it.pinned && <Pin className="h-3 w-3 mt-1 text-amber-600" />}
+                  {it.kind === "system" && <AlertTriangle className="h-3 w-3 mt-1 text-orange-500" />}
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium">{a.title}</div>
-                    {a.body && <div className="text-xs text-muted-foreground whitespace-pre-wrap">{a.body}</div>}
+                    <div className="text-sm font-medium">{it.title}</div>
+                    {it.body && <div className="text-xs text-muted-foreground whitespace-pre-wrap">{it.body}</div>}
                     <div className="text-[10px] text-muted-foreground mt-1">
-                      {new Date(a.published_at).toLocaleString()}
+                      {new Date(it.date).toLocaleString()}
                     </div>
                   </div>
-                  {!reads.includes(a.id) && (
+                  {!it.read && (
                     <Badge variant="default" className="text-[10px]">{t("announcements.new")}</Badge>
                   )}
                 </div>
-              </li>
-            ))}
+              );
+              return (
+                <li key={it.id} className="px-3 py-2 border-b last:border-0">
+                  {it.link ? (
+                    <Link to={it.link} onClick={() => setOpen(false)} className="block hover:bg-accent -mx-3 px-3 py-1 rounded">
+                      {inner}
+                    </Link>
+                  ) : inner}
+                </li>
+              );
+            })}
           </ul>
         )}
       </DropdownMenuContent>
