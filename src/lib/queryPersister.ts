@@ -1,5 +1,9 @@
 import { get, set, del } from "idb-keyval";
-import type { AsyncStorage } from "@tanstack/query-async-storage-persister";
+type AsyncStorage<T = string> = {
+  getItem: (key: string) => Promise<T | null>;
+  setItem: (key: string, value: T) => Promise<unknown>;
+  removeItem: (key: string) => Promise<unknown>;
+};
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import type { Query } from "@tanstack/react-query";
 
