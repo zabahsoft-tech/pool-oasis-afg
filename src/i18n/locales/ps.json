@@ -23,7 +23,8 @@
     "signOut": "وتل",
     "sessions": "غونډې",
     "lockers": "کمدونه",
-    "visitsHistory": "د لیدنو تاریخ"
+    "visitsHistory": "د لیدنو تاریخ",
+    "insights": "بصیرتونه"
   },
   "announcements": {
     "title": "اعلانونه",
@@ -87,7 +88,9 @@
     "submit": "وسپاره",
     "today": "نن",
     "minutes": "دقیقې",
-    "export": "وتلې"
+    "export": "وتلې",
+    "from": "له",
+    "to": "تر"
   },
   "auth": {
     "signIn": "ننوتل",
@@ -286,7 +289,33 @@
     "suspended": "ځنډول شوی",
     "approve": "تایید",
     "suspend": "ځنډول",
-    "reactivate": "بیا فعالول"
+    "reactivate": "بیا فعالول",
+    "overview": "د حوضونو کتنه",
+    "pool": "حوض",
+    "revenue": "عاید",
+    "sales": "پلور",
+    "customers": "پیرودونکي",
+    "visits": "لیدنې",
+    "totalRevenue": "ټول عاید",
+    "totalCustomers": "ټول پیرودونکي",
+    "totalVisits": "ټولې لیدنې"
+  },
+  "insights": {
+    "title": "بصیرتونه",
+    "subtitle": "د عمر ارزښت، ساتنه، ګڼ ساعتونه او د حاضرۍ وړاندوینه.",
+    "customers": "پیرودونکي",
+    "avgLtv": "اوسط LTV",
+    "medianLtv": "منځنی LTV",
+    "totalRevenue": "ټول عاید",
+    "topCustomers": "غوره پیرودونکي د لګښت پر بنسټ",
+    "orders": "غوښتنې",
+    "attendanceForecast": "د حاضرۍ وړاندوینه (راتلونکې ۱۴ ورځې)",
+    "history": "تاریخچه",
+    "predicted": "وړاندوینه",
+    "hourHeatmap": "د ورځې او ساعت لیدنې",
+    "cohortRetention": "میاشتنۍ کوهارت ساتنه",
+    "cohort": "ګروپ",
+    "size": "اندازه"
   },
   "landing": {
     "heroTitle": "خپل حوض په مسلکي ډول اداره کړئ",

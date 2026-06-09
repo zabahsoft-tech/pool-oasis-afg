@@ -1174,6 +1174,17 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      analytics_attendance_forecast: { Args: never; Returns: Json }
+      analytics_cohort_retention: { Args: never; Returns: Json }
+      analytics_customer_ltv: { Args: never; Returns: Json }
+      analytics_hour_heatmap: {
+        Args: { _end: string; _start: string }
+        Returns: Json
+      }
+      analytics_super_admin_overview: {
+        Args: { _end: string; _start: string }
+        Returns: Json
+      }
       book_slot: {
         Args: { _slot_id: string }
         Returns: {

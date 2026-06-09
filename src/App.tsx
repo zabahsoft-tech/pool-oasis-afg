@@ -31,6 +31,7 @@ import VisitsHistory from "@/pages/VisitsHistory";
 import CustomerBook from "@/pages/CustomerBook";
 import Settings from "@/pages/Settings";
 import Staff from "@/pages/Staff";
+import Insights from "@/pages/Insights";
 import SuperAdmin from "@/pages/SuperAdmin";
 import CustomerPortal from "@/pages/CustomerPortal";
 import CustomerMemberships from "@/pages/CustomerMemberships";
@@ -75,6 +76,7 @@ export default function App() {
                   <Route path="/app/audit" element={<Audit />} />
                   <Route path="/app/expenses" element={<Expenses />} />
                   <Route path="/app/accounting" element={<Accounting />} />
+                  <Route path="/app/insights" element={<Insights />} />
                   <Route path="/app/staff" element={<Staff />} />
                   <Route path="/app/settings" element={<Settings />} />
                 </Route>

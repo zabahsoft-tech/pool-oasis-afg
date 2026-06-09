@@ -23,7 +23,8 @@
     "signOut": "خروج",
     "sessions": "نوبت‌ها",
     "lockers": "کمدها",
-    "visitsHistory": "تاریخچهٔ بازدیدها"
+    "visitsHistory": "تاریخچهٔ بازدیدها",
+    "insights": "تحلیل‌ها"
   },
   "announcements": {
     "title": "اطلاعیه‌ها",
@@ -87,7 +88,9 @@
     "submit": "ارسال",
     "today": "امروز",
     "minutes": "دقیقه",
-    "export": "خروجی"
+    "export": "خروجی",
+    "from": "از",
+    "to": "تا"
   },
   "auth": {
     "signIn": "ورود",
@@ -286,7 +289,33 @@
     "suspended": "معلق",
     "approve": "تأیید",
     "suspend": "معلق کردن",
-    "reactivate": "فعال‌سازی مجدد"
+    "reactivate": "فعال‌سازی مجدد",
+    "overview": "نمای کلی استخرها",
+    "pool": "استخر",
+    "revenue": "درآمد",
+    "sales": "فروش",
+    "customers": "مشتریان",
+    "visits": "بازدیدها",
+    "totalRevenue": "مجموع درآمد",
+    "totalCustomers": "مجموع مشتریان",
+    "totalVisits": "مجموع بازدیدها"
+  },
+  "insights": {
+    "title": "تحلیل‌ها",
+    "subtitle": "ارزش طول عمر، ماندگاری، ساعات شلوغ و پیش‌بینی حضور.",
+    "customers": "مشتریان",
+    "avgLtv": "میانگین LTV",
+    "medianLtv": "میانه LTV",
+    "totalRevenue": "مجموع درآمد",
+    "topCustomers": "مشتریان برتر بر اساس خرید",
+    "orders": "سفارش",
+    "attendanceForecast": "پیش‌بینی حضور (۱۴ روز آینده)",
+    "history": "تاریخچه",
+    "predicted": "پیش‌بینی",
+    "hourHeatmap": "بازدیدها بر اساس روز و ساعت",
+    "cohortRetention": "ماندگاری ماهانه مشتریان",
+    "cohort": "گروه",
+    "size": "تعداد"
   },
   "landing": {
     "heroTitle": "استخر خود را حرفه‌ای مدیریت کنید",
