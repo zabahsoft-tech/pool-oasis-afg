@@ -7,7 +7,9 @@ import { ImpersonationBanner } from "@/components/admin/ImpersonationBanner";
 import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
-import { LogOut, Waves, PanelLeft, PanelRight } from "lucide-react";
+import { TenantLogo } from "@/components/TenantLogo";
+import { LogOut, PanelLeft, PanelRight } from "lucide-react";
+
 
 function AppSidebarTrigger() {
   const { t, i18n } = useTranslation();
@@ -35,7 +37,7 @@ interface Props {
 
 export function AppShell({ variant = "tenant" }: Props) {
   const { t } = useTranslation();
-  const { signOut } = useAuth();
+  const { signOut, tenant } = useAuth();
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
@@ -57,11 +59,9 @@ export function AppShell({ variant = "tenant" }: Props) {
               <div className="hidden md:block">
                 <AppSidebarTrigger />
               </div>
-              <div className="md:hidden flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  <Waves className="h-4 w-4" />
-                </div>
-                <span className="font-semibold text-sm">{t("app.name")}</span>
+              <div className="md:hidden flex items-center gap-2 min-w-0">
+                <TenantLogo logoUrl={tenant?.logo_url} name={tenant?.name} size={28} />
+                <span className="font-semibold text-sm truncate">{tenant?.name || t("app.name")}</span>
               </div>
             </div>
             <div className="flex items-center gap-1 md:hidden">

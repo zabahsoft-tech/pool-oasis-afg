@@ -370,11 +370,22 @@ export default function POS() {
                   const [{ data: sale }, { data: items }, { data: tenantRow }] = await Promise.all([
                     supabase.from("sales").select("*, customers(full_name, member_code)").eq("id", lastSaleId).maybeSingle(),
                     supabase.from("sale_items").select("qty, unit_price, line_total, products(name), packages(name)").eq("sale_id", lastSaleId),
-                    tenant ? supabase.from("tenants").select("name, phone, city").eq("id", tenant.id).maybeSingle() : Promise.resolve({ data: null } as any),
+                    tenant ? supabase.from("tenants").select("name, phone, city, address, website, email, tax_id, logo_url, receipt_header, receipt_footer, brand_color").eq("id", tenant.id).maybeSingle() : Promise.resolve({ data: null } as any),
                   ]);
                   if (!sale) return;
+                  const { resolveLogoUrl } = await import("@/lib/tenantLogo");
+                  const logoUrl = await resolveLogoUrl((tenantRow as any)?.logo_url ?? null);
                   printReceipt({
-                    tenant: { name: tenantRow?.name ?? "", phone: tenantRow?.phone, city: tenantRow?.city },
+                    tenant: {
+                      name: tenantRow?.name ?? "",
+                      phone: tenantRow?.phone, city: tenantRow?.city,
+                      address: (tenantRow as any)?.address, website: (tenantRow as any)?.website,
+                      email: (tenantRow as any)?.email, tax_id: (tenantRow as any)?.tax_id,
+                      logo_url: logoUrl,
+                      header: (tenantRow as any)?.receipt_header,
+                      footer: (tenantRow as any)?.receipt_footer,
+                      brand_color: (tenantRow as any)?.brand_color,
+                    },
                     saleId: sale.id,
                     date: sale.created_at,
                     customer: (sale as any).customers?.full_name ?? null,

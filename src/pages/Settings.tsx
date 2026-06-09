@@ -6,39 +6,118 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { TenantLogo } from "@/components/TenantLogo";
+import { TENANT_LOGO_BUCKET, logoStoragePath } from "@/lib/tenantLogo";
 import { toast } from "sonner";
-import { Copy, BellRing } from "lucide-react";
+import { Copy, BellRing, Upload, Trash2 } from "lucide-react";
 import { EntryFeesCard } from "@/components/admin/EntryFeesCard";
+
+interface TenantForm {
+  name: string;
+  slug: string;
+  city: string;
+  address: string;
+  phone: string;
+  email: string;
+  website: string;
+  tax_id: string;
+  logo_url: string;
+  brand_color: string;
+  receipt_header: string;
+  receipt_footer: string;
+}
+
+const EMPTY: TenantForm = {
+  name: "", slug: "", city: "", address: "", phone: "", email: "",
+  website: "", tax_id: "", logo_url: "", brand_color: "",
+  receipt_header: "", receipt_footer: "",
+};
 
 export default function Settings() {
   const { t } = useTranslation();
   const { tenant, refresh } = useAuth();
-  const [form, setForm] = useState({ name: "", city: "", phone: "", email: "" });
-  const [slug, setSlug] = useState<string>("");
+  const [form, setForm] = useState<TenantForm>(EMPTY);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (!tenant) return;
-    supabase.from("tenants").select("name, city, phone, email, slug").eq("id", tenant.id).maybeSingle()
+    supabase.from("tenants")
+      .select("name, slug, city, address, phone, email, website, tax_id, logo_url, brand_color, receipt_header, receipt_footer")
+      .eq("id", tenant.id).maybeSingle()
       .then(({ data }) => {
         if (data) {
-          setForm({ name: data.name ?? "", city: data.city ?? "", phone: data.phone ?? "", email: data.email ?? "" });
-          setSlug((data as any).slug ?? "");
+          setForm({
+            name: data.name ?? "",
+            slug: (data as any).slug ?? "",
+            city: data.city ?? "",
+            address: (data as any).address ?? "",
+            phone: data.phone ?? "",
+            email: data.email ?? "",
+            website: (data as any).website ?? "",
+            tax_id: (data as any).tax_id ?? "",
+            logo_url: (data as any).logo_url ?? "",
+            brand_color: (data as any).brand_color ?? "",
+            receipt_header: (data as any).receipt_header ?? "",
+            receipt_footer: (data as any).receipt_footer ?? "",
+          });
         }
       });
   }, [tenant]);
 
+  const set = (k: keyof TenantForm, v: string) => setForm((f) => ({ ...f, [k]: v }));
+
   const save = async () => {
     if (!tenant) return;
     setSaving(true);
-    const { error } = await supabase.from("tenants").update(form).eq("id", tenant.id);
+    const payload: any = { ...form, slug: form.slug || null };
+    const { error } = await supabase.from("tenants").update(payload).eq("id", tenant.id);
     setSaving(false);
     if (error) toast.error(error.message);
-    else { toast.success("Saved"); refresh(); }
+    else { toast.success(t("common.saved") || "Saved"); refresh(); }
   };
 
-  const signupLink = slug ? `${window.location.origin}/customer-signup?tenant=${slug}` : "";
+  const handleLogoUpload = async (file: File) => {
+    if (!tenant) return;
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error(t("settings.logoTooLarge") || "Logo must be under 2MB");
+      return;
+    }
+    setUploading(true);
+    const path = logoStoragePath(tenant.id, file);
+    const { error } = await supabase.storage.from(TENANT_LOGO_BUCKET)
+      .upload(path, file, { upsert: true, contentType: file.type });
+    if (error) {
+      setUploading(false);
+      toast.error(error.message);
+      return;
+    }
+    // Best-effort: delete old logo
+    if (form.logo_url && form.logo_url !== path && form.logo_url.startsWith(`${tenant.id}/`)) {
+      await supabase.storage.from(TENANT_LOGO_BUCKET).remove([form.logo_url]);
+    }
+    const { error: upErr } = await supabase.from("tenants").update({ logo_url: path }).eq("id", tenant.id);
+    setUploading(false);
+    if (upErr) { toast.error(upErr.message); return; }
+    set("logo_url", path);
+    toast.success(t("settings.logoUploaded") || "Logo updated");
+    refresh();
+  };
+
+  const removeLogo = async () => {
+    if (!tenant || !form.logo_url) return;
+    if (form.logo_url.startsWith(`${tenant.id}/`)) {
+      await supabase.storage.from(TENANT_LOGO_BUCKET).remove([form.logo_url]);
+    }
+    await supabase.from("tenants").update({ logo_url: null }).eq("id", tenant.id);
+    set("logo_url", "");
+    toast.success(t("settings.logoRemoved") || "Logo removed");
+    refresh();
+  };
+
+  const signupLink = form.slug ? `${window.location.origin}/customer-signup?tenant=${form.slug}` : "";
 
   const copy = () => {
     navigator.clipboard.writeText(signupLink);
@@ -50,19 +129,75 @@ export default function Settings() {
       <h1 className="text-2xl font-bold">{t("settings.title")}</h1>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">{t("settings.poolProfile")}</CardTitle></CardHeader>
-        <CardContent className="space-y-3">
-          <div className="space-y-1"><Label>{t("auth.poolName")}</Label>
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-          <div className="space-y-1"><Label>{t("auth.city")}</Label>
-            <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></div>
-          <div className="space-y-1"><Label>{t("common.phone")}</Label>
-            <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
-          <div className="space-y-1"><Label>{t("common.email")}</Label>
-            <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-          <Button onClick={save} disabled={saving}>{t("common.save")}</Button>
+        <CardHeader><CardTitle className="text-base">{t("settings.branding") || "Branding & receipt"}</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-4">
+            <TenantLogo logoUrl={form.logo_url} name={form.name} size={72} />
+            <div className="flex flex-col gap-2">
+              <label>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                  className="hidden"
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) handleLogoUpload(f); e.target.value = ""; }}
+                />
+                <Button asChild variant="outline" size="sm" disabled={uploading}>
+                  <span><Upload className="h-4 w-4 me-2" />{uploading ? "…" : (t("settings.uploadLogo") || "Upload logo")}</span>
+                </Button>
+              </label>
+              {form.logo_url && (
+                <Button variant="ghost" size="sm" onClick={removeLogo}>
+                  <Trash2 className="h-4 w-4 me-2" />{t("common.remove") || "Remove"}
+                </Button>
+              )}
+              <p className="text-xs text-muted-foreground">PNG/JPG/SVG · ≤ 2MB</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1 col-span-2"><Label>{t("auth.poolName")}</Label>
+              <Input value={form.name} onChange={(e) => set("name", e.target.value)} /></div>
+            <div className="space-y-1"><Label>Slug</Label>
+              <Input value={form.slug} placeholder="my-pool" onChange={(e) => set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))} /></div>
+            <div className="space-y-1"><Label>{t("settings.brandColor") || "Brand color"}</Label>
+              <div className="flex gap-2">
+                <Input type="color" value={form.brand_color || "#0f172a"} onChange={(e) => set("brand_color", e.target.value)} className="w-14 p-1" />
+                <Input value={form.brand_color} placeholder="#0f172a" onChange={(e) => set("brand_color", e.target.value)} />
+              </div>
+            </div>
+          </div>
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader><CardTitle className="text-base">{t("settings.contact") || "Contact information"}</CardTitle></CardHeader>
+        <CardContent className="grid grid-cols-2 gap-3">
+          <div className="space-y-1"><Label>{t("auth.city")}</Label>
+            <Input value={form.city} onChange={(e) => set("city", e.target.value)} /></div>
+          <div className="space-y-1"><Label>{t("common.phone")}</Label>
+            <Input value={form.phone} onChange={(e) => set("phone", e.target.value)} /></div>
+          <div className="space-y-1 col-span-2"><Label>{t("settings.address") || "Address"}</Label>
+            <Input value={form.address} onChange={(e) => set("address", e.target.value)} /></div>
+          <div className="space-y-1"><Label>{t("common.email")}</Label>
+            <Input type="email" value={form.email} onChange={(e) => set("email", e.target.value)} /></div>
+          <div className="space-y-1"><Label>{t("settings.website") || "Website"}</Label>
+            <Input value={form.website} placeholder="https://" onChange={(e) => set("website", e.target.value)} /></div>
+          <div className="space-y-1 col-span-2"><Label>{t("settings.taxId") || "Tax ID"}</Label>
+            <Input value={form.tax_id} onChange={(e) => set("tax_id", e.target.value)} /></div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle className="text-base">{t("settings.receipt") || "Receipt text"}</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          <div className="space-y-1"><Label>{t("settings.receiptHeader") || "Header note (above items)"}</Label>
+            <Textarea rows={2} value={form.receipt_header} onChange={(e) => set("receipt_header", e.target.value)} /></div>
+          <div className="space-y-1"><Label>{t("settings.receiptFooter") || "Footer note (below total)"}</Label>
+            <Textarea rows={2} value={form.receipt_footer} placeholder="Thank you!" onChange={(e) => set("receipt_footer", e.target.value)} /></div>
+        </CardContent>
+      </Card>
+
+      <Button onClick={save} disabled={saving} size="lg">{saving ? "…" : t("common.save")}</Button>
 
       <Card>
         <CardHeader><CardTitle className="text-base">{t("settings.customerSignup")}</CardTitle></CardHeader>
