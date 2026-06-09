@@ -188,8 +188,23 @@ export default function Settings() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">{t("settings.receipt") || "Receipt text"}</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">{t("settings.receipt") || "Receipt text & format"}</CardTitle></CardHeader>
         <CardContent className="space-y-3">
+          <div className="space-y-1">
+            <Label>{t("settings.receiptFormat") || "Default receipt format"}</Label>
+            <div className="grid grid-cols-2 gap-2">
+              {(["thermal", "a4"] as const).map((fmt) => (
+                <Button
+                  key={fmt}
+                  type="button"
+                  variant={form.receipt_format === fmt ? "default" : "outline"}
+                  onClick={() => set("receipt_format", fmt)}
+                >
+                  {fmt === "thermal" ? (t("settings.thermal") || "Thermal (80mm)") : (t("settings.a4") || "A4 page")}
+                </Button>
+              ))}
+            </div>
+          </div>
           <div className="space-y-1"><Label>{t("settings.receiptHeader") || "Header note (above items)"}</Label>
             <Textarea rows={2} value={form.receipt_header} onChange={(e) => set("receipt_header", e.target.value)} /></div>
           <div className="space-y-1"><Label>{t("settings.receiptFooter") || "Footer note (below total)"}</Label>
