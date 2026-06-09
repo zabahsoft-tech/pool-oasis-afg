@@ -1397,6 +1397,83 @@ export type Database = {
           },
         ]
       }
+      visit_charges: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          line_total: number
+          name: string
+          operator_id: string | null
+          package_id: string | null
+          product_id: string | null
+          qty: number
+          settled_sale_id: string | null
+          tenant_id: string
+          unit_price: number
+          visit_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          line_total?: number
+          name: string
+          operator_id?: string | null
+          package_id?: string | null
+          product_id?: string | null
+          qty?: number
+          settled_sale_id?: string | null
+          tenant_id: string
+          unit_price?: number
+          visit_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          line_total?: number
+          name?: string
+          operator_id?: string | null
+          package_id?: string | null
+          product_id?: string | null
+          qty?: number
+          settled_sale_id?: string | null
+          tenant_id?: string
+          unit_price?: number
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visit_charges_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visit_charges_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visit_charges_settled_sale_id_fkey"
+            columns: ["settled_sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visit_charges_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       visits: {
         Row: {
           created_at: string
@@ -1409,6 +1486,7 @@ export type Database = {
           locker_id: string | null
           membership_id: string | null
           operator_id: string | null
+          payment_due: boolean
           tenant_id: string
         }
         Insert: {
@@ -1422,6 +1500,7 @@ export type Database = {
           locker_id?: string | null
           membership_id?: string | null
           operator_id?: string | null
+          payment_due?: boolean
           tenant_id: string
         }
         Update: {
@@ -1435,6 +1514,7 @@ export type Database = {
           locker_id?: string | null
           membership_id?: string | null
           operator_id?: string | null
+          payment_due?: boolean
           tenant_id?: string
         }
         Relationships: [
