@@ -108,7 +108,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loadContext(sess?.user.id).finally(() => setLoading(false));
     });
 
-    return () => sub.subscription.unsubscribe();
+    // If user opted out of "Remember me", clear persisted auth tokens when the tab is closed.
+    const clearIfNotRemembered = () => {
+      try {
+        if (localStorage.getItem("aquapool_remember_me") === "false") {
+          for (let i = localStorage.length - 1; i >= 0; i--) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("sb-") && k.endsWith("-auth-token")) {
+              localStorage.removeItem(k);
+            }
+          }
+        }
+      } catch {}
+    };
+    window.addEventListener("pagehide", clearIfNotRemembered);
+
+    return () => {
+      sub.subscription.unsubscribe();
+      window.removeEventListener("pagehide", clearIfNotRemembered);
+    };
   }, []);
 
   const value: AuthContextValue = {
