@@ -26,7 +26,7 @@ interface AuthContextValue {
   tenant: TenantInfo | null;
   loading: boolean;
   impersonating: TenantInfo | null;
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>;
+  signIn: (email: string, password: string, rememberMe?: boolean) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
   viewAsTenant: (tenantId: string) => Promise<void>;
@@ -108,7 +108,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loadContext(sess?.user.id).finally(() => setLoading(false));
     });
 
-    return () => sub.subscription.unsubscribe();
+    // If user opted out of "Remember me", clear persisted auth tokens when the tab is closed.
+    const clearIfNotRemembered = () => {
+      try {
+        if (localStorage.getItem("aquapool_remember_me") === "false") {
+          for (let i = localStorage.length - 1; i >= 0; i--) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("sb-") && k.endsWith("-auth-token")) {
+              localStorage.removeItem(k);
+            }
+          }
+        }
+      } catch {}
+    };
+    window.addEventListener("pagehide", clearIfNotRemembered);
+
+    return () => {
+      sub.subscription.unsubscribe();
+      window.removeEventListener("pagehide", clearIfNotRemembered);
+    };
   }, []);
 
   const value: AuthContextValue = {
@@ -118,7 +136,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tenant,
     impersonating,
     loading,
-    signIn: async (email, password) => {
+    signIn: async (email, password, rememberMe = true) => {
+      try {
+        localStorage.setItem("aquapool_remember_me", rememberMe ? "true" : "false");
+      } catch {}
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       return { error: error?.message ?? null };
     },

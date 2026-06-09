@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { toast } from "sonner";
@@ -17,6 +18,9 @@ export default function Auth() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(() => {
+    try { return localStorage.getItem("aquapool_remember_me") !== "false"; } catch { return true; }
+  });
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -32,7 +36,7 @@ export default function Auth() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    const { error } = await signIn(email, password);
+    const { error } = await signIn(email, password, rememberMe);
     setSubmitting(false);
     if (error) toast.error(error);
   };
@@ -65,6 +69,16 @@ export default function Auth() {
               <div className="space-y-2">
                 <Label htmlFor="password">{t("common.password")}</Label>
                 <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="rememberMe"
+                  checked={rememberMe}
+                  onCheckedChange={(v) => setRememberMe(v === true)}
+                />
+                <Label htmlFor="rememberMe" className="cursor-pointer text-sm font-normal">
+                  {t("auth.rememberMe")}
+                </Label>
               </div>
               <Button type="submit" className="w-full" disabled={submitting}>
                 {t("auth.signInWithEmail")}
