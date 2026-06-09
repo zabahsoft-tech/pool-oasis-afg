@@ -77,6 +77,8 @@ export default function Settings() {
         </CardContent>
       </Card>
 
+      {tenant && <EntryFeesCard tenantId={tenant.id} />}
+
       <Card>
         <CardHeader><CardTitle className="text-base">{t("settings.reminders")}</CardTitle></CardHeader>
         <CardContent className="space-y-2">
