@@ -16,6 +16,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Plus, Search } from "lucide-react";
+import { MembershipBadge } from "@/components/MembershipBadge";
 
 interface CustomerRow {
   id: string;
@@ -142,15 +143,18 @@ export default function Customers() {
               {customers.map((c) => (
                 <li key={c.id}>
                   <Link to={`/app/customers/${c.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-accent transition-colors">
-                    <div>
+                    <div className="min-w-0">
                       <div className="font-medium">{c.full_name}</div>
                       <div className="text-xs text-muted-foreground">
                         {c.member_code} · {c.phone ?? "—"}
                       </div>
                     </div>
-                    <Badge variant={c.status === "active" ? "default" : "secondary"}>
-                      {c.status === "active" ? t("customers.active") : t("customers.inactive")}
-                    </Badge>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <MembershipBadge customerId={c.id} />
+                      <Badge variant={c.status === "active" ? "default" : "secondary"}>
+                        {c.status === "active" ? t("customers.active") : t("customers.inactive")}
+                      </Badge>
+                    </div>
                   </Link>
                 </li>
               ))}

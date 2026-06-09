@@ -13,6 +13,8 @@ import {
   UserCog,
   LogOut,
   Waves,
+  Package,
+  BadgeCheck,
 } from "lucide-react";
 
 interface Props {
@@ -28,6 +30,8 @@ export function AppShell({ variant = "tenant" }: Props) {
     { to: "/app", icon: LayoutDashboard, label: t("nav.dashboard"), end: true },
     { to: "/app/visits", icon: LogInIcon, label: t("nav.visits") },
     { to: "/app/customers", icon: Users, label: t("nav.customers") },
+    { to: "/app/packages", icon: Package, label: t("nav.packages") },
+    { to: "/app/memberships", icon: BadgeCheck, label: t("nav.memberships") },
     { to: "/app/keys", icon: KeyRound, label: t("nav.keys") },
     { to: "/app/staff", icon: UserCog, label: t("nav.staff") },
     { to: "/app/settings", icon: SettingsIcon, label: t("nav.settings") },

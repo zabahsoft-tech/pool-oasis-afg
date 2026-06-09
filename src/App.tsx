@@ -14,6 +14,8 @@ import Customers from "@/pages/Customers";
 import CustomerDetail from "@/pages/CustomerDetail";
 import Keys from "@/pages/Keys";
 import Visits from "@/pages/Visits";
+import Packages from "@/pages/Packages";
+import Memberships from "@/pages/Memberships";
 import Settings from "@/pages/Settings";
 import Staff from "@/pages/Staff";
 import SuperAdmin from "@/pages/SuperAdmin";
@@ -43,6 +45,8 @@ export default function App() {
                   <Route path="/app/customers/:id" element={<CustomerDetail />} />
                   <Route path="/app/keys" element={<Keys />} />
                   <Route path="/app/visits" element={<Visits />} />
+                  <Route path="/app/packages" element={<Packages />} />
+                  <Route path="/app/memberships" element={<Memberships />} />
                   <Route path="/app/staff" element={<Staff />} />
                   <Route path="/app/settings" element={<Settings />} />
                 </Route>
