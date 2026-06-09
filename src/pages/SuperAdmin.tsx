@@ -19,6 +19,7 @@ import { CouponsTab } from "@/components/admin/CouponsTab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { toast } from "sonner";
+import { PlatformHealthTab } from "@/components/admin/PlatformHealthTab";
 
 const TONE: Record<string, string> = {
   pending: "bg-amber-500/10 text-amber-600",
@@ -182,6 +183,7 @@ export default function SuperAdmin() {
           <TabsTrigger value="payments">{t("superAdmin.tabPayments")}</TabsTrigger>
           <TabsTrigger value="plans">{t("superAdmin.tabPlans")}</TabsTrigger>
           <TabsTrigger value="coupons">{t("superAdmin.tabCoupons")}</TabsTrigger>
+          <TabsTrigger value="health">{t("superAdmin.tabHealth", "Health")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="tenants" className="space-y-4 mt-4">
@@ -305,6 +307,7 @@ export default function SuperAdmin() {
         <TabsContent value="payments" className="mt-4"><PaymentsTab /></TabsContent>
         <TabsContent value="plans" className="mt-4"><PlansTab /></TabsContent>
         <TabsContent value="coupons" className="mt-4"><CouponsTab /></TabsContent>
+        <TabsContent value="health" className="mt-4"><PlatformHealthTab /></TabsContent>
       </Tabs>
 
       <TenantDetailDrawer tenantId={openTenantId} onClose={() => setOpenTenantId(null)} />

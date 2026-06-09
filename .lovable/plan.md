@@ -1,62 +1,78 @@
-# PWA + Fast Browser Cache
+# Platform Health tab for Super Admin
 
-Goal: make AquaPool installable to the home screen (looks/feels like an app) and cache server data in the browser so every screen opens instantly from last‑seen data while fresh data loads in the background. No offline mode and no queued writes — internet is still required for actions.
+Add a "Platform Health" tab to the Super Admin page that shows live database/platform status pulled from Lovable Cloud (Supabase). Read-only, super-admin only.
 
-## What changes for the user
+## What the super admin will see
 
-- **Install button**: on phones, the browser will offer "Add to Home Screen". On desktop Chrome/Edge, an install icon appears in the address bar. Launching from the icon opens the app in its own window without browser chrome.
-- **Custom app icon & splash** with the AquaPool brand color.
-- **Instant navigation**: switching between Dashboard, Visits, POS, Customers, etc. shows the previous data immediately (no spinner) and silently refreshes in the background.
-- **Cold start is fast**: after closing and reopening the app, lists, settings, products, packages, customers re-appear instantly from the last visit (up to 24 hours old) while a background fetch refreshes them.
-- Sensitive flows (auth, payments, receipts) always re-fetch fresh — no stale risk.
+A new **Health** tab beside Tenants / Payments / Plans / Coupons with these cards:
 
-## Out of scope (per your choice)
+- **Status pill** — green "Healthy" / amber "Degraded" / red "Down", with the last-checked time and a Refresh button.
+- **Database**
+  - Connections in use vs. max (with bar)
+  - Active vs. idle queries
+  - Long-running queries (> 30 s) — count + top 3 with duration & masked SQL
+  - Locks blocking other queries — count
+  - Database size on disk
+  - WAL (write-ahead log) size — flagged if abnormally large
+  - Cache hit ratio (target > 99%)
+  - Deadlocks since boot, rolled-back transactions since boot
+- **Auth / API reachability**
+  - `auth.users` count + can-reach indicator (timed round-trip in ms)
+  - Storage bucket count + total file count (from `storage.objects`)
+- **Platform totals** (sanity at a glance)
+  - Tenants (active / suspended / pending)
+  - Customers, visits last 24 h, sales last 24 h, revenue last 24 h
+  - Edge function errors last 24 h — link to logs (if available)
+- **Migrations**
+  - Latest migration name + timestamp from `supabase_migrations.schema_migrations`
 
-- No offline mode (app needs internet to load the first time and to perform actions).
-- No queued POS sales / check-ins while offline.
-- No background push (separate feature).
+Each metric shows a plain-English explanation on hover (e.g. "WAL is Postgres's change log — large WAL usually means a long-running transaction or stalled replica").
 
-## Implementation
+## How it's built
 
-### 1. Manifest-only installability
+### Backend
 
-- New `public/manifest.webmanifest` with `name`, `short_name: "AquaPool"`, `theme_color` (matches primary), `background_color`, `display: "standalone"`, `start_url: "/dashboard"`, `scope: "/"`, `lang: "fa-AF"`, `dir: "rtl"`, and icon entries (192, 512, plus a maskable 512).
-- New icons under `public/`: `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` (180), generated from the existing brand.
-- `index.html` head additions: `<link rel="manifest">`, `<meta name="theme-color">`, `<link rel="apple-touch-icon">`, `<meta name="apple-mobile-web-app-capable" content="yes">`, `<meta name="apple-mobile-web-app-title" content="AquaPool">`.
-- No service worker, no `vite-plugin-pwa`, no registration code (per PWA skill: manifest-only for "install on phone").
+Add one Postgres function `public.platform_health_snapshot()`:
 
-### 2. React Query persistence (the "browser storage" speed layer)
+- `SECURITY DEFINER`, `SET search_path = public`.
+- First line: `IF NOT public.is_super_admin() THEN RAISE EXCEPTION 'not_authorized'; END IF;`
+- Returns a single `jsonb` with all metrics above using:
+  - `pg_stat_activity` for connections, active/idle, long queries, waiting.
+  - `pg_stat_database` for deadlocks, xact_rollback, blks_hit / blks_read → cache hit ratio.
+  - `pg_database_size(current_database())` for DB size.
+  - `pg_size_pretty(sum(pg_wal_lsn_diff(...)))` or `pg_ls_waldir()` aggregated for WAL size.
+  - `pg_locks` joined to `pg_stat_activity` for blocking-lock count.
+  - `pg_settings` for `max_connections`.
+  - `auth.users` count (function is definer, so it can read).
+  - `storage.objects` count + grouped bucket count.
+  - `public.tenants`, `public.customers`, `public.visits`, `public.sales` aggregates.
+  - Latest `supabase_migrations.schema_migrations` row.
+- Grants: `GRANT EXECUTE ON FUNCTION public.platform_health_snapshot() TO authenticated;` (super-admin check inside).
 
-- Add deps: `@tanstack/react-query-persist-client`, `@tanstack/query-sync-storage-persister`, `idb-keyval` (small IndexedDB wrapper — faster and bigger than localStorage, survives quota pressure better).
-- Wrap a tiny async-storage persister around `idb-keyval` (get/set/remove) and pass it to `persistQueryClient`.
-- Tune `QueryClient` defaults: `staleTime: 60_000`, `gcTime: 24 * 60 * 60 * 1000` so cached entries are eligible for restoration for 24 h. `maxAge` on the persister also set to 24 h.
-- `buster` = build version / app version string, so a new deploy invalidates the cache automatically (prevents schema-shape mismatches after updates).
-- **Per-tenant + per-user isolation**: persister key is namespaced `aquapool:rq:{userId}:{tenantId}`. On `auth state change` / sign-out the persister is cleared and replaced — no leaking another user's data on shared cashier devices.
-- **Dehydrate filter** so we don't persist anything risky:
-  - exclude queries with keys containing `auth`, `session`, `impersonation`, `support-messages`, `push`, `wallet`, `receipt`, `shift-sales`
-  - skip queries with errors and queries with no data
-- The persisted cache is hydrated on app mount → first paint of any page already has previous data; React Query then refetches in the background (`refetchOnMount: "always"` for safety).
+Long-running queries are returned with the query text trimmed to 160 chars and any string literals masked (regex replace `'[^']*'` → `'***'`) so we don't leak data.
 
-### 3. Light UX polish enabled by the cache
+### Frontend
 
-- Replace remaining "spinner-only" empty states on Dashboard/Customers/POS/Visits with a `previousData ?? cached` render path (no UI redesign — just show whatever Query gives us first).
-- Mark a few hot lists (`pos-products`, `pos-packages`, `customers-light`, `entry-fees`, `settings`) with `staleTime: 5 * 60_000` since they rarely change inside a shift.
+- New file `src/components/admin/PlatformHealthTab.tsx`.
+  - `useQuery` calling the RPC with `refetchInterval: 15_000`, `staleTime: 10_000`.
+  - Reuses existing `Card`, `Badge`, `Progress`, `Tooltip` primitives — no new design tokens.
+  - Computes the overall status pill from a few thresholds: connections > 80 % cap, > 0 long queries, cache hit < 95 %, deadlocks rising → "Degraded"; RPC error → "Down".
+  - Round-trip ms is measured client-side around the RPC call.
+- Edit `src/pages/SuperAdmin.tsx`:
+  - Import and add `<TabsTrigger value="health">` and `<TabsContent value="health">`.
+- Edit `src/i18n/locales/{en,fa,ps}.json` — add `superAdmin.tabHealth` and labels for the metric cards and tooltips.
+- Cache rules: this query is named with `system-health` (in the deny-list pattern) so it's never persisted to IndexedDB — health must always be live.
 
-### 4. Build-time
+## Out of scope
 
-- `vite.config.ts`: inject `__APP_VERSION__` from `package.json` version + commit short hash (fallback `Date.now()` in dev) → used as persister `buster`.
+- No edits to `auth`, `storage`, or `supabase_migrations` schemas — read-only joins only.
+- No alerting/email notifications.
+- No graphs over time (single snapshot view). Can be added later by storing samples in a table if you want trends.
 
 ## Files touched
 
-- new: `public/manifest.webmanifest`, `public/icon-192.png`, `public/icon-512.png`, `public/icon-maskable-512.png`, `public/apple-touch-icon.png`
-- new: `src/lib/queryPersister.ts` (IndexedDB persister + dehydrate filter + namespaced keys + clear-on-signout helper)
-- edit: `index.html` (head tags)
-- edit: `src/main.tsx` or `src/App.tsx` (wrap `QueryClientProvider` with `PersistQueryClientProvider`, listen to auth changes to swap/clear persister)
-- edit: `src/App.tsx` `QueryClient` defaults (`gcTime`, `staleTime`, `refetchOnMount`)
-- edit: `vite.config.ts` (inject app version constant)
-
-## Notes / caveats to flag after build
-
-- Installed apps cache `start_url`, `id`, `scope`, `display` at install time — future changes to those fields may need a reinstall.
-- Cache lives in IndexedDB; "Clear site data" in the browser wipes it (expected).
-- Cache busts automatically on every new deploy via the version `buster`, so users won't get stuck on stale shapes after we ship updates.
+- new migration: `public.platform_health_snapshot()` + grant
+- new: `src/components/admin/PlatformHealthTab.tsx`
+- edit: `src/pages/SuperAdmin.tsx` (one tab trigger + content)
+- edit: `src/i18n/locales/en.json`, `fa.json`, `ps.json`
+- edit: `src/lib/queryPersister.ts` (add `system-health` to the deny list)

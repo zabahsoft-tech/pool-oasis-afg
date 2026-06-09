@@ -1974,6 +1974,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      platform_health_snapshot: { Args: never; Returns: Json }
       redeem_coupon: { Args: { _code: string }; Returns: Json }
       reject_topup: {
         Args: { _id: string; _reason: string }
