@@ -219,6 +219,7 @@ export default function Visits() {
       qc.invalidateQueries({ queryKey: ["available-lockers"] });
       qc.invalidateQueries({ queryKey: ["dashboard"] });
       qc.invalidateQueries({ queryKey: ["active-membership"] });
+      qc.invalidateQueries({ queryKey: ["pending-pay-later"] });
     },
     onError: (e: any) => toast.error(e.message),
   });
