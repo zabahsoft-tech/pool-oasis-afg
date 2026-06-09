@@ -197,7 +197,12 @@
     "keyNotFound": "کلید یافت نشد",
     "keyOpenVisit": "بازدید باز",
     "keyLastHolder": "آخرین دارنده",
-    "entryLine": "ورودی"
+    "entryLine": "ورودی",
+    "payLaterAlertTitle": "مشتریان «پرداخت بعدی» در انتظار",
+    "payLaterAlertHint": "این مشتریان باید پیش از خروج پرداخت کنند.",
+    "payLaterScanned": "این مشتری بدهی ورودی دارد — پیش از خروج دریافت کنید.",
+    "payLaterCount_one": "{{count}} مشتری بدهکار است",
+    "payLaterCount_other": "{{count}} مشتری بدهکار هستند"
   },
   "reports": {
     "title": "گزارش‌ها",
