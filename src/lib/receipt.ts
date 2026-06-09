@@ -36,7 +36,7 @@ export function printReceipt(r: ReceiptData) {
     )
     .join("");
   const contactLine = [r.tenant.address || r.tenant.city, r.tenant.phone, r.tenant.website]
-    .filter(Boolean).map(escapeHtml).join(" · ");
+    .filter((x): x is string => !!x).map(escapeHtml).join(" · ");
   w.document.write(`<!doctype html>
 <html><head><meta charset="utf-8"><title>Receipt ${r.saleId.slice(0, 8)}</title>
 <style>
