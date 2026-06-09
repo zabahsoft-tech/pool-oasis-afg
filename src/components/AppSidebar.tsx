@@ -130,9 +130,9 @@ export function AppSidebar({ variant = "tenant" }: Props) {
         {groups.map((g) => {
           const items = g.items.filter(Boolean);
           if (items.length === 0) return null;
-          const expanded = items.some(isActive);
           return (
-            <SidebarGroup key={g.label} defaultOpen={expanded || collapsed}>
+            <SidebarGroup key={g.label}>
+
               {!collapsed && <SidebarGroupLabel>{g.label}</SidebarGroupLabel>}
               <SidebarGroupContent>
                 <SidebarMenu>
