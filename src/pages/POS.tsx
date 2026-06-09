@@ -399,16 +399,30 @@ export default function POS() {
             <CardContent className="space-y-3">
               <div className="space-y-1">
                 <Label>{t("pos.customer")}</Label>
-                <Select value={customerId || "walkin"} onValueChange={(v) => setCustomerId(v === "walkin" ? "" : v)}>
+                <Select value={customerId || "walkin"} onValueChange={(v) => { setCustomerId(v === "walkin" ? "" : v); if (v === "walkin") setKeyHint(null); }}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="walkin">{t("memberships.walkIn")}</SelectItem>
+                    {selectedCustomer && !customers.find((c: any) => c.id === selectedCustomer.id) && (
+                      <SelectItem value={selectedCustomer.id}>
+                        {selectedCustomer.full_name} {selectedCustomer.phone ? `· ${selectedCustomer.phone}` : ""}
+                      </SelectItem>
+                    )}
                     {customers.map((c: any) => (
                       <SelectItem key={c.id} value={c.id}>{c.full_name} {c.phone ? `· ${c.phone}` : ""}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                {keyHint && (
+                  <div className="flex items-center gap-2 text-xs">
+                    <Badge variant="secondary" className="gap-1"><KeyRound className="h-3 w-3" />{keyHint.code}</Badge>
+                    <span className="text-muted-foreground">
+                      {keyHint.source === "open" ? t("pos.keyOpenVisit") : t("pos.keyLastHolder")}
+                    </span>
+                  </div>
+                )}
               </div>
+
 
               {cart.length === 0 ? (
                 <p className="text-sm text-muted-foreground py-4 text-center">—</p>
