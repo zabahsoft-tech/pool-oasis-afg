@@ -1,0 +1,436 @@
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { toast } from "sonner";
+import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock } from "lucide-react";
+
+type CartLine = {
+  key: string;
+  kind: "product" | "membership";
+  refId: string;
+  name: string;
+  qty: number;
+  unit_price: number;
+};
+
+export default function POS() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [customerId, setCustomerId] = useState<string>("");
+  const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "other">("cash");
+  const [discount, setDiscount] = useState(0);
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [openShiftDlg, setOpenShiftDlg] = useState(false);
+  const [closeShiftDlg, setCloseShiftDlg] = useState(false);
+  const [floatAmt, setFloatAmt] = useState(0);
+  const [closingAmt, setClosingAmt] = useState(0);
+
+  const { data: shift } = useQuery({
+    queryKey: ["my-shift", user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("cashbox_sessions")
+        .select("*")
+        .eq("operator_id", user!.id)
+        .eq("status", "open")
+        .maybeSingle();
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const { data: products = [] } = useQuery({
+    queryKey: ["pos-products"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("products")
+        .select("id, name, price, stock_qty, category")
+        .eq("active", true)
+        .order("name");
+      return data ?? [];
+    },
+  });
+
+  const { data: packages = [] } = useQuery({
+    queryKey: ["pos-packages"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("packages")
+        .select("id, name, price, type, entries_included, duration_days")
+        .eq("active", true)
+        .order("name");
+      return data ?? [];
+    },
+  });
+
+  const { data: customers = [] } = useQuery({
+    queryKey: ["pos-customers", search],
+    queryFn: async () => {
+      let q = supabase.from("customers").select("id, full_name, phone, member_code").eq("status", "active").limit(20);
+      if (search) q = q.or(`full_name.ilike.%${search}%,phone.ilike.%${search}%,member_code.ilike.%${search}%`);
+      const { data } = await q;
+      return data ?? [];
+    },
+  });
+
+  const { data: shiftSales = [] } = useQuery({
+    queryKey: ["shift-sales", shift?.id],
+    queryFn: async () => {
+      if (!shift) return [];
+      const { data } = await supabase
+        .from("sales")
+        .select("id, total, payment_method, status, created_at, customers(full_name)")
+        .eq("cashbox_session_id", shift.id)
+        .order("created_at", { ascending: false });
+      return data ?? [];
+    },
+    enabled: !!shift,
+  });
+
+  const subtotal = useMemo(() => cart.reduce((s, l) => s + l.qty * l.unit_price, 0), [cart]);
+  const total = Math.max(0, subtotal - (discount || 0));
+  const hasMembershipLine = cart.some((l) => l.kind === "membership");
+
+  const addProduct = (p: any) => {
+    setCart((c) => {
+      const k = `product:${p.id}`;
+      const existing = c.find((l) => l.key === k);
+      if (existing) return c.map((l) => (l.key === k ? { ...l, qty: l.qty + 1 } : l));
+      return [...c, { key: k, kind: "product", refId: p.id, name: p.name, qty: 1, unit_price: p.price }];
+    });
+  };
+  const addPackage = (p: any) => {
+    setCart((c) => {
+      const k = `membership:${p.id}:${Date.now()}`;
+      return [...c, { key: k, kind: "membership", refId: p.id, name: `${p.name} (${t("memberships.title").toLowerCase()})`, qty: 1, unit_price: p.price }];
+    });
+  };
+  const bump = (k: string, delta: number) =>
+    setCart((c) => c.map((l) => (l.key === k ? { ...l, qty: Math.max(1, l.qty + delta) } : l)));
+  const remove = (k: string) => setCart((c) => c.filter((l) => l.key !== k));
+
+  const openShift = useMutation({
+    mutationFn: async () => {
+      const { error } = await (supabase.rpc as any)("open_shift", { _opening_float: floatAmt || 0 });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success(t("pos.shiftOpened"));
+      setOpenShiftDlg(false);
+      setFloatAmt(0);
+      qc.invalidateQueries({ queryKey: ["my-shift"] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const closeShift = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await (supabase.rpc as any)("close_shift", {
+        _session_id: shift!.id,
+        _closing_amount: closingAmt || 0,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data: any) => {
+      const v = data?.variance ?? 0;
+      toast.success(`${t("pos.shiftClosed")} · ${t("pos.variance")}: ${v} ؋`);
+      setCloseShiftDlg(false);
+      setClosingAmt(0);
+      qc.invalidateQueries({ queryKey: ["my-shift"] });
+      qc.invalidateQueries({ queryKey: ["shift-sales"] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const checkout = useMutation({
+    mutationFn: async () => {
+      if (!shift) throw new Error(t("pos.noShift"));
+      if (cart.length === 0) throw new Error("Empty cart");
+      if (hasMembershipLine && !customerId) throw new Error(t("pos.membershipNeedsCustomer"));
+
+      const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
+      const { data: sale, error: se } = await supabase
+        .from("sales")
+        .insert({
+          tenant_id: tenantId,
+          customer_id: customerId || null,
+          cashbox_session_id: shift.id,
+          operator_id: user!.id,
+          subtotal,
+          discount: discount || 0,
+          total,
+          payment_method: paymentMethod,
+        })
+        .select()
+        .single();
+      if (se) throw se;
+
+      const items = cart.map((l) => ({
+        sale_id: sale.id,
+        tenant_id: tenantId,
+        kind: l.kind,
+        product_id: l.kind === "product" ? l.refId : null,
+        package_id: l.kind === "membership" ? l.refId : null,
+        qty: l.qty,
+        unit_price: l.unit_price,
+        line_total: l.qty * l.unit_price,
+      }));
+      const { error: ie } = await supabase.from("sale_items").insert(items);
+      if (ie) throw ie;
+    },
+    onSuccess: () => {
+      toast.success(t("pos.saleComplete"));
+      setCart([]);
+      setDiscount(0);
+      setCustomerId("");
+      qc.invalidateQueries({ queryKey: ["shift-sales"] });
+      qc.invalidateQueries({ queryKey: ["pos-products"] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const voidSale = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("sales").update({ status: "voided" }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success(t("pos.voided"));
+      qc.invalidateQueries({ queryKey: ["shift-sales"] });
+      qc.invalidateQueries({ queryKey: ["pos-products"] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const filteredProducts = products.filter((p: any) =>
+    !search ? true : p.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <h1 className="text-2xl font-bold">{t("pos.title")}</h1>
+        {shift ? (
+          <Card className="border-emerald-500/30 bg-emerald-500/5">
+            <CardContent className="p-3 flex items-center gap-4">
+              <div className="flex items-center gap-2 text-sm">
+                <Unlock className="h-4 w-4 text-emerald-600" />
+                <span className="font-medium">{t("pos.shiftOpenSince")}</span>
+                <span>{new Date(shift.opened_at).toLocaleTimeString()}</span>
+                <span className="text-muted-foreground">·</span>
+                <span>{t("pos.openingFloat")}: {shift.opening_float} ؋</span>
+              </div>
+              <Button size="sm" variant="outline" onClick={() => setCloseShiftDlg(true)}>
+                <Lock className="h-4 w-4 me-2" />{t("pos.closeShift")}
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <Button onClick={() => setOpenShiftDlg(true)}>
+            <Unlock className="h-4 w-4 me-2" />{t("pos.openShift")}
+          </Button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-4">
+          <Input placeholder={t("common.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
+
+          <Card>
+            <CardHeader><CardTitle className="text-base">{t("products.title")}</CardTitle></CardHeader>
+            <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-2">
+              {filteredProducts.length === 0 ? (
+                <p className="text-sm text-muted-foreground col-span-full">—</p>
+              ) : filteredProducts.map((p: any) => (
+                <button key={p.id} type="button" onClick={() => addProduct(p)}
+                  className="text-start rounded-lg border p-3 hover:bg-accent transition disabled:opacity-50"
+                  disabled={p.stock_qty != null && p.stock_qty <= 0}>
+                  <div className="text-sm font-medium truncate">{p.name}</div>
+                  <div className="flex items-center justify-between mt-1 text-xs text-muted-foreground">
+                    <span>{p.price} ؋</span>
+                    {p.stock_qty != null && <span>×{p.stock_qty}</span>}
+                  </div>
+                </button>
+              ))}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle className="text-base">{t("packages.title")}</CardTitle></CardHeader>
+            <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-2">
+              {packages.length === 0 ? (
+                <p className="text-sm text-muted-foreground col-span-full">—</p>
+              ) : packages.map((p: any) => (
+                <button key={p.id} type="button" onClick={() => addPackage(p)}
+                  className="text-start rounded-lg border p-3 hover:bg-accent transition">
+                  <div className="text-sm font-medium truncate">{p.name}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{p.price} ؋</div>
+                </button>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <ShoppingCart className="h-4 w-4" />{t("pos.cart")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="space-y-1">
+                <Label>{t("pos.customer")}</Label>
+                <Select value={customerId || "walkin"} onValueChange={(v) => setCustomerId(v === "walkin" ? "" : v)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="walkin">{t("memberships.walkIn")}</SelectItem>
+                    {customers.map((c: any) => (
+                      <SelectItem key={c.id} value={c.id}>{c.full_name} {c.phone ? `· ${c.phone}` : ""}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {cart.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-4 text-center">—</p>
+              ) : (
+                <ul className="divide-y">
+                  {cart.map((l) => (
+                    <li key={l.key} className="py-2 flex items-center gap-2">
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm truncate">{l.name}</div>
+                        <div className="text-xs text-muted-foreground">{l.unit_price} ؋</div>
+                      </div>
+                      {l.kind === "product" && (
+                        <>
+                          <Button size="icon" variant="ghost" onClick={() => bump(l.key, -1)}><Minus className="h-3 w-3" /></Button>
+                          <span className="w-6 text-center text-sm">{l.qty}</span>
+                          <Button size="icon" variant="ghost" onClick={() => bump(l.key, 1)}><Plus className="h-3 w-3" /></Button>
+                        </>
+                      )}
+                      <Button size="icon" variant="ghost" onClick={() => remove(l.key)}>
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="space-y-1">
+                <Label>{t("pos.discount")} (؋)</Label>
+                <Input type="number" value={discount} onChange={(e) => setDiscount(Number(e.target.value) || 0)} />
+              </div>
+              <div className="space-y-1">
+                <Label>{t("pos.payment")}</Label>
+                <Select value={paymentMethod} onValueChange={(v: any) => setPaymentMethod(v)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="cash">{t("pos.cash")}</SelectItem>
+                    <SelectItem value="card">{t("pos.card")}</SelectItem>
+                    <SelectItem value="other">{t("pos.otherPay")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">{t("pos.subtotal")}</span>
+                <span>{subtotal} ؋</span>
+              </div>
+              <div className="flex justify-between text-lg font-bold">
+                <span>{t("memberships.totalDue")}</span>
+                <span>{total} ؋</span>
+              </div>
+
+              <Button className="w-full" disabled={!shift || cart.length === 0 || checkout.isPending} onClick={() => checkout.mutate()}>
+                <Wallet className="h-4 w-4 me-2" />{t("pos.checkout")}
+              </Button>
+              {!shift && <p className="text-xs text-amber-600 text-center">{t("pos.noShift")}</p>}
+            </CardContent>
+          </Card>
+
+          {shift && (
+            <Card>
+              <CardHeader><CardTitle className="text-base">{t("pos.shiftSales")}</CardTitle></CardHeader>
+              <CardContent>
+                {shiftSales.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">—</p>
+                ) : (
+                  <ul className="divide-y">
+                    {shiftSales.map((s: any) => (
+                      <li key={s.id} className="py-2 flex items-center justify-between text-sm">
+                        <div>
+                          <div>{s.customers?.full_name ?? t("memberships.walkIn")}</div>
+                          <div className="text-xs text-muted-foreground">
+                            {new Date(s.created_at).toLocaleTimeString()} · {t(`pos.${s.payment_method === "cash" ? "cash" : s.payment_method === "card" ? "card" : "otherPay"}`)}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className={s.status === "voided" ? "line-through text-muted-foreground" : "font-medium"}>
+                            {s.total} ؋
+                          </span>
+                          {s.status === "voided" ? (
+                            <Badge variant="secondary">{t("pos.voided")}</Badge>
+                          ) : (
+                            <Button size="sm" variant="ghost" onClick={() => voidSale.mutate(s.id)}>
+                              {t("pos.void")}
+                            </Button>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+
+      <Dialog open={openShiftDlg} onOpenChange={setOpenShiftDlg}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{t("pos.openShift")}</DialogTitle></DialogHeader>
+          <div className="space-y-2">
+            <Label>{t("pos.openingFloat")} (؋)</Label>
+            <Input type="number" value={floatAmt} onChange={(e) => setFloatAmt(Number(e.target.value) || 0)} />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpenShiftDlg(false)}>{t("common.cancel")}</Button>
+            <Button onClick={() => openShift.mutate()} disabled={openShift.isPending}>{t("common.save")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={closeShiftDlg} onOpenChange={setCloseShiftDlg}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{t("pos.closeShift")}</DialogTitle></DialogHeader>
+          <div className="space-y-2">
+            <Label>{t("pos.closingAmount")} (؋)</Label>
+            <Input type="number" value={closingAmt} onChange={(e) => setClosingAmt(Number(e.target.value) || 0)} />
+            <p className="text-xs text-muted-foreground">{t("pos.closingHint")}</p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCloseShiftDlg(false)}>{t("common.cancel")}</Button>
+            <Button onClick={() => closeShift.mutate()} disabled={closeShift.isPending}>{t("common.save")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

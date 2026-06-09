@@ -16,6 +16,9 @@ import Keys from "@/pages/Keys";
 import Visits from "@/pages/Visits";
 import Packages from "@/pages/Packages";
 import Memberships from "@/pages/Memberships";
+import Products from "@/pages/Products";
+import POS from "@/pages/POS";
+import Reports from "@/pages/Reports";
 import Settings from "@/pages/Settings";
 import Staff from "@/pages/Staff";
 import SuperAdmin from "@/pages/SuperAdmin";
@@ -47,6 +50,9 @@ export default function App() {
                   <Route path="/app/visits" element={<Visits />} />
                   <Route path="/app/packages" element={<Packages />} />
                   <Route path="/app/memberships" element={<Memberships />} />
+                  <Route path="/app/products" element={<Products />} />
+                  <Route path="/app/pos" element={<POS />} />
+                  <Route path="/app/reports" element={<Reports />} />
                   <Route path="/app/staff" element={<Staff />} />
                   <Route path="/app/settings" element={<Settings />} />
                 </Route>

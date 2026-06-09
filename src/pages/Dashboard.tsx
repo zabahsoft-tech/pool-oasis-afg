@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { Users, KeyRound, LogIn, BarChart3, UserCog, Activity, BadgeCheck, Clock } from "lucide-react";
+import { Users, KeyRound, LogIn, BarChart3, UserCog, Activity, BadgeCheck, Clock, Wallet } from "lucide-react";
 
 interface Stat {
   icon: any;
@@ -25,7 +25,7 @@ export default function Dashboard() {
 
       await (supabase.rpc as any)("expire_stale_memberships");
 
-      const [inside, available, occupied, todayVisits, customers, staff, recent, activeMem, expiring] = await Promise.all([
+      const [inside, available, occupied, todayVisits, customers, staff, recent, activeMem, expiring, revenue] = await Promise.all([
         supabase.from("visits").select("id", { count: "exact", head: true }).is("exit_time", null),
         supabase.from("pool_keys").select("id", { count: "exact", head: true }).eq("status", "available"),
         supabase.from("pool_keys").select("id", { count: "exact", head: true }).eq("status", "assigned"),
@@ -39,6 +39,7 @@ export default function Dashboard() {
           .limit(10),
         supabase.from("memberships").select("id", { count: "exact", head: true }).eq("status", "active"),
         supabase.from("memberships").select("id", { count: "exact", head: true }).eq("status", "active").not("expires_at", "is", null).lte("expires_at", inAWeek),
+        (supabase.rpc as any)("today_revenue"),
       ]);
       return {
         inside: inside.count ?? 0,
@@ -49,6 +50,7 @@ export default function Dashboard() {
         staff: staff.count ?? 0,
         activeMem: activeMem.count ?? 0,
         expiring: expiring.count ?? 0,
+        revenue: (revenue?.data as number) ?? 0,
         recent: recent.data ?? [],
       };
     },
@@ -64,6 +66,7 @@ export default function Dashboard() {
     { icon: UserCog, label: t("dashboard.staffCount"), value: data?.staff ?? "—", tone: "bg-rose-500/10 text-rose-600" },
     { icon: BadgeCheck, label: t("dashboard.activeMemberships"), value: data?.activeMem ?? "—", tone: "bg-indigo-500/10 text-indigo-600" },
     { icon: Clock, label: t("dashboard.expiringSoon"), value: data?.expiring ?? "—", tone: "bg-orange-500/10 text-orange-600" },
+    { icon: Wallet, label: t("dashboard.todayRevenue"), value: data ? `${data.revenue} ؋` : "—", tone: "bg-teal-500/10 text-teal-600" },
   ];
 
   return (
