@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { toast } from "sonner";
 import { Copy, BellRing } from "lucide-react";
+import { EntryFeesCard } from "@/components/admin/EntryFeesCard";
 
 export default function Settings() {
   const { t } = useTranslation();
@@ -75,6 +76,8 @@ export default function Settings() {
           </div>
         </CardContent>
       </Card>
+
+      {tenant && <EntryFeesCard tenantId={tenant.id} />}
 
       <Card>
         <CardHeader><CardTitle className="text-base">{t("settings.reminders")}</CardTitle></CardHeader>
