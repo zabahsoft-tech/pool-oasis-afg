@@ -46,7 +46,7 @@ export default function Settings() {
   useEffect(() => {
     if (!tenant) return;
     supabase.from("tenants")
-      .select("name, slug, city, address, phone, email, website, tax_id, logo_url, brand_color, receipt_header, receipt_footer")
+      .select("name, slug, city, address, phone, email, website, tax_id, logo_url, brand_color, receipt_header, receipt_footer, receipt_format")
       .eq("id", tenant.id).maybeSingle()
       .then(({ data }) => {
         if (data) {
@@ -63,6 +63,7 @@ export default function Settings() {
             brand_color: (data as any).brand_color ?? "",
             receipt_header: (data as any).receipt_header ?? "",
             receipt_footer: (data as any).receipt_footer ?? "",
+            receipt_format: ((data as any).receipt_format === "a4" ? "a4" : "thermal"),
           });
         }
       });
