@@ -187,6 +187,55 @@ export type Database = {
           },
         ]
       }
+      coupon_redemptions: {
+        Row: {
+          applied_amount: number
+          coupon_id: string
+          created_at: string
+          id: string
+          ledger_id: string | null
+          tenant_id: string
+        }
+        Insert: {
+          applied_amount: number
+          coupon_id: string
+          created_at?: string
+          id?: string
+          ledger_id?: string | null
+          tenant_id: string
+        }
+        Update: {
+          applied_amount?: number
+          coupon_id?: string
+          created_at?: string
+          id?: string
+          ledger_id?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coupon_redemptions_coupon_id_fkey"
+            columns: ["coupon_id"]
+            isOneToOne: false
+            referencedRelation: "plan_coupons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coupon_redemptions_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "wallet_ledger"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coupon_redemptions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           auth_user_id: string | null
@@ -539,6 +588,96 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      plan_coupons: {
+        Row: {
+          active: boolean
+          amount_off: number | null
+          applies_to_plans: string[]
+          code: string
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          max_redemptions: number | null
+          note: string | null
+          percent_off: number | null
+          redeemed_count: number
+          starts_at: string | null
+        }
+        Insert: {
+          active?: boolean
+          amount_off?: number | null
+          applies_to_plans?: string[]
+          code: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          max_redemptions?: number | null
+          note?: string | null
+          percent_off?: number | null
+          redeemed_count?: number
+          starts_at?: string | null
+        }
+        Update: {
+          active?: boolean
+          amount_off?: number | null
+          applies_to_plans?: string[]
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          max_redemptions?: number | null
+          note?: string | null
+          percent_off?: number | null
+          redeemed_count?: number
+          starts_at?: string | null
+        }
+        Relationships: []
+      }
+      plans: {
+        Row: {
+          archived_at: string | null
+          code: string
+          created_at: string
+          customer_cap: number | null
+          features: Json
+          id: string
+          is_default: boolean
+          monthly_fee: number
+          name: string
+          staff_cap: number | null
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          code: string
+          created_at?: string
+          customer_cap?: number | null
+          features?: Json
+          id?: string
+          is_default?: boolean
+          monthly_fee?: number
+          name: string
+          staff_cap?: number | null
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          code?: string
+          created_at?: string
+          customer_cap?: number | null
+          features?: Json
+          id?: string
+          is_default?: boolean
+          monthly_fee?: number
+          name?: string
+          staff_cap?: number | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       pool_keys: {
         Row: {
@@ -1017,6 +1156,35 @@ export type Database = {
           },
         ]
       }
+      tenant_wallets: {
+        Row: {
+          balance: number
+          currency: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          balance?: number
+          currency?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          balance?: number
+          currency?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_wallets_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenants: {
         Row: {
           billing_notes: string | null
@@ -1030,6 +1198,7 @@ export type Database = {
           monthly_fee: number
           name: string
           phone: string | null
+          plan_id: string | null
           plan_tier: Database["public"]["Enums"]["plan_tier"]
           slug: string | null
           staff_cap: number | null
@@ -1048,6 +1217,7 @@ export type Database = {
           monthly_fee?: number
           name: string
           phone?: string | null
+          plan_id?: string | null
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
           slug?: string | null
           staff_cap?: number | null
@@ -1066,13 +1236,22 @@ export type Database = {
           monthly_fee?: number
           name?: string
           phone?: string | null
+          plan_id?: string | null
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
           slug?: string | null
           staff_cap?: number | null
           status?: Database["public"]["Enums"]["tenant_status"]
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "tenants_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -1184,11 +1363,125 @@ export type Database = {
           },
         ]
       }
+      wallet_ledger: {
+        Row: {
+          amount: number
+          balance_after: number
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          note: string | null
+          period_start: string | null
+          ref: string | null
+          tenant_id: string
+        }
+        Insert: {
+          amount: number
+          balance_after: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          note?: string | null
+          period_start?: string | null
+          ref?: string | null
+          tenant_id: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          note?: string | null
+          period_start?: string | null
+          ref?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_ledger_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wallet_topups: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          method: string
+          note: string | null
+          paid_at: string | null
+          reference: string | null
+          reject_reason: string | null
+          requested_by: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          tenant_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          method: string
+          note?: string | null
+          paid_at?: string | null
+          reference?: string | null
+          reject_reason?: string | null
+          requested_by?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          tenant_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string
+          note?: string | null
+          paid_at?: string | null
+          reference?: string | null
+          reject_reason?: string | null
+          requested_by?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_topups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      _wallet_write: {
+        Args: {
+          _amount: number
+          _kind: string
+          _note: string
+          _period: string
+          _ref: string
+          _tenant_id: string
+        }
+        Returns: string
+      }
       active_membership_for: {
         Args: { _customer_id: string }
         Returns: {
@@ -1226,6 +1519,7 @@ export type Database = {
         Args: { _end: string; _start: string }
         Returns: Json
       }
+      approve_topup: { Args: { _id: string }; Returns: undefined }
       book_slot: {
         Args: { _slot_id: string }
         Returns: {
@@ -1268,6 +1562,8 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      charge_all_monthly_fees: { Args: never; Returns: number }
+      charge_monthly_fee: { Args: { _tenant_id: string }; Returns: boolean }
       clear_impersonation: { Args: never; Returns: undefined }
       close_shift: {
         Args: { _closing_amount: number; _session_id: string }
@@ -1303,6 +1599,7 @@ export type Database = {
         Returns: undefined
       }
       expire_stale_memberships: { Args: never; Returns: undefined }
+      has_feature: { Args: { _key: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1341,10 +1638,29 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      redeem_coupon: { Args: { _code: string }; Returns: Json }
+      reject_topup: {
+        Args: { _id: string; _reason: string }
+        Returns: undefined
+      }
       scan_expiring_memberships: { Args: never; Returns: number }
       set_impersonation: { Args: { _tenant_id: string }; Returns: undefined }
+      submit_topup: {
+        Args: {
+          _amount: number
+          _method: string
+          _note: string
+          _paid_at: string
+          _reference: string
+        }
+        Returns: string
+      }
       tenant_usage: { Args: { _tenant_id: string }; Returns: Json }
       today_revenue: { Args: never; Returns: number }
+      wallet_adjust: {
+        Args: { _amount: number; _note: string; _tenant_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       announcement_audience: "staff" | "customers" | "all"

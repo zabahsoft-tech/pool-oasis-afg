@@ -1,84 +1,92 @@
-## Phase 8 — Professional Tenant Manager
+## Phase 9 — Wallets, Manual Payments, Plans & Coupons
 
-A focused rebuild of `/admin` for super admins, with four pillars: a real directory, a detail drawer, plan/limits, and read-only impersonation.
+One phase, three connected pieces: every pool gets a wallet that super admins top up against manual proof; plan tiers become real records with editable caps and feature locks; coupons cut the cost of a plan top-up or change.
 
-### 1. Tenant directory (replaces the three status cards)
+### A. Wallet + manual top-ups + approvals
 
-A single table on `/admin` showing every tenant with live numbers from `analytics_super_admin_overview` joined to the tenant record.
+A single wallet per tenant with an immutable ledger and a top-up queue.
 
-- **Columns**: Pool, Slug, City, Status, Plan, Customers (used / cap), Revenue (range), Visits (range), Created.
-- **Search bar**: name, slug, city, email, phone (client-side filter on the loaded set).
-- **Filters**: status (all / pending / active / suspended), plan tier.
-- **Sort**: by any column header (revenue, customers, created, name).
-- **Date range** for revenue/visits (defaults to last 30 days), shared with the existing super-admin overview.
-- **Bulk header actions**: "Export CSV" and "+ New tenant" (creates a pending tenant with a slug + admin email, sends a magic-link sign-up later — for this phase, just creates the row).
-- Rows are clickable → open the detail drawer.
+- **`tenant_wallets`** (one per tenant): balance, currency (AFN), updated_at. Created lazily when first credit lands.
+- **`wallet_ledger`** (append-only): tenant_id, kind (`topup` | `monthly_fee` | `refund` | `adjustment` | `coupon_credit`), amount (signed), balance_after, ref (FK to source row), note, created_at, created_by. Insert-only via RPC; no UPDATE/DELETE policy.
+- **`wallet_topups`**: tenant_id, amount, method (`bank_transfer` | `cash_deposit` | `mobile_money` | `other`), reference (text), note, paid_at, status (`pending` | `approved` | `rejected`), reviewed_by, reviewed_at, reject_reason, requested_by. No image upload this phase — reference number + note only (keeps Phase 9 small; image bucket can be added later).
+- RPCs (SECURITY DEFINER):
+  - `submit_topup(amount, method, reference, note, paid_at)` — tenant_admin only; inserts a pending row.
+  - `approve_topup(_id)` — super admin only; transactionally moves row → approved, writes ledger entry (`topup`), updates wallet balance.
+  - `reject_topup(_id, _reason)` — super admin only.
+  - `wallet_adjust(_tenant_id, _amount, _note)` — super admin only; signed adjustment with ledger entry.
+- **Tenant page `/app/wallet`** — current balance, "Submit top-up" form, history of own top-ups (pending/approved/rejected with reasons), recent ledger.
+- **Super-admin tab "Payments"** on `/admin` (new tab in directory header) — pending queue with approve/reject actions, plus a "View ledger" link per tenant.
+- **Drawer additions** — the existing tenant drawer's Plan tab adds a "Wallet" mini-card (balance, last 5 ledger entries, "Add adjustment").
 
-### 2. Detail drawer
+### B. Plan management with feature locks
 
-`Sheet` on the right showing one tenant in depth.
+Plans become editable records, not just an enum.
 
-Tabs inside the drawer:
+- **`plans`** table: code (free / pro / enterprise / custom-*), name, customer_cap, staff_cap, monthly_fee, features `jsonb` (boolean map keyed by the feature names below), is_default (only one row per code can be default), archived_at.
+- **`tenants.plan_id uuid`** (nullable, fk → plans). Backfill from existing `plan_tier` by matching to seeded default plans; `plan_tier` stays as a denormalized convenience column kept in sync via trigger so the rest of the app keeps working.
+- **Feature keys** (fixed registry, validated in app + DB):
+  - Operational: `pos`, `lockers`, `sessions`, `keys_management`
+  - Analytics: `insights`, `attendance_forecast`, `cohort_retention`
+  - Customer-facing: `customer_portal`, `announcements`, `notifications`
+  - Admin/finance: `accounting`, `multi_staff`, `audit_export`
+- **`has_feature(_key text)`** SECURITY DEFINER function: looks up the current tenant's plan and returns the boolean; default `false` if not set.
+- **Server-side locks** on the high-impact paths so a locked feature can't be used through API calls:
+  - `sales` BEFORE INSERT → require `has_feature('pos')`.
+  - `reservations` BEFORE INSERT → require `has_feature('sessions')`.
+  - `lockers` BEFORE INSERT/UPDATE → require `has_feature('lockers')`.
+  - `announcements` BEFORE INSERT → require `has_feature('announcements')`.
+  - The analytics RPCs (`analytics_cohort_retention`, `analytics_attendance_forecast`, `analytics_customer_ltv`) check `has_feature('insights')`.
+- **Client-side locks**:
+  - New `useFeature(key)` hook + `<FeatureGate>` component.
+  - `AppShell.tsx` hides nav items whose feature is off (POS, lockers, sessions, insights, accounting, announcements).
+  - Locked routes redirect to a small "Upgrade your plan" screen explaining which plan unlocks it.
+- **Super admin "Plans" tab** on `/admin` — list plans, edit caps/fee/features in a side panel, archive custom plans. Default plans (free/pro/enterprise) can be edited but not archived.
+- **Tenant drawer Plan tab** updates: pick from `plans` (not just enum); preview the feature checklist for the selected plan; shows a "monthly fee will be debited from wallet" note.
 
-- **Overview** — KPI tiles (customers, active memberships, revenue 30d, visits 30d, open shifts), creation date, owner contact.
-- **Details** — editable form: name, slug, city, phone, email, status. Slug must stay unique; an inline check warns on conflict before save.
-- **Plan & limits** — pick `plan_tier` (free / pro / enterprise), edit `customer_cap`, `staff_cap`, `monthly_fee`, `billing_notes`. Live "used / cap" bars with red overflow.
-- **Activity** — last 20 rows from `audit_logs` for this tenant.
-- **Danger zone** — Suspend / Reactivate / Approve (existing), plus "Delete tenant" with type-to-confirm (only allowed for tenants with zero customers and zero sales — enforced server-side).
+### C. Plan coupons
 
-Header of the drawer has a primary "View as tenant" button (see §4).
+Platform-side coupons that discount a plan top-up; the discount lands as a wallet credit.
 
-### 3. Plans + enforced limits
+- **`plan_coupons`**: code (unique), percent_off (0–100), amount_off (int), max_redemptions, redeemed_count, applies_to_plans (uuid[]), starts_at, expires_at, active, created_by.
+- **`coupon_redemptions`**: coupon_id, tenant_id, applied_amount, ledger_id (fk into wallet_ledger), created_at.
+- **RPC `redeem_coupon(_code text)`** — tenant_admin; validates active window, remaining redemptions, plan eligibility (must currently be on a plan in `applies_to_plans` or `applies_to_plans` is empty = any); on success, credits the wallet with the discount value and bumps `redeemed_count`. One redemption per tenant per coupon (unique index).
+- **`/app/wallet`** gets a "Apply coupon" input above the top-up form.
+- **`/admin` Coupons tab** — list, create, deactivate. Create form: code, percent OR amount, max redemptions, expiry, applicable plans, note.
 
-New enum and columns on `tenants`; new triggers enforce the caps.
+### D. Auto-deduct monthly fee (lightweight)
 
-- New enum `plan_tier` ∈ { free, pro, enterprise }.
-- `tenants` gains: `plan_tier plan_tier not null default 'free'`, `customer_cap int`, `staff_cap int`, `monthly_fee int not null default 0`, `billing_notes text`.
-- Default caps seeded per tier (free 100 / 3, pro 1000 / 15, enterprise null / null = unlimited). Super admin can override per-tenant.
-- New trigger `enforce_customer_cap` on `customers` (BEFORE INSERT): blocks insert if active count ≥ cap. Raises `customer_cap_reached` so the UI can show a clean message.
-- New trigger `enforce_staff_cap` on `user_roles` (BEFORE INSERT) when role ∈ {tenant_admin, receptionist, shopkeeper}: blocks if active staff count ≥ cap. Raises `staff_cap_reached`.
-- New RPC `tenant_usage(_tenant_id uuid)` returning `{customers, customer_cap, staff, staff_cap}` for the drawer's live bars (super-admin only).
-
-### 4. Read-only impersonation (view as tenant)
-
-A session-scoped GUC + an outbound mutation guard on the client.
-
-- New columns are not required — just two RPCs:
-  - `set_impersonation(_tenant_id uuid)` — checks `is_super_admin()`, validates the tenant exists, sets `app.impersonate_tenant` for the current session via `set_config(..., true)` (session-local).
-  - `clear_impersonation()` — clears the GUC.
-- `current_tenant_id()` is rewritten to first read the GUC (when set AND caller is super admin); otherwise the existing behavior. Result: all existing tenant-scoped RLS policies start returning the impersonated tenant's data without further changes.
-- **Read-only enforcement** (defense in depth):
-  - Most write policies already gate on `has_tenant_role(...)`, which super admin will not satisfy — so writes silently fail at RLS.
-  - We also wrap the Supabase client to intercept `.insert / .update / .delete` and `rpc()` while `impersonating === true` and show a toast: "Read-only while viewing as tenant." Only a small allow-list (`clear_impersonation`, `set_impersonation`, `set_locale`) bypasses the guard.
-- **AuthContext** gains `impersonatingTenant` and `viewAsTenant(id) / stopViewing()` helpers. State is persisted in `sessionStorage` so a page reload keeps the view.
-- **UI**: persistent amber banner across every page when impersonating: "Viewing as {tenant} — read only. [Exit]". `/admin` row gets an "Eye" button as a shortcut.
-- The GUC is session-local in Postgres, so it dies with the connection. The RPC is re-applied automatically on auth state change while `impersonatingTenant` is set in sessionStorage.
+- **`charge_monthly_fee(_tenant_id uuid)`** RPC — debits the tenant's wallet by their plan's `monthly_fee` and writes a `monthly_fee` ledger entry. Idempotent for the current YYYY-MM via a unique index on `(tenant_id, period_start)` on the ledger for `monthly_fee` rows.
+- **`charge_all_monthly_fees()`** — super admin button on the Payments tab, runs the per-tenant version for everyone whose period hasn't been charged.
+- **Negative-balance guard** — `enforce_active_only` trigger flips tenant to `suspended` when a `monthly_fee` debit would push balance below `-monthly_fee` (i.e. two periods overdue). Super admin can still reactivate via the directory.
 
 ### Files
 
-New:
-- `src/pages/admin/TenantDirectory.tsx` (replaces the body of `SuperAdmin.tsx`; old approve/suspend lists removed in favor of the unified table).
-- `src/components/admin/TenantDetailDrawer.tsx` with sub-components: `TenantOverviewTab`, `TenantDetailsTab`, `TenantPlanTab`, `TenantActivityTab`, `TenantDangerTab`.
-- `src/components/admin/ImpersonationBanner.tsx`.
-- `src/lib/supabase-readonly-guard.ts` — small wrapper used only when impersonating.
+New tables/RPCs in one migration:
+- `plans`, `tenant_wallets`, `wallet_ledger`, `wallet_topups`, `plan_coupons`, `coupon_redemptions`
+- RPCs: `submit_topup`, `approve_topup`, `reject_topup`, `wallet_adjust`, `redeem_coupon`, `charge_monthly_fee`, `charge_all_monthly_fees`, `has_feature`
+- Triggers: `tenants_sync_plan_tier`, write-locks on sales/reservations/lockers/announcements, `enforce_active_only`
+- Seed default `plans` rows from existing tier defaults; backfill `tenants.plan_id`
+
+New UI:
+- `src/pages/Wallet.tsx` (tenant)
+- `src/components/admin/PaymentsTab.tsx`
+- `src/components/admin/PlansTab.tsx` (+ edit drawer)
+- `src/components/admin/CouponsTab.tsx`
+- `src/components/admin/WalletLedgerPanel.tsx` (reused in tenant drawer)
+- `src/components/FeatureGate.tsx` + `src/hooks/useFeature.ts`
+- `src/pages/LockedFeature.tsx` (upgrade prompt)
 
 Modified:
-- `src/pages/SuperAdmin.tsx` — render `TenantDirectory` + keep the cross-tenant analytics card from Phase 7.
-- `src/lib/auth/AuthContext.tsx` — add impersonation state, helpers, sessionStorage rehydrate, re-apply GUC on session change.
-- `src/components/AppShell.tsx` and `src/components/CustomerShell.tsx` — render `ImpersonationBanner` at the top.
-- `src/i18n/locales/{en,fa,ps}.json` — new keys under `superAdmin.*` for plan, limits, drawer, banner, danger zone.
-
-Migrations (one file):
-- Add `plan_tier` enum, new tenant columns, defaults.
-- Add `enforce_customer_cap`, `enforce_staff_cap` triggers + helper functions.
-- Add `set_impersonation`, `clear_impersonation`, `tenant_usage`, `delete_tenant_if_empty` RPCs.
-- Rewrite `current_tenant_id()` to honor the impersonation GUC.
-- Revoke `execute` from `anon, public` and grant to `authenticated`.
+- `src/pages/SuperAdmin.tsx` — wrap existing directory in tabs (Tenants / Payments / Plans / Coupons).
+- `src/components/admin/TenantDetailDrawer.tsx` — Plan tab pulls plans from DB; adds Wallet mini-card.
+- `src/components/AppShell.tsx` — filter nav by `useFeature(...)`; add Wallet link for tenant admin.
+- `src/App.tsx` — register `/app/wallet` and `/app/locked`.
+- `src/i18n/locales/{en,fa,ps}.json` — new keys under `wallet.*`, `plans.*`, `coupons.*`, plus `superAdmin.tabs.*`.
 
 ### Verification
 
-1. As super admin: open `/admin`, sort by Revenue, filter by Active, search by city — table reflects each input.
-2. Open a tenant drawer, edit city, save → row updates.
-3. Switch plan to free, lower customer cap below current count → "used / cap" bar turns red; try to add a customer in that tenant (after impersonating) → blocked with `customer_cap_reached`.
-4. Click "View as tenant" → banner appears, `/app` shows that tenant's dashboard data. Try to create a customer → blocked with read-only toast. Click "Exit" → banner disappears, back to super-admin context.
-5. Delete an empty test tenant via the danger tab → succeeds; deleting a tenant with sales → blocked with a clear error.
+1. Tenant admin submits a 5,000 AFN top-up with reference `BK-001` → row appears in `/admin → Payments → Pending`. Approve → wallet balance becomes 5,000, ledger shows `topup +5000`. Reject another → status `rejected`, no balance change.
+2. Super admin creates a coupon `WELCOME10` (10% off, applies to Pro). Tenant on Pro plan applies it → 1,000 AFN credit lands in wallet, redemption logged, coupon counter increments. Re-applying it errors with "already redeemed".
+3. Super admin sets Free plan with `pos=false`. Tenant on Free → POS nav hidden, `/app/pos` shows "Upgrade plan", `INSERT INTO sales` via DB rejects with `feature_locked: pos`.
+4. `charge_all_monthly_fees` deducts the plan fee from every wallet; running it again same month does nothing (idempotent).
+5. A pool with 0 wallet balance hit by a second monthly_fee debit gets auto-suspended; super admin reactivates from the directory and approves a top-up.
