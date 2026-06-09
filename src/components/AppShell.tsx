@@ -55,6 +55,7 @@ export function AppShell({ variant = "tenant" }: Props) {
     ...(isAdmin || isShopkeeper ? [{ to: "/app/expenses", icon: Receipt, label: t("nav.expenses") }] : []),
     ...(isAdmin ? [{ to: "/app/reports", icon: BarChart3, label: t("nav.reports") }] : []),
     ...(isAdmin ? [{ to: "/app/accounting", icon: Calculator, label: t("nav.accounting") }] : []),
+    ...(isAdmin ? [{ to: "/app/insights", icon: TrendingUp, label: t("nav.insights") }] : []),
     ...(isAdmin ? [{ to: "/app/announcements", icon: Megaphone, label: t("nav.announcements") }] : []),
     ...(isAdmin ? [{ to: "/app/audit", icon: ScrollText, label: t("nav.audit") }] : []),
     { to: "/app/staff", icon: UserCog, label: t("nav.staff") },
