@@ -279,8 +279,31 @@
     "history": "Visits history",
     "from": "From",
     "to": "To",
-    "selectLocker": "Locker (optional)"
+    "selectLocker": "Locker (optional)",
+    "quickCreate": "Quick add",
+    "searchKey": "Search key code…",
+    "entryCategory": "Entry category",
+    "auto": "Auto",
+    "entryFee": "Entry fee"
   },
+  "entryFees": {
+    "title": "Entrance fees",
+    "hint": "Set the base entrance fee per category. Leave 0 to disable a category.",
+    "cat_male": "Male",
+    "cat_female": "Female",
+    "cat_kid": "Kid",
+    "cat_senior": "Senior",
+    "discounts": "Entrance discounts",
+    "name": "Name",
+    "namePh": "Happy hour",
+    "percent": "Percent off",
+    "window": "Time window",
+    "days": "Days",
+    "daysHint": "Leave empty for every day.",
+    "appliesTo": "Applies to",
+    "catsHint": "Leave empty for all categories.",
+    "addDiscount": "Add discount",
+    "dow_sun": "Sun", "dow_mon": "Mon", "dow_tue": "Tue", "dow_wed": "Wed", "dow_thu": "Thu", "dow_fri": "Fri", "dow_sat": "Sat"
   "settings": {
     "title": "Settings",
     "poolProfile": "Pool profile",
