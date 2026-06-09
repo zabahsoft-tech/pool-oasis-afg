@@ -292,7 +292,19 @@
     "entryCategory": "د ننوتلو ډله",
     "auto": "اوتومات",
     "entryFee": "د ننوتلو لګښت",
-    "chargeAtPos": "اوس مه اخلئ — په صندوق کې ادا شي"
+    "chargeAtPos": "اوس مه اخلئ — په صندوق کې ادا شي",
+    "payTiming": "تادیه",
+    "payAtEntrance": "د ننوتلو پر مهال تادیه",
+    "payAtExit": "د وتلو پر مهال تادیه",
+    "payAtPosLater": "وروسته په صندوق کې تادیه",
+    "addToTab": "حساب ته اضافه کړئ",
+    "tab": "خلاص حساب",
+    "tabEmpty": "هېڅ شی په حساب کې نشته",
+    "payAndExit": "تادیه او وتل",
+    "nothingDue": "د تادیې وړ نشته",
+    "paymentMethod": "د تادیې طریقه",
+    "addItem": "قلم اضافه کړئ",
+    "paymentDue": "د وتلو پر مهال تادیه"
   },
   "entryFees": {
     "title": "د ننوتلو لګښتونه",

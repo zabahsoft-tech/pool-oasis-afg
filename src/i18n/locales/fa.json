@@ -292,7 +292,19 @@
     "entryCategory": "دسته ورودی",
     "auto": "خودکار",
     "entryFee": "هزینه ورودی",
-    "chargeAtPos": "اکنون دریافت نشود — در صندوق پرداخت شود"
+    "chargeAtPos": "اکنون دریافت نشود — در صندوق پرداخت شود",
+    "payTiming": "پرداخت",
+    "payAtEntrance": "پرداخت در ورود",
+    "payAtExit": "پرداخت در خروج",
+    "payAtPosLater": "پرداخت بعدی در صندوق",
+    "addToTab": "افزودن به حساب",
+    "tab": "حساب باز",
+    "tabEmpty": "حسابی باز نیست",
+    "payAndExit": "پرداخت و خروج",
+    "nothingDue": "بدهی نیست",
+    "paymentMethod": "روش پرداخت",
+    "addItem": "افزودن قلم",
+    "paymentDue": "پرداخت هنگام خروج"
   },
   "entryFees": {
     "title": "هزینه‌های ورودی",

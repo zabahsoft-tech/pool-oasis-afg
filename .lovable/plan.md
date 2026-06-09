@@ -1,46 +1,58 @@
 ## Goal
 
-At the POS, the cashier can type/scan a locker key code, instantly load the matching customer, and (when no membership covers it) have the entry fee pre-added to the cart so they can take payment in one click.
+Let the cashier choose **Pay at Entrance** or **Pay at Exit** per visit. In both cases, take payment and automatically print the receipt using the tenant's default format (thermal/A4) from Settings. At exit, also bill any extras (products/packages/memberships) that were added to the customer's open tab during the visit.
 
 ## Behavior
 
-1. **Key lookup field** at the top of the POS, next to the existing customer search.
-   - Type or scan a key code → exact match on `pool_keys.key_code` (tenant scoped, case-insensitive).
-   - Resolution order:
-     1. **Open visit** for that key (currently checked in, no `exit_time`) → load that customer.
-     2. Otherwise, the **most recent `key_assignments` row** for that key → load that customer.
-     3. No match → toast "Key not found".
-   - The selected customer fills the existing customer dropdown; a small badge shows "Key K-12 · open visit" or "Key K-12 · last holder".
+### 1. Check-in (Visits.tsx)
 
-2. **Auto-add entry fee** when a key resolves to an open visit:
-   - Call `active_membership_for` and `compute_entry_fee`.
-   - If the visit has no membership and the fee is > 0, insert a special `entry` cart line (fee, label "Entry — <category>", with discount note if any). It is non-quantity but removable.
-   - If a membership covers entry, no fee line is added (existing toast/banner shows coverage).
-   - If the key only resolves to a past assignment (no open visit), do not auto-add the fee; cashier adds items manually.
+Replace the current "Charge at POS" checkbox with a 3-option payment-timing selector shown whenever the entry fee will actually be charged (no membership coverage, fee > 0):
 
-3. **Checkout flow update** to support the new `entry` line:
-   - Cart line type extended with `"entry"`. On `sale_items` insert, write `kind: "entry"`, no product/package id (already allowed by `apply_sale_item`).
-   - Print receipt unchanged; entry line shows by name.
+- **Pay at entrance (default)** — current auto-sale behavior, but now also auto-prints the receipt.
+- **Pay at exit** — open the visit with no sale; mark visit `payment_due = true` (new column).
+- **Pay at POS later** — existing deferred behavior (cashier handles it via key-search in POS).
 
-4. **Visits page**: when the cashier checks in a customer and no membership covers, current behavior already auto-creates a paid sale. Add a small "no-charge / pay at POS" toggle so a visit can be opened without auto-billing — that visit is then the one the POS key-search will surface for payment.
+When membership covers, no selector; visit opens as today.
+
+### 2. During visit — add to tab
+
+On the "Currently inside" list, add an **"Add to tab"** button per visit. Opens a small dialog that lets the cashier add products / packages to that visit's pending tab. Stored in a new `visit_charges` table (lines kept open until checkout settles them).
+
+### 3. Check-out
+
+When the cashier clicks **Check out** on a visit:
+
+- If visit has `payment_due = true` OR has open `visit_charges`:
+  - Open a **Pay & Exit** dialog showing: entry fee line (if `payment_due`), all tab lines, subtotal, discount, total, payment method.
+  - On confirm: create one `sales` row + `sale_items` (entry + each tab line, mapped to product/package/entry kinds), attach to operator's open shift, then set `visits.exit_time = now()` and mark tab lines settled.
+  - Auto-print receipt in tenant's default format.
+- If nothing owed: just exit (current behavior), no receipt.
+
+### 4. Receipt auto-print
+
+After every entrance or exit sale (and existing POS sale), call `printReceipt` with the tenant's `receipt_format` (already in Settings, already used by POS). Single shared helper `printSaleReceipt(saleId)` to avoid duplicating the tenant/items fetch already in POS.tsx.
+
+### 5. POS key-search
+
+Unchanged behavior, but the key-search will now also surface visits whose `payment_due` is true OR that have open tab lines — same flow as today, plus tab lines are auto-added to the POS cart alongside the entry line.
 
 ## Technical notes
 
-- **`src/pages/POS.tsx`**
-  - Add `keyCode` state + input. On Enter or debounce, run a query that selects `pool_keys` by `key_code` and joins to find the open `visits` row, then fall back to latest `key_assignments`.
-  - Extend `CartLine.kind` to `"product" | "membership" | "entry"`.
-  - New helper `addEntryFee(customer, fee, label)` that prevents duplicate entry lines.
-  - In `checkout` mutation, map `entry` lines to `{ kind: 'entry', product_id: null, package_id: null }`.
+**DB migration**
+- `alter table visits add column payment_due boolean not null default false;`
+- `create table visit_charges (id, tenant_id, visit_id, kind ['product'|'package'], product_id, package_id, qty, unit_price, line_total, settled_sale_id nullable, created_at, operator_id)` with tenant-scoped RLS + GRANTs (authenticated CRUD, service_role all). Trigger: on insert decrement product stock; on `settled_sale_id` set, no-op (sale_items already wrote stock — so we DON'T decrement on insert; instead decrement when sale_items row writes, as today). Simplest: `visit_charges` is just a queue; stock is only touched when settled via `sale_items` insert. No trigger needed.
 
-- **`src/pages/Visits.tsx`**
-  - Add a checkbox "Charge at POS" next to the membership toggle. When ticked, the existing `if (!willUseMembership && fee > 0) { create sale }` branch is skipped, and the visit is created without a sale.
+**Files**
+- `src/lib/receipt.ts` — export `printSaleReceipt(saleId)` that fetches tenant + sale_items and calls `printReceipt` with `receipt_format`.
+- `src/pages/Visits.tsx`
+  - Replace `chargeAtPos` checkbox with `paymentTiming: 'entrance' | 'exit' | 'pos'` radio group.
+  - `checkIn` mutation: on 'entrance' create sale (as today) → then `printSaleReceipt`. On 'exit' set `payment_due = true`. On 'pos' skip sale (today's behavior).
+  - Add **AddToTabDialog** (product/package picker, inserts into `visit_charges`).
+  - Replace `checkOut` with **CheckoutVisitDialog**: lists `visit_charges` + entry fee (when due), payment method select, confirms → creates `sales` + `sale_items` + updates `visit_charges.settled_sale_id` + sets `exit_time` → `printSaleReceipt`.
+- `src/pages/POS.tsx` — when key resolves to an open visit, also fetch open `visit_charges` and add them as cart lines (alongside the entry line if `payment_due`). On checkout, mark those `visit_charges.settled_sale_id` after sale creation. Receipt printing already in place.
+- i18n keys: `visits.payTiming`, `visits.payAtEntrance`, `visits.payAtExit`, `visits.payAtPosLater`, `visits.addToTab`, `visits.payAndExit`, `visits.tabEmpty`, `visits.nothingDue` in en/fa/ps.
 
-- **i18n**: add `pos.searchKey`, `pos.keyNotFound`, `pos.keyOpenVisit`, `pos.keyLastHolder`, `pos.entryLine`, `visits.chargeAtPos` to `en/fa/ps`.
-
-- **No DB schema changes**. `sale_items.kind` already supports `entry` (used in `Visits.tsx` today), and `apply_sale_item` is a no-op for that kind.
-
-## Out of scope
-
-- Barcode/scanner hardware integration (the input accepts scanner input as keyboard already).
-- Combining multiple visits/keys in one transaction.
-- Refunds for prepaid entries.
+**Out of scope**
+- Refunds / partial payments / split tender.
+- Editing already-settled tab lines.
+- Discounts on tab lines beyond the existing sale-level discount field.

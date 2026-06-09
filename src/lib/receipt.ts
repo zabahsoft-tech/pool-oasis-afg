@@ -161,3 +161,64 @@ function escapeHtml(s: string) {
   );
 }
 function escapeAttr(s: string) { return escapeHtml(s); }
+
+/**
+ * Fetch a sale + tenant and print the receipt using the tenant's default
+ * format (thermal/a4). Pass `format` to override.
+ */
+export async function printSaleReceipt(saleId: string, format?: ReceiptFormat) {
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { resolveLogoUrl } = await import("@/lib/tenantLogo");
+  const { data: sale } = await supabase
+    .from("sales")
+    .select("*, customers(full_name, member_code)")
+    .eq("id", saleId)
+    .maybeSingle();
+  if (!sale) return;
+  const { data: items } = await supabase
+    .from("sale_items")
+    .select("qty, unit_price, line_total, kind, products(name), packages(name)")
+    .eq("sale_id", saleId);
+  const { data: tenantRow } = await supabase
+    .from("tenants")
+    .select("name, phone, city, address, website, email, tax_id, logo_url, receipt_header, receipt_footer, brand_color, receipt_format")
+    .eq("id", (sale as any).tenant_id)
+    .maybeSingle();
+  const logoUrl = await resolveLogoUrl((tenantRow as any)?.logo_url ?? null);
+  const subt = (sale as any).subtotal || 0;
+  const disc = (sale as any).discount || 0;
+  const pct = subt > 0 && disc > 0 ? Math.round((disc * 100) / subt) : undefined;
+  const fmt: ReceiptFormat = format ?? (((tenantRow as any)?.receipt_format as ReceiptFormat) || "thermal");
+  const paymentLabels: Record<string, string> = { cash: "Cash", card: "Card", other: "Other" };
+  printReceipt({
+    format: fmt,
+    tenant: {
+      name: (tenantRow as any)?.name ?? "",
+      phone: (tenantRow as any)?.phone,
+      city: (tenantRow as any)?.city,
+      address: (tenantRow as any)?.address,
+      website: (tenantRow as any)?.website,
+      email: (tenantRow as any)?.email,
+      tax_id: (tenantRow as any)?.tax_id,
+      logo_url: logoUrl,
+      header: (tenantRow as any)?.receipt_header,
+      footer: (tenantRow as any)?.receipt_footer,
+      brand_color: (tenantRow as any)?.brand_color,
+    },
+    saleId: (sale as any).id,
+    date: (sale as any).created_at,
+    customer: (sale as any).customers?.full_name ?? null,
+    memberCode: (sale as any).customers?.member_code ?? null,
+    payment: paymentLabels[(sale as any).payment_method] ?? (sale as any).payment_method,
+    items: (items ?? []).map((i: any) => ({
+      name: i.products?.name ?? i.packages?.name ?? (i.kind === "entry" ? "Entry" : "—"),
+      qty: i.qty,
+      unit_price: i.unit_price,
+      line_total: i.line_total,
+    })),
+    subtotal: subt,
+    discount: disc,
+    discountPercent: pct,
+    total: (sale as any).total,
+  });
+}

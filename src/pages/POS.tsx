@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer, KeyRound, Search } from "lucide-react";
-import { printReceipt } from "@/lib/receipt";
+import { printSaleReceipt } from "@/lib/receipt";
 
 type CartLine = {
   key: string;
@@ -43,6 +43,8 @@ export default function POS() {
   const [closingAmt, setClosingAmt] = useState(0);
   const [keyCode, setKeyCode] = useState("");
   const [keyHint, setKeyHint] = useState<{ code: string; source: "open" | "last" } | null>(null);
+  const [openVisit, setOpenVisit] = useState<{ id: string; payment_due: boolean } | null>(null);
+  const [tabChargeIds, setTabChargeIds] = useState<string[]>([]);
 
   const { data: shift } = useQuery({
     queryKey: ["my-shift", user?.id],
@@ -164,7 +166,7 @@ export default function POS() {
     // 1) open visit?
     const { data: visit } = await supabase
       .from("visits")
-      .select("customer_id, membership_id, customers(id, full_name)")
+      .select("id, customer_id, membership_id, payment_due, customers(id, full_name)")
       .eq("key_id", key.id)
       .is("exit_time", null)
       .order("entry_time", { ascending: false })
@@ -172,14 +174,14 @@ export default function POS() {
       .maybeSingle();
     let custId: string | null = visit?.customer_id ?? null;
     let source: "open" | "last" = "open";
-    let hasMembership = !!visit?.membership_id;
+    const hasMembership = !!visit?.membership_id;
     if (!custId) {
       source = "last";
       const { data: assign } = await supabase
         .from("key_assignments")
         .select("customer_id")
-        .eq("key_id", key.id)
         .order("assigned_at", { ascending: false })
+        .eq("key_id", key.id)
         .limit(1)
         .maybeSingle();
       custId = assign?.customer_id ?? null;
@@ -190,15 +192,40 @@ export default function POS() {
     }
     setCustomerId(custId);
     setKeyHint({ code: key.key_code, source });
-    // Auto-add entry fee only when open visit + no membership coverage
-    if (source === "open" && !hasMembership) {
-      const { data: fee } = await (supabase.rpc as any)("compute_entry_fee", { _customer_id: custId });
-      const finalAmt = (fee as any)?.final ?? 0;
-      if (finalAmt > 0) {
-        const cat = (fee as any)?.category;
-        const discName = (fee as any)?.discount_name;
-        const label = `${t("pos.entryLine")} — ${t(`entryFees.cat_${cat}`)}${discName ? ` · ${discName}` : ""}`;
-        addEntryLine(label, finalAmt);
+    setOpenVisit(visit ? { id: (visit as any).id, payment_due: !!(visit as any).payment_due } : null);
+    setTabChargeIds([]);
+
+    if (source === "open" && visit) {
+      // Auto-add open tab lines
+      const { data: charges } = await supabase
+        .from("visit_charges" as any)
+        .select("id, kind, product_id, package_id, name, qty, unit_price")
+        .eq("visit_id", (visit as any).id)
+        .is("settled_sale_id", null);
+      const ids: string[] = [];
+      for (const ch of (charges ?? []) as any[]) {
+        ids.push(ch.id);
+        setCart((c) => [...c, {
+          key: `tab:${ch.id}`,
+          kind: ch.kind === "package" ? "membership" : "product",
+          refId: ch.product_id ?? ch.package_id ?? null,
+          name: ch.name,
+          qty: ch.qty,
+          unit_price: ch.unit_price,
+        }]);
+      }
+      setTabChargeIds(ids);
+
+      // Auto-add deferred entry fee
+      if ((visit as any).payment_due || !hasMembership) {
+        const { data: fee } = await (supabase.rpc as any)("compute_entry_fee", { _customer_id: custId });
+        const finalAmt = (fee as any)?.final ?? 0;
+        if (finalAmt > 0 && ((visit as any).payment_due || !hasMembership)) {
+          const cat = (fee as any)?.category;
+          const discName = (fee as any)?.discount_name;
+          const label = `${t("pos.entryLine")} — ${t(`entryFees.cat_${cat}`)}${discName ? ` · ${discName}` : ""}`;
+          addEntryLine(label, finalAmt);
+        }
       }
     }
     setKeyCode("");
@@ -275,17 +302,32 @@ export default function POS() {
       }));
       const { error: ie } = await supabase.from("sale_items").insert(items);
       if (ie) throw ie;
+
+      // Settle any tab charges that were rolled into this sale
+      if (tabChargeIds.length) {
+        await supabase.from("visit_charges" as any)
+          .update({ settled_sale_id: sale.id })
+          .in("id", tabChargeIds);
+      }
+      // Clear payment_due flag if entry was paid
+      if (openVisit?.payment_due && cart.some((l) => l.kind === "entry")) {
+        await supabase.from("visits").update({ payment_due: false }).eq("id", openVisit.id);
+      }
       return sale.id as string;
     },
-    onSuccess: (saleId) => {
+    onSuccess: async (saleId) => {
       toast.success(t("pos.saleComplete"));
       setLastSaleId(saleId);
       setCart([]);
       setDiscount(0);
       setCustomerId("");
       setKeyHint(null);
+      setOpenVisit(null);
+      setTabChargeIds([]);
+      try { await printSaleReceipt(saleId); } catch {}
       qc.invalidateQueries({ queryKey: ["shift-sales"] });
       qc.invalidateQueries({ queryKey: ["pos-products"] });
+      qc.invalidateQueries({ queryKey: ["open-visits"] });
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -489,42 +531,7 @@ export default function POS() {
               {lastSaleId && (
                 <div className="grid grid-cols-2 gap-2">
                   {(["thermal", "a4"] as const).map((fmt) => (
-                    <Button key={fmt} variant="outline" onClick={async () => {
-                      const [{ data: sale }, { data: items }, { data: tenantRow }] = await Promise.all([
-                        supabase.from("sales").select("*, customers(full_name, member_code)").eq("id", lastSaleId).maybeSingle(),
-                        supabase.from("sale_items").select("qty, unit_price, line_total, kind, products(name), packages(name)").eq("sale_id", lastSaleId),
-                        tenant ? supabase.from("tenants").select("name, phone, city, address, website, email, tax_id, logo_url, receipt_header, receipt_footer, brand_color, receipt_format").eq("id", tenant.id).maybeSingle() : Promise.resolve({ data: null } as any),
-                      ]);
-                      if (!sale) return;
-                      const { resolveLogoUrl } = await import("@/lib/tenantLogo");
-                      const logoUrl = await resolveLogoUrl((tenantRow as any)?.logo_url ?? null);
-                      const subt = sale.subtotal || 0;
-                      const disc = sale.discount || 0;
-                      const pct = subt > 0 && disc > 0 ? Math.round((disc * 100) / subt) : undefined;
-                      printReceipt({
-                        format: fmt,
-                        tenant: {
-                          name: tenantRow?.name ?? "",
-                          phone: tenantRow?.phone, city: tenantRow?.city,
-                          address: (tenantRow as any)?.address, website: (tenantRow as any)?.website,
-                          email: (tenantRow as any)?.email, tax_id: (tenantRow as any)?.tax_id,
-                          logo_url: logoUrl,
-                          header: (tenantRow as any)?.receipt_header,
-                          footer: (tenantRow as any)?.receipt_footer,
-                          brand_color: (tenantRow as any)?.brand_color,
-                        },
-                        saleId: sale.id,
-                        date: sale.created_at,
-                        customer: (sale as any).customers?.full_name ?? null,
-                        memberCode: (sale as any).customers?.member_code ?? null,
-                        payment: t(`pos.${sale.payment_method === "cash" ? "cash" : sale.payment_method === "card" ? "card" : "otherPay"}`),
-                        items: (items ?? []).map((i: any) => ({
-                          name: i.products?.name ?? i.packages?.name ?? (i.kind === "entry" ? t("pos.entryLine") : "—"),
-                          qty: i.qty, unit_price: i.unit_price, line_total: i.line_total,
-                        })),
-                        subtotal: subt, discount: disc, discountPercent: pct, total: sale.total,
-                      });
-                    }}>
+                    <Button key={fmt} variant="outline" onClick={() => printSaleReceipt(lastSaleId!, fmt)}>
                       <Printer className="h-4 w-4 me-2" />
                       {fmt === "thermal" ? (t("pos.printThermal") || "Thermal") : (t("pos.printA4") || "A4")}
                     </Button>
