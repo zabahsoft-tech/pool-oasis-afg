@@ -72,6 +72,38 @@ export default function Keys() {
     onError: (e: any) => toast.error(e.message),
   });
 
+  const bulkCreate = useMutation({
+    mutationFn: async () => {
+      const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
+      if (!tenantId) throw new Error("No tenant");
+      const prefixes = bulkPrefixes.split(",").map((p) => p.trim()).filter(Boolean);
+      if (prefixes.length === 0) throw new Error("Enter at least one prefix");
+      const lo = Math.min(bulkStart, bulkEnd);
+      const hi = Math.max(bulkStart, bulkEnd);
+      if (hi - lo > 1000) throw new Error("Range too large (max 1000)");
+      const existing = new Set((keys ?? []).map((k: any) => k.key_code));
+      const rows: { tenant_id: string; key_code: string }[] = [];
+      for (const p of prefixes) {
+        for (let i = lo; i <= hi; i++) {
+          const num = bulkPad > 0 ? String(i).padStart(bulkPad, "0") : String(i);
+          const code = `${p}${bulkSep}${num}`;
+          if (!existing.has(code)) rows.push({ tenant_id: tenantId, key_code: code });
+        }
+      }
+      if (rows.length === 0) return { inserted: 0 };
+      const { error } = await supabase.from("pool_keys").insert(rows);
+      if (error) throw error;
+      return { inserted: rows.length };
+    },
+    onSuccess: (r: any) => {
+      toast.success(`Created ${r.inserted} keys`);
+      setBulkOpen(false);
+      qc.invalidateQueries({ queryKey: ["pool_keys"] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+
   const labelFor: Record<Status, string> = {
     available: t("keys.available"),
     assigned: t("keys.assigned"),
