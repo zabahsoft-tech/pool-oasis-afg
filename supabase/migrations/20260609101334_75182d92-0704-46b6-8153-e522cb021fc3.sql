@@ -1,0 +1,1 @@
+ALTER TABLE public.tenants ADD COLUMN IF NOT EXISTS receipt_format text NOT NULL DEFAULT 'thermal';

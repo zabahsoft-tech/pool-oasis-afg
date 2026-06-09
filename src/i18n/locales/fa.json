@@ -189,7 +189,9 @@
     "variance": "تفاوت",
     "noShift": "برای شروع فروش یک شیفت باز کنید.",
     "membershipNeedsCustomer": "برای فروش عضویت یک مشتری را انتخاب کنید.",
-    "printReceipt": "چاپ رسید"
+    "printReceipt": "چاپ رسید",
+    "printThermal": "حرارتی",
+    "printA4": "A4"
   },
   "reports": {
     "title": "گزارش‌ها",

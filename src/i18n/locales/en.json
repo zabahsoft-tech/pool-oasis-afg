@@ -189,7 +189,9 @@
     "variance": "Variance",
     "noShift": "Open a shift to start selling.",
     "membershipNeedsCustomer": "Select a customer to sell a membership.",
-    "printReceipt": "Print receipt"
+    "printReceipt": "Print receipt",
+    "printThermal": "Thermal",
+    "printA4": "A4"
   },
   "reports": {
     "title": "Reports",

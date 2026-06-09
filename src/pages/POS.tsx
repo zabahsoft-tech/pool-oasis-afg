@@ -340,6 +340,15 @@ export default function POS() {
               <div className="space-y-1">
                 <Label>{t("pos.discount")} (؋)</Label>
                 <Input type="number" value={discount} onChange={(e) => setDiscount(Number(e.target.value) || 0)} />
+                <div className="flex gap-1 pt-1">
+                  {[0, 5, 10, 15, 20].map((p) => (
+                    <Button key={p} type="button" size="sm" variant={discount === Math.round((subtotal * p) / 100) && p > 0 ? "default" : "outline"}
+                      className="flex-1 h-7 text-xs"
+                      onClick={() => setDiscount(Math.round((subtotal * p) / 100))}>
+                      {p === 0 ? t("common.clear") || "0" : `${p}%`}
+                    </Button>
+                  ))}
+                </div>
               </div>
               <div className="space-y-1">
                 <Label>{t("pos.payment")}</Label>
@@ -366,40 +375,49 @@ export default function POS() {
                 <Wallet className="h-4 w-4 me-2" />{t("pos.checkout")}
               </Button>
               {lastSaleId && (
-                <Button variant="outline" className="w-full" onClick={async () => {
-                  const [{ data: sale }, { data: items }, { data: tenantRow }] = await Promise.all([
-                    supabase.from("sales").select("*, customers(full_name, member_code)").eq("id", lastSaleId).maybeSingle(),
-                    supabase.from("sale_items").select("qty, unit_price, line_total, products(name), packages(name)").eq("sale_id", lastSaleId),
-                    tenant ? supabase.from("tenants").select("name, phone, city, address, website, email, tax_id, logo_url, receipt_header, receipt_footer, brand_color").eq("id", tenant.id).maybeSingle() : Promise.resolve({ data: null } as any),
-                  ]);
-                  if (!sale) return;
-                  const { resolveLogoUrl } = await import("@/lib/tenantLogo");
-                  const logoUrl = await resolveLogoUrl((tenantRow as any)?.logo_url ?? null);
-                  printReceipt({
-                    tenant: {
-                      name: tenantRow?.name ?? "",
-                      phone: tenantRow?.phone, city: tenantRow?.city,
-                      address: (tenantRow as any)?.address, website: (tenantRow as any)?.website,
-                      email: (tenantRow as any)?.email, tax_id: (tenantRow as any)?.tax_id,
-                      logo_url: logoUrl,
-                      header: (tenantRow as any)?.receipt_header,
-                      footer: (tenantRow as any)?.receipt_footer,
-                      brand_color: (tenantRow as any)?.brand_color,
-                    },
-                    saleId: sale.id,
-                    date: sale.created_at,
-                    customer: (sale as any).customers?.full_name ?? null,
-                    memberCode: (sale as any).customers?.member_code ?? null,
-                    payment: t(`pos.${sale.payment_method === "cash" ? "cash" : sale.payment_method === "card" ? "card" : "otherPay"}`),
-                    items: (items ?? []).map((i: any) => ({
-                      name: i.products?.name ?? i.packages?.name ?? "—",
-                      qty: i.qty, unit_price: i.unit_price, line_total: i.line_total,
-                    })),
-                    subtotal: sale.subtotal, discount: sale.discount, total: sale.total,
-                  });
-                }}>
-                  <Printer className="h-4 w-4 me-2" />{t("pos.printReceipt")}
-                </Button>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["thermal", "a4"] as const).map((fmt) => (
+                    <Button key={fmt} variant="outline" onClick={async () => {
+                      const [{ data: sale }, { data: items }, { data: tenantRow }] = await Promise.all([
+                        supabase.from("sales").select("*, customers(full_name, member_code)").eq("id", lastSaleId).maybeSingle(),
+                        supabase.from("sale_items").select("qty, unit_price, line_total, products(name), packages(name)").eq("sale_id", lastSaleId),
+                        tenant ? supabase.from("tenants").select("name, phone, city, address, website, email, tax_id, logo_url, receipt_header, receipt_footer, brand_color, receipt_format").eq("id", tenant.id).maybeSingle() : Promise.resolve({ data: null } as any),
+                      ]);
+                      if (!sale) return;
+                      const { resolveLogoUrl } = await import("@/lib/tenantLogo");
+                      const logoUrl = await resolveLogoUrl((tenantRow as any)?.logo_url ?? null);
+                      const subt = sale.subtotal || 0;
+                      const disc = sale.discount || 0;
+                      const pct = subt > 0 && disc > 0 ? Math.round((disc * 100) / subt) : undefined;
+                      printReceipt({
+                        format: fmt,
+                        tenant: {
+                          name: tenantRow?.name ?? "",
+                          phone: tenantRow?.phone, city: tenantRow?.city,
+                          address: (tenantRow as any)?.address, website: (tenantRow as any)?.website,
+                          email: (tenantRow as any)?.email, tax_id: (tenantRow as any)?.tax_id,
+                          logo_url: logoUrl,
+                          header: (tenantRow as any)?.receipt_header,
+                          footer: (tenantRow as any)?.receipt_footer,
+                          brand_color: (tenantRow as any)?.brand_color,
+                        },
+                        saleId: sale.id,
+                        date: sale.created_at,
+                        customer: (sale as any).customers?.full_name ?? null,
+                        memberCode: (sale as any).customers?.member_code ?? null,
+                        payment: t(`pos.${sale.payment_method === "cash" ? "cash" : sale.payment_method === "card" ? "card" : "otherPay"}`),
+                        items: (items ?? []).map((i: any) => ({
+                          name: i.products?.name ?? i.packages?.name ?? "—",
+                          qty: i.qty, unit_price: i.unit_price, line_total: i.line_total,
+                        })),
+                        subtotal: subt, discount: disc, discountPercent: pct, total: sale.total,
+                      });
+                    }}>
+                      <Printer className="h-4 w-4 me-2" />
+                      {fmt === "thermal" ? (t("pos.printThermal") || "Thermal") : (t("pos.printA4") || "A4")}
+                    </Button>
+                  ))}
+                </div>
               )}
               {!shift && <p className="text-xs text-amber-600 text-center">{t("pos.noShift")}</p>}
             </CardContent>

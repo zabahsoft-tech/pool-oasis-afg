@@ -27,12 +27,13 @@ interface TenantForm {
   brand_color: string;
   receipt_header: string;
   receipt_footer: string;
+  receipt_format: "thermal" | "a4";
 }
 
 const EMPTY: TenantForm = {
   name: "", slug: "", city: "", address: "", phone: "", email: "",
   website: "", tax_id: "", logo_url: "", brand_color: "",
-  receipt_header: "", receipt_footer: "",
+  receipt_header: "", receipt_footer: "", receipt_format: "thermal",
 };
 
 export default function Settings() {
@@ -45,7 +46,7 @@ export default function Settings() {
   useEffect(() => {
     if (!tenant) return;
     supabase.from("tenants")
-      .select("name, slug, city, address, phone, email, website, tax_id, logo_url, brand_color, receipt_header, receipt_footer")
+      .select("name, slug, city, address, phone, email, website, tax_id, logo_url, brand_color, receipt_header, receipt_footer, receipt_format")
       .eq("id", tenant.id).maybeSingle()
       .then(({ data }) => {
         if (data) {
@@ -62,6 +63,7 @@ export default function Settings() {
             brand_color: (data as any).brand_color ?? "",
             receipt_header: (data as any).receipt_header ?? "",
             receipt_footer: (data as any).receipt_footer ?? "",
+            receipt_format: ((data as any).receipt_format === "a4" ? "a4" : "thermal"),
           });
         }
       });
@@ -188,8 +190,23 @@ export default function Settings() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">{t("settings.receipt") || "Receipt text"}</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">{t("settings.receipt") || "Receipt text & format"}</CardTitle></CardHeader>
         <CardContent className="space-y-3">
+          <div className="space-y-1">
+            <Label>{t("settings.receiptFormat") || "Default receipt format"}</Label>
+            <div className="grid grid-cols-2 gap-2">
+              {(["thermal", "a4"] as const).map((fmt) => (
+                <Button
+                  key={fmt}
+                  type="button"
+                  variant={form.receipt_format === fmt ? "default" : "outline"}
+                  onClick={() => set("receipt_format", fmt)}
+                >
+                  {fmt === "thermal" ? (t("settings.thermal") || "Thermal (80mm)") : (t("settings.a4") || "A4 page")}
+                </Button>
+              ))}
+            </div>
+          </div>
           <div className="space-y-1"><Label>{t("settings.receiptHeader") || "Header note (above items)"}</Label>
             <Textarea rows={2} value={form.receipt_header} onChange={(e) => set("receipt_header", e.target.value)} /></div>
           <div className="space-y-1"><Label>{t("settings.receiptFooter") || "Footer note (below total)"}</Label>

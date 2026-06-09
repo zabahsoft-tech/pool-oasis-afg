@@ -189,7 +189,9 @@
     "variance": "توپیر",
     "noShift": "د پلور پیل لپاره یو شفټ پرانیستئ.",
     "membershipNeedsCustomer": "د غړیتوب پلور لپاره یو پېرودونکی وټاکئ.",
-    "printReceipt": "د رسید چاپ"
+    "printReceipt": "د رسید چاپ",
+    "printThermal": "تودوخی",
+    "printA4": "A4"
   },
   "reports": {
     "title": "راپورونه",
