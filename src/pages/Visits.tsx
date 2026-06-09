@@ -104,15 +104,6 @@ export default function Visits() {
     },
     onError: (e: any) => toast.error(e.message),
   });
-    onSuccess: () => {
-      toast.success("Checked in");
-      setSelectedCustomer(""); setSelectedKey("");
-      qc.invalidateQueries({ queryKey: ["open-visits"] });
-      qc.invalidateQueries({ queryKey: ["available-keys"] });
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
-    },
-    onError: (e: any) => toast.error(e.message),
-  });
 
   const checkOut = useMutation({
     mutationFn: async (id: string) => {
