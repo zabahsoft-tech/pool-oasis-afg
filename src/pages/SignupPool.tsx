@@ -89,6 +89,8 @@ export default function SignupPool() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4 py-8">
+      <SEO title="Register your pool — AquaPool" description="Create an AquaPool account for your swimming pool: memberships, visits, POS, sessions, and reports." path="/signup-pool" />
+      <h1 className="sr-only">{t("auth.registerPool")}</h1>
       <div className="w-full max-w-lg">
         <div className="flex justify-between items-center mb-6">
           <Link to="/" className="flex items-center gap-2">
