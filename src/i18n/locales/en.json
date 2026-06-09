@@ -6,6 +6,8 @@
   "nav": {
     "dashboard": "Dashboard",
     "customers": "Customers",
+    "packages": "Packages",
+    "memberships": "Memberships",
     "keys": "Pool Keys",
     "visits": "Entrance / Exit",
     "staff": "Staff",
@@ -65,7 +67,47 @@
     "todayVisits": "Today's visits",
     "activeCustomers": "Active customers",
     "staffCount": "Staff",
+    "activeMemberships": "Active memberships",
+    "expiringSoon": "Expiring this week",
+    "topPackages": "Top packages this month",
     "recent": "Recent activity"
+  },
+  "packages": {
+    "title": "Packages",
+    "new": "New package",
+    "type": "Type",
+    "single": "Single entry",
+    "multiEntry": "Multi-entry pack",
+    "timeBased": "Time-based pass",
+    "price": "Price",
+    "entriesIncluded": "Entries included",
+    "durationDays": "Duration (days)",
+    "discount": "Discount",
+    "color": "Color",
+    "active": "Active",
+    "archived": "Archived"
+  },
+  "memberships": {
+    "title": "Memberships",
+    "sell": "Sell membership",
+    "sold": "Membership sold",
+    "confirmSale": "Confirm sale",
+    "totalDue": "Total due",
+    "entries": "entries",
+    "days": "days",
+    "left": "left",
+    "dShort": "d",
+    "walkIn": "Walk-in",
+    "useEntry": "Use 1 entry",
+    "noActive": "No active membership",
+    "current": "Current",
+    "history": "Membership history",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "exhausted": "Exhausted",
+      "cancelled": "Cancelled"
+    }
   },
   "customers": {
     "title": "Customers",
