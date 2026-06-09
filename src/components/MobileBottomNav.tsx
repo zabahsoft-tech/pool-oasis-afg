@@ -1,0 +1,151 @@
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { useFeatures, type FeatureKey } from "@/hooks/useFeature";
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
+import {
+  LayoutDashboard, Users, KeyRound, LogIn as LogInIcon, Settings as SettingsIcon,
+  Building2, UserCog, LogOut, Package, BadgeCheck, ShoppingCart, Boxes,
+  BarChart3, Megaphone, ScrollText, Receipt, Calculator, Calendar, LockKeyhole,
+  History, TrendingUp, Wallet as WalletIcon, MoreHorizontal,
+} from "lucide-react";
+import { useState } from "react";
+
+type Item = { to: string; icon: any; label: string; end?: boolean };
+
+interface Props { variant?: "tenant" | "admin" }
+
+export function MobileBottomNav({ variant = "tenant" }: Props) {
+  const { t } = useTranslation();
+  const { roles, signOut } = useAuth();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { data: features } = useFeatures();
+  const has = (k: FeatureKey) => !features || features[k] !== false;
+  const isAdmin = roles.includes("tenant_admin");
+  const isShopkeeper = roles.includes("shopkeeper");
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const all: Item[] = variant === "admin"
+    ? [{ to: "/admin", icon: Building2, label: t("nav.tenants"), end: true }]
+    : [
+        { to: "/app", icon: LayoutDashboard, label: t("nav.dashboard"), end: true },
+        { to: "/app/visits", icon: LogInIcon, label: t("nav.visits") },
+        { to: "/app/visits/history", icon: History, label: t("nav.visitsHistory") },
+        ...(has("sessions") ? [{ to: "/app/sessions", icon: Calendar, label: t("nav.sessions") }] : []),
+        ...(has("keys_management") ? [{ to: "/app/keys", icon: KeyRound, label: t("nav.keys") }] : []),
+        ...(isAdmin && has("lockers") ? [{ to: "/app/lockers", icon: LockKeyhole, label: t("nav.lockers") }] : []),
+        ...(has("pos") ? [{ to: "/app/pos", icon: ShoppingCart, label: t("nav.pos") }] : []),
+        { to: "/app/packages", icon: Package, label: t("nav.packages") },
+        { to: "/app/memberships", icon: BadgeCheck, label: t("nav.memberships") },
+        ...(isAdmin ? [{ to: "/app/products", icon: Boxes, label: t("nav.products") }] : []),
+        { to: "/app/customers", icon: Users, label: t("nav.customers") },
+        { to: "/app/staff", icon: UserCog, label: t("nav.staff") },
+        ...(isAdmin || isShopkeeper ? [{ to: "/app/expenses", icon: Receipt, label: t("nav.expenses") }] : []),
+        ...(isAdmin && has("accounting") ? [{ to: "/app/accounting", icon: Calculator, label: t("nav.accounting") }] : []),
+        ...(isAdmin ? [{ to: "/app/wallet", icon: WalletIcon, label: t("nav.wallet") }] : []),
+        ...(isAdmin ? [{ to: "/app/reports", icon: BarChart3, label: t("nav.reports") }] : []),
+        ...(isAdmin && has("insights") ? [{ to: "/app/insights", icon: TrendingUp, label: t("nav.insights") }] : []),
+        ...(isAdmin && has("announcements") ? [{ to: "/app/announcements", icon: Megaphone, label: t("nav.announcements") }] : []),
+        ...(isAdmin ? [{ to: "/app/audit", icon: ScrollText, label: t("nav.audit") }] : []),
+        { to: "/app/settings", icon: SettingsIcon, label: t("nav.settings") },
+        ...(roles.includes("super_admin") ? [{ to: "/admin", icon: Building2, label: t("nav.tenants") }] : []),
+      ];
+
+  // Primary picks for the bar (max 4 + More)
+  const primaryOrder = variant === "admin"
+    ? ["/admin"]
+    : ["/app", "/app/visits", "/app/pos", "/app/customers"];
+  const primary = primaryOrder
+    .map((to) => all.find((i) => i.to === to))
+    .filter(Boolean) as Item[];
+  // pad with first available if too few
+  for (const it of all) {
+    if (primary.length >= 4) break;
+    if (!primary.find((p) => p.to === it.to)) primary.push(it);
+  }
+  const primarySet = new Set(primary.map((i) => i.to));
+  const overflow = all.filter((i) => !primarySet.has(i.to));
+
+  const isActive = (it: Item) =>
+    it.end ? pathname === it.to : pathname === it.to || pathname.startsWith(it.to + "/");
+
+  const handleSignOut = async () => { await signOut(); navigate("/auth", { replace: true }); };
+
+  return (
+    <nav
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <ul className="grid grid-cols-5">
+        {primary.map((item) => {
+          const active = isActive(item);
+          return (
+            <li key={item.to}>
+              <NavLink
+                to={item.to}
+                end={item.end}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium",
+                  active ? "text-primary" : "text-muted-foreground"
+                )}
+              >
+                <item.icon className="h-5 w-5" />
+                <span className="truncate max-w-[64px]">{item.label}</span>
+              </NavLink>
+            </li>
+          );
+        })}
+        <li>
+          <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+            <SheetTrigger asChild>
+              <button
+                className="w-full flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium text-muted-foreground"
+                aria-label={t("sidebar.toggle")}
+              >
+                <MoreHorizontal className="h-5 w-5" />
+                <span>{t("nav.more", { defaultValue: "More" })}</span>
+              </button>
+            </SheetTrigger>
+            <SheetContent side="bottom" className="h-[80vh] p-0">
+              <SheetHeader className="px-4 pt-4">
+                <SheetTitle>{t("nav.more", { defaultValue: "More" })}</SheetTitle>
+              </SheetHeader>
+              <ScrollArea className="h-[calc(80vh-3.5rem)] px-2 py-3">
+                <ul className="grid grid-cols-3 gap-2">
+                  {overflow.map((item) => (
+                    <li key={item.to}>
+                      <NavLink
+                        to={item.to}
+                        end={item.end}
+                        onClick={() => setMoreOpen(false)}
+                        className={cn(
+                          "flex flex-col items-center justify-center gap-1 rounded-lg border bg-background p-3 text-xs",
+                          isActive(item) && "border-primary text-primary"
+                        )}
+                      >
+                        <item.icon className="h-5 w-5" />
+                        <span className="text-center leading-tight">{item.label}</span>
+                      </NavLink>
+                    </li>
+                  ))}
+                  <li>
+                    <button
+                      onClick={handleSignOut}
+                      className="w-full flex flex-col items-center justify-center gap-1 rounded-lg border bg-background p-3 text-xs text-destructive"
+                    >
+                      <LogOut className="h-5 w-5" />
+                      <span>{t("nav.signOut")}</span>
+                    </button>
+                  </li>
+                </ul>
+              </ScrollArea>
+            </SheetContent>
+          </Sheet>
+        </li>
+      </ul>
+    </nav>
+  );
+}
