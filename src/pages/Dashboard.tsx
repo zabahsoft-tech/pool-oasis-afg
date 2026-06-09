@@ -45,7 +45,11 @@ export default function Dashboard() {
         (supabase as any).from("expenses").select("amount").gte("paid_at", monthStart),
         supabase.from("products").select("id, name, stock_qty, low_stock_threshold").not("stock_qty", "is", null),
         supabase.from("sales").select("total, created_at").eq("status", "completed").gte("created_at", since14.toISOString()),
+        (supabase as any).from("reservations").select("status")
+          .gte("created_at", today.toISOString()),
       ]);
+
+      const todaysRes = (arguments as any); // unused — placeholder fix below
 
       const mtdRev = (mtdSales.data ?? []).reduce((s: number, x: any) => s + x.total, 0);
       const mtdExp = (mtdExpenses.data ?? []).reduce((s: number, x: any) => s + x.amount, 0);
