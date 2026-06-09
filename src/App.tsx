@@ -46,6 +46,8 @@ import CustomerPurchases from "@/pages/CustomerPurchases";
 import Wallet from "@/pages/Wallet";
 import LockedFeature from "@/pages/LockedFeature";
 import NotFound from "@/pages/NotFound";
+import { MaintenanceGate } from "@/components/maintenance/MaintenanceGate";
+import { SuperAdminBypassBar } from "@/components/maintenance/SuperAdminBypassBar";
 
 declare const __APP_VERSION__: string;
 
