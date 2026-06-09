@@ -23,7 +23,8 @@
     "signOut": "Sign out",
     "sessions": "Sessions",
     "lockers": "Lockers",
-    "visitsHistory": "Visits history"
+    "visitsHistory": "Visits history",
+    "insights": "Insights"
   },
   "announcements": {
     "title": "Announcements",
