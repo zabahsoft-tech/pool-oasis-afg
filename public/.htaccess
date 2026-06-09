@@ -1,0 +1,17 @@
+# SPA fallback for cPanel / Apache shared hosting.
+RewriteEngine On
+RewriteBase /
+RewriteRule ^index\.html$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.html [L]
+
+# Long-cache hashed assets
+<filesMatch "\.(js|css|woff2?|ttf|svg|png|jpg|jpeg|webp|ico)$">
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</filesMatch>
+
+# No-cache HTML
+<filesMatch "\.html$">
+  Header set Cache-Control "no-cache, no-store, must-revalidate"
+</filesMatch>
