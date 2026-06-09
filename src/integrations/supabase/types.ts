@@ -944,6 +944,32 @@ export type Database = {
           },
         ]
       }
+      super_admin_impersonations: {
+        Row: {
+          created_at: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "super_admin_impersonations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       system_notifications: {
         Row: {
           audience: Database["public"]["Enums"]["system_notification_audience"]
@@ -993,41 +1019,56 @@ export type Database = {
       }
       tenants: {
         Row: {
+          billing_notes: string | null
           city: string | null
           created_at: string
           created_by: string | null
+          customer_cap: number | null
           email: string | null
           id: string
           logo_url: string | null
+          monthly_fee: number
           name: string
           phone: string | null
+          plan_tier: Database["public"]["Enums"]["plan_tier"]
           slug: string | null
+          staff_cap: number | null
           status: Database["public"]["Enums"]["tenant_status"]
           updated_at: string
         }
         Insert: {
+          billing_notes?: string | null
           city?: string | null
           created_at?: string
           created_by?: string | null
+          customer_cap?: number | null
           email?: string | null
           id?: string
           logo_url?: string | null
+          monthly_fee?: number
           name: string
           phone?: string | null
+          plan_tier?: Database["public"]["Enums"]["plan_tier"]
           slug?: string | null
+          staff_cap?: number | null
           status?: Database["public"]["Enums"]["tenant_status"]
           updated_at?: string
         }
         Update: {
+          billing_notes?: string | null
           city?: string | null
           created_at?: string
           created_by?: string | null
+          customer_cap?: number | null
           email?: string | null
           id?: string
           logo_url?: string | null
+          monthly_fee?: number
           name?: string
           phone?: string | null
+          plan_tier?: Database["public"]["Enums"]["plan_tier"]
           slug?: string | null
+          staff_cap?: number | null
           status?: Database["public"]["Enums"]["tenant_status"]
           updated_at?: string
         }
@@ -1227,6 +1268,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      clear_impersonation: { Args: never; Returns: undefined }
       close_shift: {
         Args: { _closing_amount: number; _session_id: string }
         Returns: {
@@ -1255,6 +1297,10 @@ export type Database = {
       customer_signup: {
         Args: { _full_name: string; _phone: string; _tenant_slug: string }
         Returns: string
+      }
+      delete_tenant_if_empty: {
+        Args: { _tenant_id: string }
+        Returns: undefined
       }
       expire_stale_memberships: { Args: never; Returns: undefined }
       has_role: {
@@ -1296,6 +1342,8 @@ export type Database = {
         }
       }
       scan_expiring_memberships: { Args: never; Returns: number }
+      set_impersonation: { Args: { _tenant_id: string }; Returns: undefined }
+      tenant_usage: { Args: { _tenant_id: string }; Returns: Json }
       today_revenue: { Args: never; Returns: number }
     }
     Enums: {
@@ -1323,6 +1371,7 @@ export type Database = {
       membership_status: "active" | "expired" | "exhausted" | "cancelled"
       package_type: "single" | "multi_entry" | "time_based"
       payment_method: "cash" | "card" | "other"
+      plan_tier: "free" | "pro" | "enterprise"
       product_category: "drink" | "food" | "gear" | "service" | "other"
       reservation_source: "staff" | "customer_portal"
       reservation_status: "reserved" | "checked_in" | "no_show" | "cancelled"
@@ -1496,6 +1545,7 @@ export const Constants = {
       membership_status: ["active", "expired", "exhausted", "cancelled"],
       package_type: ["single", "multi_entry", "time_based"],
       payment_method: ["cash", "card", "other"],
+      plan_tier: ["free", "pro", "enterprise"],
       product_category: ["drink", "food", "gear", "service", "other"],
       reservation_source: ["staff", "customer_portal"],
       reservation_status: ["reserved", "checked_in", "no_show", "cancelled"],
