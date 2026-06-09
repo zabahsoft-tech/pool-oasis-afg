@@ -241,7 +241,11 @@
   "settings": {
     "title": "تنظیمات",
     "poolProfile": "مشخصات استخر",
-    "language": "زبان"
+    "language": "زبان",
+    "customerSignup": "لینک ثبت‌نام مشتریان",
+    "customerSignupHint": "این لینک را برای مشتریان ارسال کنید تا حساب باز کنند و وارد پورتال خود شوند.",
+    "copy": "کپی",
+    "copied": "لینک کپی شد"
   },
   "superAdmin": {
     "title": "استخرهای پلتفرم",
