@@ -5,7 +5,6 @@ type AsyncStorage<T = string> = {
   removeItem: (key: string) => Promise<void>;
 };
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
-import type { Query } from "@tanstack/react-query";
 
 // Query keys whose data should NEVER be persisted to disk.
 // Auth, sessions, impersonation, chat, wallet, shift, receipts are sensitive
