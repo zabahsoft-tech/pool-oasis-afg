@@ -324,7 +324,24 @@ export default function POS() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
-          <Input placeholder={t("common.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="relative">
+              <KeyRound className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                className="ps-9"
+                placeholder={t("pos.searchKey")}
+                value={keyCode}
+                onChange={(e) => setKeyCode(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); lookupKey(keyCode); } }}
+                autoFocus
+              />
+            </div>
+            <div className="relative">
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input className="ps-9" placeholder={t("common.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
+          </div>
+
 
           <Card>
             <CardHeader><CardTitle className="text-base">{t("products.title")}</CardTitle></CardHeader>
