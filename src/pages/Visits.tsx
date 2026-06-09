@@ -154,7 +154,7 @@ export default function Visits() {
         const { data: shift } = await supabase
           .from("cashbox_sessions")
           .select("id")
-          .eq("operator_id", user?.id)
+          .eq("operator_id", user?.id ?? "")
           .eq("status", "open")
           .maybeSingle();
 
