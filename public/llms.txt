@@ -1,0 +1,11 @@
+# AquaPool
+
+> Modern multi-tenant swimming pool management software for Afghanistan — memberships, visits, POS, sessions, and reporting in Dari, Pashto, and English.
+
+AquaPool helps pool operators manage customers, sell memberships and packages, run a point-of-sale, track visits and lockers, schedule sessions, and report on revenue.
+
+## Pages
+
+- [Home](/): Product overview and features.
+- [Sign in](/auth): Sign in to your AquaPool account.
+- [Register your pool](/signup-pool): Create a new pool tenant account.
