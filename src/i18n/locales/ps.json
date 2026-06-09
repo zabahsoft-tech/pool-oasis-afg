@@ -212,7 +212,17 @@
     "topProducts": "غوره توکي",
     "shifts": "شفټونه",
     "sales": "پلورل",
-    "expected": "تمه شوی"
+    "expected": "تمه شوی",
+    "trend7d": "د ۷ ورځو د عاید رجحان",
+    "paymentMix": "د تادیې ترکیب",
+    "hourly": "ساعتي پلور",
+    "vsYesterday": "د پرونۍ په پرتله",
+    "rangeDay": "ورځ",
+    "range7d": "۷ ورځې",
+    "cash": "نغد",
+    "card": "کارت",
+    "other": "نور",
+    "noData": "معلومات نشته"
   },
   "packages": {
     "title": "بستې",
