@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer, KeyRound, Search } from "lucide-react";
-import { printReceipt } from "@/lib/receipt";
+import { printSaleReceipt } from "@/lib/receipt";
 
 type CartLine = {
   key: string;
