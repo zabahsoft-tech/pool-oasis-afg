@@ -92,6 +92,17 @@ export default function POS() {
     },
   });
 
+  const { data: selectedCustomer } = useQuery({
+    queryKey: ["pos-customer-by-id", customerId],
+    queryFn: async () => {
+      if (!customerId) return null;
+      const { data } = await supabase
+        .from("customers").select("id, full_name, phone, member_code").eq("id", customerId).maybeSingle();
+      return data;
+    },
+    enabled: !!customerId,
+  });
+
   const { data: shiftSales = [] } = useQuery({
     queryKey: ["shift-sales", shift?.id],
     queryFn: async () => {
