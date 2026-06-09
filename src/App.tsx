@@ -1,5 +1,9 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { makePersister, shouldDehydrateQuery, clearAllPersistedCaches } from "@/lib/queryPersister";
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth/AuthContext";
@@ -43,13 +47,57 @@ import Wallet from "@/pages/Wallet";
 import LockedFeature from "@/pages/LockedFeature";
 import NotFound from "@/pages/NotFound";
 
+declare const __APP_VERSION__: string;
+
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      gcTime: 24 * 60 * 60 * 1000,
+      retry: 1,
+      refetchOnMount: "always",
+      refetchOnWindowFocus: false,
+    },
+  },
 });
 
+function useScopedPersister() {
+  const [scope, setScope] = useState<string>("anon");
+  useEffect(() => {
+    let prev: string | null = null;
+    supabase.auth.getUser().then(({ data }) => {
+      const next = data.user?.id ?? "anon";
+      prev = next;
+      setScope(next);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      const next = session?.user?.id ?? "anon";
+      if (event === "SIGNED_OUT" || (prev && prev !== next)) {
+        clearAllPersistedCaches();
+        queryClient.clear();
+      }
+      prev = next;
+      setScope(next);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+  const persister = useMemo(() => makePersister(scope), [scope]);
+  return { scope, persister };
+}
+
 export default function App() {
+  const { scope, persister } = useScopedPersister();
   return (
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider
+      key={scope}
+      client={queryClient}
+      persistOptions={{
+        persister,
+        maxAge: 24 * 60 * 60 * 1000,
+        buster: __APP_VERSION__,
+        dehydrateOptions: { shouldDehydrateQuery },
+      }}
+    >
       <TooltipProvider>
         <AuthProvider>
           <Toaster richColors position="top-center" />
@@ -111,6 +159,7 @@ export default function App() {
           </BrowserRouter>
         </AuthProvider>
       </TooltipProvider>
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   );
 }
+
