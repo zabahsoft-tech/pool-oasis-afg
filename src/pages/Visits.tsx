@@ -173,6 +173,18 @@ export default function Visits() {
                 </SelectContent>
               </Select>
             </div>
+            <div className="space-y-1">
+              <Label>{t("visits.selectLocker")}</Label>
+              <Select value={selectedLocker || "none"} onValueChange={(v) => setSelectedLocker(v === "none" ? "" : v)}>
+                <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">—</SelectItem>
+                  {lockers.map((l: any) => (
+                    <SelectItem key={l.id} value={l.id}>{l.code} · {t(`lockers.zone_${l.zone}`)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           {selectedCustomer && (
