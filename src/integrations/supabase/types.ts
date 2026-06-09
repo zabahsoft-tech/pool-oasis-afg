@@ -370,6 +370,47 @@ export type Database = {
           },
         ]
       }
+      lockers: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          notes: string | null
+          status: Database["public"]["Enums"]["locker_status"]
+          tenant_id: string
+          updated_at: string
+          zone: Database["public"]["Enums"]["locker_zone"]
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          status?: Database["public"]["Enums"]["locker_status"]
+          tenant_id: string
+          updated_at?: string
+          zone?: Database["public"]["Enums"]["locker_zone"]
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          status?: Database["public"]["Enums"]["locker_status"]
+          tenant_id?: string
+          updated_at?: string
+          zone?: Database["public"]["Enums"]["locker_zone"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lockers_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       memberships: {
         Row: {
           created_at: string
@@ -628,6 +669,74 @@ export type Database = {
           },
         ]
       }
+      reservations: {
+        Row: {
+          checked_in_visit_id: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          session_slot_id: string
+          source: Database["public"]["Enums"]["reservation_source"]
+          status: Database["public"]["Enums"]["reservation_status"]
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          checked_in_visit_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          id?: string
+          session_slot_id: string
+          source?: Database["public"]["Enums"]["reservation_source"]
+          status?: Database["public"]["Enums"]["reservation_status"]
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          checked_in_visit_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          id?: string
+          session_slot_id?: string
+          source?: Database["public"]["Enums"]["reservation_source"]
+          status?: Database["public"]["Enums"]["reservation_status"]
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservations_checked_in_visit_id_fkey"
+            columns: ["checked_in_visit_id"]
+            isOneToOne: false
+            referencedRelation: "visits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservations_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservations_session_slot_id_fkey"
+            columns: ["session_slot_id"]
+            isOneToOne: false
+            referencedRelation: "session_slots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sale_items: {
         Row: {
           created_at: string
@@ -776,6 +885,65 @@ export type Database = {
           },
         ]
       }
+      session_slots: {
+        Row: {
+          capacity: number
+          color: string | null
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          gender_restriction: Database["public"]["Enums"]["session_gender"]
+          id: string
+          name: string
+          notes: string | null
+          price_override: number | null
+          starts_at: string
+          status: Database["public"]["Enums"]["session_slot_status"]
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          capacity?: number
+          color?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_at: string
+          gender_restriction?: Database["public"]["Enums"]["session_gender"]
+          id?: string
+          name: string
+          notes?: string | null
+          price_override?: number | null
+          starts_at: string
+          status?: Database["public"]["Enums"]["session_slot_status"]
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          capacity?: number
+          color?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          gender_restriction?: Database["public"]["Enums"]["session_gender"]
+          id?: string
+          name?: string
+          notes?: string | null
+          price_override?: number | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["session_slot_status"]
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_slots_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       system_notifications: {
         Row: {
           audience: Database["public"]["Enums"]["system_notification_audience"]
@@ -906,6 +1074,7 @@ export type Database = {
           exit_time: string | null
           id: string
           key_id: string
+          locker_id: string | null
           membership_id: string | null
           operator_id: string | null
           tenant_id: string
@@ -918,6 +1087,7 @@ export type Database = {
           exit_time?: string | null
           id?: string
           key_id: string
+          locker_id?: string | null
           membership_id?: string | null
           operator_id?: string | null
           tenant_id: string
@@ -930,6 +1100,7 @@ export type Database = {
           exit_time?: string | null
           id?: string
           key_id?: string
+          locker_id?: string | null
           membership_id?: string | null
           operator_id?: string | null
           tenant_id?: string
@@ -947,6 +1118,13 @@ export type Database = {
             columns: ["key_id"]
             isOneToOne: false
             referencedRelation: "pool_keys"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visits_locker_id_fkey"
+            columns: ["locker_id"]
+            isOneToOne: false
+            referencedRelation: "lockers"
             referencedColumns: ["id"]
           },
           {
@@ -992,6 +1170,48 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "memberships"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      book_slot: {
+        Args: { _slot_id: string }
+        Returns: {
+          checked_in_visit_id: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          session_slot_id: string
+          source: Database["public"]["Enums"]["reservation_source"]
+          status: Database["public"]["Enums"]["reservation_status"]
+          tenant_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      cancel_reservation: {
+        Args: { _id: string }
+        Returns: {
+          checked_in_visit_id: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          session_slot_id: string
+          source: Database["public"]["Enums"]["reservation_source"]
+          status: Database["public"]["Enums"]["reservation_status"]
+          tenant_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reservations"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -1087,12 +1307,18 @@ export type Database = {
         | "other"
       expense_payment_method: "cash" | "card" | "bank" | "other"
       key_status: "available" | "assigned" | "maintenance" | "lost"
+      locker_status: "available" | "assigned" | "maintenance" | "out_of_order"
+      locker_zone: "male" | "female" | "family" | "other"
       membership_status: "active" | "expired" | "exhausted" | "cancelled"
       package_type: "single" | "multi_entry" | "time_based"
       payment_method: "cash" | "card" | "other"
       product_category: "drink" | "food" | "gear" | "service" | "other"
+      reservation_source: "staff" | "customer_portal"
+      reservation_status: "reserved" | "checked_in" | "no_show" | "cancelled"
       sale_item_kind: "product" | "membership"
       sale_status: "completed" | "voided"
+      session_gender: "any" | "male" | "female"
+      session_slot_status: "scheduled" | "cancelled"
       system_notification_audience:
         | "tenant_admin"
         | "shopkeeper"
@@ -1254,12 +1480,18 @@ export const Constants = {
       ],
       expense_payment_method: ["cash", "card", "bank", "other"],
       key_status: ["available", "assigned", "maintenance", "lost"],
+      locker_status: ["available", "assigned", "maintenance", "out_of_order"],
+      locker_zone: ["male", "female", "family", "other"],
       membership_status: ["active", "expired", "exhausted", "cancelled"],
       package_type: ["single", "multi_entry", "time_based"],
       payment_method: ["cash", "card", "other"],
       product_category: ["drink", "food", "gear", "service", "other"],
+      reservation_source: ["staff", "customer_portal"],
+      reservation_status: ["reserved", "checked_in", "no_show", "cancelled"],
       sale_item_kind: ["product", "membership"],
       sale_status: ["completed", "voided"],
+      session_gender: ["any", "male", "female"],
+      session_slot_status: ["scheduled", "cancelled"],
       system_notification_audience: [
         "tenant_admin",
         "shopkeeper",
