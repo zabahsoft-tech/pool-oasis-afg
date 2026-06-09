@@ -9,6 +9,14 @@ export interface TenantInfo {
   id: string;
   name: string;
   status: TenantStatus;
+  slug?: string | null;
+  logo_url?: string | null;
+  brand_color?: string | null;
+  phone?: string | null;
+  city?: string | null;
+  address?: string | null;
+  website?: string | null;
+  email?: string | null;
 }
 
 interface AuthContextValue {
