@@ -41,6 +41,8 @@ export default function POS() {
   const [closeShiftDlg, setCloseShiftDlg] = useState(false);
   const [floatAmt, setFloatAmt] = useState(0);
   const [closingAmt, setClosingAmt] = useState(0);
+  const [keyCode, setKeyCode] = useState("");
+  const [keyHint, setKeyHint] = useState<{ code: string; source: "open" | "last" } | null>(null);
 
   const { data: shift } = useQuery({
     queryKey: ["my-shift", user?.id],
