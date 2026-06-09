@@ -20,6 +20,7 @@ export default function Visits() {
   const [search, setSearch] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState("");
   const [selectedKey, setSelectedKey] = useState("");
+  const [selectedLocker, setSelectedLocker] = useState("");
   const [useMembership, setUseMembership] = useState(true);
 
   const { data: activeMembership } = useQuery({
@@ -66,6 +67,15 @@ export default function Visits() {
     },
   });
 
+  const { data: lockers = [] } = useQuery({
+    queryKey: ["available-lockers"],
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("lockers")
+        .select("id, code, zone").eq("status", "available").order("code");
+      return data ?? [];
+    },
+  });
+
   const { data: open = [] } = useQuery({
     queryKey: ["open-visits"],
     queryFn: async () => {
@@ -89,16 +99,18 @@ export default function Visits() {
         tenant_id: tenantId,
         customer_id: selectedCustomer,
         key_id: selectedKey,
+        locker_id: selectedLocker || null,
         operator_id: user?.id,
         membership_id: useMembership && activeMembership?.id ? activeMembership.id : null,
-      });
+      } as any);
       if (error) throw error;
     },
     onSuccess: () => {
       toast.success("Checked in");
-      setSelectedCustomer(""); setSelectedKey(""); setSearch("");
+      setSelectedCustomer(""); setSelectedKey(""); setSelectedLocker(""); setSearch("");
       qc.invalidateQueries({ queryKey: ["open-visits"] });
       qc.invalidateQueries({ queryKey: ["available-keys"] });
+      qc.invalidateQueries({ queryKey: ["available-lockers"] });
       qc.invalidateQueries({ queryKey: ["dashboard"] });
       qc.invalidateQueries({ queryKey: ["active-membership"] });
     },
