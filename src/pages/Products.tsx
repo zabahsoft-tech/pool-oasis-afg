@@ -80,7 +80,7 @@ export default function Products() {
     onError: (e: any) => toast.error(e.message),
   });
 
-  const startEdit = (p: any) =>
+  const startEdit = (p: any) => {
     setForm({
       id: p.id,
       name: p.name,
@@ -91,7 +91,9 @@ export default function Products() {
       stock_qty: p.stock_qty ?? "",
       low_stock_threshold: p.low_stock_threshold ?? "",
       active: p.active,
-    }) || setOpen(true);
+    });
+    setOpen(true);
+  };
 
   return (
     <div className="space-y-6">
