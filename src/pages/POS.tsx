@@ -519,6 +519,16 @@ export default function POS() {
                 )}
               </div>
 
+              {openVisit?.payment_due && (
+                <Alert variant="destructive" className="border-amber-500/60 bg-amber-500/10 text-amber-900 dark:text-amber-200 [&>svg]:text-amber-600">
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTitle>{t("visits.paymentDue")}</AlertTitle>
+                  <AlertDescription className="text-xs">{t("pos.payLaterScanned")}</AlertDescription>
+                </Alert>
+              )}
+
+
+
 
               {cart.length === 0 ? (
                 <p className="text-sm text-muted-foreground py-4 text-center">—</p>
