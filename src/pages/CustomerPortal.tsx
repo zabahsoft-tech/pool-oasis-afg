@@ -85,7 +85,12 @@ export default function CustomerPortal() {
                 <span className="h-4 w-4 rounded" style={{ backgroundColor: m.packages?.color }} />
                 <span className="font-medium">{m.packages?.name}</span>
               </div>
-              <MembershipBadge membership={m} />
+              <MembershipBadge customerId={c.id} size="md" />
+              <div className="text-sm">
+                {m.entries_total != null && (
+                  <>{m.entries_total - m.entries_used} / {m.entries_total} {t("memberships.entries")}</>
+                )}
+              </div>
               {m.expires_at && (
                 <div className="text-xs text-muted-foreground">
                   {t("memberships.status.expired")}: {new Date(m.expires_at).toLocaleDateString()}

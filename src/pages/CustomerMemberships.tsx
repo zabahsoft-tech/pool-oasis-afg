@@ -3,7 +3,11 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
-import { MembershipBadge } from "@/components/MembershipBadge";
+import { Badge } from "@/components/ui/badge";
+
+const statusVariant: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+  active: "default", expired: "secondary", exhausted: "outline", cancelled: "destructive",
+};
 
 export default function CustomerMemberships() {
   const { t } = useTranslation();
@@ -43,7 +47,9 @@ export default function CustomerMemberships() {
                 {m.price_paid > 0 && ` · ${m.price_paid} ؋`}
               </div>
             </div>
-            <MembershipBadge membership={m} />
+            <Badge variant={statusVariant[m.status] ?? "outline"}>
+              {t(`memberships.status.${m.status}`)}
+            </Badge>
           </CardContent>
         </Card>
       ))}
