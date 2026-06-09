@@ -37,6 +37,8 @@ import CustomerPortal from "@/pages/CustomerPortal";
 import CustomerMemberships from "@/pages/CustomerMemberships";
 import CustomerVisits from "@/pages/CustomerVisits";
 import CustomerPurchases from "@/pages/CustomerPurchases";
+import Wallet from "@/pages/Wallet";
+import LockedFeature from "@/pages/LockedFeature";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient({
@@ -78,6 +80,8 @@ export default function App() {
                   <Route path="/app/accounting" element={<Accounting />} />
                   <Route path="/app/insights" element={<Insights />} />
                   <Route path="/app/staff" element={<Staff />} />
+                  <Route path="/app/wallet" element={<Wallet />} />
+                  <Route path="/app/locked" element={<LockedFeature />} />
                   <Route path="/app/settings" element={<Settings />} />
                 </Route>
               </Route>

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { NotificationsBell } from "@/components/NotificationsBell";
 import { ImpersonationBanner } from "@/components/admin/ImpersonationBanner";
+import { useFeatures, type FeatureKey } from "@/hooks/useFeature";
 import {
   LayoutDashboard,
   Users,
@@ -28,6 +29,7 @@ import {
   LockKeyhole,
   History,
   TrendingUp,
+  Wallet as WalletIcon,
 } from "lucide-react";
 
 interface Props {
@@ -41,24 +43,28 @@ export function AppShell({ variant = "tenant" }: Props) {
 
   const isAdmin = roles.includes("tenant_admin");
   const isShopkeeper = roles.includes("shopkeeper");
+  const { data: features } = useFeatures();
+  const has = (k: FeatureKey) => !features || features[k] !== false;
+
   const tenantNav = [
     { to: "/app", icon: LayoutDashboard, label: t("nav.dashboard"), end: true },
     { to: "/app/visits", icon: LogInIcon, label: t("nav.visits") },
     { to: "/app/visits/history", icon: History, label: t("nav.visitsHistory") },
-    { to: "/app/sessions", icon: Calendar, label: t("nav.sessions") },
-    { to: "/app/pos", icon: ShoppingCart, label: t("nav.pos") },
+    ...(has("sessions") ? [{ to: "/app/sessions", icon: Calendar, label: t("nav.sessions") }] : []),
+    ...(has("pos") ? [{ to: "/app/pos", icon: ShoppingCart, label: t("nav.pos") }] : []),
     { to: "/app/customers", icon: Users, label: t("nav.customers") },
     { to: "/app/packages", icon: Package, label: t("nav.packages") },
     { to: "/app/memberships", icon: BadgeCheck, label: t("nav.memberships") },
     ...(isAdmin ? [{ to: "/app/products", icon: Boxes, label: t("nav.products") }] : []),
-    { to: "/app/keys", icon: KeyRound, label: t("nav.keys") },
-    ...(isAdmin ? [{ to: "/app/lockers", icon: LockKeyhole, label: t("nav.lockers") }] : []),
+    ...(has("keys_management") ? [{ to: "/app/keys", icon: KeyRound, label: t("nav.keys") }] : []),
+    ...(isAdmin && has("lockers") ? [{ to: "/app/lockers", icon: LockKeyhole, label: t("nav.lockers") }] : []),
     ...(isAdmin || isShopkeeper ? [{ to: "/app/expenses", icon: Receipt, label: t("nav.expenses") }] : []),
     ...(isAdmin ? [{ to: "/app/reports", icon: BarChart3, label: t("nav.reports") }] : []),
-    ...(isAdmin ? [{ to: "/app/accounting", icon: Calculator, label: t("nav.accounting") }] : []),
-    ...(isAdmin ? [{ to: "/app/insights", icon: TrendingUp, label: t("nav.insights") }] : []),
-    ...(isAdmin ? [{ to: "/app/announcements", icon: Megaphone, label: t("nav.announcements") }] : []),
+    ...(isAdmin && has("accounting") ? [{ to: "/app/accounting", icon: Calculator, label: t("nav.accounting") }] : []),
+    ...(isAdmin && has("insights") ? [{ to: "/app/insights", icon: TrendingUp, label: t("nav.insights") }] : []),
+    ...(isAdmin && has("announcements") ? [{ to: "/app/announcements", icon: Megaphone, label: t("nav.announcements") }] : []),
     ...(isAdmin ? [{ to: "/app/audit", icon: ScrollText, label: t("nav.audit") }] : []),
+    ...(isAdmin ? [{ to: "/app/wallet", icon: WalletIcon, label: t("nav.wallet") }] : []),
     { to: "/app/staff", icon: UserCog, label: t("nav.staff") },
     { to: "/app/settings", icon: SettingsIcon, label: t("nav.settings") },
   ];
