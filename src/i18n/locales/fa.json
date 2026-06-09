@@ -310,7 +310,8 @@
     "nothingDue": "بدهی نیست",
     "paymentMethod": "روش پرداخت",
     "addItem": "افزودن قلم",
-    "paymentDue": "پرداخت هنگام خروج"
+    "paymentDue": "پرداخت هنگام خروج",
+    "cannotExitOwes": "مشتری باید پیش از خروج بدهی خود را تسویه کند."
   },
   "entryFees": {
     "title": "هزینه‌های ورودی",
