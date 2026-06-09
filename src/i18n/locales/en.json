@@ -197,7 +197,12 @@
     "keyNotFound": "Key not found",
     "keyOpenVisit": "Open visit",
     "keyLastHolder": "Last holder",
-    "entryLine": "Entry"
+    "entryLine": "Entry",
+    "payLaterAlertTitle": "Pay-later customers waiting",
+    "payLaterAlertHint": "These customers chose to pay at POS. They must settle before exit.",
+    "payLaterScanned": "This customer owes the entry fee — collect payment before they exit.",
+    "payLaterCount_one": "{{count}} customer owes payment",
+    "payLaterCount_other": "{{count}} customers owe payment"
   },
   "reports": {
     "title": "Reports",
