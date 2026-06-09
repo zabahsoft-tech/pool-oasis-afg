@@ -27,6 +27,15 @@
     "insights": "بصیرتونه",
     "wallet": "والیټ او بیلینګ"
   },
+  "sidebar": {
+    "overview": "عمومي کتنه",
+    "operations": "عملیات",
+    "sales": "پلور",
+    "people": "خلک",
+    "finance": "مالي",
+    "insights": "بصیرتونه",
+    "system": "سیسټم"
+  },
   "announcements": {
     "title": "اعلانونه",
     "new": "نوی اعلان",

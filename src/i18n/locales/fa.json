@@ -27,6 +27,15 @@
     "insights": "تحلیل‌ها",
     "wallet": "کیف پول و صورت‌حساب"
   },
+  "sidebar": {
+    "overview": "نمای کلی",
+    "operations": "عملیات",
+    "sales": "فروش",
+    "people": "افراد",
+    "finance": "مالی",
+    "insights": "تحلیل‌ها",
+    "system": "سیستم"
+  },
   "announcements": {
     "title": "اطلاعیه‌ها",
     "new": "اطلاعیهٔ جدید",
