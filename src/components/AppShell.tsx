@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { NotificationsBell } from "@/components/NotificationsBell";
 import {
   LayoutDashboard,
   Users,
@@ -18,6 +19,8 @@ import {
   ShoppingCart,
   Boxes,
   BarChart3,
+  Megaphone,
+  ScrollText,
 } from "lucide-react";
 
 interface Props {
@@ -40,6 +43,8 @@ export function AppShell({ variant = "tenant" }: Props) {
     ...(isAdmin ? [{ to: "/app/products", icon: Boxes, label: t("nav.products") }] : []),
     { to: "/app/keys", icon: KeyRound, label: t("nav.keys") },
     ...(isAdmin ? [{ to: "/app/reports", icon: BarChart3, label: t("nav.reports") }] : []),
+    ...(isAdmin ? [{ to: "/app/announcements", icon: Megaphone, label: t("nav.announcements") }] : []),
+    ...(isAdmin ? [{ to: "/app/audit", icon: ScrollText, label: t("nav.audit") }] : []),
     { to: "/app/staff", icon: UserCog, label: t("nav.staff") },
     { to: "/app/settings", icon: SettingsIcon, label: t("nav.settings") },
   ];
