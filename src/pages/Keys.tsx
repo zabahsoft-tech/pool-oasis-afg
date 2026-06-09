@@ -27,6 +27,12 @@ export default function Keys() {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
   const [notes, setNotes] = useState("");
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkPrefixes, setBulkPrefixes] = useState("A,B,C");
+  const [bulkStart, setBulkStart] = useState(0);
+  const [bulkEnd, setBulkEnd] = useState(100);
+  const [bulkPad, setBulkPad] = useState(3);
+  const [bulkSep, setBulkSep] = useState("-");
 
   const { data: keys = [] } = useQuery({
     queryKey: ["pool_keys"],
@@ -66,6 +72,38 @@ export default function Keys() {
     onError: (e: any) => toast.error(e.message),
   });
 
+  const bulkCreate = useMutation({
+    mutationFn: async () => {
+      const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
+      if (!tenantId) throw new Error("No tenant");
+      const prefixes = bulkPrefixes.split(",").map((p) => p.trim()).filter(Boolean);
+      if (prefixes.length === 0) throw new Error("Enter at least one prefix");
+      const lo = Math.min(bulkStart, bulkEnd);
+      const hi = Math.max(bulkStart, bulkEnd);
+      if (hi - lo > 1000) throw new Error("Range too large (max 1000)");
+      const existing = new Set((keys ?? []).map((k: any) => k.key_code));
+      const rows: { tenant_id: string; key_code: string }[] = [];
+      for (const p of prefixes) {
+        for (let i = lo; i <= hi; i++) {
+          const num = bulkPad > 0 ? String(i).padStart(bulkPad, "0") : String(i);
+          const code = `${p}${bulkSep}${num}`;
+          if (!existing.has(code)) rows.push({ tenant_id: tenantId, key_code: code });
+        }
+      }
+      if (rows.length === 0) return { inserted: 0 };
+      const { error } = await supabase.from("pool_keys").insert(rows);
+      if (error) throw error;
+      return { inserted: rows.length };
+    },
+    onSuccess: (r: any) => {
+      toast.success(`Created ${r.inserted} keys`);
+      setBulkOpen(false);
+      qc.invalidateQueries({ queryKey: ["pool_keys"] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+
   const labelFor: Record<Status, string> = {
     available: t("keys.available"),
     assigned: t("keys.assigned"),
@@ -77,23 +115,73 @@ export default function Keys() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t("keys.title")}</h1>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button><Plus className="h-4 w-4 me-2" />{t("keys.new")}</Button></DialogTrigger>
-          <DialogContent>
-            <DialogHeader><DialogTitle>{t("keys.new")}</DialogTitle></DialogHeader>
-            <div className="space-y-3">
-              <div className="space-y-1"><Label>{t("keys.code")}</Label>
-                <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="A-101" /></div>
-              <div className="space-y-1"><Label>{t("customers.notes")}</Label>
-                <Input value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
-              <Button onClick={() => create.mutate()} disabled={!code || create.isPending}>{t("common.save")}</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <div className="flex items-center gap-2">
+          <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline"><KeyRound className="h-4 w-4 me-2" />Bulk generate</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader><DialogTitle>Bulk generate keys</DialogTitle></DialogHeader>
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <Label>Prefixes (comma separated)</Label>
+                  <Input value={bulkPrefixes} onChange={(e) => setBulkPrefixes(e.target.value)} placeholder="A,B,C" />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label>From</Label>
+                    <Input type="number" value={bulkStart} onChange={(e) => setBulkStart(Number(e.target.value))} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>To</Label>
+                    <Input type="number" value={bulkEnd} onChange={(e) => setBulkEnd(Number(e.target.value))} />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label>Separator</Label>
+                    <Input value={bulkSep} onChange={(e) => setBulkSep(e.target.value)} placeholder="-" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Pad digits</Label>
+                    <Input type="number" min={0} max={6} value={bulkPad} onChange={(e) => setBulkPad(Number(e.target.value))} />
+                  </div>
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  Example: {(bulkPrefixes.split(",")[0] || "A").trim()}{bulkSep}
+                  {bulkPad > 0 ? String(bulkStart).padStart(bulkPad, "0") : bulkStart}
+                  {" … "}
+                  {(bulkPrefixes.split(",").slice(-1)[0] || "A").trim()}{bulkSep}
+                  {bulkPad > 0 ? String(bulkEnd).padStart(bulkPad, "0") : bulkEnd}
+                  {" — "}
+                  {Math.max(0, Math.abs(bulkEnd - bulkStart) + 1) * bulkPrefixes.split(",").map(p => p.trim()).filter(Boolean).length} keys
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setBulkOpen(false)}>{t("common.cancel")}</Button>
+                <Button onClick={() => bulkCreate.mutate()} disabled={bulkCreate.isPending}>Generate</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild><Button><Plus className="h-4 w-4 me-2" />{t("keys.new")}</Button></DialogTrigger>
+            <DialogContent>
+              <DialogHeader><DialogTitle>{t("keys.new")}</DialogTitle></DialogHeader>
+              <div className="space-y-3">
+                <div className="space-y-1"><Label>{t("keys.code")}</Label>
+                  <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="A-101" /></div>
+                <div className="space-y-1"><Label>{t("customers.notes")}</Label>
+                  <Input value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
+                <Button onClick={() => create.mutate()} disabled={!code || create.isPending}>{t("common.save")}</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
+
 
       <Card>
         <CardContent className="p-4">
