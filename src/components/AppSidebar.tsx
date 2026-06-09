@@ -51,7 +51,13 @@ export function AppSidebar({ variant = "tenant" }: Props) {
   const supportUnread = useSupportUnread();
 
   const groups: Group[] = variant === "admin"
-    ? [{ label: t("nav.tenants"), items: [{ to: "/admin", icon: Building2, label: t("nav.tenants"), end: true }] }]
+    ? [{
+        label: t("nav.tenants"),
+        items: [
+          { to: "/admin", icon: Building2, label: t("nav.tenants"), end: true },
+          { to: "/admin/support", icon: Inbox, label: t("support.inboxNav"), badge: supportUnread },
+        ],
+      }]
     : [
         {
           label: t("sidebar.overview"),
@@ -103,6 +109,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
         {
           label: t("sidebar.system"),
           items: [
+            ...(isAdmin ? [{ to: "/app/support", icon: Headphones, label: t("support.nav"), badge: supportUnread }] : []),
             { to: "/app/settings", icon: SettingsIcon, label: t("nav.settings") },
             ...(roles.includes("super_admin") ? [{ to: "/admin", icon: Building2, label: t("nav.tenants") }] : []),
           ],
