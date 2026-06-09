@@ -1,58 +1,62 @@
-## Live Support Chat — Tenant Admin ↔ Super Admin
+# PWA + Fast Browser Cache
 
-A built-in support inbox so each pool's tenant_admin can chat 1:1 with the platform's super admins. Supports images, files, voice messages, realtime updates, browser push notifications, and admin-controlled archiving.
+Goal: make AquaPool installable to the home screen (looks/feels like an app) and cache server data in the browser so every screen opens instantly from last‑seen data while fresh data loads in the background. No offline mode and no queued writes — internet is still required for actions.
 
-### What you'll see in the app
+## What changes for the user
 
-**Tenant admin (`/app`)**
-- New "Support" item in the sidebar with an unread badge.
-- One conversation per tenant, pinned to super admin support.
-- Composer with: text, image upload, file upload (PDF/doc), and a record-voice button (hold to record, preview, send).
-- Realtime incoming messages, typing indicator, read receipts.
+- **Install button**: on phones, the browser will offer "Add to Home Screen". On desktop Chrome/Edge, an install icon appears in the address bar. Launching from the icon opens the app in its own window without browser chrome.
+- **Custom app icon & splash** with the AquaPool brand color.
+- **Instant navigation**: switching between Dashboard, Visits, POS, Customers, etc. shows the previous data immediately (no spinner) and silently refreshes in the background.
+- **Cold start is fast**: after closing and reopening the app, lists, settings, products, packages, customers re-appear instantly from the last visit (up to 24 hours old) while a background fetch refreshes them.
+- Sensitive flows (auth, payments, receipts) always re-fetch fresh — no stale risk.
 
-**Super admin (`/admin`)**
-- New "Support Inbox" page listing every tenant thread, sorted by latest activity, with unread counts and search.
-- Open a thread → same composer/features as tenant side.
-- Per-thread actions: **Archive**, **Unarchive**, **Clear history** (deletes messages + storage files for that thread). Archived threads hidden by default with a toggle.
+## Out of scope (per your choice)
 
-**Notifications**
-- In-app toast + sidebar badge via Supabase Realtime.
-- Browser Web Push: a one-time "Enable notifications" prompt in the chat header. Tenant admins get pushes when super admin replies, and vice-versa, even with the tab closed.
+- No offline mode (app needs internet to load the first time and to perform actions).
+- No queued POS sales / check-ins while offline.
+- No background push (separate feature).
 
-### Technical changes
+## Implementation
 
-**Database (migration)**
-- `support_threads` — one row per tenant: `tenant_id` (unique), `status` ('open'|'archived'), `last_message_at`, `last_message_preview`, unread counters per side.
-- `support_messages` — `thread_id`, `sender_user_id`, `sender_role` ('tenant_admin'|'super_admin'), `body` (text, nullable), `attachment_url`, `attachment_type` ('image'|'file'|'voice'), `attachment_name`, `attachment_size`, `duration_ms`, `read_by_tenant_at`, `read_by_super_at`.
-- `push_subscriptions` — `user_id`, `endpoint`, `p256dh`, `auth`, `user_agent`.
-- RLS: tenant_admin can read/write only their tenant's thread; super_admin full access. GRANTs to authenticated + service_role.
-- Triggers: bump `last_message_at`/preview/unread on insert; auto-create thread on first message.
-- Add `support_threads` and `support_messages` to `supabase_realtime` publication.
+### 1. Manifest-only installability
 
-**Storage**
-- New private bucket `support-attachments` with path `{tenant_id}/{thread_id}/{message_id}.{ext}`.
-- RLS on `storage.objects`: same access rules as the thread.
+- New `public/manifest.webmanifest` with `name`, `short_name: "AquaPool"`, `theme_color` (matches primary), `background_color`, `display: "standalone"`, `start_url: "/dashboard"`, `scope: "/"`, `lang: "fa-AF"`, `dir: "rtl"`, and icon entries (192, 512, plus a maskable 512).
+- New icons under `public/`: `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` (180), generated from the existing brand.
+- `index.html` head additions: `<link rel="manifest">`, `<meta name="theme-color">`, `<link rel="apple-touch-icon">`, `<meta name="apple-mobile-web-app-capable" content="yes">`, `<meta name="apple-mobile-web-app-title" content="AquaPool">`.
+- No service worker, no `vite-plugin-pwa`, no registration code (per PWA skill: manifest-only for "install on phone").
 
-**Edge functions**
-- `send-push` — called by a DB trigger via `pg_net` after `INSERT` on `support_messages`; sends Web Push to the other party using VAPID keys (stored as secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`). Uses the `web-push` npm module via Deno.
-- `clear-thread` — super-admin only; deletes messages + storage files for a thread.
+### 2. React Query persistence (the "browser storage" speed layer)
 
-**Frontend (React)**
-- `src/lib/chat/useSupportThread.ts` — fetch + realtime subscription + mark-as-read.
-- `src/components/chat/ChatWindow.tsx` — message list, day separators, image lightbox, voice bubble with waveform/play button.
-- `src/components/chat/ChatComposer.tsx` — textarea, attach button (image/file), voice recorder using `MediaRecorder` (webm/opus), preview before send.
-- `src/components/chat/PushPrompt.tsx` — registers service worker, subscribes with VAPID public key, stores subscription.
-- `public/push-sw.js` — minimal service worker for `push` + `notificationclick` (separate from any app-shell SW; preview-safe).
-- Pages: `src/pages/Support.tsx` (tenant side), `src/pages/admin/SupportInbox.tsx` (super admin).
-- Sidebar entries in `AppLayout` and `AdminLayout` with unread badges driven by realtime.
-- i18n keys for en/fa/ps: support, newMessage, recordVoice, attach, archive, clearHistory, enableNotifications, etc.
+- Add deps: `@tanstack/react-query-persist-client`, `@tanstack/query-sync-storage-persister`, `idb-keyval` (small IndexedDB wrapper — faster and bigger than localStorage, survives quota pressure better).
+- Wrap a tiny async-storage persister around `idb-keyval` (get/set/remove) and pass it to `persistQueryClient`.
+- Tune `QueryClient` defaults: `staleTime: 60_000`, `gcTime: 24 * 60 * 60 * 1000` so cached entries are eligible for restoration for 24 h. `maxAge` on the persister also set to 24 h.
+- `buster` = build version / app version string, so a new deploy invalidates the cache automatically (prevents schema-shape mismatches after updates).
+- **Per-tenant + per-user isolation**: persister key is namespaced `aquapool:rq:{userId}:{tenantId}`. On `auth state change` / sign-out the persister is cleared and replaced — no leaking another user's data on shared cashier devices.
+- **Dehydrate filter** so we don't persist anything risky:
+  - exclude queries with keys containing `auth`, `session`, `impersonation`, `support-messages`, `push`, `wallet`, `receipt`, `shift-sales`
+  - skip queries with errors and queries with no data
+- The persisted cache is hydrated on app mount → first paint of any page already has previous data; React Query then refetches in the background (`refetchOnMount: "always"` for safety).
 
-**Out of scope (per your answers)**
-- No live WebRTC voice/video calls — voice is recorded clips only.
-- No receptionist/shopkeeper access — only tenant_admin and super_admin.
-- No email digest.
+### 3. Light UX polish enabled by the cache
 
-### Setup you'll do once
-- Approve the migration.
-- I'll generate VAPID keys and add them as secrets (you'll just click approve on the secret prompts).
-- Click "Enable notifications" the first time you open Support in each browser.
+- Replace remaining "spinner-only" empty states on Dashboard/Customers/POS/Visits with a `previousData ?? cached` render path (no UI redesign — just show whatever Query gives us first).
+- Mark a few hot lists (`pos-products`, `pos-packages`, `customers-light`, `entry-fees`, `settings`) with `staleTime: 5 * 60_000` since they rarely change inside a shift.
+
+### 4. Build-time
+
+- `vite.config.ts`: inject `__APP_VERSION__` from `package.json` version + commit short hash (fallback `Date.now()` in dev) → used as persister `buster`.
+
+## Files touched
+
+- new: `public/manifest.webmanifest`, `public/icon-192.png`, `public/icon-512.png`, `public/icon-maskable-512.png`, `public/apple-touch-icon.png`
+- new: `src/lib/queryPersister.ts` (IndexedDB persister + dehydrate filter + namespaced keys + clear-on-signout helper)
+- edit: `index.html` (head tags)
+- edit: `src/main.tsx` or `src/App.tsx` (wrap `QueryClientProvider` with `PersistQueryClientProvider`, listen to auth changes to swap/clear persister)
+- edit: `src/App.tsx` `QueryClient` defaults (`gcTime`, `staleTime`, `refetchOnMount`)
+- edit: `vite.config.ts` (inject app version constant)
+
+## Notes / caveats to flag after build
+
+- Installed apps cache `start_url`, `id`, `scope`, `display` at install time — future changes to those fields may need a reinstall.
+- Cache lives in IndexedDB; "Clear site data" in the browser wipes it (expected).
+- Cache busts automatically on every new deploy via the version `buster`, so users won't get stuck on stale shapes after we ship updates.
