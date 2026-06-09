@@ -19,6 +19,7 @@ import { CouponsTab } from "@/components/admin/CouponsTab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { toast } from "sonner";
+import { PlatformHealthTab } from "@/components/admin/PlatformHealthTab";
 
 const TONE: Record<string, string> = {
   pending: "bg-amber-500/10 text-amber-600",
