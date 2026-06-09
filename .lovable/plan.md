@@ -1,88 +1,69 @@
-# Phase 3 — Point-of-Sale, Inventory & Daily Cashbox
+# Phase 4 — Customer Portal, Announcements & Audit Log
 
-Give the pool a real cash desk. Reception can sell snacks/drinks/towels/entries, take payment, and close the day with a reconciled cashbox. Memberships sold in Phase 2 plug into the same sales flow so revenue is unified.
+The pool now runs front desk, POS and cashbox. Phase 4 closes the loop with the customer and gives admins visibility into who did what.
 
 ## Scope
 
-### 1. Products (per tenant)
-A simple inventory of items sold at the gate.
+### 1. Customer portal (`/me`)
+A mobile-first area for the `customer` role to self-serve.
 
-Fields:
-- name, sku (optional), category (`drink` | `food` | `gear` | `service` | `other`)
-- price (؋), cost (optional, for margin)
-- stock_qty (integer, nullable for "service" items)
-- low_stock_threshold (optional)
-- image_url (optional), active
+Pages:
+- `/me` — overview: profile card with member code + QR, **active membership** (entries left, expiry, color badge), and "current status" (inside pool / not inside).
+- `/me/memberships` — full history with status badges.
+- `/me/visits` — last 50 visits with date, duration, key used.
+- `/me/purchases` — sales history (line items + totals).
 
-UI: `/app/products` — list with low-stock badge, create/edit, archive. Tenant Admin only.
+A customer is linked to a `customers` row via `customers.user_id` (new nullable column). When a customer signs up themselves, a row is created in `customers` for the tenant they're attached to and linked.
 
-### 2. Sales (cart at reception)
-A sale is one transaction with one or more line items + a payment.
+Self-signup flow added: `/customer-signup?tenant=<slug>` — public page that creates the auth user, then a `customers` row, then a `user_roles` row with `customer` role. Tenant slug comes from a new `tenants.slug` column (unique). Tenant Admin sees a copyable share link in **Settings**.
 
-Tables:
-- `sales` — tenant_id, customer_id (nullable for walk-in), subtotal, discount, total, payment_method (`cash` | `card` | `other`), cashbox_session_id, operator_id, status (`completed` | `voided`)
-- `sale_items` — sale_id, kind (`product` | `membership`), product_id?/package_id?, qty, unit_price, line_total
+### 2. Announcements
+Tenant Admin posts short messages (title + body + optional pinned flag); customers and staff see them in a bell dropdown in the header and on their respective dashboards.
 
-Rules:
-- Selling a membership through the cart auto-creates the membership row (Phase 2 trigger reused via a SQL function `sell_sale(...)` invoked from the cart).
-- Selling a product decrements `stock_qty` (trigger).
-- Voiding a sale within the same shift reverses stock; trigger flips status and restocks.
+Table: `announcements` (tenant_id, title, body, audience: `staff` | `customers` | `all`, pinned, published_at, author_id, expires_at).
 
-UI: `/app/pos` — search products & memberships → add to cart → optional customer attach → payment method → confirm. Receipt panel printable-friendly.
+UI:
+- `/app/announcements` — admin CRUD list.
+- Header bell with unread count (uses `announcement_reads(user_id, announcement_id, read_at)` to track per-user).
+- Customer dashboard tile shows latest 3 for `customers`/`all`.
+- Staff dashboard shows latest 3 for `staff`/`all`.
 
-### 3. Cashbox session (daily shift)
-Each operator opens a shift with a counted opening float and closes it with a counted final amount; the system shows expected vs actual.
+### 3. Audit log viewer (`/app/audit`)
+The `audit_logs` table already exists. Phase 4 adds:
+- A page (Tenant Admin only) showing filtered, paginated entries with actor email, action, target table, target id, created_at, JSON diff.
+- Triggers on key write paths: customers, memberships, sales (insert + status change), products (price/stock changes), cashbox_sessions (open/close), packages. A central `public.write_audit(action, table, row_id, diff jsonb)` helper.
 
-Table:
-- `cashbox_sessions` — tenant_id, operator_id, opened_at, opening_float, closed_at, closing_amount, expected_cash (computed at close), variance, status (`open` | `closed`)
+### 4. Small polish
+- `tenants.slug` populated for existing tenants via a one-shot SQL `coalesce(slug, lower(regexp_replace(name,'\W+','-','g')))`.
+- Header gets a notification bell on both customer and staff shells.
+- Customer shell is a stripped variant of `AppShell` (only the customer nav links, no tenant chrome).
 
-Rules:
-- Only one **open** session per operator at a time.
-- All `sales` made by the operator while a session is open are linked to it.
-- Closing computes expected_cash = opening_float + Σ cash sales − Σ voided cash sales, then `variance = closing_amount − expected_cash`.
-
-UI: top of `/app/pos` shows the current shift card with **Open shift** / **Close shift** actions and live total.
-
-### 4. Daily report
-`/app/reports` page (Tenant Admin) with date picker:
-- Cards: revenue today, sales count, top product, cash vs card split
-- Table: shifts of the day with operator, totals, variance
-- Table: sales list with customer + line items expansion
-
-Dashboard gets one new tile: **Today's revenue**.
-
-### 5. Permissions
-- `tenant_admin`: full CRUD on products, open/close any shift, void sales, view reports.
-- `receptionist`: read products, run POS, open/close own shift, sell memberships, void only sales from their own open shift.
-- `shopkeeper`: same as receptionist but no membership creation.
-- `customer` / `super_admin`: no access in Phase 3 POS area.
-
-## Out of scope (Phase 4+)
-Accounting (general ledger / monthly P&L), supplier purchase orders, receipt printer integration, customer wallet/credit balance, refunds to card, multi-currency, PDF/Excel export, customer portal UI, notifications.
+## Out of scope (Phase 5+)
+PDF/Excel export, monthly accounting / P&L, supplier purchase orders, push/SMS/email notifications, public marketing site, reservations / booking calendar.
 
 ## Technical notes
 
 ### Migrations
-1. Enums: `product_category`, `payment_method`, `sale_status`, `sale_item_kind`, `cashbox_status`.
-2. `products` table + RLS + `set_updated_at` trigger + standard GRANTs.
-3. `cashbox_sessions` table + RLS (operator owns own, tenant_admin reads all).
-4. `sales` + `sale_items` tables + RLS + GRANTs + FK to sessions/customers/products/packages.
-5. Triggers:
-   - `before insert on sales`: if `cashbox_session_id` set, ensure session is `open` and belongs to the operator/tenant.
-   - `after insert on sale_items`: decrement `products.stock_qty` (when kind=product); for kind=membership, create a row in `memberships` reusing snapshot price/discount.
-   - `after update on sales` when status flips to `voided`: restock product lines and cancel created memberships.
-6. SECURITY DEFINER helper `public.open_shift(opening_float)` returning the new session row; rejects if an open session already exists for the caller.
-7. SECURITY DEFINER helper `public.close_shift(session_id, closing_amount)` computing expected_cash + variance atomically.
-8. `public.today_revenue()` helper for dashboard tile (tenant-scoped).
+1. `alter table customers add column user_id uuid references auth.users(id) unique;`
+2. `alter table tenants add column slug text unique;` + backfill.
+3. `create table announcements(...)` + grants + RLS (read: tenant members matching audience; write: tenant_admin).
+4. `create table announcement_reads(...)` + grants + RLS (each user manages own rows).
+5. RLS additions:
+   - `customers` SELECT: also allow `user_id = auth.uid()` (so customers read their own profile).
+   - `memberships`, `visits`, `sales`, `sale_items` SELECT: also allow when row's `customer_id` belongs to `auth.uid()` via a SECURITY DEFINER helper `public.is_my_customer(uuid)`.
+6. SECURITY DEFINER RPC `public.customer_signup(_tenant_slug text)` — called after auth signup, creates `customers` row + assigns `customer` role inside the tenant; idempotent.
+7. Central `public.write_audit(...)` helper + triggers wired on the listed tables, capturing actor (`auth.uid()`), tenant_id, action, row id, jsonb diff (old/new minimal).
 
 ### Frontend
-- New pages: `Products.tsx`, `POS.tsx`, `Reports.tsx`.
-- Cart component reused by POS (products + memberships, single cart).
-- Nav additions for tenant staff: **POS** (between Visits and Customers) and **Products** + **Reports** under tenant_admin.
+- New pages: `CustomerPortal.tsx`, `CustomerMemberships.tsx`, `CustomerVisits.tsx`, `CustomerPurchases.tsx`, `CustomerSignup.tsx`, `Announcements.tsx`, `Audit.tsx`.
+- New components: `NotificationsBell.tsx`, `CustomerShell.tsx`.
+- Router: a `/me` group behind `ProtectedRoute` with a `CustomerShell` outlet; public `/customer-signup` route; `/app/announcements` + `/app/audit` (admin only).
+- `ProtectedRoute` gets a `requireCustomerRole` flag and a redirect rule: customers landing on `/app` get pushed to `/me`.
 - i18n keys added across `fa.json` / `ps.json` / `en.json`.
+- Settings page shows the customer signup link `{origin}/customer-signup?tenant=<slug>` with copy button.
 
 ### Verification
-After build I will: create a product, open a shift, run a 2-item sale + 1 membership in the cart, close the shift and confirm variance shows 0; then look at the report for the day.
+After build I will: open `Settings` and copy the new signup link, sign up a customer through it, log in as the customer, confirm they land on `/me` with profile + (empty) membership + visits, post an announcement as admin and confirm the bell increments for the customer, then make a sale as receptionist and confirm the audit log row appears.
 
 ## Deliverable
-After approval I will ship the migration, then the UI in one pass, and verify with the dry-run above.
+On approval I ship the migration first, then frontend in one pass, then the verification dry-run above.

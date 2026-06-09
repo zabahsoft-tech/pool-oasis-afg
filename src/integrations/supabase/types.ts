@@ -14,6 +14,82 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcement_reads: {
+        Row: {
+          announcement_id: string
+          read_at: string
+          user_id: string
+        }
+        Insert: {
+          announcement_id: string
+          read_at?: string
+          user_id: string
+        }
+        Update: {
+          announcement_id?: string
+          read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_reads_announcement_id_fkey"
+            columns: ["announcement_id"]
+            isOneToOne: false
+            referencedRelation: "announcements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      announcements: {
+        Row: {
+          audience: Database["public"]["Enums"]["announcement_audience"]
+          author_id: string | null
+          body: string | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          pinned: boolean
+          published_at: string
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          audience?: Database["public"]["Enums"]["announcement_audience"]
+          author_id?: string | null
+          body?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          pinned?: boolean
+          published_at?: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          audience?: Database["public"]["Enums"]["announcement_audience"]
+          author_id?: string | null
+          body?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          pinned?: boolean
+          published_at?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -129,6 +205,7 @@ export type Database = {
           status: Database["public"]["Enums"]["customer_status"]
           tenant_id: string
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           auth_user_id?: string | null
@@ -147,6 +224,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["customer_status"]
           tenant_id: string
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           auth_user_id?: string | null
@@ -165,6 +243,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["customer_status"]
           tenant_id?: string
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -647,6 +726,7 @@ export type Database = {
           logo_url: string | null
           name: string
           phone: string | null
+          slug: string | null
           status: Database["public"]["Enums"]["tenant_status"]
           updated_at: string
         }
@@ -659,6 +739,7 @@ export type Database = {
           logo_url?: string | null
           name: string
           phone?: string | null
+          slug?: string | null
           status?: Database["public"]["Enums"]["tenant_status"]
           updated_at?: string
         }
@@ -671,6 +752,7 @@ export type Database = {
           logo_url?: string | null
           name?: string
           phone?: string | null
+          slug?: string | null
           status?: Database["public"]["Enums"]["tenant_status"]
           updated_at?: string
         }
@@ -832,6 +914,10 @@ export type Database = {
         }
       }
       current_tenant_id: { Args: never; Returns: string }
+      customer_signup: {
+        Args: { _full_name: string; _phone: string; _tenant_slug: string }
+        Returns: string
+      }
       expire_stale_memberships: { Args: never; Returns: undefined }
       has_role: {
         Args: {
@@ -844,6 +930,7 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
       }
+      is_my_customer: { Args: { _customer_id: string }; Returns: boolean }
       is_super_admin: { Args: never; Returns: boolean }
       open_shift: {
         Args: { _opening_float: number }
@@ -872,6 +959,7 @@ export type Database = {
       today_revenue: { Args: never; Returns: number }
     }
     Enums: {
+      announcement_audience: "staff" | "customers" | "all"
       app_role:
         | "super_admin"
         | "tenant_admin"
@@ -1015,6 +1103,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      announcement_audience: ["staff", "customers", "all"],
       app_role: [
         "super_admin",
         "tenant_admin",
