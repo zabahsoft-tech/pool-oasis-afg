@@ -34,7 +34,8 @@
     "people": "People",
     "finance": "Finance",
     "insights": "Insights",
-    "system": "System"
+    "system": "System",
+    "toggle": "Toggle sidebar"
   },
   "announcements": {
     "title": "Announcements",
