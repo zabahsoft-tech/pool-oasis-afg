@@ -492,7 +492,7 @@ export default function POS() {
                     <Button key={fmt} variant="outline" onClick={async () => {
                       const [{ data: sale }, { data: items }, { data: tenantRow }] = await Promise.all([
                         supabase.from("sales").select("*, customers(full_name, member_code)").eq("id", lastSaleId).maybeSingle(),
-                        supabase.from("sale_items").select("qty, unit_price, line_total, products(name), packages(name)").eq("sale_id", lastSaleId),
+                        supabase.from("sale_items").select("qty, unit_price, line_total, kind, products(name), packages(name)").eq("sale_id", lastSaleId),
                         tenant ? supabase.from("tenants").select("name, phone, city, address, website, email, tax_id, logo_url, receipt_header, receipt_footer, brand_color, receipt_format").eq("id", tenant.id).maybeSingle() : Promise.resolve({ data: null } as any),
                       ]);
                       if (!sale) return;
@@ -519,7 +519,7 @@ export default function POS() {
                         memberCode: (sale as any).customers?.member_code ?? null,
                         payment: t(`pos.${sale.payment_method === "cash" ? "cash" : sale.payment_method === "card" ? "card" : "otherPay"}`),
                         items: (items ?? []).map((i: any) => ({
-                          name: i.products?.name ?? i.packages?.name ?? "—",
+                          name: i.products?.name ?? i.packages?.name ?? (i.kind === "entry" ? t("pos.entryLine") : "—"),
                           qty: i.qty, unit_price: i.unit_price, line_total: i.line_total,
                         })),
                         subtotal: subt, discount: disc, discountPercent: pct, total: sale.total,
