@@ -491,6 +491,7 @@ export default function Visits() {
           qc.invalidateQueries({ queryKey: ["open-tab-charges"] });
           qc.invalidateQueries({ queryKey: ["available-keys"] });
           qc.invalidateQueries({ queryKey: ["dashboard"] });
+          qc.invalidateQueries({ queryKey: ["pending-pay-later"] });
         }} />
       )}
     </div>
