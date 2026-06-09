@@ -117,6 +117,7 @@
     "city": "City",
     "ownerName": "Owner full name",
     "signInWithEmail": "Sign in with email",
+    "rememberMe": "Remember me",
     "createPool": "Create pool account"
   },
   "pending": {
