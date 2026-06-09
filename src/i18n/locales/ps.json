@@ -312,7 +312,20 @@
     "reminders": "یادونې",
     "remindersHint": "د فعالو غړیتوبونو معاینه چې په راتلونکو ۳ ورځو کې پای ته رسي یا ۲ یا له هغه لږ ننوتنې لري.",
     "runReminders": "اوس یادونې پرمخ یوسئ",
-    "remindersDone": "یادونې جوړې شوې"
+    "remindersDone": "یادونې جوړې شوې",
+    "branding": "برانډینګ او لوګو",
+    "uploadLogo": "د لوګو پورته کول",
+    "logoUploaded": "لوګو نوی شو",
+    "logoRemoved": "لوګو لرې شو",
+    "logoTooLarge": "لوګو باید له ۲MB څخه کم وي",
+    "brandColor": "د برانډ رنګ",
+    "contact": "د اړیکې معلومات",
+    "address": "پته",
+    "website": "ویب‌پاڼه",
+    "taxId": "د مالیې شمېره",
+    "receipt": "د رسید متن",
+    "receiptHeader": "پورتنۍ یادونه",
+    "receiptFooter": "ښکته یادونه"
   },
   "superAdmin": {
     "title": "د پلیټفارم حوضونه",
