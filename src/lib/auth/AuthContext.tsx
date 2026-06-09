@@ -26,7 +26,7 @@ interface AuthContextValue {
   tenant: TenantInfo | null;
   loading: boolean;
   impersonating: TenantInfo | null;
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>;
+  signIn: (email: string, password: string, rememberMe?: boolean) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
   viewAsTenant: (tenantId: string) => Promise<void>;
