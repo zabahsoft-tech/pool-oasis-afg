@@ -6,6 +6,8 @@
   "nav": {
     "dashboard": "ډشبورډ",
     "customers": "پېرودونکي",
+    "packages": "بستې",
+    "memberships": "غړیتوبونه",
     "keys": "د حوض کلیلي",
     "visits": "ننوتل / وتل",
     "staff": "کارکوونکي",
@@ -65,7 +67,47 @@
     "todayVisits": "د نن لیدنې",
     "activeCustomers": "فعال پېرودونکي",
     "staffCount": "کارکوونکي",
+    "activeMemberships": "فعال غړیتوبونه",
+    "expiringSoon": "دا اوونۍ ختمېږي",
+    "topPackages": "د میاشتې غوره بستې",
     "recent": "وروستۍ فعالیتونه"
+  },
+  "packages": {
+    "title": "بستې",
+    "new": "نوې بسته",
+    "type": "ډول",
+    "single": "یو ځلي ننوتل",
+    "multiEntry": "د څو ننوتلو بسته",
+    "timeBased": "د وخت پر بنسټ",
+    "price": "بیه",
+    "entriesIncluded": "شامل ننوتل",
+    "durationDays": "موده (ورځې)",
+    "discount": "تخفیف",
+    "color": "رنګ",
+    "active": "فعال",
+    "archived": "ارشیف شوی"
+  },
+  "memberships": {
+    "title": "غړیتوبونه",
+    "sell": "غړیتوب پلورل",
+    "sold": "غړیتوب وپلورل شو",
+    "confirmSale": "د پلور تایید",
+    "totalDue": "ټوله ورکړه",
+    "entries": "ننوتل",
+    "days": "ورځې",
+    "left": "پاتې",
+    "dShort": " ورځې",
+    "walkIn": "نقدي ننوتل",
+    "useEntry": "د ۱ ننوتلو کارول",
+    "noActive": "فعال غړیتوب نشته",
+    "current": "اوسنی",
+    "history": "د غړیتوب تاریخچه",
+    "status": {
+      "active": "فعال",
+      "expired": "منقضي",
+      "exhausted": "ختم شوی",
+      "cancelled": "لغوه شوی"
+    }
   },
   "customers": {
     "title": "پېرودونکي",
