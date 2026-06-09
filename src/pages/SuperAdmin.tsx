@@ -13,6 +13,10 @@ import {
 import { Building2, Download, Eye, Search, ArrowUpDown } from "lucide-react";
 import { downloadCsv, toCsv } from "@/lib/csv";
 import { TenantDetailDrawer } from "@/components/admin/TenantDetailDrawer";
+import { PaymentsTab } from "@/components/admin/PaymentsTab";
+import { PlansTab } from "@/components/admin/PlansTab";
+import { CouponsTab } from "@/components/admin/CouponsTab";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { toast } from "sonner";
 
@@ -172,121 +176,136 @@ export default function SuperAdmin() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.totalRevenue")}</div><div className="text-xl font-semibold">{totals.revenue.toLocaleString()}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.totalCustomers")}</div><div className="text-xl font-semibold">{totals.customers.toLocaleString()}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.totalVisits")}</div><div className="text-xl font-semibold">{totals.visits.toLocaleString()}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.mrr")}</div><div className="text-xl font-semibold">{totals.monthly_fee.toLocaleString()}</div></CardContent></Card>
-      </div>
+      <Tabs defaultValue="tenants">
+        <TabsList>
+          <TabsTrigger value="tenants">{t("superAdmin.tabTenants")}</TabsTrigger>
+          <TabsTrigger value="payments">{t("superAdmin.tabPayments")}</TabsTrigger>
+          <TabsTrigger value="plans">{t("superAdmin.tabPlans")}</TabsTrigger>
+          <TabsTrigger value="coupons">{t("superAdmin.tabCoupons")}</TabsTrigger>
+        </TabsList>
 
-      <Card>
-        <CardHeader className="space-y-3">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <CardTitle className="text-base">{t("superAdmin.directory")}</CardTitle>
-            <Button size="sm" variant="outline" onClick={exportCsv}>
-              <Download className="h-4 w-4 me-2" />CSV
-            </Button>
+        <TabsContent value="tenants" className="space-y-4 mt-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.totalRevenue")}</div><div className="text-xl font-semibold">{totals.revenue.toLocaleString()}</div></CardContent></Card>
+            <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.totalCustomers")}</div><div className="text-xl font-semibold">{totals.customers.toLocaleString()}</div></CardContent></Card>
+            <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.totalVisits")}</div><div className="text-xl font-semibold">{totals.visits.toLocaleString()}</div></CardContent></Card>
+            <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.mrr")}</div><div className="text-xl font-semibold">{totals.monthly_fee.toLocaleString()}</div></CardContent></Card>
           </div>
-          <div className="flex flex-wrap items-end gap-2">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute start-2 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input className="ps-8" placeholder={t("superAdmin.searchPlaceholder")}
-                value={search} onChange={(e) => setSearch(e.target.value)} />
-            </div>
-            <div>
-              <Label className="text-xs">{t("common.status")}</Label>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{t("common.all")}</SelectItem>
-                  <SelectItem value="pending">{t("superAdmin.pending")}</SelectItem>
-                  <SelectItem value="active">{t("superAdmin.active")}</SelectItem>
-                  <SelectItem value="suspended">{t("superAdmin.suspended")}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label className="text-xs">{t("superAdmin.plan")}</Label>
-              <Select value={planFilter} onValueChange={setPlanFilter}>
-                <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{t("common.all")}</SelectItem>
-                  <SelectItem value="free">Free</SelectItem>
-                  <SelectItem value="pro">Pro</SelectItem>
-                  <SelectItem value="enterprise">Enterprise</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label className="text-xs">{t("common.from")}</Label>
-              <Input type="date" value={start} onChange={(e) => setStart(e.target.value)} className="h-9" />
-            </div>
-            <div>
-              <Label className="text-xs">{t("common.to")}</Label>
-              <Input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className="h-9" />
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-muted-foreground border-b">
-                  <Th label={t("superAdmin.pool")} k="name" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
-                  <Th label={t("common.status")} k="status" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
-                  <Th label={t("superAdmin.plan")} k="plan_tier" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
-                  <Th label={t("superAdmin.customers")} k="customers" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} align="end" />
-                  <Th label={t("superAdmin.revenue")} k="revenue" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} align="end" />
-                  <Th label={t("superAdmin.visits")} k="visits" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} align="end" />
-                  <Th label={t("superAdmin.created")} k="created_at" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
-                  <th className="py-2 px-2"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => {
-                  const overCap = r.customer_cap !== null && r.customers >= r.customer_cap;
-                  return (
-                    <tr key={r.id} className="border-b hover:bg-accent/40 cursor-pointer"
-                      onClick={() => setOpenTenantId(r.id)}>
-                      <td className="py-2 px-2">
-                        <div className="font-medium">{r.name}</div>
-                        <div className="text-xs text-muted-foreground">{r.slug || "—"} · {r.city || "—"}</div>
-                      </td>
-                      <td className="py-2 px-2">
-                        <Badge className={TONE[r.status]} variant="secondary">{r.status}</Badge>
-                      </td>
-                      <td className="py-2 px-2">
-                        <Badge className={PLAN_TONE[r.plan_tier]} variant="secondary">{r.plan_tier}</Badge>
-                      </td>
-                      <td className="py-2 px-2 text-end">
-                        <span className={overCap ? "text-rose-600 font-medium" : ""}>
-                          {r.customers}
-                          {r.customer_cap !== null && (
-                            <span className="text-muted-foreground"> / {r.customer_cap}</span>
-                          )}
-                        </span>
-                      </td>
-                      <td className="py-2 px-2 text-end">{r.revenue.toLocaleString()}</td>
-                      <td className="py-2 px-2 text-end">{r.visits.toLocaleString()}</td>
-                      <td className="py-2 px-2 text-xs text-muted-foreground">
-                        {new Date(r.created_at).toLocaleDateString()}
-                      </td>
-                      <td className="py-2 px-2 text-end">
-                        <Button size="sm" variant="ghost" onClick={(e) => handleViewAs(r.id, e)}>
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                      </td>
+
+          <Card>
+            <CardHeader className="space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <CardTitle className="text-base">{t("superAdmin.directory")}</CardTitle>
+                <Button size="sm" variant="outline" onClick={exportCsv}>
+                  <Download className="h-4 w-4 me-2" />CSV
+                </Button>
+              </div>
+              <div className="flex flex-wrap items-end gap-2">
+                <div className="relative flex-1 min-w-[200px]">
+                  <Search className="absolute start-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input className="ps-8" placeholder={t("superAdmin.searchPlaceholder")}
+                    value={search} onChange={(e) => setSearch(e.target.value)} />
+                </div>
+                <div>
+                  <Label className="text-xs">{t("common.status")}</Label>
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t("common.all")}</SelectItem>
+                      <SelectItem value="pending">{t("superAdmin.pending")}</SelectItem>
+                      <SelectItem value="active">{t("superAdmin.active")}</SelectItem>
+                      <SelectItem value="suspended">{t("superAdmin.suspended")}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-xs">{t("superAdmin.plan")}</Label>
+                  <Select value={planFilter} onValueChange={setPlanFilter}>
+                    <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t("common.all")}</SelectItem>
+                      <SelectItem value="free">Free</SelectItem>
+                      <SelectItem value="pro">Pro</SelectItem>
+                      <SelectItem value="enterprise">Enterprise</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-xs">{t("common.from")}</Label>
+                  <Input type="date" value={start} onChange={(e) => setStart(e.target.value)} className="h-9" />
+                </div>
+                <div>
+                  <Label className="text-xs">{t("common.to")}</Label>
+                  <Input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className="h-9" />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-muted-foreground border-b">
+                      <Th label={t("superAdmin.pool")} k="name" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                      <Th label={t("common.status")} k="status" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                      <Th label={t("superAdmin.plan")} k="plan_tier" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                      <Th label={t("superAdmin.customers")} k="customers" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} align="end" />
+                      <Th label={t("superAdmin.revenue")} k="revenue" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} align="end" />
+                      <Th label={t("superAdmin.visits")} k="visits" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} align="end" />
+                      <Th label={t("superAdmin.created")} k="created_at" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                      <th className="py-2 px-2"></th>
                     </tr>
-                  );
-                })}
-                {rows.length === 0 && (
-                  <tr><td colSpan={8} className="py-6 text-center text-muted-foreground">—</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
+                  </thead>
+                  <tbody>
+                    {rows.map((r) => {
+                      const overCap = r.customer_cap !== null && r.customers >= r.customer_cap;
+                      return (
+                        <tr key={r.id} className="border-b hover:bg-accent/40 cursor-pointer"
+                          onClick={() => setOpenTenantId(r.id)}>
+                          <td className="py-2 px-2">
+                            <div className="font-medium">{r.name}</div>
+                            <div className="text-xs text-muted-foreground">{r.slug || "—"} · {r.city || "—"}</div>
+                          </td>
+                          <td className="py-2 px-2">
+                            <Badge className={TONE[r.status]} variant="secondary">{r.status}</Badge>
+                          </td>
+                          <td className="py-2 px-2">
+                            <Badge className={PLAN_TONE[r.plan_tier]} variant="secondary">{r.plan_tier}</Badge>
+                          </td>
+                          <td className="py-2 px-2 text-end">
+                            <span className={overCap ? "text-rose-600 font-medium" : ""}>
+                              {r.customers}
+                              {r.customer_cap !== null && (
+                                <span className="text-muted-foreground"> / {r.customer_cap}</span>
+                              )}
+                            </span>
+                          </td>
+                          <td className="py-2 px-2 text-end">{r.revenue.toLocaleString()}</td>
+                          <td className="py-2 px-2 text-end">{r.visits.toLocaleString()}</td>
+                          <td className="py-2 px-2 text-xs text-muted-foreground">
+                            {new Date(r.created_at).toLocaleDateString()}
+                          </td>
+                          <td className="py-2 px-2 text-end">
+                            <Button size="sm" variant="ghost" onClick={(e) => handleViewAs(r.id, e)}>
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {rows.length === 0 && (
+                      <tr><td colSpan={8} className="py-6 text-center text-muted-foreground">—</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="payments" className="mt-4"><PaymentsTab /></TabsContent>
+        <TabsContent value="plans" className="mt-4"><PlansTab /></TabsContent>
+        <TabsContent value="coupons" className="mt-4"><CouponsTab /></TabsContent>
+      </Tabs>
 
       <TenantDetailDrawer tenantId={openTenantId} onClose={() => setOpenTenantId(null)} />
     </div>
