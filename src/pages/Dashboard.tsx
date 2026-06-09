@@ -1,16 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { Users, KeyRound, LogIn, BarChart3, UserCog, Activity, BadgeCheck, Clock, Wallet } from "lucide-react";
-
-interface Stat {
-  icon: any;
-  label: string;
-  value: number | string;
-  tone: string;
-}
+import { Users, KeyRound, LogIn, BarChart3, UserCog, Activity, BadgeCheck, Clock, Wallet, Receipt, TrendingUp, AlertTriangle } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
 export default function Dashboard() {
   const { t } = useTranslation();
@@ -22,10 +17,16 @@ export default function Dashboard() {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const inAWeek = new Date(Date.now() + 7 * 86400000).toISOString();
+      const monthStart = new Date(today.getFullYear(), today.getMonth(), 1).toISOString();
+      const since14 = new Date(Date.now() - 13 * 86400000);
+      since14.setHours(0, 0, 0, 0);
 
       await (supabase.rpc as any)("expire_stale_memberships");
 
-      const [inside, available, occupied, todayVisits, customers, staff, recent, activeMem, expiring, revenue] = await Promise.all([
+      const [
+        inside, available, occupied, todayVisits, customers, staff, recent,
+        activeMem, expiring, revenue, mtdSales, mtdExpenses, products, salesTrend,
+      ] = await Promise.all([
         supabase.from("visits").select("id", { count: "exact", head: true }).is("exit_time", null),
         supabase.from("pool_keys").select("id", { count: "exact", head: true }).eq("status", "available"),
         supabase.from("pool_keys").select("id", { count: "exact", head: true }).eq("status", "assigned"),
@@ -40,7 +41,29 @@ export default function Dashboard() {
         supabase.from("memberships").select("id", { count: "exact", head: true }).eq("status", "active"),
         supabase.from("memberships").select("id", { count: "exact", head: true }).eq("status", "active").not("expires_at", "is", null).lte("expires_at", inAWeek),
         (supabase.rpc as any)("today_revenue"),
+        supabase.from("sales").select("total").eq("status", "completed").gte("created_at", monthStart),
+        (supabase as any).from("expenses").select("amount").gte("paid_at", monthStart),
+        supabase.from("products").select("id, name, stock_qty, low_stock_threshold").not("stock_qty", "is", null),
+        supabase.from("sales").select("total, created_at").eq("status", "completed").gte("created_at", since14.toISOString()),
       ]);
+
+      const mtdRev = (mtdSales.data ?? []).reduce((s: number, x: any) => s + x.total, 0);
+      const mtdExp = (mtdExpenses.data ?? []).reduce((s: number, x: any) => s + x.amount, 0);
+      const lowStock = (products.data ?? []).filter((p: any) =>
+        p.low_stock_threshold && p.stock_qty <= p.low_stock_threshold,
+      );
+
+      const trendMap: Record<string, number> = {};
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(since14.getTime() + i * 86400000);
+        trendMap[d.toISOString().slice(0, 10)] = 0;
+      }
+      (salesTrend.data ?? []).forEach((s: any) => {
+        const k = new Date(s.created_at).toISOString().slice(0, 10);
+        if (trendMap[k] !== undefined) trendMap[k] += s.total;
+      });
+      const trend = Object.entries(trendMap).map(([d, v]) => ({ d: d.slice(5), v }));
+
       return {
         inside: inside.count ?? 0,
         available: available.count ?? 0,
@@ -51,13 +74,16 @@ export default function Dashboard() {
         activeMem: activeMem.count ?? 0,
         expiring: expiring.count ?? 0,
         revenue: (revenue?.data as number) ?? 0,
+        mtdRev, mtdExp, mtdNet: mtdRev - mtdExp,
+        lowStock,
+        trend,
         recent: recent.data ?? [],
       };
     },
     enabled: !!tenant,
   });
 
-  const stats: Stat[] = [
+  const stats = [
     { icon: LogIn, label: t("dashboard.insidePool"), value: data?.inside ?? "—", tone: "bg-blue-500/10 text-blue-600" },
     { icon: KeyRound, label: t("dashboard.availableKeys"), value: data?.available ?? "—", tone: "bg-emerald-500/10 text-emerald-600" },
     { icon: KeyRound, label: t("dashboard.occupiedKeys"), value: data?.occupied ?? "—", tone: "bg-amber-500/10 text-amber-600" },
@@ -67,6 +93,9 @@ export default function Dashboard() {
     { icon: BadgeCheck, label: t("dashboard.activeMemberships"), value: data?.activeMem ?? "—", tone: "bg-indigo-500/10 text-indigo-600" },
     { icon: Clock, label: t("dashboard.expiringSoon"), value: data?.expiring ?? "—", tone: "bg-orange-500/10 text-orange-600" },
     { icon: Wallet, label: t("dashboard.todayRevenue"), value: data ? `${data.revenue} ؋` : "—", tone: "bg-teal-500/10 text-teal-600" },
+    { icon: TrendingUp, label: t("dashboard.mtdRevenue"), value: data ? `${data.mtdRev} ؋` : "—", tone: "bg-emerald-500/10 text-emerald-600" },
+    { icon: Receipt, label: t("dashboard.mtdExpenses"), value: data ? `${data.mtdExp} ؋` : "—", tone: "bg-rose-500/10 text-rose-600" },
+    { icon: Wallet, label: t("dashboard.mtdNet"), value: data ? `${data.mtdNet} ؋` : "—", tone: "bg-primary/10 text-primary" },
   ];
 
   return (
@@ -88,6 +117,45 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         ))}
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-4">
+        <Card className="lg:col-span-2">
+          <CardHeader><CardTitle className="text-base">{t("dashboard.revenueTrend")}</CardTitle></CardHeader>
+          <CardContent style={{ height: 220 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={data?.trend ?? []}>
+                <XAxis dataKey="d" fontSize={11} />
+                <YAxis fontSize={11} />
+                <Tooltip />
+                <Line type="monotone" dataKey="v" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-orange-500" /> {t("dashboard.attention")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <Link to="/app/memberships" className="flex items-center justify-between py-1 hover:underline">
+              <span>{t("dashboard.expiringSoon")}</span>
+              <span className="font-semibold">{data?.expiring ?? 0}</span>
+            </Link>
+            <Link to="/app/products" className="flex items-center justify-between py-1 hover:underline">
+              <span>{t("dashboard.lowStock")}</span>
+              <span className="font-semibold">{data?.lowStock.length ?? 0}</span>
+            </Link>
+            {data?.lowStock.slice(0, 4).map((p: any) => (
+              <div key={p.id} className="text-xs text-muted-foreground flex justify-between">
+                <span>· {p.name}</span><span>{p.stock_qty}</span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
       </div>
 
       <Card>

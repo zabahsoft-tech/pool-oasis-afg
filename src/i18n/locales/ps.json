@@ -15,6 +15,8 @@
     "visits": "ننوتل / وتل",
     "announcements": "اعلانونه",
     "audit": "د کړنو ثبت",
+    "expenses": "مصارف",
+    "accounting": "حساب‌داري",
     "staff": "کارکوونکي",
     "settings": "تنظیمات",
     "tenants": "حوضونه",
@@ -28,7 +30,11 @@
     "audience": "اوریدونکي",
     "pin": "په سر کې ونښلوئ",
     "expires": "د پای نېټه",
-    "aud": { "all": "ټول", "staff": "کارکوونکي", "customers": "پېرودونکي" }
+    "aud": {
+      "all": "ټول",
+      "staff": "کارکوونکي",
+      "customers": "پېرودونکي"
+    }
   },
   "audit": {
     "title": "د کړنو ثبت",
@@ -71,7 +77,8 @@
     "password": "پټنوم",
     "submit": "وسپاره",
     "today": "نن",
-    "minutes": "دقیقې"
+    "minutes": "دقیقې",
+    "export": "وتلې"
   },
   "auth": {
     "signIn": "ننوتل",
@@ -105,7 +112,13 @@
     "expiringSoon": "دا اوونۍ ختمېږي",
     "topPackages": "د میاشتې غوره بستې",
     "todayRevenue": "د نن عاید",
-    "recent": "وروستۍ فعالیتونه"
+    "recent": "وروستۍ فعالیتونه",
+    "mtdRevenue": "د دې میاشتې عاید",
+    "mtdExpenses": "د دې میاشتې مصارف",
+    "mtdNet": "خالص دې میاشتې",
+    "revenueTrend": "د تېرو ۱۴ ورځو عاید",
+    "attention": "پاملرنه ته اړتیا لري",
+    "lowStock": "د لږ موجودۍ توکي"
   },
   "products": {
     "title": "توکي",
@@ -245,7 +258,11 @@
     "customerSignup": "د پېرودونکو د ثبت نوم لینک",
     "customerSignupHint": "دا لینک د خپلو پېرودونکو سره شریک کړئ څو نوم ولیکي او خپل پورټال ته ورشي.",
     "copy": "کاپي",
-    "copied": "لینک کاپي شو"
+    "copied": "لینک کاپي شو",
+    "reminders": "یادونې",
+    "remindersHint": "د فعالو غړیتوبونو معاینه چې په راتلونکو ۳ ورځو کې پای ته رسي یا ۲ یا له هغه لږ ننوتنې لري.",
+    "runReminders": "اوس یادونې پرمخ یوسئ",
+    "remindersDone": "یادونې جوړې شوې"
   },
   "superAdmin": {
     "title": "د پلیټفارم حوضونه",
@@ -261,5 +278,43 @@
     "heroSub": "د افغانستان لپاره جوړ شوی د څو مستأجرینو حوض مدیریت سیسټم.",
     "cta": "حوض ثبت کړئ",
     "signIn": "ننوتل"
+  },
+  "expenses": {
+    "title": "مصارف",
+    "new": "نوی مصرف",
+    "category": "ډله",
+    "amount": "اندازه",
+    "method": "د تادیې طریقه",
+    "paidAt": "د تادیې نېټه",
+    "vendor": "پلورونکی",
+    "note": "یادښت",
+    "total": "ټول",
+    "method_cash": "نغدي",
+    "method_card": "کارت",
+    "method_bank": "بانک",
+    "method_other": "بل",
+    "cat": {
+      "salary": "معاش",
+      "utilities": "عامه خدمات",
+      "supplies": "توکي",
+      "maintenance": "ترمیم",
+      "rent": "کرایه",
+      "marketing": "بازارموندنه",
+      "other": "نور"
+    }
+  },
+  "accounting": {
+    "title": "حساب‌داري",
+    "month": "میاشت",
+    "totalRevenue": "ټول عاید",
+    "totalExpenses": "ټول مصارف",
+    "netProfit": "خالص ګټه",
+    "salesCount": "پلورنې",
+    "revenueBreakdown": "د عاید وېش",
+    "expensesByCategory": "د ډلې له مخې مصارف",
+    "productRevenue": "توکي",
+    "membershipRevenue": "غړیتوبونه",
+    "membershipsSold": "پلورل شوي غړیتوبونه",
+    "trend": "د ۶ میاشتو رجحان"
   }
 }

@@ -6,6 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
+import { toCsv, downloadCsv } from "@/lib/csv";
 
 export default function Reports() {
   const { t } = useTranslation();
@@ -66,6 +69,22 @@ export default function Reports() {
             <Label>{t("reports.date")}</Label>
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
+          <Button variant="outline" onClick={() => {
+            const csv = toCsv((data?.sales ?? []).map((s: any) => ({
+              id: s.id, time: s.created_at, customer: s.customers?.full_name ?? "",
+              total: s.total, payment: s.payment_method, status: s.status,
+            })), [
+              { key: "id", label: "Sale ID" },
+              { key: "time", label: "Time" },
+              { key: "customer", label: "Customer" },
+              { key: "total", label: "Total" },
+              { key: "payment", label: "Payment" },
+              { key: "status", label: "Status" },
+            ]);
+            downloadCsv(`sales-${date}.csv`, csv);
+          }}>
+            <Download className="h-4 w-4 me-2" />{t("common.export")}
+          </Button>
         </div>
       </div>
 

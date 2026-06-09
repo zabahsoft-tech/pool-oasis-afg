@@ -255,6 +255,66 @@ export type Database = {
           },
         ]
       }
+      expenses: {
+        Row: {
+          amount: number
+          cashbox_session_id: string | null
+          category: Database["public"]["Enums"]["expense_category"]
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          paid_at: string
+          payment_method: Database["public"]["Enums"]["expense_payment_method"]
+          tenant_id: string
+          updated_at: string
+          vendor: string | null
+        }
+        Insert: {
+          amount: number
+          cashbox_session_id?: string | null
+          category?: Database["public"]["Enums"]["expense_category"]
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          paid_at?: string
+          payment_method?: Database["public"]["Enums"]["expense_payment_method"]
+          tenant_id: string
+          updated_at?: string
+          vendor?: string | null
+        }
+        Update: {
+          amount?: number
+          cashbox_session_id?: string | null
+          category?: Database["public"]["Enums"]["expense_category"]
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          paid_at?: string
+          payment_method?: Database["public"]["Enums"]["expense_payment_method"]
+          tenant_id?: string
+          updated_at?: string
+          vendor?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_cashbox_session_id_fkey"
+            columns: ["cashbox_session_id"]
+            isOneToOne: false
+            referencedRelation: "cashbox_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       key_assignments: {
         Row: {
           assigned_at: string
@@ -716,6 +776,53 @@ export type Database = {
           },
         ]
       }
+      system_notifications: {
+        Row: {
+          audience: Database["public"]["Enums"]["system_notification_audience"]
+          body: string | null
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["system_notification_kind"]
+          link: string | null
+          read_at: string | null
+          tenant_id: string
+          title: string
+          user_id: string | null
+        }
+        Insert: {
+          audience?: Database["public"]["Enums"]["system_notification_audience"]
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind: Database["public"]["Enums"]["system_notification_kind"]
+          link?: string | null
+          read_at?: string | null
+          tenant_id: string
+          title: string
+          user_id?: string | null
+        }
+        Update: {
+          audience?: Database["public"]["Enums"]["system_notification_audience"]
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["system_notification_kind"]
+          link?: string | null
+          read_at?: string | null
+          tenant_id?: string
+          title?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "system_notifications_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenants: {
         Row: {
           city: string | null
@@ -932,6 +1039,7 @@ export type Database = {
       }
       is_my_customer: { Args: { _customer_id: string }; Returns: boolean }
       is_super_admin: { Args: never; Returns: boolean }
+      monthly_pnl: { Args: { _month: number; _year: number }; Returns: Json }
       open_shift: {
         Args: { _opening_float: number }
         Returns: {
@@ -956,6 +1064,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      scan_expiring_memberships: { Args: never; Returns: number }
       today_revenue: { Args: never; Returns: number }
     }
     Enums: {
@@ -968,6 +1077,15 @@ export type Database = {
         | "customer"
       cashbox_status: "open" | "closed"
       customer_status: "active" | "inactive"
+      expense_category:
+        | "salary"
+        | "utilities"
+        | "supplies"
+        | "maintenance"
+        | "rent"
+        | "marketing"
+        | "other"
+      expense_payment_method: "cash" | "card" | "bank" | "other"
       key_status: "available" | "assigned" | "maintenance" | "lost"
       membership_status: "active" | "expired" | "exhausted" | "cancelled"
       package_type: "single" | "multi_entry" | "time_based"
@@ -975,6 +1093,18 @@ export type Database = {
       product_category: "drink" | "food" | "gear" | "service" | "other"
       sale_item_kind: "product" | "membership"
       sale_status: "completed" | "voided"
+      system_notification_audience:
+        | "tenant_admin"
+        | "shopkeeper"
+        | "receptionist"
+        | "staff"
+        | "customer"
+        | "user"
+      system_notification_kind:
+        | "low_stock"
+        | "membership_expiring"
+        | "shift_variance"
+        | "daily_summary"
       tenant_status: "pending" | "active" | "suspended"
     }
     CompositeTypes: {
@@ -1113,6 +1243,16 @@ export const Constants = {
       ],
       cashbox_status: ["open", "closed"],
       customer_status: ["active", "inactive"],
+      expense_category: [
+        "salary",
+        "utilities",
+        "supplies",
+        "maintenance",
+        "rent",
+        "marketing",
+        "other",
+      ],
+      expense_payment_method: ["cash", "card", "bank", "other"],
       key_status: ["available", "assigned", "maintenance", "lost"],
       membership_status: ["active", "expired", "exhausted", "cancelled"],
       package_type: ["single", "multi_entry", "time_based"],
@@ -1120,6 +1260,20 @@ export const Constants = {
       product_category: ["drink", "food", "gear", "service", "other"],
       sale_item_kind: ["product", "membership"],
       sale_status: ["completed", "voided"],
+      system_notification_audience: [
+        "tenant_admin",
+        "shopkeeper",
+        "receptionist",
+        "staff",
+        "customer",
+        "user",
+      ],
+      system_notification_kind: [
+        "low_stock",
+        "membership_expiring",
+        "shift_variance",
+        "daily_summary",
+      ],
       tenant_status: ["pending", "active", "suspended"],
     },
   },

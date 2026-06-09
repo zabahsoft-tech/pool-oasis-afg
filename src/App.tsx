@@ -23,6 +23,8 @@ import POS from "@/pages/POS";
 import Reports from "@/pages/Reports";
 import Announcements from "@/pages/Announcements";
 import Audit from "@/pages/Audit";
+import Expenses from "@/pages/Expenses";
+import Accounting from "@/pages/Accounting";
 import Settings from "@/pages/Settings";
 import Staff from "@/pages/Staff";
 import SuperAdmin from "@/pages/SuperAdmin";
@@ -64,6 +66,8 @@ export default function App() {
                   <Route path="/app/reports" element={<Reports />} />
                   <Route path="/app/announcements" element={<Announcements />} />
                   <Route path="/app/audit" element={<Audit />} />
+                  <Route path="/app/expenses" element={<Expenses />} />
+                  <Route path="/app/accounting" element={<Accounting />} />
                   <Route path="/app/staff" element={<Staff />} />
                   <Route path="/app/settings" element={<Settings />} />
                 </Route>

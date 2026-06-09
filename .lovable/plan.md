@@ -1,69 +1,77 @@
-# Phase 4 — Customer Portal, Announcements & Audit Log
+# Phase 5 — Accounting, Expenses, Exports & Notifications
 
-The pool now runs front desk, POS and cashbox. Phase 4 closes the loop with the customer and gives admins visibility into who did what.
+Phases 1–4 covered front desk, POS, customer portal and audit. Phase 5 turns the raw transactional data into something an owner can actually run the business on: a real cash book, monthly P&L, exports, expiry reminders, and a smarter dashboard.
 
 ## Scope
 
-### 1. Customer portal (`/me`)
-A mobile-first area for the `customer` role to self-serve.
+### 1. Expenses & cash book
+A tenant_admin / shopkeeper-managed ledger of money going **out** (salaries, utilities, chlorine, repairs, supplier purchases).
 
-Pages:
-- `/me` — overview: profile card with member code + QR, **active membership** (entries left, expiry, color badge), and "current status" (inside pool / not inside).
-- `/me/memberships` — full history with status badges.
-- `/me/visits` — last 50 visits with date, duration, key used.
-- `/me/purchases` — sales history (line items + totals).
+- Table `expenses` (tenant_id, category, amount, paid_at, payment_method, vendor, note, attachment_url, cashbox_session_id nullable, created_by).
+- Categories enum: `salary`, `utilities`, `supplies`, `maintenance`, `rent`, `marketing`, `other`.
+- Page `/app/expenses`: list with date/category filters, add/edit/delete dialog.
+- When recorded against an open shift with `payment_method = 'cash'`, the cashbox close calculation subtracts it from expected cash (update `close_shift` RPC).
 
-A customer is linked to a `customers` row via `customers.user_id` (new nullable column). When a customer signs up themselves, a row is created in `customers` for the tenant they're attached to and linked.
+### 2. Monthly accounting / P&L
+Page `/app/accounting` (tenant_admin only).
 
-Self-signup flow added: `/customer-signup?tenant=<slug>` — public page that creates the auth user, then a `customers` row, then a `user_roles` row with `customer` role. Tenant slug comes from a new `tenants.slug` column (unique). Tenant Admin sees a copyable share link in **Settings**.
+- Month picker (defaults to current month).
+- Revenue block: sales totals split by payment method, membership vs product revenue, # of sales, # of memberships sold.
+- Expense block: totals by category.
+- **Net profit** = revenue − expenses, with a sparkline of the last 6 months.
+- RPC `public.monthly_pnl(_year int, _month int)` returns one JSON row with all aggregates so the page is one query.
 
-### 2. Announcements
-Tenant Admin posts short messages (title + body + optional pinned flag); customers and staff see them in a bell dropdown in the header and on their respective dashboards.
+### 3. Exports (CSV)
+Pure-client CSV export buttons on:
+- `/app/reports` — daily sales (sale id, time, customer, total, payment, operator).
+- `/app/accounting` — monthly P&L line items.
+- `/app/expenses` — filtered expense list.
+- `/app/customers` — customer roster.
+- `/app/memberships` — memberships with status.
 
-Table: `announcements` (tenant_id, title, body, audience: `staff` | `customers` | `all`, pinned, published_at, author_id, expires_at).
+One small `lib/csv.ts` helper (no extra dep). PDF/Excel stays out of scope.
 
-UI:
-- `/app/announcements` — admin CRUD list.
-- Header bell with unread count (uses `announcement_reads(user_id, announcement_id, read_at)` to track per-user).
-- Customer dashboard tile shows latest 3 for `customers`/`all`.
-- Staff dashboard shows latest 3 for `staff`/`all`.
+### 4. Notifications (in-app only)
+Reuse the announcements bell. Add automatic system notifications written by triggers / a scheduled RPC:
 
-### 3. Audit log viewer (`/app/audit`)
-The `audit_logs` table already exists. Phase 4 adds:
-- A page (Tenant Admin only) showing filtered, paginated entries with actor email, action, target table, target id, created_at, JSON diff.
-- Triggers on key write paths: customers, memberships, sales (insert + status change), products (price/stock changes), cashbox_sessions (open/close), packages. A central `public.write_audit(action, table, row_id, diff jsonb)` helper.
+- Table `system_notifications` (tenant_id, user_id nullable, audience, kind, title, body, link, read_at, created_at). `kind` ∈ `low_stock`, `membership_expiring`, `shift_variance`, `daily_summary`.
+- Trigger on `products` update: if `stock_qty` crosses below `low_stock_threshold`, write one notification to all tenant_admin + shopkeeper users.
+- Trigger on `cashbox_sessions` close: if `abs(variance) > 100`, write a notification to tenant_admin.
+- RPC `public.scan_expiring_memberships()` writes a notification per customer whose membership expires within 3 days or has ≤ 2 entries left. Called daily from a button in Settings ("Run reminders now") — no cron in this phase.
+- The header bell merges announcements + system_notifications; unread badge reflects both.
 
-### 4. Small polish
-- `tenants.slug` populated for existing tenants via a one-shot SQL `coalesce(slug, lower(regexp_replace(name,'\W+','-','g')))`.
-- Header gets a notification bell on both customer and staff shells.
-- Customer shell is a stripped variant of `AppShell` (only the customer nav links, no tenant chrome).
+### 5. Smarter dashboard
+- Add tiles: month-to-date revenue, month-to-date expenses, MTD net profit, low-stock count.
+- Add a tiny revenue line chart (last 14 days) using recharts (already a dep).
+- Add "needs attention" panel: count of memberships expiring this week + low-stock items, each a link.
 
-## Out of scope (Phase 5+)
-PDF/Excel export, monthly accounting / P&L, supplier purchase orders, push/SMS/email notifications, public marketing site, reservations / booking calendar.
+## Out of scope (later)
+PDF/Excel export, supplier purchase orders, email/SMS/push delivery, multi-currency, tax/VAT module, bank reconciliation, payroll runs.
 
 ## Technical notes
 
 ### Migrations
-1. `alter table customers add column user_id uuid references auth.users(id) unique;`
-2. `alter table tenants add column slug text unique;` + backfill.
-3. `create table announcements(...)` + grants + RLS (read: tenant members matching audience; write: tenant_admin).
-4. `create table announcement_reads(...)` + grants + RLS (each user manages own rows).
-5. RLS additions:
-   - `customers` SELECT: also allow `user_id = auth.uid()` (so customers read their own profile).
-   - `memberships`, `visits`, `sales`, `sale_items` SELECT: also allow when row's `customer_id` belongs to `auth.uid()` via a SECURITY DEFINER helper `public.is_my_customer(uuid)`.
-6. SECURITY DEFINER RPC `public.customer_signup(_tenant_slug text)` — called after auth signup, creates `customers` row + assigns `customer` role inside the tenant; idempotent.
-7. Central `public.write_audit(...)` helper + triggers wired on the listed tables, capturing actor (`auth.uid()`), tenant_id, action, row id, jsonb diff (old/new minimal).
+1. `create type expense_category as enum (...)`; `create table public.expenses(...)` + GRANT + RLS (tenant members read; tenant_admin + shopkeeper write).
+2. `create table public.system_notifications(...)` + GRANT + RLS (user reads own + audience-matching tenant rows; service_role/trigger writes).
+3. Trigger `products_low_stock_notify` on `products` after update.
+4. Trigger `cashbox_variance_notify` on `cashbox_sessions` after update when status flips to `closed`.
+5. RPC `monthly_pnl(int, int)` returning jsonb.
+6. RPC `scan_expiring_memberships()` (SECURITY DEFINER, scoped to `current_tenant_id()`).
+7. Update `close_shift` RPC: `expected = opening_float + cash_sales − cash_expenses`.
+8. Wire `write_audit` triggers on `expenses`.
 
 ### Frontend
-- New pages: `CustomerPortal.tsx`, `CustomerMemberships.tsx`, `CustomerVisits.tsx`, `CustomerPurchases.tsx`, `CustomerSignup.tsx`, `Announcements.tsx`, `Audit.tsx`.
-- New components: `NotificationsBell.tsx`, `CustomerShell.tsx`.
-- Router: a `/me` group behind `ProtectedRoute` with a `CustomerShell` outlet; public `/customer-signup` route; `/app/announcements` + `/app/audit` (admin only).
-- `ProtectedRoute` gets a `requireCustomerRole` flag and a redirect rule: customers landing on `/app` get pushed to `/me`.
-- i18n keys added across `fa.json` / `ps.json` / `en.json`.
-- Settings page shows the customer signup link `{origin}/customer-signup?tenant=<slug>` with copy button.
+- New pages: `Expenses.tsx`, `Accounting.tsx`.
+- New helper: `src/lib/csv.ts` (`toCsv(rows, headers)` + `downloadCsv(filename, csv)`).
+- Update `Reports.tsx`, `Customers.tsx`, `Memberships.tsx` with export buttons.
+- Update `NotificationsBell.tsx` to merge two sources and mark-as-read.
+- Update `Dashboard.tsx` with new tiles + recharts line chart + attention panel.
+- Update `AppShell.tsx` nav: add **Expenses** (tenant_admin + shopkeeper) and **Accounting** (tenant_admin).
+- Update `Settings.tsx` with "Run reminders now" button calling `scan_expiring_memberships()`.
+- i18n keys added to `fa.json` / `ps.json` / `en.json`.
 
 ### Verification
-After build I will: open `Settings` and copy the new signup link, sign up a customer through it, log in as the customer, confirm they land on `/me` with profile + (empty) membership + visits, post an announcement as admin and confirm the bell increments for the customer, then make a sale as receptionist and confirm the audit log row appears.
+After ship: add an expense, close a shift with cash expenses recorded and confirm variance maths; open `/app/accounting` for current month and confirm totals match `/app/reports`; export each CSV and open in a spreadsheet; lower a product below threshold and confirm a notification appears in the bell; run the reminders button and confirm a notification for an expiring membership.
 
 ## Deliverable
-On approval I ship the migration first, then frontend in one pass, then the verification dry-run above.
+Migration first (approval required), then a single frontend pass, then the verification dry-run.

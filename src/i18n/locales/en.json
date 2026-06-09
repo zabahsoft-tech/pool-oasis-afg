@@ -15,6 +15,8 @@
     "visits": "Entrance / Exit",
     "announcements": "Announcements",
     "audit": "Audit log",
+    "expenses": "Expenses",
+    "accounting": "Accounting",
     "staff": "Staff",
     "settings": "Settings",
     "tenants": "Pools",
@@ -28,7 +30,11 @@
     "audience": "Audience",
     "pin": "Pin to top",
     "expires": "Expires on",
-    "aud": { "all": "Everyone", "staff": "Staff", "customers": "Customers" }
+    "aud": {
+      "all": "Everyone",
+      "staff": "Staff",
+      "customers": "Customers"
+    }
   },
   "audit": {
     "title": "Audit log",
@@ -71,7 +77,8 @@
     "password": "Password",
     "submit": "Submit",
     "today": "Today",
-    "minutes": "min"
+    "minutes": "min",
+    "export": "Export"
   },
   "auth": {
     "signIn": "Sign in",
@@ -105,7 +112,13 @@
     "expiringSoon": "Expiring this week",
     "topPackages": "Top packages this month",
     "todayRevenue": "Today's revenue",
-    "recent": "Recent activity"
+    "recent": "Recent activity",
+    "mtdRevenue": "Month-to-date revenue",
+    "mtdExpenses": "Month-to-date expenses",
+    "mtdNet": "Month-to-date net",
+    "revenueTrend": "Revenue (last 14 days)",
+    "attention": "Needs attention",
+    "lowStock": "Low-stock products"
   },
   "products": {
     "title": "Products",
@@ -245,7 +258,11 @@
     "customerSignup": "Customer signup link",
     "customerSignupHint": "Share this link so your customers can register and access their own portal.",
     "copy": "Copy",
-    "copied": "Link copied"
+    "copied": "Link copied",
+    "reminders": "Reminders",
+    "remindersHint": "Scan active memberships for ones expiring in the next 3 days or with 2 or fewer entries left.",
+    "runReminders": "Run reminders now",
+    "remindersDone": "Reminders generated"
   },
   "superAdmin": {
     "title": "Platform tenants",
@@ -261,5 +278,43 @@
     "heroSub": "Multi-tenant pool management built for Afghanistan — customers, keys, check-ins, sales and accounting in one modern dashboard.",
     "cta": "Register your pool",
     "signIn": "Sign in"
+  },
+  "expenses": {
+    "title": "Expenses",
+    "new": "New expense",
+    "category": "Category",
+    "amount": "Amount",
+    "method": "Payment method",
+    "paidAt": "Paid on",
+    "vendor": "Vendor",
+    "note": "Note",
+    "total": "Total",
+    "method_cash": "Cash",
+    "method_card": "Card",
+    "method_bank": "Bank",
+    "method_other": "Other",
+    "cat": {
+      "salary": "Salary",
+      "utilities": "Utilities",
+      "supplies": "Supplies",
+      "maintenance": "Maintenance",
+      "rent": "Rent",
+      "marketing": "Marketing",
+      "other": "Other"
+    }
+  },
+  "accounting": {
+    "title": "Accounting",
+    "month": "Month",
+    "totalRevenue": "Total revenue",
+    "totalExpenses": "Total expenses",
+    "netProfit": "Net profit",
+    "salesCount": "Sales",
+    "revenueBreakdown": "Revenue breakdown",
+    "expensesByCategory": "Expenses by category",
+    "productRevenue": "Products",
+    "membershipRevenue": "Memberships",
+    "membershipsSold": "Memberships sold",
+    "trend": "6-month trend"
   }
 }
