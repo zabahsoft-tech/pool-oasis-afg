@@ -292,7 +292,19 @@
     "entryCategory": "Entry category",
     "auto": "Auto",
     "entryFee": "Entry fee",
-    "chargeAtPos": "Don't charge now — pay at POS"
+    "chargeAtPos": "Don't charge now — pay at POS",
+    "payTiming": "Payment",
+    "payAtEntrance": "Pay now (entrance)",
+    "payAtExit": "Pay at exit",
+    "payAtPosLater": "Pay later at POS",
+    "addToTab": "Add to tab",
+    "tab": "Tab",
+    "tabEmpty": "No items on tab",
+    "payAndExit": "Pay & check out",
+    "nothingDue": "Nothing due",
+    "paymentMethod": "Payment method",
+    "addItem": "Add item",
+    "paymentDue": "Payment due at exit"
   },
   "entryFees": {
     "title": "Entrance fees",
