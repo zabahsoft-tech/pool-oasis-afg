@@ -291,7 +291,8 @@
     "searchKey": "د کیلي لټون…",
     "entryCategory": "د ننوتلو ډله",
     "auto": "اوتومات",
-    "entryFee": "د ننوتلو لګښت"
+    "entryFee": "د ننوتلو لګښت",
+    "chargeAtPos": "اوس مه اخلئ — په صندوق کې ادا شي"
   },
   "entryFees": {
     "title": "د ننوتلو لګښتونه",
