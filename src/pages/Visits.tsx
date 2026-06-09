@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { LogIn, LogOut, Search } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { MembershipBadge } from "@/components/MembershipBadge";
+import { SellMembershipDialog } from "@/components/SellMembershipDialog";
 
 export default function Visits() {
   const { t } = useTranslation();
@@ -18,6 +20,27 @@ export default function Visits() {
   const [search, setSearch] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState("");
   const [selectedKey, setSelectedKey] = useState("");
+  const [useMembership, setUseMembership] = useState(true);
+
+  const { data: activeMembership } = useQuery({
+    queryKey: ["active-membership", selectedCustomer],
+    queryFn: async () => {
+      if (!selectedCustomer) return null;
+      const { data } = await (supabase.rpc as any)("active_membership_for", {
+        _customer_id: selectedCustomer,
+      });
+      if (!data?.id) return null;
+      const { data: pkg } = await supabase
+        .from("packages")
+        .select("name, color")
+        .eq("id", data.package_id)
+        .maybeSingle();
+      return { ...data, package: pkg };
+    },
+    enabled: !!selectedCustomer,
+  });
+
+  useEffect(() => { setUseMembership(!!activeMembership); }, [activeMembership]);
 
   const { data: customers = [] } = useQuery({
     queryKey: ["customers-light", search],
@@ -67,9 +90,20 @@ export default function Visits() {
         customer_id: selectedCustomer,
         key_id: selectedKey,
         operator_id: user?.id,
+        membership_id: useMembership && activeMembership?.id ? activeMembership.id : null,
       });
       if (error) throw error;
     },
+    onSuccess: () => {
+      toast.success("Checked in");
+      setSelectedCustomer(""); setSelectedKey(""); setSearch("");
+      qc.invalidateQueries({ queryKey: ["open-visits"] });
+      qc.invalidateQueries({ queryKey: ["available-keys"] });
+      qc.invalidateQueries({ queryKey: ["dashboard"] });
+      qc.invalidateQueries({ queryKey: ["active-membership"] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
     onSuccess: () => {
       toast.success("Checked in");
       setSelectedCustomer(""); setSelectedKey("");
