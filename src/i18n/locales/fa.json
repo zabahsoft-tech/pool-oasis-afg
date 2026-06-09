@@ -88,7 +88,9 @@
     "submit": "ارسال",
     "today": "امروز",
     "minutes": "دقیقه",
-    "export": "خروجی"
+    "export": "خروجی",
+    "from": "از",
+    "to": "تا"
   },
   "auth": {
     "signIn": "ورود",
