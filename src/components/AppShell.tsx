@@ -23,6 +23,9 @@ import {
   ScrollText,
   Receipt,
   Calculator,
+  Calendar,
+  LockKeyhole,
+  History,
 } from "lucide-react";
 
 interface Props {
@@ -39,12 +42,15 @@ export function AppShell({ variant = "tenant" }: Props) {
   const tenantNav = [
     { to: "/app", icon: LayoutDashboard, label: t("nav.dashboard"), end: true },
     { to: "/app/visits", icon: LogInIcon, label: t("nav.visits") },
+    { to: "/app/visits/history", icon: History, label: t("nav.visitsHistory") },
+    { to: "/app/sessions", icon: Calendar, label: t("nav.sessions") },
     { to: "/app/pos", icon: ShoppingCart, label: t("nav.pos") },
     { to: "/app/customers", icon: Users, label: t("nav.customers") },
     { to: "/app/packages", icon: Package, label: t("nav.packages") },
     { to: "/app/memberships", icon: BadgeCheck, label: t("nav.memberships") },
     ...(isAdmin ? [{ to: "/app/products", icon: Boxes, label: t("nav.products") }] : []),
     { to: "/app/keys", icon: KeyRound, label: t("nav.keys") },
+    ...(isAdmin ? [{ to: "/app/lockers", icon: LockKeyhole, label: t("nav.lockers") }] : []),
     ...(isAdmin || isShopkeeper ? [{ to: "/app/expenses", icon: Receipt, label: t("nav.expenses") }] : []),
     ...(isAdmin ? [{ to: "/app/reports", icon: BarChart3, label: t("nav.reports") }] : []),
     ...(isAdmin ? [{ to: "/app/accounting", icon: Calculator, label: t("nav.accounting") }] : []),

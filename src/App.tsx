@@ -63,6 +63,9 @@ export default function App() {
                   <Route path="/app/customers/:id" element={<CustomerDetail />} />
                   <Route path="/app/keys" element={<Keys />} />
                   <Route path="/app/visits" element={<Visits />} />
+                  <Route path="/app/visits/history" element={<VisitsHistory />} />
+                  <Route path="/app/sessions" element={<Sessions />} />
+                  <Route path="/app/lockers" element={<Lockers />} />
                   <Route path="/app/packages" element={<Packages />} />
                   <Route path="/app/memberships" element={<Memberships />} />
                   <Route path="/app/products" element={<Products />} />
@@ -83,6 +86,7 @@ export default function App() {
                   <Route path="/me/memberships" element={<CustomerMemberships />} />
                   <Route path="/me/visits" element={<CustomerVisits />} />
                   <Route path="/me/purchases" element={<CustomerPurchases />} />
+                  <Route path="/me/book" element={<CustomerBook />} />
                 </Route>
               </Route>
 

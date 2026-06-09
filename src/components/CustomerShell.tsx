@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { NotificationsBell } from "@/components/NotificationsBell";
-import { User, BadgeCheck, LogIn as LogInIcon, ShoppingBag, LogOut, Waves } from "lucide-react";
+import { User, BadgeCheck, LogIn as LogInIcon, ShoppingBag, LogOut, Waves, Calendar } from "lucide-react";
 
 export function CustomerShell() {
   const { t } = useTranslation();
@@ -13,6 +13,7 @@ export function CustomerShell() {
 
   const nav = [
     { to: "/me", icon: User, label: t("portal.profile"), end: true },
+    { to: "/me/book", icon: Calendar, label: t("portal.book") },
     { to: "/me/memberships", icon: BadgeCheck, label: t("nav.memberships") },
     { to: "/me/visits", icon: LogInIcon, label: t("portal.visits") },
     { to: "/me/purchases", icon: ShoppingBag, label: t("portal.purchases") },
