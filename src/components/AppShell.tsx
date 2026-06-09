@@ -7,7 +7,9 @@ import { ImpersonationBanner } from "@/components/admin/ImpersonationBanner";
 import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
-import { LogOut, Waves, PanelLeft, PanelRight } from "lucide-react";
+import { TenantLogo } from "@/components/TenantLogo";
+import { LogOut, PanelLeft, PanelRight } from "lucide-react";
+
 
 function AppSidebarTrigger() {
   const { t, i18n } = useTranslation();
