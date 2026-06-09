@@ -403,6 +403,32 @@ export default function POS() {
         )}
       </div>
 
+      {(pendingPayLater as any[]).length > 0 && (
+        <Alert variant="destructive" className="border-amber-500/60 bg-amber-500/10 text-amber-900 dark:text-amber-200 [&>svg]:text-amber-600">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle className="flex items-center gap-2">
+            {t("pos.payLaterAlertTitle")}
+            <Badge variant="outline" className="border-amber-500/60">
+              {t("pos.payLaterCount", { count: (pendingPayLater as any[]).length })}
+            </Badge>
+          </AlertTitle>
+          <AlertDescription>
+            <div className="text-xs opacity-90 mb-2">{t("pos.payLaterAlertHint")}</div>
+            <ul className="flex flex-wrap gap-1.5">
+              {(pendingPayLater as any[]).slice(0, 12).map((v) => (
+                <li key={v.id}>
+                  <Badge variant="secondary" className="gap-1">
+                    <KeyRound className="h-3 w-3" />
+                    {v.pool_keys?.key_code ?? "—"} · {v.customers?.full_name ?? "—"}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
+
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
