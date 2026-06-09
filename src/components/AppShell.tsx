@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { NotificationsBell } from "@/components/NotificationsBell";
 import { ImpersonationBanner } from "@/components/admin/ImpersonationBanner";
+import { useFeatures, type FeatureKey } from "@/hooks/useFeature";
 import {
   LayoutDashboard,
   Users,
@@ -28,6 +29,7 @@ import {
   LockKeyhole,
   History,
   TrendingUp,
+  Wallet as WalletIcon,
 } from "lucide-react";
 
 interface Props {
