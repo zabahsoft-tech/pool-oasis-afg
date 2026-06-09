@@ -340,6 +340,15 @@ export default function POS() {
               <div className="space-y-1">
                 <Label>{t("pos.discount")} (؋)</Label>
                 <Input type="number" value={discount} onChange={(e) => setDiscount(Number(e.target.value) || 0)} />
+                <div className="flex gap-1 pt-1">
+                  {[0, 5, 10, 15, 20].map((p) => (
+                    <Button key={p} type="button" size="sm" variant={discount === Math.round((subtotal * p) / 100) && p > 0 ? "default" : "outline"}
+                      className="flex-1 h-7 text-xs"
+                      onClick={() => setDiscount(Math.round((subtotal * p) / 100))}>
+                      {p === 0 ? t("common.clear") || "0" : `${p}%`}
+                    </Button>
+                  ))}
+                </div>
               </div>
               <div className="space-y-1">
                 <Label>{t("pos.payment")}</Label>
