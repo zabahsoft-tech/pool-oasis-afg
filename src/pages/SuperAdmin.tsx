@@ -183,6 +183,7 @@ export default function SuperAdmin() {
           <TabsTrigger value="payments">{t("superAdmin.tabPayments")}</TabsTrigger>
           <TabsTrigger value="plans">{t("superAdmin.tabPlans")}</TabsTrigger>
           <TabsTrigger value="coupons">{t("superAdmin.tabCoupons")}</TabsTrigger>
+          <TabsTrigger value="health">{t("superAdmin.tabHealth", "Health")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="tenants" className="space-y-4 mt-4">
