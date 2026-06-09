@@ -15,6 +15,9 @@ import {
   Waves,
   Package,
   BadgeCheck,
+  ShoppingCart,
+  Boxes,
+  BarChart3,
 } from "lucide-react";
 
 interface Props {
@@ -26,13 +29,17 @@ export function AppShell({ variant = "tenant" }: Props) {
   const { signOut, tenant, user, roles } = useAuth();
   const navigate = useNavigate();
 
+  const isAdmin = roles.includes("tenant_admin");
   const tenantNav = [
     { to: "/app", icon: LayoutDashboard, label: t("nav.dashboard"), end: true },
     { to: "/app/visits", icon: LogInIcon, label: t("nav.visits") },
+    { to: "/app/pos", icon: ShoppingCart, label: t("nav.pos") },
     { to: "/app/customers", icon: Users, label: t("nav.customers") },
     { to: "/app/packages", icon: Package, label: t("nav.packages") },
     { to: "/app/memberships", icon: BadgeCheck, label: t("nav.memberships") },
+    ...(isAdmin ? [{ to: "/app/products", icon: Boxes, label: t("nav.products") }] : []),
     { to: "/app/keys", icon: KeyRound, label: t("nav.keys") },
+    ...(isAdmin ? [{ to: "/app/reports", icon: BarChart3, label: t("nav.reports") }] : []),
     { to: "/app/staff", icon: UserCog, label: t("nav.staff") },
     { to: "/app/settings", icon: SettingsIcon, label: t("nav.settings") },
   ];
