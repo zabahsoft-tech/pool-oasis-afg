@@ -4,9 +4,9 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import { NotificationsBell } from "@/components/NotificationsBell";
 import { ImpersonationBanner } from "@/components/admin/ImpersonationBanner";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
-import { LogOut, Waves } from "lucide-react";
+import { LogOut, Waves, PanelLeft, PanelRight } from "lucide-react";
 
 interface Props {
   variant?: "tenant" | "admin";
