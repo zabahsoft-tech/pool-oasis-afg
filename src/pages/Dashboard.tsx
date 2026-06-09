@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { Users, KeyRound, LogIn, BarChart3, UserCog, Activity, BadgeCheck, Clock, Wallet, Receipt, TrendingUp, AlertTriangle } from "lucide-react";
+import { Users, KeyRound, LogIn, BarChart3, UserCog, Activity, BadgeCheck, Clock, Wallet, Receipt, TrendingUp, AlertTriangle, Calendar } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
 export default function Dashboard() {
@@ -101,6 +101,9 @@ export default function Dashboard() {
     { icon: TrendingUp, label: t("dashboard.mtdRevenue"), value: data ? `${data.mtdRev} ؋` : "—", tone: "bg-emerald-500/10 text-emerald-600" },
     { icon: Receipt, label: t("dashboard.mtdExpenses"), value: data ? `${data.mtdExp} ؋` : "—", tone: "bg-rose-500/10 text-rose-600" },
     { icon: Wallet, label: t("dashboard.mtdNet"), value: data ? `${data.mtdNet} ؋` : "—", tone: "bg-primary/10 text-primary" },
+    { icon: Calendar, label: t("dashboard.reservationsToday"),
+      value: data ? `${data.checkedIn}/${data.todayReservations}` : "—",
+      tone: "bg-fuchsia-500/10 text-fuchsia-600" },
   ];
 
   return (
