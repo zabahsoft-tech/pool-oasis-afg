@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { toast } from "sonner";
 import { Copy, BellRing } from "lucide-react";
+import { EntryFeesCard } from "@/components/admin/EntryFeesCard";
 
 export default function Settings() {
   const { t } = useTranslation();
