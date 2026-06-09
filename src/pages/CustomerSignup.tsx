@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { toast } from "sonner";
 import { Waves } from "lucide-react";
+import { SEO } from "@/components/SEO";
 
 export default function CustomerSignup() {
   const { t } = useTranslation();
