@@ -333,7 +333,20 @@
     "deleteHint": "A tenant can only be deleted when it has no customers and no sales.",
     "typeToConfirm": "Type \"{{name}}\" to confirm",
     "deleteTenant": "Delete tenant",
-    "deleted": "Tenant deleted"
+    "deleted": "Tenant deleted",
+    "tabTenants": "Tenants",
+    "tabPayments": "Payments",
+    "tabPlans": "Plans",
+    "tabCoupons": "Coupons",
+    "pendingTopups": "Pending top-ups",
+    "topupHistory": "History",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "rejectTopup": "Reject top-up",
+    "reject": "Reject",
+    "reason": "Reason (optional)",
+    "chargeAll": "Charge monthly fees",
+    "chargedN": "Charged {{n}} tenants"
   },
   "insights": {
     "title": "Insights",
