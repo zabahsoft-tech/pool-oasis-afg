@@ -8,6 +8,26 @@ import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { LogOut, Waves, PanelLeft, PanelRight } from "lucide-react";
 
+function AppSidebarTrigger() {
+  const { t, i18n } = useTranslation();
+  const { toggleSidebar } = useSidebar();
+  const isRtl = i18n.language === "fa-AF" || i18n.language === "ps";
+  const Icon = isRtl ? PanelRight : PanelLeft;
+  return (
+    <Button
+      data-sidebar="trigger"
+      variant="ghost"
+      size="icon"
+      className="h-7 w-7"
+      onClick={toggleSidebar}
+      title={t("sidebar.toggle")}
+    >
+      <Icon className="h-4 w-4" />
+      <span className="sr-only">{t("sidebar.toggle")}</span>
+    </Button>
+  );
+}
+
 interface Props {
   variant?: "tenant" | "admin";
 }
@@ -31,7 +51,7 @@ export function AppShell({ variant = "tenant" }: Props) {
           <ImpersonationBanner />
           <header className="flex items-center justify-between border-b bg-card px-3 py-2 md:px-4">
             <div className="flex items-center gap-2">
-              <SidebarTrigger />
+              <AppSidebarTrigger />
               <div className="md:hidden flex items-center gap-2">
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                   <Waves className="h-4 w-4" />
