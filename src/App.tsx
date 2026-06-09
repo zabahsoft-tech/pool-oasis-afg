@@ -76,6 +76,7 @@ export default function App() {
                   <Route path="/app/audit" element={<Audit />} />
                   <Route path="/app/expenses" element={<Expenses />} />
                   <Route path="/app/accounting" element={<Accounting />} />
+                  <Route path="/app/insights" element={<Insights />} />
                   <Route path="/app/staff" element={<Staff />} />
                   <Route path="/app/settings" element={<Settings />} />
                 </Route>
