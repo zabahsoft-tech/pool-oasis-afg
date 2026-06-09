@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { Users, KeyRound, LogIn, BarChart3, UserCog, Activity } from "lucide-react";
+import { Users, KeyRound, LogIn, BarChart3, UserCog, Activity, BadgeCheck, Clock } from "lucide-react";
 
 interface Stat {
   icon: any;
@@ -21,8 +21,11 @@ export default function Dashboard() {
     queryFn: async () => {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
+      const inAWeek = new Date(Date.now() + 7 * 86400000).toISOString();
 
-      const [inside, available, occupied, todayVisits, customers, staff, recent] = await Promise.all([
+      await (supabase.rpc as any)("expire_stale_memberships");
+
+      const [inside, available, occupied, todayVisits, customers, staff, recent, activeMem, expiring] = await Promise.all([
         supabase.from("visits").select("id", { count: "exact", head: true }).is("exit_time", null),
         supabase.from("pool_keys").select("id", { count: "exact", head: true }).eq("status", "available"),
         supabase.from("pool_keys").select("id", { count: "exact", head: true }).eq("status", "assigned"),
@@ -34,6 +37,8 @@ export default function Dashboard() {
           .select("id, entry_time, exit_time, customers(full_name), pool_keys(key_code)")
           .order("entry_time", { ascending: false })
           .limit(10),
+        supabase.from("memberships").select("id", { count: "exact", head: true }).eq("status", "active"),
+        supabase.from("memberships").select("id", { count: "exact", head: true }).eq("status", "active").not("expires_at", "is", null).lte("expires_at", inAWeek),
       ]);
       return {
         inside: inside.count ?? 0,
@@ -42,6 +47,8 @@ export default function Dashboard() {
         todayVisits: todayVisits.count ?? 0,
         customers: customers.count ?? 0,
         staff: staff.count ?? 0,
+        activeMem: activeMem.count ?? 0,
+        expiring: expiring.count ?? 0,
         recent: recent.data ?? [],
       };
     },
@@ -55,6 +62,8 @@ export default function Dashboard() {
     { icon: BarChart3, label: t("dashboard.todayVisits"), value: data?.todayVisits ?? "—", tone: "bg-violet-500/10 text-violet-600" },
     { icon: Users, label: t("dashboard.activeCustomers"), value: data?.customers ?? "—", tone: "bg-sky-500/10 text-sky-600" },
     { icon: UserCog, label: t("dashboard.staffCount"), value: data?.staff ?? "—", tone: "bg-rose-500/10 text-rose-600" },
+    { icon: BadgeCheck, label: t("dashboard.activeMemberships"), value: data?.activeMem ?? "—", tone: "bg-indigo-500/10 text-indigo-600" },
+    { icon: Clock, label: t("dashboard.expiringSoon"), value: data?.expiring ?? "—", tone: "bg-orange-500/10 text-orange-600" },
   ];
 
   return (

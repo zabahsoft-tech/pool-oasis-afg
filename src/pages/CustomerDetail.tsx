@@ -4,7 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { ArrowRight, Plus } from "lucide-react";
+import { MembershipBadge } from "@/components/MembershipBadge";
+import { SellMembershipDialog } from "@/components/SellMembershipDialog";
 
 export default function CustomerDetail() {
   const { id } = useParams();
@@ -27,6 +30,20 @@ export default function CustomerDetail() {
     enabled: !!id,
   });
 
+  const { data: memberships = [] } = useQuery({
+    queryKey: ["customer-memberships", id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("memberships")
+        .select("id, starts_at, expires_at, entries_total, entries_used, price_paid, status, packages(name, color)")
+        .eq("customer_id", id!)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!id,
+  });
+
   if (!data?.customer) {
     return <div className="text-muted-foreground">{t("common.loading")}</div>;
   }
@@ -40,7 +57,10 @@ export default function CustomerDetail() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{c.full_name}</CardTitle>
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <CardTitle>{c.full_name}</CardTitle>
+            <MembershipBadge customerId={c.id} size="md" />
+          </div>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
           <Info label={t("customers.memberCode")} value={c.member_code} />
@@ -50,6 +70,47 @@ export default function CustomerDetail() {
           <Info label={t("customers.nationalId")} value={c.national_id} />
           <Info label={t("customers.emergencyContact")} value={c.emergency_contact} />
           <Info label={t("customers.notes")} value={c.notes} className="md:col-span-3" />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-base">{t("memberships.history")}</CardTitle>
+            <SellMembershipDialog
+              customerId={c.id}
+              trigger={<Button size="sm"><Plus className="h-4 w-4 me-2" />{t("memberships.sell")}</Button>}
+            />
+          </div>
+        </CardHeader>
+        <CardContent>
+          {memberships.length === 0 ? (
+            <p className="text-sm text-muted-foreground">—</p>
+          ) : (
+            <ul className="divide-y">
+              {memberships.map((m: any) => (
+                <li key={m.id} className="flex items-center justify-between py-2 text-sm gap-3">
+                  <div className="min-w-0 flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: m.packages?.color ?? "#3b82f6" }} />
+                    <div className="min-w-0">
+                      <div className="font-medium truncate">{m.packages?.name}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {new Date(m.starts_at).toLocaleDateString()}
+                        {m.expires_at && ` → ${new Date(m.expires_at).toLocaleDateString()}`}
+                        {m.entries_total != null && ` · ${m.entries_total - m.entries_used}/${m.entries_total}`}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="text-xs">{m.price_paid} ؋</span>
+                    <Badge variant={m.status === "active" ? "default" : "secondary"}>
+                      {t(`memberships.status.${m.status}`)}
+                    </Badge>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </CardContent>
       </Card>
 

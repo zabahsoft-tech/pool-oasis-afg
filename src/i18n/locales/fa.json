@@ -6,6 +6,8 @@
   "nav": {
     "dashboard": "داشبورد",
     "customers": "مشتریان",
+    "packages": "بسته‌ها",
+    "memberships": "عضویت‌ها",
     "keys": "کلیدهای استخر",
     "visits": "ورود و خروج",
     "staff": "کارمندان",
@@ -65,7 +67,47 @@
     "todayVisits": "بازدیدهای امروز",
     "activeCustomers": "مشتریان فعال",
     "staffCount": "کارمندان",
+    "activeMemberships": "عضویت‌های فعال",
+    "expiringSoon": "در حال انقضا این هفته",
+    "topPackages": "پرفروش‌ترین بسته‌ها این ماه",
     "recent": "فعالیت‌های اخیر"
+  },
+  "packages": {
+    "title": "بسته‌ها",
+    "new": "بستهٔ جدید",
+    "type": "نوع",
+    "single": "ورود یکبار",
+    "multiEntry": "بستهٔ چند ورودی",
+    "timeBased": "اشتراک زمانی",
+    "price": "قیمت",
+    "entriesIncluded": "تعداد ورودی",
+    "durationDays": "مدت (روز)",
+    "discount": "تخفیف",
+    "color": "رنگ",
+    "active": "فعال",
+    "archived": "بایگانی شده"
+  },
+  "memberships": {
+    "title": "عضویت‌ها",
+    "sell": "فروش عضویت",
+    "sold": "عضویت فروخته شد",
+    "confirmSale": "تأیید فروش",
+    "totalDue": "مبلغ قابل پرداخت",
+    "entries": "ورودی",
+    "days": "روز",
+    "left": "باقی",
+    "dShort": " روز",
+    "walkIn": "ورود نقدی",
+    "useEntry": "استفاده از ۱ ورودی",
+    "noActive": "عضویت فعالی ندارد",
+    "current": "فعلی",
+    "history": "سوابق عضویت",
+    "status": {
+      "active": "فعال",
+      "expired": "منقضی",
+      "exhausted": "تمام شده",
+      "cancelled": "لغو شده"
+    }
   },
   "customers": {
     "title": "مشتریان",
