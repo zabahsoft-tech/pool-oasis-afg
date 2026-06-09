@@ -395,9 +395,75 @@ export type Database = {
           },
         ]
       }
+      expense_templates: {
+        Row: {
+          active: boolean
+          category: Database["public"]["Enums"]["expense_category"]
+          created_at: string
+          created_by: string | null
+          default_amount: number
+          id: string
+          last_run_at: string | null
+          name: string
+          next_run_at: string | null
+          note: string | null
+          payment_method: Database["public"]["Enums"]["expense_payment_method"]
+          recurrence: string
+          recurrence_day: number | null
+          tenant_id: string
+          updated_at: string
+          vendor: string | null
+        }
+        Insert: {
+          active?: boolean
+          category?: Database["public"]["Enums"]["expense_category"]
+          created_at?: string
+          created_by?: string | null
+          default_amount?: number
+          id?: string
+          last_run_at?: string | null
+          name: string
+          next_run_at?: string | null
+          note?: string | null
+          payment_method?: Database["public"]["Enums"]["expense_payment_method"]
+          recurrence?: string
+          recurrence_day?: number | null
+          tenant_id: string
+          updated_at?: string
+          vendor?: string | null
+        }
+        Update: {
+          active?: boolean
+          category?: Database["public"]["Enums"]["expense_category"]
+          created_at?: string
+          created_by?: string | null
+          default_amount?: number
+          id?: string
+          last_run_at?: string | null
+          name?: string
+          next_run_at?: string | null
+          note?: string | null
+          payment_method?: Database["public"]["Enums"]["expense_payment_method"]
+          recurrence?: string
+          recurrence_day?: number | null
+          tenant_id?: string
+          updated_at?: string
+          vendor?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expense_templates_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       expenses: {
         Row: {
           amount: number
+          attachments: Json
           cashbox_session_id: string | null
           category: Database["public"]["Enums"]["expense_category"]
           created_at: string
@@ -406,12 +472,14 @@ export type Database = {
           note: string | null
           paid_at: string
           payment_method: Database["public"]["Enums"]["expense_payment_method"]
+          template_id: string | null
           tenant_id: string
           updated_at: string
           vendor: string | null
         }
         Insert: {
           amount: number
+          attachments?: Json
           cashbox_session_id?: string | null
           category?: Database["public"]["Enums"]["expense_category"]
           created_at?: string
@@ -420,12 +488,14 @@ export type Database = {
           note?: string | null
           paid_at?: string
           payment_method?: Database["public"]["Enums"]["expense_payment_method"]
+          template_id?: string | null
           tenant_id: string
           updated_at?: string
           vendor?: string | null
         }
         Update: {
           amount?: number
+          attachments?: Json
           cashbox_session_id?: string | null
           category?: Database["public"]["Enums"]["expense_category"]
           created_at?: string
@@ -434,6 +504,7 @@ export type Database = {
           note?: string | null
           paid_at?: string
           payment_method?: Database["public"]["Enums"]["expense_payment_method"]
+          template_id?: string | null
           tenant_id?: string
           updated_at?: string
           vendor?: string | null
@@ -444,6 +515,13 @@ export type Database = {
             columns: ["cashbox_session_id"]
             isOneToOne: false
             referencedRelation: "cashbox_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "expense_templates"
             referencedColumns: ["id"]
           },
           {
@@ -1839,6 +1917,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _advance_template_next_run: {
+        Args: { _t: Database["public"]["Tables"]["expense_templates"]["Row"] }
+        Returns: string
+      }
       _wallet_write: {
         Args: {
           _amount: number
@@ -1959,6 +2041,10 @@ export type Database = {
         }
       }
       compute_entry_fee: { Args: { _customer_id: string }; Returns: Json }
+      create_expense_from_template: {
+        Args: { _amount?: number; _paid_at?: string; _template_id: string }
+        Returns: string
+      }
       current_tenant_id: { Args: never; Returns: string }
       customer_signup: {
         Args: { _full_name: string; _phone: string; _tenant_slug: string }
@@ -2017,6 +2103,7 @@ export type Database = {
         Args: { _id: string; _reason: string }
         Returns: undefined
       }
+      run_due_expense_templates: { Args: never; Returns: number }
       scan_expiring_memberships: { Args: never; Returns: number }
       set_impersonation: { Args: { _tenant_id: string }; Returns: undefined }
       set_maintenance: {
