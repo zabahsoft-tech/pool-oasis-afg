@@ -212,7 +212,17 @@
     "topProducts": "پرفروش‌ترین‌ها",
     "shifts": "شیفت‌ها",
     "sales": "فروش‌ها",
-    "expected": "مورد انتظار"
+    "expected": "مورد انتظار",
+    "trend7d": "روند درآمد ۷ روزه",
+    "paymentMix": "ترکیب پرداخت",
+    "hourly": "فروش ساعتی",
+    "vsYesterday": "نسبت به دیروز",
+    "rangeDay": "روز",
+    "range7d": "۷ روز",
+    "cash": "نقد",
+    "card": "کارت",
+    "other": "سایر",
+    "noData": "بدون داده"
   },
   "packages": {
     "title": "بسته‌ها",
