@@ -14,11 +14,11 @@ export default function CustomerDetail() {
     queryKey: ["customer", id],
     queryFn: async () => {
       const [customer, visits] = await Promise.all([
-        supabase.from("customers").select("*").eq("id", id).maybeSingle(),
+        supabase.from("customers").select("*").eq("id", id!).maybeSingle(),
         supabase
           .from("visits")
           .select("id, entry_time, exit_time, duration_minutes, pool_keys(key_code)")
-          .eq("customer_id", id)
+          .eq("customer_id", id!)
           .order("entry_time", { ascending: false })
           .limit(50),
       ]);
