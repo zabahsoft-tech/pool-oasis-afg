@@ -160,7 +160,10 @@ export function AppSidebar({ variant = "tenant" }: Props) {
                       <SidebarMenuButton asChild isActive={isActive(item)} tooltip={item.label}>
                         <NavLink to={item.to} end={item.end} className="flex items-center gap-2">
                           <item.icon className="h-4 w-4 shrink-0" />
-                          <span>{item.label}</span>
+                          <span className="flex-1">{item.label}</span>
+                          {!!item.badge && item.badge > 0 && (
+                            <Badge variant="default" className="h-5 px-1.5 text-[10px]">{item.badge > 99 ? "99+" : item.badge}</Badge>
+                          )}
                         </NavLink>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
