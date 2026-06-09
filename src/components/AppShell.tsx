@@ -6,6 +6,7 @@ import { NotificationsBell } from "@/components/NotificationsBell";
 import { ImpersonationBanner } from "@/components/admin/ImpersonationBanner";
 import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { LogOut, Waves, PanelLeft, PanelRight } from "lucide-react";
 
 function AppSidebarTrigger() {
@@ -45,13 +46,17 @@ export function AppShell({ variant = "tenant" }: Props) {
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-muted/30">
-        <AppSidebar variant={variant} />
+        <div className="hidden md:block">
+          <AppSidebar variant={variant} />
+        </div>
 
         <div className="flex-1 flex flex-col min-w-0">
           <ImpersonationBanner />
           <header className="flex items-center justify-between border-b bg-card px-3 py-2 md:px-4">
             <div className="flex items-center gap-2">
-              <AppSidebarTrigger />
+              <div className="hidden md:block">
+                <AppSidebarTrigger />
+              </div>
               <div className="md:hidden flex items-center gap-2">
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                   <Waves className="h-4 w-4" />
@@ -67,10 +72,12 @@ export function AppShell({ variant = "tenant" }: Props) {
             </div>
           </header>
 
-          <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto">
+          <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto pb-20 md:pb-8">
             <Outlet />
           </main>
         </div>
+
+        <MobileBottomNav variant={variant} />
       </div>
     </SidebarProvider>
   );
