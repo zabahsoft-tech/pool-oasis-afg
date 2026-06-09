@@ -27,7 +27,7 @@ const DENY_KEY_FRAGMENTS = [
   "open-visits",
 ];
 
-export function shouldDehydrateQuery(query: Query) {
+export function shouldDehydrateQuery(query: any) {
   if (query.state.status !== "success") return false;
   if (query.state.data == null) return false;
   const flat = JSON.stringify(query.queryKey).toLowerCase();
