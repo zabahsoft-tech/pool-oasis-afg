@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Clock } from "lucide-react";
+import { SEO } from "@/components/SEO";
 
 export default function PendingApproval() {
   const { t } = useTranslation();
