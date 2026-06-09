@@ -26,6 +26,7 @@ const DENY_KEY_FRAGMENTS = [
   "pending-pay-later",
   "open-visits",
   "system-health",
+  "maintenance",
 ];
 
 export function shouldDehydrateQuery(query: any) {

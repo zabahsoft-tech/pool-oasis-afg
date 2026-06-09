@@ -1,78 +1,75 @@
-# Platform Health tab for Super Admin
+## Maintenance mode
 
-Add a "Platform Health" tab to the Super Admin page that shows live database/platform status pulled from Lovable Cloud (Supabase). Read-only, super-admin only.
+Super admin can flip the whole platform (or one tenant) into maintenance with a custom message and ETA. Every user — except super admins — sees a friendly blocking screen until it's lifted. Lovable-style.
 
-## What the super admin will see
+### What users see
 
-A new **Health** tab beside Tenants / Payments / Plans / Coupons with these cards:
+When maintenance is ON:
+- Full-screen overlay with the AquaPool logo, a calm illustration/spinner, the admin's custom title + message, and an ETA line ("Back by 14:30 local time") when set.
+- A "Check again" button (re-fetches the flag) and a status pill.
+- Auth pages stay reachable so a super admin can sign in and toggle it off.
+- Customer portal pages also blocked.
+- Super admin sessions bypass the block and see a small persistent yellow bar at the top: "Maintenance mode is ON — only you can see the app. Turn off →".
 
-- **Status pill** — green "Healthy" / amber "Degraded" / red "Down", with the last-checked time and a Refresh button.
-- **Database**
-  - Connections in use vs. max (with bar)
-  - Active vs. idle queries
-  - Long-running queries (> 30 s) — count + top 3 with duration & masked SQL
-  - Locks blocking other queries — count
-  - Database size on disk
-  - WAL (write-ahead log) size — flagged if abnormally large
-  - Cache hit ratio (target > 99%)
-  - Deadlocks since boot, rolled-back transactions since boot
-- **Auth / API reachability**
-  - `auth.users` count + can-reach indicator (timed round-trip in ms)
-  - Storage bucket count + total file count (from `storage.objects`)
-- **Platform totals** (sanity at a glance)
-  - Tenants (active / suspended / pending)
-  - Customers, visits last 24 h, sales last 24 h, revenue last 24 h
-  - Edge function errors last 24 h — link to logs (if available)
-- **Migrations**
-  - Latest migration name + timestamp from `supabase_migrations.schema_migrations`
+When OFF but a **scheduled** maintenance is set within the next 24h, a dismissible info banner appears on every page: "Scheduled maintenance: <message> · starts <time>".
 
-Each metric shows a plain-English explanation on hover (e.g. "WAL is Postgres's change log — large WAL usually means a long-running transaction or stalled replica").
+### Super admin control
 
-## How it's built
+New card in Super Admin → **Health** tab → "Maintenance mode":
+- Toggle: Off / On now
+- Title (short, default "We'll be right back")
+- Message (textarea, markdown-free, ~500 chars)
+- ETA (datetime-local, optional)
+- Scope: Whole platform, or specific tenants (multi-select) — tenant-scope only blocks users of those tenants
+- Allow customer portal? checkbox (so admins can keep staff out but customers in, or vice versa) — default: blocks everyone
+- "Save" + "Turn off" buttons
+- Audit row written to `audit_logs` on every change
 
-### Backend
+### How it's built
 
-Add one Postgres function `public.platform_health_snapshot()`:
+**Backend (one migration):**
 
-- `SECURITY DEFINER`, `SET search_path = public`.
-- First line: `IF NOT public.is_super_admin() THEN RAISE EXCEPTION 'not_authorized'; END IF;`
-- Returns a single `jsonb` with all metrics above using:
-  - `pg_stat_activity` for connections, active/idle, long queries, waiting.
-  - `pg_stat_database` for deadlocks, xact_rollback, blks_hit / blks_read → cache hit ratio.
-  - `pg_database_size(current_database())` for DB size.
-  - `pg_size_pretty(sum(pg_wal_lsn_diff(...)))` or `pg_ls_waldir()` aggregated for WAL size.
-  - `pg_locks` joined to `pg_stat_activity` for blocking-lock count.
-  - `pg_settings` for `max_connections`.
-  - `auth.users` count (function is definer, so it can read).
-  - `storage.objects` count + grouped bucket count.
-  - `public.tenants`, `public.customers`, `public.visits`, `public.sales` aggregates.
-  - Latest `supabase_migrations.schema_migrations` row.
-- Grants: `GRANT EXECUTE ON FUNCTION public.platform_health_snapshot() TO authenticated;` (super-admin check inside).
+Table `public.platform_settings` (single-row, key/value style isn't needed — one row, id=1):
+- `id smallint primary key default 1 check (id = 1)`
+- `maintenance_on boolean not null default false`
+- `maintenance_title text`
+- `maintenance_message text`
+- `maintenance_eta timestamptz`
+- `maintenance_tenant_ids uuid[] not null default '{}'` (empty = all tenants)
+- `allow_customer_portal boolean not null default false`
+- `updated_by uuid`, `updated_at timestamptz not null default now()`
+- GRANTS: `SELECT` to `anon, authenticated` (public read so the maintenance screen works even mid-outage); `service_role` ALL; no INSERT/UPDATE/DELETE to anyone (writes only via RPC).
+- RLS enabled; single policy `for select using (true)`.
 
-Long-running queries are returned with the query text trimmed to 160 chars and any string literals masked (regex replace `'[^']*'` → `'***'`) so we don't leak data.
+Functions:
+- `public.get_maintenance_status()` → returns the single row as JSON, with a derived field `applies_to_me boolean` computed from the caller's tenant + role. Safe for anon (logged-out users always get `applies_to_me = maintenance_on AND tenant_ids = {} AND not super_admin`). `SECURITY DEFINER`, `SET search_path = public`.
+- `public.set_maintenance(...)` → super-admin-only setter that upserts the row, stamps `updated_by`, writes an `audit_logs` entry.
+- Seed: insert id=1 row with defaults.
 
-### Frontend
+**Frontend:**
 
-- New file `src/components/admin/PlatformHealthTab.tsx`.
-  - `useQuery` calling the RPC with `refetchInterval: 15_000`, `staleTime: 10_000`.
-  - Reuses existing `Card`, `Badge`, `Progress`, `Tooltip` primitives — no new design tokens.
-  - Computes the overall status pill from a few thresholds: connections > 80 % cap, > 0 long queries, cache hit < 95 %, deadlocks rising → "Degraded"; RPC error → "Down".
-  - Round-trip ms is measured client-side around the RPC call.
-- Edit `src/pages/SuperAdmin.tsx`:
-  - Import and add `<TabsTrigger value="health">` and `<TabsContent value="health">`.
-- Edit `src/i18n/locales/{en,fa,ps}.json` — add `superAdmin.tabHealth` and labels for the metric cards and tooltips.
-- Cache rules: this query is named with `system-health` (in the deny-list pattern) so it's never persisted to IndexedDB — health must always be live.
+- `src/lib/maintenance/useMaintenance.ts` — React Query hook calling `get_maintenance_status` with `refetchInterval: 30s`, deny-listed from IndexedDB cache (so stale "ON" doesn't paint after we lift it).
+- `src/components/maintenance/MaintenanceGate.tsx` — wraps `<App>` routes; if `applies_to_me`, render `<MaintenanceScreen>`; else render children.
+- `src/components/maintenance/MaintenanceScreen.tsx` — full-screen card with logo, title, message, ETA countdown, "Check again" button. Renders in current locale (en/fa/ps) and respects RTL.
+- `src/components/maintenance/SuperAdminBypassBar.tsx` — shown only to super admins when maintenance is ON.
+- `src/components/maintenance/ScheduledBanner.tsx` — dismissible banner when scheduled within 24h (uses `sessionStorage` for dismissal).
+- `src/components/admin/MaintenanceCard.tsx` — the settings card, added to `PlatformHealthTab` above the Database card.
+- Wiring: `MaintenanceGate` is mounted just inside `App.tsx` so it covers every route except `/auth` and `/maintenance-preview` (so admin can always log in). Auth pages also remain reachable.
+- i18n: add `maintenance.*` keys to en/fa/ps.
+- `src/lib/queryPersister.ts` already denies anything matching `system-health`; add `maintenance` to the deny list.
 
-## Out of scope
+### Out of scope
 
-- No edits to `auth`, `storage`, or `supabase_migrations` schemas — read-only joins only.
-- No alerting/email notifications.
-- No graphs over time (single snapshot view). Can be added later by storing samples in a table if you want trends.
+- No automated cron to auto-turn-on/off at a scheduled time (the ETA is informational only). Can be added later via a pg_cron job hitting `set_maintenance`.
+- Edge functions / webhooks keep running — this only affects the web UI. (Acceptable because back-end work like Stripe webhooks shouldn't pause.)
 
-## Files touched
+### Files touched
 
-- new migration: `public.platform_health_snapshot()` + grant
-- new: `src/components/admin/PlatformHealthTab.tsx`
-- edit: `src/pages/SuperAdmin.tsx` (one tab trigger + content)
-- edit: `src/i18n/locales/en.json`, `fa.json`, `ps.json`
-- edit: `src/lib/queryPersister.ts` (add `system-health` to the deny list)
+- new migration: `platform_settings` table, `get_maintenance_status`, `set_maintenance`, seed row
+- new: `src/lib/maintenance/useMaintenance.ts`
+- new: `src/components/maintenance/{MaintenanceGate,MaintenanceScreen,SuperAdminBypassBar,ScheduledBanner}.tsx`
+- new: `src/components/admin/MaintenanceCard.tsx`
+- edit: `src/App.tsx` (mount `MaintenanceGate` + `SuperAdminBypassBar` + `ScheduledBanner`)
+- edit: `src/components/admin/PlatformHealthTab.tsx` (render `MaintenanceCard`)
+- edit: `src/lib/queryPersister.ts` (deny `maintenance`)
+- edit: `src/i18n/locales/{en,fa,ps}.json`

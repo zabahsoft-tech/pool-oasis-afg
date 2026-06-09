@@ -46,6 +46,8 @@ import CustomerPurchases from "@/pages/CustomerPurchases";
 import Wallet from "@/pages/Wallet";
 import LockedFeature from "@/pages/LockedFeature";
 import NotFound from "@/pages/NotFound";
+import { MaintenanceGate } from "@/components/maintenance/MaintenanceGate";
+import { SuperAdminBypassBar } from "@/components/maintenance/SuperAdminBypassBar";
 
 declare const __APP_VERSION__: string;
 
@@ -102,6 +104,8 @@ export default function App() {
         <AuthProvider>
           <Toaster richColors position="top-center" />
           <BrowserRouter>
+            <SuperAdminBypassBar />
+            <MaintenanceGate>
             <Routes>
               <Route path="/" element={<Landing />} />
               <Route path="/auth" element={<Auth />} />
@@ -156,6 +160,7 @@ export default function App() {
 
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </MaintenanceGate>
           </BrowserRouter>
         </AuthProvider>
       </TooltipProvider>
