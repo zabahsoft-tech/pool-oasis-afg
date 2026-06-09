@@ -307,6 +307,7 @@ export default function SuperAdmin() {
         <TabsContent value="payments" className="mt-4"><PaymentsTab /></TabsContent>
         <TabsContent value="plans" className="mt-4"><PlansTab /></TabsContent>
         <TabsContent value="coupons" className="mt-4"><CouponsTab /></TabsContent>
+        <TabsContent value="health" className="mt-4"><PlatformHealthTab /></TabsContent>
       </Tabs>
 
       <TenantDetailDrawer tenantId={openTenantId} onClose={() => setOpenTenantId(null)} />
