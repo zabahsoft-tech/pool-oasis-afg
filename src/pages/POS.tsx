@@ -15,7 +15,9 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock } from "lucide-react";
+import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer } from "lucide-react";
+import { printReceipt } from "@/lib/receipt";
+import { useAuth as _ } from "@/lib/auth/AuthContext";
 
 type CartLine = {
   key: string;
