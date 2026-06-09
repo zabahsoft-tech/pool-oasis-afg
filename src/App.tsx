@@ -160,6 +160,7 @@ export default function App() {
 
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </MaintenanceGate>
           </BrowserRouter>
         </AuthProvider>
       </TooltipProvider>
