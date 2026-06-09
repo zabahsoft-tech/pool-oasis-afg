@@ -23,11 +23,13 @@ import {
   LayoutDashboard, Users, KeyRound, LogIn as LogInIcon, Settings as SettingsIcon,
   Building2, UserCog, LogOut, Waves, Package, BadgeCheck, ShoppingCart, Boxes,
   BarChart3, Megaphone, ScrollText, Receipt, Calculator, Calendar, LockKeyhole,
-  History, TrendingUp, Wallet as WalletIcon,
+  History, TrendingUp, Wallet as WalletIcon, Headphones, Inbox,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { Badge } from "@/components/ui/badge";
+import { useSupportUnread } from "@/lib/chat/useSupportUnread";
 
-type Item = { to: string; icon: any; label: string; end?: boolean };
+type Item = { to: string; icon: any; label: string; end?: boolean; badge?: number };
 type Group = { label: string; items: Item[] };
 
 interface Props { variant?: "tenant" | "admin" }
@@ -46,9 +48,16 @@ export function AppSidebar({ variant = "tenant" }: Props) {
   const isShopkeeper = roles.includes("shopkeeper");
   const { data: features } = useFeatures();
   const has = (k: FeatureKey) => !features || features[k] !== false;
+  const supportUnread = useSupportUnread();
 
   const groups: Group[] = variant === "admin"
-    ? [{ label: t("nav.tenants"), items: [{ to: "/admin", icon: Building2, label: t("nav.tenants"), end: true }] }]
+    ? [{
+        label: t("nav.tenants"),
+        items: [
+          { to: "/admin", icon: Building2, label: t("nav.tenants"), end: true },
+          { to: "/admin/support", icon: Inbox, label: t("support.inboxNav"), badge: supportUnread },
+        ],
+      }]
     : [
         {
           label: t("sidebar.overview"),
@@ -100,6 +109,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
         {
           label: t("sidebar.system"),
           items: [
+            ...(isAdmin ? [{ to: "/app/support", icon: Headphones, label: t("support.nav"), badge: supportUnread }] : []),
             { to: "/app/settings", icon: SettingsIcon, label: t("nav.settings") },
             ...(roles.includes("super_admin") ? [{ to: "/admin", icon: Building2, label: t("nav.tenants") }] : []),
           ],
@@ -150,7 +160,10 @@ export function AppSidebar({ variant = "tenant" }: Props) {
                       <SidebarMenuButton asChild isActive={isActive(item)} tooltip={item.label}>
                         <NavLink to={item.to} end={item.end} className="flex items-center gap-2">
                           <item.icon className="h-4 w-4 shrink-0" />
-                          <span>{item.label}</span>
+                          <span className="flex-1">{item.label}</span>
+                          {!!item.badge && item.badge > 0 && (
+                            <Badge variant="default" className="h-5 px-1.5 text-[10px]">{item.badge > 99 ? "99+" : item.badge}</Badge>
+                          )}
                         </NavLink>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
