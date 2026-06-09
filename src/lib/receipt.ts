@@ -1,0 +1,70 @@
+interface ReceiptData {
+  tenant: { name: string; phone?: string | null; city?: string | null };
+  saleId: string;
+  date: string;
+  customer?: string | null;
+  memberCode?: string | null;
+  payment: string;
+  items: { name: string; qty: number; unit_price: number; line_total: number }[];
+  subtotal: number;
+  discount: number;
+  total: number;
+}
+
+export function printReceipt(r: ReceiptData) {
+  const w = window.open("", "_blank", "width=400,height=600");
+  if (!w) return;
+  const rows = r.items
+    .map(
+      (i) =>
+        `<tr><td>${escapeHtml(i.name)}</td><td style="text-align:center">${i.qty}</td><td style="text-align:right">${i.unit_price}</td><td style="text-align:right">${i.line_total}</td></tr>`,
+    )
+    .join("");
+  w.document.write(`<!doctype html>
+<html><head><meta charset="utf-8"><title>Receipt ${r.saleId.slice(0, 8)}</title>
+<style>
+  body { font-family: ui-monospace, monospace; max-width: 320px; margin: 0 auto; padding: 16px; color: #111; }
+  h1 { font-size: 16px; text-align: center; margin: 0 0 4px; }
+  .muted { color: #666; font-size: 11px; text-align: center; }
+  hr { border: none; border-top: 1px dashed #999; margin: 8px 0; }
+  table { width: 100%; font-size: 12px; border-collapse: collapse; }
+  th, td { padding: 2px 0; }
+  .totals { font-size: 13px; }
+  .totals .grand { font-weight: bold; font-size: 16px; border-top: 1px solid #000; padding-top: 4px; margin-top: 4px; }
+  .row { display: flex; justify-content: space-between; }
+  @media print { @page { margin: 6mm; } button { display: none; } }
+</style></head>
+<body>
+  <h1>${escapeHtml(r.tenant.name)}</h1>
+  <div class="muted">${escapeHtml(r.tenant.city ?? "")} ${escapeHtml(r.tenant.phone ?? "")}</div>
+  <hr />
+  <div class="muted">${new Date(r.date).toLocaleString()}</div>
+  <div class="muted">#${r.saleId.slice(0, 8)}</div>
+  ${r.customer ? `<div class="muted">${escapeHtml(r.customer)}${r.memberCode ? " · " + escapeHtml(r.memberCode) : ""}</div>` : ""}
+  <hr />
+  <table>
+    <thead><tr><th style="text-align:left">Item</th><th>Qty</th><th style="text-align:right">Price</th><th style="text-align:right">Total</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <hr />
+  <div class="totals">
+    <div class="row"><span>Subtotal</span><span>${r.subtotal} ؋</span></div>
+    ${r.discount ? `<div class="row"><span>Discount</span><span>-${r.discount} ؋</span></div>` : ""}
+    <div class="row"><span>Payment</span><span>${escapeHtml(r.payment)}</span></div>
+    <div class="row grand"><span>TOTAL</span><span>${r.total} ؋</span></div>
+  </div>
+  <hr />
+  <div class="muted">Thank you!</div>
+  <div style="text-align:center; margin-top: 12px;">
+    <button onclick="window.print()">Print</button>
+  </div>
+  <script>window.onload = () => setTimeout(() => window.print(), 200);</script>
+</body></html>`);
+  w.document.close();
+}
+
+function escapeHtml(s: string) {
+  return s.replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string),
+  );
+}
