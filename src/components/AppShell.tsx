@@ -26,6 +26,7 @@ import {
   Calendar,
   LockKeyhole,
   History,
+  TrendingUp,
 } from "lucide-react";
 
 interface Props {
