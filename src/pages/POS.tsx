@@ -120,6 +120,30 @@ export default function POS() {
     enabled: !!shift,
   });
 
+  // All open visits that owe money (pay-later flag OR open tab charges)
+  const { data: pendingPayLater = [] } = useQuery({
+    queryKey: ["pending-pay-later"],
+    queryFn: async () => {
+      const { data: visits } = await supabase
+        .from("visits")
+        .select("id, payment_due, customers(full_name), pool_keys(key_code)")
+        .is("exit_time", null);
+      const v = (visits ?? []) as any[];
+      const ids = v.map((x) => x.id);
+      let tabIds = new Set<string>();
+      if (ids.length) {
+        const { data: charges } = await (supabase as any)
+          .from("visit_charges")
+          .select("visit_id")
+          .is("settled_sale_id", null)
+          .in("visit_id", ids);
+        tabIds = new Set((charges ?? []).map((c: any) => c.visit_id));
+      }
+      return v.filter((x) => x.payment_due || tabIds.has(x.id));
+    },
+    refetchInterval: 30_000,
+  });
+
   const subtotal = useMemo(() => cart.reduce((s, l) => s + l.qty * l.unit_price, 0), [cart]);
   const total = Math.max(0, subtotal - (discount || 0));
   const hasMembershipLine = cart.some((l) => l.kind === "membership");
