@@ -225,6 +225,13 @@ export default function Visits() {
 
   const exitWithoutCharge = useMutation({
     mutationFn: async (id: string) => {
+      // Safety: refuse if visit still owes (pay-later flag or unsettled charges)
+      const { data: v } = await supabase
+        .from("visits").select("payment_due").eq("id", id).maybeSingle();
+      if ((v as any)?.payment_due) throw new Error(t("visits.cannotExitOwes"));
+      const { data: ch } = await (supabase as any)
+        .from("visit_charges").select("id").eq("visit_id", id).is("settled_sale_id", null).limit(1);
+      if ((ch as any[])?.length) throw new Error(t("visits.cannotExitOwes"));
       const { error } = await supabase.from("visits").update({ exit_time: new Date().toISOString() }).eq("id", id);
       if (error) throw error;
     },
