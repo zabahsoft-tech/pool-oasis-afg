@@ -316,7 +316,20 @@
     "reminders": "Reminders",
     "remindersHint": "Scan active memberships for ones expiring in the next 3 days or with 2 or fewer entries left.",
     "runReminders": "Run reminders now",
-    "remindersDone": "Reminders generated"
+    "remindersDone": "Reminders generated",
+    "branding": "Branding & logo",
+    "uploadLogo": "Upload logo",
+    "logoUploaded": "Logo updated",
+    "logoRemoved": "Logo removed",
+    "logoTooLarge": "Logo must be under 2MB",
+    "brandColor": "Brand color",
+    "contact": "Contact information",
+    "address": "Address",
+    "website": "Website",
+    "taxId": "Tax ID",
+    "receipt": "Receipt text",
+    "receiptHeader": "Header note (above items)",
+    "receiptFooter": "Footer note (below total)"
   },
   "superAdmin": {
     "title": "Platform tenants",
