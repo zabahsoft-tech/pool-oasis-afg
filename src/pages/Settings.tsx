@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { toast } from "sonner";
-import { Copy } from "lucide-react";
+import { Copy, BellRing } from "lucide-react";
+import { useAuth as _ } from "@/lib/auth/AuthContext"; // noop alias
 
 export default function Settings() {
   const { t } = useTranslation();
