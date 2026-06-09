@@ -30,7 +30,11 @@
     "audience": "مخاطب",
     "pin": "سنجاق به بالا",
     "expires": "تاریخ انقضا",
-    "aud": { "all": "همه", "staff": "کارمندان", "customers": "مشتریان" }
+    "aud": {
+      "all": "همه",
+      "staff": "کارمندان",
+      "customers": "مشتریان"
+    }
   },
   "audit": {
     "title": "ثبت رویدادها",
@@ -73,7 +77,8 @@
     "password": "رمز عبور",
     "submit": "ارسال",
     "today": "امروز",
-    "minutes": "دقیقه"
+    "minutes": "دقیقه",
+    "export": "خروجی"
   },
   "auth": {
     "signIn": "ورود",
@@ -107,7 +112,13 @@
     "expiringSoon": "در حال انقضا این هفته",
     "topPackages": "پرفروش‌ترین بسته‌ها این ماه",
     "todayRevenue": "درآمد امروز",
-    "recent": "فعالیت‌های اخیر"
+    "recent": "فعالیت‌های اخیر",
+    "mtdRevenue": "درآمد ماه جاری",
+    "mtdExpenses": "مصارف ماه جاری",
+    "mtdNet": "خالص ماه جاری",
+    "revenueTrend": "درآمد ۱۴ روز گذشته",
+    "attention": "نیازمند توجه",
+    "lowStock": "اجناس کم‌موجود"
   },
   "products": {
     "title": "اجناس",
@@ -247,7 +258,11 @@
     "customerSignup": "لینک ثبت‌نام مشتریان",
     "customerSignupHint": "این لینک را برای مشتریان ارسال کنید تا حساب باز کنند و وارد پورتال خود شوند.",
     "copy": "کپی",
-    "copied": "لینک کپی شد"
+    "copied": "لینک کپی شد",
+    "reminders": "یادآوری‌ها",
+    "remindersHint": "بررسی عضویت‌های فعال که در ۳ روز آینده منقضی می‌شوند یا ۲ ورود یا کمتر باقی دارند.",
+    "runReminders": "اجرای یادآوری‌ها",
+    "remindersDone": "یادآوری‌ها ایجاد شد"
   },
   "superAdmin": {
     "title": "استخرهای پلتفرم",
@@ -263,5 +278,43 @@
     "heroSub": "سیستم مدیریت استخر چند مستأجره ساخته شده برای افغانستان — مشتریان، کلیدها، ورود و خروج، فروش و حسابداری در یک داشبورد مدرن.",
     "cta": "ثبت استخر",
     "signIn": "ورود"
+  },
+  "expenses": {
+    "title": "مصارف",
+    "new": "مصرف جدید",
+    "category": "دسته",
+    "amount": "مبلغ",
+    "method": "روش پرداخت",
+    "paidAt": "تاریخ پرداخت",
+    "vendor": "فروشنده",
+    "note": "یادداشت",
+    "total": "مجموع",
+    "method_cash": "نقد",
+    "method_card": "کارت",
+    "method_bank": "بانک",
+    "method_other": "دیگر",
+    "cat": {
+      "salary": "معاش",
+      "utilities": "خدمات عامه",
+      "supplies": "تدارکات",
+      "maintenance": "تعمیرات",
+      "rent": "کرایه",
+      "marketing": "بازاریابی",
+      "other": "متفرقه"
+    }
+  },
+  "accounting": {
+    "title": "حسابداری",
+    "month": "ماه",
+    "totalRevenue": "مجموع درآمد",
+    "totalExpenses": "مجموع مصارف",
+    "netProfit": "سود خالص",
+    "salesCount": "فروش‌ها",
+    "revenueBreakdown": "تفکیک درآمد",
+    "expensesByCategory": "مصارف بر اساس دسته",
+    "productRevenue": "اجناس",
+    "membershipRevenue": "عضویت‌ها",
+    "membershipsSold": "تعداد عضویت فروش‌رفته",
+    "trend": "روند ۶ ماهه"
   }
 }
