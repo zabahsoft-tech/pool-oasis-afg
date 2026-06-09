@@ -29,7 +29,7 @@ import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { useSupportUnread } from "@/lib/chat/useSupportUnread";
 
-type Item = { to: string; icon: any; label: string; end?: boolean };
+type Item = { to: string; icon: any; label: string; end?: boolean; badge?: number };
 type Group = { label: string; items: Item[] };
 
 interface Props { variant?: "tenant" | "admin" }
@@ -48,6 +48,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
   const isShopkeeper = roles.includes("shopkeeper");
   const { data: features } = useFeatures();
   const has = (k: FeatureKey) => !features || features[k] !== false;
+  const supportUnread = useSupportUnread();
 
   const groups: Group[] = variant === "admin"
     ? [{ label: t("nav.tenants"), items: [{ to: "/admin", icon: Building2, label: t("nav.tenants"), end: true }] }]
