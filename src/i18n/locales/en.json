@@ -304,6 +304,7 @@
     "catsHint": "Leave empty for all categories.",
     "addDiscount": "Add discount",
     "dow_sun": "Sun", "dow_mon": "Mon", "dow_tue": "Tue", "dow_wed": "Wed", "dow_thu": "Thu", "dow_fri": "Fri", "dow_sat": "Sat"
+  },
   "settings": {
     "title": "Settings",
     "poolProfile": "Pool profile",

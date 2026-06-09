@@ -300,6 +300,7 @@
     "catsHint": "خالی بگذارید تا روی همه دسته‌ها اعمال شود.",
     "addDiscount": "افزودن تخفیف",
     "dow_sun": "یک", "dow_mon": "دو", "dow_tue": "سه", "dow_wed": "چهار", "dow_thu": "پنج", "dow_fri": "جمعه", "dow_sat": "شنبه"
+  },
   "settings": {
     "title": "تنظیمات",
     "poolProfile": "مشخصات استخر",

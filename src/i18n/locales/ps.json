@@ -300,6 +300,7 @@
     "catsHint": "خالي پریږدئ ترڅو په ټولو ډلو پلی شي.",
     "addDiscount": "تخفیف اضافه کړئ",
     "dow_sun": "یو", "dow_mon": "دوه", "dow_tue": "درې", "dow_wed": "څلور", "dow_thu": "پنځه", "dow_fri": "جمعه", "dow_sat": "شنبه"
+  },
   "settings": {
     "title": "تنظیمات",
     "poolProfile": "د حوض پروفایل",
