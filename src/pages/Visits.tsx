@@ -162,6 +162,36 @@ export default function Visits() {
               </Select>
             </div>
           </div>
+
+          {selectedCustomer && (
+            <div className="rounded-lg border p-3 flex items-center justify-between gap-3 bg-muted/30">
+              <div className="flex items-center gap-3 min-w-0">
+                <MembershipBadge customerId={selectedCustomer} size="md" />
+                {!activeMembership && (
+                  <span className="text-xs text-muted-foreground">{t("memberships.noActive")}</span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {activeMembership ? (
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 rounded border-input"
+                      checked={useMembership}
+                      onChange={(e) => setUseMembership(e.target.checked)}
+                    />
+                    {t("memberships.useEntry")}
+                  </label>
+                ) : (
+                  <SellMembershipDialog
+                    customerId={selectedCustomer}
+                    trigger={<Button size="sm" variant="outline">{t("memberships.sell")}</Button>}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+
           <Button onClick={() => checkIn.mutate()} disabled={!selectedCustomer || !selectedKey || checkIn.isPending}>
             <LogIn className="h-4 w-4 me-2" /> {t("visits.checkIn")}
           </Button>
