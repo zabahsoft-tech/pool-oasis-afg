@@ -191,7 +191,12 @@
     "membershipNeedsCustomer": "Select a customer to sell a membership.",
     "printReceipt": "Print receipt",
     "printThermal": "Thermal",
-    "printA4": "A4"
+    "printA4": "A4",
+    "searchKey": "Scan / type key code…",
+    "keyNotFound": "Key not found",
+    "keyOpenVisit": "Open visit",
+    "keyLastHolder": "Last holder",
+    "entryLine": "Entry"
   },
   "reports": {
     "title": "Reports",
@@ -286,7 +291,8 @@
     "searchKey": "Search key code…",
     "entryCategory": "Entry category",
     "auto": "Auto",
-    "entryFee": "Entry fee"
+    "entryFee": "Entry fee",
+    "chargeAtPos": "Don't charge now — pay at POS"
   },
   "entryFees": {
     "title": "Entrance fees",

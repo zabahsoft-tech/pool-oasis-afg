@@ -15,13 +15,13 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer } from "lucide-react";
+import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer, KeyRound, Search } from "lucide-react";
 import { printReceipt } from "@/lib/receipt";
 
 type CartLine = {
   key: string;
-  kind: "product" | "membership";
-  refId: string;
+  kind: "product" | "membership" | "entry";
+  refId: string | null;
   name: string;
   qty: number;
   unit_price: number;
@@ -41,6 +41,8 @@ export default function POS() {
   const [closeShiftDlg, setCloseShiftDlg] = useState(false);
   const [floatAmt, setFloatAmt] = useState(0);
   const [closingAmt, setClosingAmt] = useState(0);
+  const [keyCode, setKeyCode] = useState("");
+  const [keyHint, setKeyHint] = useState<{ code: string; source: "open" | "last" } | null>(null);
 
   const { data: shift } = useQuery({
     queryKey: ["my-shift", user?.id],
@@ -90,6 +92,17 @@ export default function POS() {
     },
   });
 
+  const { data: selectedCustomer } = useQuery({
+    queryKey: ["pos-customer-by-id", customerId],
+    queryFn: async () => {
+      if (!customerId) return null;
+      const { data } = await supabase
+        .from("customers").select("id, full_name, phone, member_code").eq("id", customerId).maybeSingle();
+      return data;
+    },
+    enabled: !!customerId,
+  });
+
   const { data: shiftSales = [] } = useQuery({
     queryKey: ["shift-sales", shift?.id],
     queryFn: async () => {
@@ -125,6 +138,73 @@ export default function POS() {
   const bump = (k: string, delta: number) =>
     setCart((c) => c.map((l) => (l.key === k ? { ...l, qty: Math.max(1, l.qty + delta) } : l)));
   const remove = (k: string) => setCart((c) => c.filter((l) => l.key !== k));
+
+  const addEntryLine = (label: string, amount: number) => {
+    setCart((c) => {
+      if (c.some((l) => l.kind === "entry")) return c;
+      return [...c, { key: `entry:${Date.now()}`, kind: "entry", refId: null, name: label, qty: 1, unit_price: amount }];
+    });
+  };
+
+  const lookupKey = async (raw: string) => {
+    const code = raw.trim();
+    if (!code) return;
+    const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
+    if (!tenantId) return;
+    const { data: key } = await supabase
+      .from("pool_keys")
+      .select("id, key_code")
+      .eq("tenant_id", tenantId)
+      .ilike("key_code", code)
+      .maybeSingle();
+    if (!key) {
+      toast.error(t("pos.keyNotFound"));
+      return;
+    }
+    // 1) open visit?
+    const { data: visit } = await supabase
+      .from("visits")
+      .select("customer_id, membership_id, customers(id, full_name)")
+      .eq("key_id", key.id)
+      .is("exit_time", null)
+      .order("entry_time", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    let custId: string | null = visit?.customer_id ?? null;
+    let source: "open" | "last" = "open";
+    let hasMembership = !!visit?.membership_id;
+    if (!custId) {
+      source = "last";
+      const { data: assign } = await supabase
+        .from("key_assignments")
+        .select("customer_id")
+        .eq("key_id", key.id)
+        .order("assigned_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      custId = assign?.customer_id ?? null;
+    }
+    if (!custId) {
+      toast.error(t("pos.keyNotFound"));
+      return;
+    }
+    setCustomerId(custId);
+    setKeyHint({ code: key.key_code, source });
+    // Auto-add entry fee only when open visit + no membership coverage
+    if (source === "open" && !hasMembership) {
+      const { data: fee } = await (supabase.rpc as any)("compute_entry_fee", { _customer_id: custId });
+      const finalAmt = (fee as any)?.final ?? 0;
+      if (finalAmt > 0) {
+        const cat = (fee as any)?.category;
+        const discName = (fee as any)?.discount_name;
+        const label = `${t("pos.entryLine")} — ${t(`entryFees.cat_${cat}`)}${discName ? ` · ${discName}` : ""}`;
+        addEntryLine(label, finalAmt);
+      }
+    }
+    setKeyCode("");
+  };
+
+
 
   const openShift = useMutation({
     mutationFn: async () => {
@@ -203,6 +283,7 @@ export default function POS() {
       setCart([]);
       setDiscount(0);
       setCustomerId("");
+      setKeyHint(null);
       qc.invalidateQueries({ queryKey: ["shift-sales"] });
       qc.invalidateQueries({ queryKey: ["pos-products"] });
     },
@@ -254,7 +335,24 @@ export default function POS() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
-          <Input placeholder={t("common.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="relative">
+              <KeyRound className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                className="ps-9"
+                placeholder={t("pos.searchKey")}
+                value={keyCode}
+                onChange={(e) => setKeyCode(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); lookupKey(keyCode); } }}
+                autoFocus
+              />
+            </div>
+            <div className="relative">
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input className="ps-9" placeholder={t("common.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
+          </div>
+
 
           <Card>
             <CardHeader><CardTitle className="text-base">{t("products.title")}</CardTitle></CardHeader>
@@ -301,16 +399,30 @@ export default function POS() {
             <CardContent className="space-y-3">
               <div className="space-y-1">
                 <Label>{t("pos.customer")}</Label>
-                <Select value={customerId || "walkin"} onValueChange={(v) => setCustomerId(v === "walkin" ? "" : v)}>
+                <Select value={customerId || "walkin"} onValueChange={(v) => { setCustomerId(v === "walkin" ? "" : v); if (v === "walkin") setKeyHint(null); }}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="walkin">{t("memberships.walkIn")}</SelectItem>
+                    {selectedCustomer && !customers.find((c: any) => c.id === selectedCustomer.id) && (
+                      <SelectItem value={selectedCustomer.id}>
+                        {selectedCustomer.full_name} {selectedCustomer.phone ? `· ${selectedCustomer.phone}` : ""}
+                      </SelectItem>
+                    )}
                     {customers.map((c: any) => (
                       <SelectItem key={c.id} value={c.id}>{c.full_name} {c.phone ? `· ${c.phone}` : ""}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                {keyHint && (
+                  <div className="flex items-center gap-2 text-xs">
+                    <Badge variant="secondary" className="gap-1"><KeyRound className="h-3 w-3" />{keyHint.code}</Badge>
+                    <span className="text-muted-foreground">
+                      {keyHint.source === "open" ? t("pos.keyOpenVisit") : t("pos.keyLastHolder")}
+                    </span>
+                  </div>
+                )}
               </div>
+
 
               {cart.length === 0 ? (
                 <p className="text-sm text-muted-foreground py-4 text-center">—</p>
@@ -380,7 +492,7 @@ export default function POS() {
                     <Button key={fmt} variant="outline" onClick={async () => {
                       const [{ data: sale }, { data: items }, { data: tenantRow }] = await Promise.all([
                         supabase.from("sales").select("*, customers(full_name, member_code)").eq("id", lastSaleId).maybeSingle(),
-                        supabase.from("sale_items").select("qty, unit_price, line_total, products(name), packages(name)").eq("sale_id", lastSaleId),
+                        supabase.from("sale_items").select("qty, unit_price, line_total, kind, products(name), packages(name)").eq("sale_id", lastSaleId),
                         tenant ? supabase.from("tenants").select("name, phone, city, address, website, email, tax_id, logo_url, receipt_header, receipt_footer, brand_color, receipt_format").eq("id", tenant.id).maybeSingle() : Promise.resolve({ data: null } as any),
                       ]);
                       if (!sale) return;
@@ -407,7 +519,7 @@ export default function POS() {
                         memberCode: (sale as any).customers?.member_code ?? null,
                         payment: t(`pos.${sale.payment_method === "cash" ? "cash" : sale.payment_method === "card" ? "card" : "otherPay"}`),
                         items: (items ?? []).map((i: any) => ({
-                          name: i.products?.name ?? i.packages?.name ?? "—",
+                          name: i.products?.name ?? i.packages?.name ?? (i.kind === "entry" ? t("pos.entryLine") : "—"),
                           qty: i.qty, unit_price: i.unit_price, line_total: i.line_total,
                         })),
                         subtotal: subt, discount: disc, discountPercent: pct, total: sale.total,

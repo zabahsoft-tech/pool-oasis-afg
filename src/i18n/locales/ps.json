@@ -191,7 +191,12 @@
     "membershipNeedsCustomer": "د غړیتوب پلور لپاره یو پېرودونکی وټاکئ.",
     "printReceipt": "د رسید چاپ",
     "printThermal": "تودوخی",
-    "printA4": "A4"
+    "printA4": "A4",
+    "searchKey": "د کیلي کوډ سکن / لیکل…",
+    "keyNotFound": "کیلي ونه موندل شوه",
+    "keyOpenVisit": "خلاصه لیدنه",
+    "keyLastHolder": "وروستی لرونکی",
+    "entryLine": "ننوتل"
   },
   "reports": {
     "title": "راپورونه",
@@ -286,7 +291,8 @@
     "searchKey": "د کیلي لټون…",
     "entryCategory": "د ننوتلو ډله",
     "auto": "اوتومات",
-    "entryFee": "د ننوتلو لګښت"
+    "entryFee": "د ننوتلو لګښت",
+    "chargeAtPos": "اوس مه اخلئ — په صندوق کې ادا شي"
   },
   "entryFees": {
     "title": "د ننوتلو لګښتونه",

@@ -191,7 +191,12 @@
     "membershipNeedsCustomer": "برای فروش عضویت یک مشتری را انتخاب کنید.",
     "printReceipt": "چاپ رسید",
     "printThermal": "حرارتی",
-    "printA4": "A4"
+    "printA4": "A4",
+    "searchKey": "اسکن / تایپ کد کلید…",
+    "keyNotFound": "کلید یافت نشد",
+    "keyOpenVisit": "بازدید باز",
+    "keyLastHolder": "آخرین دارنده",
+    "entryLine": "ورودی"
   },
   "reports": {
     "title": "گزارش‌ها",
@@ -286,7 +291,8 @@
     "searchKey": "جست‌وجوی کلید…",
     "entryCategory": "دسته ورودی",
     "auto": "خودکار",
-    "entryFee": "هزینه ورودی"
+    "entryFee": "هزینه ورودی",
+    "chargeAtPos": "اکنون دریافت نشود — در صندوق پرداخت شود"
   },
   "entryFees": {
     "title": "هزینه‌های ورودی",
