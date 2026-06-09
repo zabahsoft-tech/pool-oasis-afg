@@ -43,6 +43,8 @@ export default function POS() {
   const [closingAmt, setClosingAmt] = useState(0);
   const [keyCode, setKeyCode] = useState("");
   const [keyHint, setKeyHint] = useState<{ code: string; source: "open" | "last" } | null>(null);
+  const [openVisit, setOpenVisit] = useState<{ id: string; payment_due: boolean } | null>(null);
+  const [tabChargeIds, setTabChargeIds] = useState<string[]>([]);
 
   const { data: shift } = useQuery({
     queryKey: ["my-shift", user?.id],
