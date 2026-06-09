@@ -1,12 +1,26 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Waves, Users, KeyRound, BarChart3, ShieldCheck } from "lucide-react";
 import { SEO } from "@/components/SEO";
+import { useAuth } from "@/lib/auth/AuthContext";
 
 export default function Landing() {
   const { t } = useTranslation();
+  const { session, loading, roles, tenant } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (loading || !session) return;
+    const customerOnly = roles.length > 0 && roles.every((r) => r === "customer");
+    if (customerOnly) navigate("/me", { replace: true });
+    else if (roles.includes("super_admin") && !tenant) navigate("/admin", { replace: true });
+    else if (tenant && tenant.status !== "active") navigate("/pending", { replace: true });
+    else navigate("/app", { replace: true });
+  }, [loading, session, roles, tenant, navigate]);
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/40">
       <SEO title="AquaPool — Swimming Pool Management Software" description="Run your pool with memberships, visits, lockers, POS, sessions, and reports — built for Afghanistan in Dari, Pashto, and English." path="/" />
