@@ -28,7 +28,6 @@
     "audience": "Audience",
     "pin": "Pin to top",
     "expires": "Expires on",
-    "new": "New announcement",
     "aud": { "all": "Everyone", "staff": "Staff", "customers": "Customers" }
   },
   "audit": {
