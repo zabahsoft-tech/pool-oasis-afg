@@ -770,6 +770,42 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_settings: {
+        Row: {
+          allow_customer_portal: boolean
+          id: number
+          maintenance_eta: string | null
+          maintenance_message: string | null
+          maintenance_on: boolean
+          maintenance_tenant_ids: string[]
+          maintenance_title: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          allow_customer_portal?: boolean
+          id?: number
+          maintenance_eta?: string | null
+          maintenance_message?: string | null
+          maintenance_on?: boolean
+          maintenance_tenant_ids?: string[]
+          maintenance_title?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          allow_customer_portal?: boolean
+          id?: number
+          maintenance_eta?: string | null
+          maintenance_message?: string | null
+          maintenance_on?: boolean
+          maintenance_tenant_ids?: string[]
+          maintenance_title?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       pool_keys: {
         Row: {
           created_at: string
@@ -1934,6 +1970,7 @@ export type Database = {
       }
       ensure_support_thread: { Args: { _tenant_id: string }; Returns: string }
       expire_stale_memberships: { Args: never; Returns: undefined }
+      get_maintenance_status: { Args: never; Returns: Json }
       has_feature: { Args: { _key: string }; Returns: boolean }
       has_role: {
         Args: {
@@ -1982,6 +2019,17 @@ export type Database = {
       }
       scan_expiring_memberships: { Args: never; Returns: number }
       set_impersonation: { Args: { _tenant_id: string }; Returns: undefined }
+      set_maintenance: {
+        Args: {
+          _allow_customer_portal: boolean
+          _eta: string
+          _message: string
+          _on: boolean
+          _tenant_ids: string[]
+          _title: string
+        }
+        Returns: Json
+      }
       submit_topup: {
         Args: {
           _amount: number
