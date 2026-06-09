@@ -242,6 +242,7 @@ export type Database = {
           birth_date: string | null
           created_at: string
           emergency_contact: string | null
+          entry_category: string | null
           father_name: string | null
           full_name: string
           gender: string | null
@@ -261,6 +262,7 @@ export type Database = {
           birth_date?: string | null
           created_at?: string
           emergency_contact?: string | null
+          entry_category?: string | null
           father_name?: string | null
           full_name: string
           gender?: string | null
@@ -280,6 +282,7 @@ export type Database = {
           birth_date?: string | null
           created_at?: string
           emergency_contact?: string | null
+          entry_category?: string | null
           father_name?: string | null
           full_name?: string
           gender?: string | null
@@ -297,6 +300,94 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "customers_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      entry_fee_discounts: {
+        Row: {
+          active: boolean
+          categories: string[]
+          created_at: string
+          days_of_week: number[]
+          end_time: string
+          id: string
+          name: string
+          percent_off: number
+          start_time: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          categories?: string[]
+          created_at?: string
+          days_of_week?: number[]
+          end_time?: string
+          id?: string
+          name: string
+          percent_off: number
+          start_time?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          categories?: string[]
+          created_at?: string
+          days_of_week?: number[]
+          end_time?: string
+          id?: string
+          name?: string
+          percent_off?: number
+          start_time?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entry_fee_discounts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      entry_fees: {
+        Row: {
+          active: boolean
+          category: string
+          created_at: string
+          id: string
+          price: number
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category: string
+          created_at?: string
+          id?: string
+          price?: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          created_at?: string
+          id?: string
+          price?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entry_fees_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -1589,6 +1680,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      compute_entry_fee: { Args: { _customer_id: string }; Returns: Json }
       current_tenant_id: { Args: never; Returns: string }
       customer_signup: {
         Args: { _full_name: string; _phone: string; _tenant_slug: string }
@@ -1691,7 +1783,7 @@ export type Database = {
       product_category: "drink" | "food" | "gear" | "service" | "other"
       reservation_source: "staff" | "customer_portal"
       reservation_status: "reserved" | "checked_in" | "no_show" | "cancelled"
-      sale_item_kind: "product" | "membership"
+      sale_item_kind: "product" | "membership" | "entry"
       sale_status: "completed" | "voided"
       session_gender: "any" | "male" | "female"
       session_slot_status: "scheduled" | "cancelled"
@@ -1865,7 +1957,7 @@ export const Constants = {
       product_category: ["drink", "food", "gear", "service", "other"],
       reservation_source: ["staff", "customer_portal"],
       reservation_status: ["reserved", "checked_in", "no_show", "cancelled"],
-      sale_item_kind: ["product", "membership"],
+      sale_item_kind: ["product", "membership", "entry"],
       sale_status: ["completed", "voided"],
       session_gender: ["any", "male", "female"],
       session_slot_status: ["scheduled", "cancelled"],
