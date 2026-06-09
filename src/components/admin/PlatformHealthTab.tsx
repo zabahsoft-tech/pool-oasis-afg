@@ -134,6 +134,10 @@ export function PlatformHealthTab() {
         </Button>
       </div>
 
+      <MaintenanceCard />
+
+
+
       {error && (
         <Card>
           <CardContent className="p-4 text-sm text-rose-600">
