@@ -1,0 +1,129 @@
+{
+  "app": {
+    "name": "AquaPool",
+    "tagline": "Modern swimming pool management"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "customers": "Customers",
+    "keys": "Pool Keys",
+    "visits": "Entrance / Exit",
+    "staff": "Staff",
+    "settings": "Settings",
+    "tenants": "Pools",
+    "signOut": "Sign out"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search",
+    "loading": "Loading…",
+    "actions": "Actions",
+    "status": "Status",
+    "back": "Back",
+    "yes": "Yes",
+    "no": "No",
+    "filter": "Filter",
+    "all": "All",
+    "language": "Language",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Submit",
+    "today": "Today",
+    "minutes": "min"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "signInTitle": "Welcome back",
+    "signInDesc": "Sign in to manage your pool",
+    "registerPool": "Register your pool",
+    "registerPoolDesc": "Create your AquaPool account. Approval is required before you can start.",
+    "noAccount": "Don't have an account?",
+    "alreadyAccount": "Already have an account?",
+    "poolName": "Pool name",
+    "city": "City",
+    "ownerName": "Owner full name",
+    "signInWithEmail": "Sign in with email",
+    "createPool": "Create pool account"
+  },
+  "pending": {
+    "title": "Pool registration pending approval",
+    "body": "Your pool has been registered and is awaiting Super Admin approval. We'll notify you once approved. You can sign out and check back later.",
+    "suspended": "Your pool has been suspended. Please contact support."
+  },
+  "dashboard": {
+    "title": "Overview",
+    "insidePool": "Currently inside pool",
+    "availableKeys": "Available keys",
+    "occupiedKeys": "Occupied keys",
+    "todayVisits": "Today's visits",
+    "activeCustomers": "Active customers",
+    "staffCount": "Staff",
+    "recent": "Recent activity"
+  },
+  "customers": {
+    "title": "Customers",
+    "new": "New customer",
+    "memberCode": "Member code",
+    "fullName": "Full name",
+    "fatherName": "Father's name",
+    "gender": "Gender",
+    "male": "Male",
+    "female": "Female",
+    "other": "Other",
+    "birthDate": "Birth date",
+    "nationalId": "National ID",
+    "emergencyContact": "Emergency contact",
+    "notes": "Notes",
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "keys": {
+    "title": "Pool Keys",
+    "new": "New key",
+    "code": "Key code",
+    "available": "Available",
+    "assigned": "Assigned",
+    "maintenance": "Maintenance",
+    "lost": "Lost"
+  },
+  "visits": {
+    "title": "Entrance & Exit",
+    "checkIn": "Check in",
+    "checkOut": "Check out",
+    "selectCustomer": "Select customer",
+    "selectKey": "Select an available key",
+    "currentInside": "Currently inside",
+    "entryTime": "Entry",
+    "exitTime": "Exit",
+    "duration": "Duration",
+    "operator": "Operator",
+    "noOne": "No one is inside the pool right now."
+  },
+  "settings": {
+    "title": "Settings",
+    "poolProfile": "Pool profile",
+    "language": "Language preference"
+  },
+  "superAdmin": {
+    "title": "Platform tenants",
+    "pending": "Pending approval",
+    "active": "Active",
+    "suspended": "Suspended",
+    "approve": "Approve",
+    "suspend": "Suspend",
+    "reactivate": "Reactivate"
+  },
+  "landing": {
+    "heroTitle": "Run your swimming pool like a pro",
+    "heroSub": "Multi-tenant pool management built for Afghanistan — customers, keys, check-ins, sales and accounting in one modern dashboard.",
+    "cta": "Register your pool",
+    "signIn": "Sign in"
+  }
+}

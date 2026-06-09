@@ -1,0 +1,64 @@
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/lib/auth/AuthContext";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { AppShell } from "@/components/AppShell";
+import Landing from "@/pages/Landing";
+import Auth from "@/pages/Auth";
+import SignupPool from "@/pages/SignupPool";
+import PendingApproval from "@/pages/PendingApproval";
+import Dashboard from "@/pages/Dashboard";
+import Customers from "@/pages/Customers";
+import CustomerDetail from "@/pages/CustomerDetail";
+import Keys from "@/pages/Keys";
+import Visits from "@/pages/Visits";
+import Settings from "@/pages/Settings";
+import Staff from "@/pages/Staff";
+import SuperAdmin from "@/pages/SuperAdmin";
+import NotFound from "@/pages/NotFound";
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
+});
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <AuthProvider>
+          <Toaster richColors position="top-center" />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Landing />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/signup-pool" element={<SignupPool />} />
+              <Route path="/pending" element={<PendingApproval />} />
+
+              <Route element={<ProtectedRoute />}>
+                <Route element={<AppShell />}>
+                  <Route path="/app" element={<Dashboard />} />
+                  <Route path="/app/customers" element={<Customers />} />
+                  <Route path="/app/customers/:id" element={<CustomerDetail />} />
+                  <Route path="/app/keys" element={<Keys />} />
+                  <Route path="/app/visits" element={<Visits />} />
+                  <Route path="/app/staff" element={<Staff />} />
+                  <Route path="/app/settings" element={<Settings />} />
+                </Route>
+              </Route>
+
+              <Route element={<ProtectedRoute requireSuperAdmin />}>
+                <Route element={<AppShell variant="admin" />}>
+                  <Route path="/admin" element={<SuperAdmin />} />
+                </Route>
+              </Route>
+
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}

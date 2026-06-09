@@ -1,0 +1,129 @@
+{
+  "app": {
+    "name": "اکواپول",
+    "tagline": "د لامبو حوض عصري مدیریت"
+  },
+  "nav": {
+    "dashboard": "ډشبورډ",
+    "customers": "پېرودونکي",
+    "keys": "د حوض کلیلي",
+    "visits": "ننوتل / وتل",
+    "staff": "کارکوونکي",
+    "settings": "تنظیمات",
+    "tenants": "حوضونه",
+    "signOut": "وتل"
+  },
+  "common": {
+    "save": "خوندي کول",
+    "cancel": "لغوه",
+    "delete": "ړنګول",
+    "edit": "سمول",
+    "create": "جوړول",
+    "search": "لټون",
+    "loading": "بارېږي…",
+    "actions": "کړنې",
+    "status": "حالت",
+    "back": "شاته",
+    "yes": "هو",
+    "no": "نه",
+    "filter": "فلټر",
+    "all": "ټول",
+    "language": "ژبه",
+    "name": "نوم",
+    "phone": "ټلیفون",
+    "email": "بریښنالیک",
+    "password": "پټنوم",
+    "submit": "وسپاره",
+    "today": "نن",
+    "minutes": "دقیقې"
+  },
+  "auth": {
+    "signIn": "ننوتل",
+    "signUp": "نوم لیکنه",
+    "signInTitle": "ښه راغلاست",
+    "signInDesc": "د خپل حوض د مدیریت لپاره ننوځئ",
+    "registerPool": "خپل حوض ثبت کړئ",
+    "registerPoolDesc": "د اکواپول حساب جوړ کړئ. د فعالولو لپاره تایید ته اړتیا ده.",
+    "noAccount": "حساب نلرئ؟",
+    "alreadyAccount": "حساب لرئ؟",
+    "poolName": "د حوض نوم",
+    "city": "ښار",
+    "ownerName": "د مالک بشپړ نوم",
+    "signInWithEmail": "د بریښنالیک سره ننوتل",
+    "createPool": "د حوض حساب جوړ کړئ"
+  },
+  "pending": {
+    "title": "د حوض ثبت د تایید په تمه",
+    "body": "ستاسو حوض ثبت شو او د سوپر اډمن د تایید په تمه دی.",
+    "suspended": "ستاسو حوض ځنډول شوی. مهرباني وکړئ د ملاتړ سره اړیکه ونیسئ."
+  },
+  "dashboard": {
+    "title": "عمومي کتنه",
+    "insidePool": "اوس په حوض کې",
+    "availableKeys": "شته کلیلي",
+    "occupiedKeys": "اخیستل شوي کلیلي",
+    "todayVisits": "د نن لیدنې",
+    "activeCustomers": "فعال پېرودونکي",
+    "staffCount": "کارکوونکي",
+    "recent": "وروستۍ فعالیتونه"
+  },
+  "customers": {
+    "title": "پېرودونکي",
+    "new": "نوی پېرودونکی",
+    "memberCode": "د غړیتوب کوډ",
+    "fullName": "بشپړ نوم",
+    "fatherName": "د پلار نوم",
+    "gender": "جنسیت",
+    "male": "نر",
+    "female": "ښځه",
+    "other": "نور",
+    "birthDate": "د زیږون نېټه",
+    "nationalId": "ملي پېژند",
+    "emergencyContact": "بېړنۍ اړیکه",
+    "notes": "یادښتونه",
+    "active": "فعال",
+    "inactive": "غیر فعال"
+  },
+  "keys": {
+    "title": "د حوض کلیلي",
+    "new": "نوی کلی",
+    "code": "د کلي کوډ",
+    "available": "شته",
+    "assigned": "اخیستل شوی",
+    "maintenance": "ساتنه",
+    "lost": "ورک"
+  },
+  "visits": {
+    "title": "ننوتل او وتل",
+    "checkIn": "د ننوتلو ثبت",
+    "checkOut": "د وتلو ثبت",
+    "selectCustomer": "پېرودونکی وټاکئ",
+    "selectKey": "یو شته کلی وټاکئ",
+    "currentInside": "اوس دننه",
+    "entryTime": "ننوتل",
+    "exitTime": "وتل",
+    "duration": "موده",
+    "operator": "اپراتور",
+    "noOne": "اوس مهال څوک په حوض کې نشته."
+  },
+  "settings": {
+    "title": "تنظیمات",
+    "poolProfile": "د حوض پروفایل",
+    "language": "د ژبې غوره توب"
+  },
+  "superAdmin": {
+    "title": "د پلیټفارم حوضونه",
+    "pending": "د تایید په تمه",
+    "active": "فعال",
+    "suspended": "ځنډول شوی",
+    "approve": "تایید",
+    "suspend": "ځنډول",
+    "reactivate": "بیا فعالول"
+  },
+  "landing": {
+    "heroTitle": "خپل حوض په مسلکي ډول اداره کړئ",
+    "heroSub": "د افغانستان لپاره جوړ شوی د څو مستأجرینو حوض مدیریت سیسټم.",
+    "cta": "حوض ثبت کړئ",
+    "signIn": "ننوتل"
+  }
+}

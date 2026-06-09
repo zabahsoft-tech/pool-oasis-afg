@@ -1,0 +1,129 @@
+{
+  "app": {
+    "name": "آکواپول",
+    "tagline": "مدیریت مدرن استخر شنا"
+  },
+  "nav": {
+    "dashboard": "داشبورد",
+    "customers": "مشتریان",
+    "keys": "کلیدهای استخر",
+    "visits": "ورود و خروج",
+    "staff": "کارمندان",
+    "settings": "تنظیمات",
+    "tenants": "استخرها",
+    "signOut": "خروج"
+  },
+  "common": {
+    "save": "ذخیره",
+    "cancel": "لغو",
+    "delete": "حذف",
+    "edit": "ویرایش",
+    "create": "ایجاد",
+    "search": "جستجو",
+    "loading": "در حال بارگذاری…",
+    "actions": "عملیات",
+    "status": "وضعیت",
+    "back": "بازگشت",
+    "yes": "بله",
+    "no": "نخیر",
+    "filter": "فلتر",
+    "all": "همه",
+    "language": "زبان",
+    "name": "نام",
+    "phone": "شماره تماس",
+    "email": "ایمیل",
+    "password": "رمز عبور",
+    "submit": "ارسال",
+    "today": "امروز",
+    "minutes": "دقیقه"
+  },
+  "auth": {
+    "signIn": "ورود",
+    "signUp": "ثبت نام",
+    "signInTitle": "خوش آمدید",
+    "signInDesc": "برای مدیریت استخر خود وارد شوید",
+    "registerPool": "ثبت استخر شما",
+    "registerPoolDesc": "حساب آکواپول خود را ایجاد کنید. برای فعال‌سازی نیاز به تأیید است.",
+    "noAccount": "حساب ندارید؟",
+    "alreadyAccount": "از قبل حساب دارید؟",
+    "poolName": "نام استخر",
+    "city": "شهر",
+    "ownerName": "نام کامل مالک",
+    "signInWithEmail": "ورود با ایمیل",
+    "createPool": "ایجاد حساب استخر"
+  },
+  "pending": {
+    "title": "ثبت استخر در انتظار تأیید",
+    "body": "استخر شما ثبت شد و در انتظار تأیید مدیر کل می‌باشد. پس از تأیید به شما اطلاع داده می‌شود.",
+    "suspended": "استخر شما معلق شده است. لطفاً با پشتیبانی تماس بگیرید."
+  },
+  "dashboard": {
+    "title": "نمای کلی",
+    "insidePool": "اکنون داخل استخر",
+    "availableKeys": "کلیدهای موجود",
+    "occupiedKeys": "کلیدهای اشغال شده",
+    "todayVisits": "بازدیدهای امروز",
+    "activeCustomers": "مشتریان فعال",
+    "staffCount": "کارمندان",
+    "recent": "فعالیت‌های اخیر"
+  },
+  "customers": {
+    "title": "مشتریان",
+    "new": "مشتری جدید",
+    "memberCode": "کد عضویت",
+    "fullName": "نام کامل",
+    "fatherName": "نام پدر",
+    "gender": "جنسیت",
+    "male": "مرد",
+    "female": "زن",
+    "other": "سایر",
+    "birthDate": "تاریخ تولد",
+    "nationalId": "شماره تذکره",
+    "emergencyContact": "تماس اضطراری",
+    "notes": "یادداشت‌ها",
+    "active": "فعال",
+    "inactive": "غیرفعال"
+  },
+  "keys": {
+    "title": "کلیدهای استخر",
+    "new": "کلید جدید",
+    "code": "کد کلید",
+    "available": "موجود",
+    "assigned": "اختصاص یافته",
+    "maintenance": "نگهداری",
+    "lost": "گمشده"
+  },
+  "visits": {
+    "title": "ورود و خروج",
+    "checkIn": "ثبت ورود",
+    "checkOut": "ثبت خروج",
+    "selectCustomer": "انتخاب مشتری",
+    "selectKey": "یک کلید موجود را انتخاب کنید",
+    "currentInside": "اکنون داخل",
+    "entryTime": "ورود",
+    "exitTime": "خروج",
+    "duration": "مدت",
+    "operator": "اپراتور",
+    "noOne": "در حال حاضر کسی داخل استخر نیست."
+  },
+  "settings": {
+    "title": "تنظیمات",
+    "poolProfile": "مشخصات استخر",
+    "language": "زبان"
+  },
+  "superAdmin": {
+    "title": "استخرهای پلتفرم",
+    "pending": "در انتظار تأیید",
+    "active": "فعال",
+    "suspended": "معلق",
+    "approve": "تأیید",
+    "suspend": "معلق کردن",
+    "reactivate": "فعال‌سازی مجدد"
+  },
+  "landing": {
+    "heroTitle": "استخر خود را حرفه‌ای مدیریت کنید",
+    "heroSub": "سیستم مدیریت استخر چند مستأجره ساخته شده برای افغانستان — مشتریان، کلیدها، ورود و خروج، فروش و حسابداری در یک داشبورد مدرن.",
+    "cta": "ثبت استخر",
+    "signIn": "ورود"
+  }
+}
