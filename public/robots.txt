@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /me/
+Disallow: /admin/
+Disallow: /pending
+
+Sitemap: https://pool-oasis-afg.lovable.app/sitemap.xml
