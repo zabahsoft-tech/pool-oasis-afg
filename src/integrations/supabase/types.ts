@@ -175,6 +175,135 @@ export type Database = {
           },
         ]
       }
+      memberships: {
+        Row: {
+          created_at: string
+          customer_id: string
+          discount_percent_snapshot: number
+          entries_total: number | null
+          entries_used: number
+          expires_at: string | null
+          id: string
+          notes: string | null
+          package_id: string
+          price_paid: number
+          sold_by: string | null
+          starts_at: string
+          status: Database["public"]["Enums"]["membership_status"]
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          customer_id: string
+          discount_percent_snapshot?: number
+          entries_total?: number | null
+          entries_used?: number
+          expires_at?: string | null
+          id?: string
+          notes?: string | null
+          package_id: string
+          price_paid?: number
+          sold_by?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["membership_status"]
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          discount_percent_snapshot?: number
+          entries_total?: number | null
+          entries_used?: number
+          expires_at?: string | null
+          id?: string
+          notes?: string | null
+          package_id?: string
+          price_paid?: number
+          sold_by?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["membership_status"]
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "memberships_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "memberships_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "memberships_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      packages: {
+        Row: {
+          active: boolean
+          color: string
+          created_at: string
+          discount_percent: number
+          duration_days: number | null
+          entries_included: number | null
+          id: string
+          name: string
+          price: number
+          tenant_id: string
+          type: Database["public"]["Enums"]["package_type"]
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          color?: string
+          created_at?: string
+          discount_percent?: number
+          duration_days?: number | null
+          entries_included?: number | null
+          id?: string
+          name: string
+          price?: number
+          tenant_id: string
+          type: Database["public"]["Enums"]["package_type"]
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          color?: string
+          created_at?: string
+          discount_percent?: number
+          duration_days?: number | null
+          entries_included?: number | null
+          id?: string
+          name?: string
+          price?: number
+          tenant_id?: string
+          type?: Database["public"]["Enums"]["package_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packages_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pool_keys: {
         Row: {
           created_at: string
@@ -328,6 +457,7 @@ export type Database = {
           exit_time: string | null
           id: string
           key_id: string
+          membership_id: string | null
           operator_id: string | null
           tenant_id: string
         }
@@ -339,6 +469,7 @@ export type Database = {
           exit_time?: string | null
           id?: string
           key_id: string
+          membership_id?: string | null
           operator_id?: string | null
           tenant_id: string
         }
@@ -350,6 +481,7 @@ export type Database = {
           exit_time?: string | null
           id?: string
           key_id?: string
+          membership_id?: string | null
           operator_id?: string | null
           tenant_id?: string
         }
@@ -369,6 +501,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "visits_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "visits_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
@@ -382,7 +521,34 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      active_membership_for: {
+        Args: { _customer_id: string }
+        Returns: {
+          created_at: string
+          customer_id: string
+          discount_percent_snapshot: number
+          entries_total: number | null
+          entries_used: number
+          expires_at: string | null
+          id: string
+          notes: string | null
+          package_id: string
+          price_paid: number
+          sold_by: string | null
+          starts_at: string
+          status: Database["public"]["Enums"]["membership_status"]
+          tenant_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "memberships"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       current_tenant_id: { Args: never; Returns: string }
+      expire_stale_memberships: { Args: never; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -405,6 +571,8 @@ export type Database = {
         | "customer"
       customer_status: "active" | "inactive"
       key_status: "available" | "assigned" | "maintenance" | "lost"
+      membership_status: "active" | "expired" | "exhausted" | "cancelled"
+      package_type: "single" | "multi_entry" | "time_based"
       tenant_status: "pending" | "active" | "suspended"
     }
     CompositeTypes: {
@@ -542,6 +710,8 @@ export const Constants = {
       ],
       customer_status: ["active", "inactive"],
       key_status: ["available", "assigned", "maintenance", "lost"],
+      membership_status: ["active", "expired", "exhausted", "cancelled"],
+      package_type: ["single", "multi_entry", "time_based"],
       tenant_status: ["pending", "active", "suspended"],
     },
   },
