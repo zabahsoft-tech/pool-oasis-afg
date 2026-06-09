@@ -136,7 +136,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tenant,
     impersonating,
     loading,
-    signIn: async (email, password) => {
+    signIn: async (email, password, rememberMe = true) => {
+      try {
+        localStorage.setItem("aquapool_remember_me", rememberMe ? "true" : "false");
+      } catch {}
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       return { error: error?.message ?? null };
     },
