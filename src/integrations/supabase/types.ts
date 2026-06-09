@@ -899,6 +899,36 @@ export type Database = {
           },
         ]
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       reservations: {
         Row: {
           checked_in_visit_id: string | null
@@ -1195,6 +1225,116 @@ export type Database = {
             foreignKeyName: "super_admin_impersonations_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_messages: {
+        Row: {
+          attachment_name: string | null
+          attachment_size: number | null
+          attachment_type: string | null
+          attachment_url: string | null
+          body: string | null
+          created_at: string
+          duration_ms: number | null
+          id: string
+          read_by_super_at: string | null
+          read_by_tenant_at: string | null
+          sender_role: string
+          sender_user_id: string
+          tenant_id: string
+          thread_id: string
+        }
+        Insert: {
+          attachment_name?: string | null
+          attachment_size?: number | null
+          attachment_type?: string | null
+          attachment_url?: string | null
+          body?: string | null
+          created_at?: string
+          duration_ms?: number | null
+          id?: string
+          read_by_super_at?: string | null
+          read_by_tenant_at?: string | null
+          sender_role: string
+          sender_user_id: string
+          tenant_id: string
+          thread_id: string
+        }
+        Update: {
+          attachment_name?: string | null
+          attachment_size?: number | null
+          attachment_type?: string | null
+          attachment_url?: string | null
+          body?: string | null
+          created_at?: string
+          duration_ms?: number | null
+          id?: string
+          read_by_super_at?: string | null
+          read_by_tenant_at?: string | null
+          sender_role?: string
+          sender_user_id?: string
+          tenant_id?: string
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_messages_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "support_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_threads: {
+        Row: {
+          created_at: string
+          id: string
+          last_message_at: string | null
+          last_message_preview: string | null
+          status: string
+          tenant_id: string
+          unread_super: number
+          unread_tenant: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          last_message_at?: string | null
+          last_message_preview?: string | null
+          status?: string
+          tenant_id: string
+          unread_super?: number
+          unread_tenant?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_message_at?: string | null
+          last_message_preview?: string | null
+          status?: string
+          tenant_id?: string
+          unread_super?: number
+          unread_tenant?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_threads_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
             referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
@@ -1757,6 +1897,7 @@ export type Database = {
       charge_all_monthly_fees: { Args: never; Returns: number }
       charge_monthly_fee: { Args: { _tenant_id: string }; Returns: boolean }
       clear_impersonation: { Args: never; Returns: undefined }
+      clear_support_thread: { Args: { _thread_id: string }; Returns: undefined }
       close_shift: {
         Args: { _closing_amount: number; _session_id: string }
         Returns: {
@@ -1791,6 +1932,7 @@ export type Database = {
         Args: { _tenant_id: string }
         Returns: undefined
       }
+      ensure_support_thread: { Args: { _tenant_id: string }; Returns: string }
       expire_stale_memberships: { Args: never; Returns: undefined }
       has_feature: { Args: { _key: string }; Returns: boolean }
       has_role: {
@@ -1806,6 +1948,7 @@ export type Database = {
       }
       is_my_customer: { Args: { _customer_id: string }; Returns: boolean }
       is_super_admin: { Args: never; Returns: boolean }
+      mark_support_read: { Args: { _thread_id: string }; Returns: undefined }
       monthly_pnl: { Args: { _month: number; _year: number }; Returns: Json }
       open_shift: {
         Args: { _opening_float: number }
