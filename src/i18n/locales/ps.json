@@ -310,7 +310,8 @@
     "nothingDue": "د تادیې وړ نشته",
     "paymentMethod": "د تادیې طریقه",
     "addItem": "قلم اضافه کړئ",
-    "paymentDue": "د وتلو پر مهال تادیه"
+    "paymentDue": "د وتلو پر مهال تادیه",
+    "cannotExitOwes": "مشتری باید د وتلو دمخه پاتې پیسې ورکړي."
   },
   "entryFees": {
     "title": "د ننوتلو لګښتونه",
