@@ -1294,6 +1294,7 @@ export type Database = {
           plan_id: string | null
           plan_tier: Database["public"]["Enums"]["plan_tier"]
           receipt_footer: string | null
+          receipt_format: string
           receipt_header: string | null
           slug: string | null
           staff_cap: number | null
@@ -1319,6 +1320,7 @@ export type Database = {
           plan_id?: string | null
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
           receipt_footer?: string | null
+          receipt_format?: string
           receipt_header?: string | null
           slug?: string | null
           staff_cap?: number | null
@@ -1344,6 +1346,7 @@ export type Database = {
           plan_id?: string | null
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
           receipt_footer?: string | null
+          receipt_format?: string
           receipt_header?: string | null
           slug?: string | null
           staff_cap?: number | null
