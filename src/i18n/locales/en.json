@@ -27,6 +27,15 @@
     "insights": "Insights",
     "wallet": "Wallet & Billing"
   },
+  "sidebar": {
+    "overview": "Overview",
+    "operations": "Operations",
+    "sales": "Sales",
+    "people": "People",
+    "finance": "Finance",
+    "insights": "Insights",
+    "system": "System"
+  },
   "announcements": {
     "title": "Announcements",
     "new": "New announcement",
