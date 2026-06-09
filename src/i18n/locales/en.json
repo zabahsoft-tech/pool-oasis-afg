@@ -88,7 +88,9 @@
     "submit": "Submit",
     "today": "Today",
     "minutes": "min",
-    "export": "Export"
+    "export": "Export",
+    "from": "From",
+    "to": "To"
   },
   "auth": {
     "signIn": "Sign in",
