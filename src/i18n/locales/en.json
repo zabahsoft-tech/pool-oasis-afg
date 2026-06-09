@@ -310,7 +310,8 @@
     "nothingDue": "Nothing due",
     "paymentMethod": "Payment method",
     "addItem": "Add item",
-    "paymentDue": "Payment due at exit"
+    "paymentDue": "Payment due at exit",
+    "cannotExitOwes": "Customer must pay outstanding charges before exit."
   },
   "entryFees": {
     "title": "Entrance fees",
