@@ -333,7 +333,20 @@
     "deleteHint": "تنها استخرهایی بدون مشتری و فروش قابل حذف هستند.",
     "typeToConfirm": "برای تأیید «{{name}}» را تایپ کنید",
     "deleteTenant": "حذف استخر",
-    "deleted": "استخر حذف شد"
+    "deleted": "استخر حذف شد",
+    "tabTenants": "استخرها",
+    "tabPayments": "پرداخت‌ها",
+    "tabPlans": "پلن‌ها",
+    "tabCoupons": "کوپن‌ها",
+    "pendingTopups": "شارژهای در انتظار",
+    "topupHistory": "تاریخچه",
+    "approved": "تأیید شد",
+    "rejected": "رد شد",
+    "rejectTopup": "رد درخواست شارژ",
+    "reject": "رد",
+    "reason": "دلیل (اختیاری)",
+    "chargeAll": "دریافت حق اشتراک ماهانه",
+    "chargedN": "{{n}} استخر شارژ شد"
   },
   "insights": {
     "title": "تحلیل‌ها",

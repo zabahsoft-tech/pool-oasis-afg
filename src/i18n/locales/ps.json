@@ -333,7 +333,20 @@
     "deleteHint": "یوازې هغه حوضونه ړنګیدلی شي چې پیرودونکي او پلور یې نه وي.",
     "typeToConfirm": "د تایید لپاره «{{name}}» ولیکئ",
     "deleteTenant": "حوض ړنګول",
-    "deleted": "حوض ړنګ شو"
+    "deleted": "حوض ړنګ شو",
+    "tabTenants": "حوضونه",
+    "tabPayments": "تادیات",
+    "tabPlans": "پلانونه",
+    "tabCoupons": "کوپنونه",
+    "pendingTopups": "په تمه ټاپ-اپ",
+    "topupHistory": "تاریخچه",
+    "approved": "تایید شو",
+    "rejected": "رد شو",
+    "rejectTopup": "د ټاپ-اپ ردول",
+    "reject": "رد",
+    "reason": "دلیل (اختیاري)",
+    "chargeAll": "د میاشتنۍ فیس اخیستل",
+    "chargedN": "{{n}} حوضونه چارج شول"
   },
   "insights": {
     "title": "بصیرتونه",
