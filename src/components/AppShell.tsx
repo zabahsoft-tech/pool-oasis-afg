@@ -37,7 +37,7 @@ interface Props {
 
 export function AppShell({ variant = "tenant" }: Props) {
   const { t } = useTranslation();
-  const { signOut } = useAuth();
+  const { signOut, tenant } = useAuth();
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
