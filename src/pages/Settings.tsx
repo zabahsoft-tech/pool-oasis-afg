@@ -9,7 +9,6 @@ import { Label } from "@/components/ui/label";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { toast } from "sonner";
 import { Copy, BellRing } from "lucide-react";
-import { useAuth as _ } from "@/lib/auth/AuthContext"; // noop alias
 
 export default function Settings() {
   const { t } = useTranslation();
@@ -74,6 +73,20 @@ export default function Settings() {
               <Copy className="h-4 w-4 me-2" />{t("settings.copy")}
             </Button>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle className="text-base">{t("settings.reminders")}</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          <p className="text-sm text-muted-foreground">{t("settings.remindersHint")}</p>
+          <Button variant="outline" onClick={async () => {
+            const { data, error } = await (supabase.rpc as any)("scan_expiring_memberships");
+            if (error) toast.error(error.message);
+            else toast.success(`${t("settings.remindersDone")} (${data ?? 0})`);
+          }}>
+            <BellRing className="h-4 w-4 me-2" />{t("settings.runReminders")}
+          </Button>
         </CardContent>
       </Card>
 
