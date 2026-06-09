@@ -166,7 +166,7 @@ export default function POS() {
     // 1) open visit?
     const { data: visit } = await supabase
       .from("visits")
-      .select("customer_id, membership_id, customers(id, full_name)")
+      .select("id, customer_id, membership_id, payment_due, customers(id, full_name)")
       .eq("key_id", key.id)
       .is("exit_time", null)
       .order("entry_time", { ascending: false })
@@ -174,14 +174,14 @@ export default function POS() {
       .maybeSingle();
     let custId: string | null = visit?.customer_id ?? null;
     let source: "open" | "last" = "open";
-    let hasMembership = !!visit?.membership_id;
+    const hasMembership = !!visit?.membership_id;
     if (!custId) {
       source = "last";
       const { data: assign } = await supabase
         .from("key_assignments")
         .select("customer_id")
-        .eq("key_id", key.id)
         .order("assigned_at", { ascending: false })
+        .eq("key_id", key.id)
         .limit(1)
         .maybeSingle();
       custId = assign?.customer_id ?? null;
@@ -192,15 +192,40 @@ export default function POS() {
     }
     setCustomerId(custId);
     setKeyHint({ code: key.key_code, source });
-    // Auto-add entry fee only when open visit + no membership coverage
-    if (source === "open" && !hasMembership) {
-      const { data: fee } = await (supabase.rpc as any)("compute_entry_fee", { _customer_id: custId });
-      const finalAmt = (fee as any)?.final ?? 0;
-      if (finalAmt > 0) {
-        const cat = (fee as any)?.category;
-        const discName = (fee as any)?.discount_name;
-        const label = `${t("pos.entryLine")} — ${t(`entryFees.cat_${cat}`)}${discName ? ` · ${discName}` : ""}`;
-        addEntryLine(label, finalAmt);
+    setOpenVisit(visit ? { id: (visit as any).id, payment_due: !!(visit as any).payment_due } : null);
+    setTabChargeIds([]);
+
+    if (source === "open" && visit) {
+      // Auto-add open tab lines
+      const { data: charges } = await supabase
+        .from("visit_charges" as any)
+        .select("id, kind, product_id, package_id, name, qty, unit_price")
+        .eq("visit_id", (visit as any).id)
+        .is("settled_sale_id", null);
+      const ids: string[] = [];
+      for (const ch of (charges ?? []) as any[]) {
+        ids.push(ch.id);
+        setCart((c) => [...c, {
+          key: `tab:${ch.id}`,
+          kind: ch.kind === "package" ? "membership" : "product",
+          refId: ch.product_id ?? ch.package_id ?? null,
+          name: ch.name,
+          qty: ch.qty,
+          unit_price: ch.unit_price,
+        }]);
+      }
+      setTabChargeIds(ids);
+
+      // Auto-add deferred entry fee
+      if ((visit as any).payment_due || !hasMembership) {
+        const { data: fee } = await (supabase.rpc as any)("compute_entry_fee", { _customer_id: custId });
+        const finalAmt = (fee as any)?.final ?? 0;
+        if (finalAmt > 0 && ((visit as any).payment_due || !hasMembership)) {
+          const cat = (fee as any)?.category;
+          const discName = (fee as any)?.discount_name;
+          const label = `${t("pos.entryLine")} — ${t(`entryFees.cat_${cat}`)}${discName ? ` · ${discName}` : ""}`;
+          addEntryLine(label, finalAmt);
+        }
       }
     }
     setKeyCode("");
