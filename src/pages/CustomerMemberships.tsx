@@ -1,0 +1,52 @@
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { Card, CardContent } from "@/components/ui/card";
+import { MembershipBadge } from "@/components/MembershipBadge";
+
+export default function CustomerMemberships() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+
+  const { data: rows = [] } = useQuery({
+    queryKey: ["my-memberships", user?.id],
+    queryFn: async () => {
+      const { data: c } = await supabase.from("customers").select("id").eq("user_id", user!.id).maybeSingle();
+      if (!c) return [];
+      const { data } = await supabase
+        .from("memberships")
+        .select("*, packages(name,color)")
+        .eq("customer_id", c.id)
+        .order("created_at", { ascending: false });
+      return data ?? [];
+    },
+    enabled: !!user,
+  });
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-xl font-bold">{t("memberships.history")}</h1>
+      {rows.length === 0 ? (
+        <Card><CardContent className="p-6 text-center text-muted-foreground">—</CardContent></Card>
+      ) : rows.map((m: any) => (
+        <Card key={m.id}>
+          <CardContent className="p-4 flex items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 font-medium">
+                <span className="h-3 w-3 rounded" style={{ backgroundColor: m.packages?.color }} />
+                {m.packages?.name}
+              </div>
+              <div className="text-xs text-muted-foreground mt-1">
+                {new Date(m.starts_at).toLocaleDateString()}
+                {m.expires_at && ` → ${new Date(m.expires_at).toLocaleDateString()}`}
+                {m.price_paid > 0 && ` · ${m.price_paid} ؋`}
+              </div>
+            </div>
+            <MembershipBadge membership={m} />
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
