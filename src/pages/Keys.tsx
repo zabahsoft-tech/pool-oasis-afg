@@ -27,6 +27,12 @@ export default function Keys() {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
   const [notes, setNotes] = useState("");
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkPrefixes, setBulkPrefixes] = useState("A,B,C");
+  const [bulkStart, setBulkStart] = useState(0);
+  const [bulkEnd, setBulkEnd] = useState(100);
+  const [bulkPad, setBulkPad] = useState(3);
+  const [bulkSep, setBulkSep] = useState("-");
 
   const { data: keys = [] } = useQuery({
     queryKey: ["pool_keys"],
