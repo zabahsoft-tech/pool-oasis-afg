@@ -356,6 +356,7 @@ export default function POS() {
       qc.invalidateQueries({ queryKey: ["shift-sales"] });
       qc.invalidateQueries({ queryKey: ["pos-products"] });
       qc.invalidateQueries({ queryKey: ["open-visits"] });
+      qc.invalidateQueries({ queryKey: ["pending-pay-later"] });
     },
     onError: (e: any) => toast.error(e.message),
   });
