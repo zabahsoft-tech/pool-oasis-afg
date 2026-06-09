@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -31,6 +31,11 @@ export default function Customers() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
+  const [debounced, setDebounced] = useState("");
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(search), 300);
+    return () => clearTimeout(id);
+  }, [search]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     member_code: "",
@@ -44,16 +49,16 @@ export default function Customers() {
   });
 
   const { data: customers = [], isLoading } = useQuery({
-    queryKey: ["customers", search],
+    queryKey: ["customers", debounced],
     queryFn: async () => {
       let q = supabase
         .from("customers")
         .select("id, member_code, full_name, phone, gender, status")
         .order("created_at", { ascending: false })
         .limit(200);
-      if (search.trim()) {
+      if (debounced.trim()) {
         q = q.or(
-          `full_name.ilike.%${search}%,member_code.ilike.%${search}%,phone.ilike.%${search}%`,
+          `full_name.ilike.%${debounced}%,member_code.ilike.%${debounced}%,phone.ilike.%${debounced}%`,
         );
       }
       const { data, error } = await q;
