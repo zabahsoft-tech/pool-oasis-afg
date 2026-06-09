@@ -219,12 +219,20 @@ export default function Visits() {
       qc.invalidateQueries({ queryKey: ["available-lockers"] });
       qc.invalidateQueries({ queryKey: ["dashboard"] });
       qc.invalidateQueries({ queryKey: ["active-membership"] });
+      qc.invalidateQueries({ queryKey: ["pending-pay-later"] });
     },
     onError: (e: any) => toast.error(e.message),
   });
 
   const exitWithoutCharge = useMutation({
     mutationFn: async (id: string) => {
+      // Safety: refuse if visit still owes (pay-later flag or unsettled charges)
+      const { data: v } = await supabase
+        .from("visits").select("payment_due").eq("id", id).maybeSingle();
+      if ((v as any)?.payment_due) throw new Error(t("visits.cannotExitOwes"));
+      const { data: ch } = await (supabase as any)
+        .from("visit_charges").select("id").eq("visit_id", id).is("settled_sale_id", null).limit(1);
+      if ((ch as any[])?.length) throw new Error(t("visits.cannotExitOwes"));
       const { error } = await supabase.from("visits").update({ exit_time: new Date().toISOString() }).eq("id", id);
       if (error) throw error;
     },
@@ -483,6 +491,7 @@ export default function Visits() {
           qc.invalidateQueries({ queryKey: ["open-tab-charges"] });
           qc.invalidateQueries({ queryKey: ["available-keys"] });
           qc.invalidateQueries({ queryKey: ["dashboard"] });
+          qc.invalidateQueries({ queryKey: ["pending-pay-later"] });
         }} />
       )}
     </div>

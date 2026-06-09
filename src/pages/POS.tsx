@@ -15,7 +15,8 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer, KeyRound, Search } from "lucide-react";
+import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer, KeyRound, Search, AlertTriangle } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { printSaleReceipt } from "@/lib/receipt";
 
 type CartLine = {
@@ -117,6 +118,30 @@ export default function POS() {
       return data ?? [];
     },
     enabled: !!shift,
+  });
+
+  // All open visits that owe money (pay-later flag OR open tab charges)
+  const { data: pendingPayLater = [] } = useQuery({
+    queryKey: ["pending-pay-later"],
+    queryFn: async () => {
+      const { data: visits } = await supabase
+        .from("visits")
+        .select("id, payment_due, customers(full_name), pool_keys(key_code)")
+        .is("exit_time", null);
+      const v = (visits ?? []) as any[];
+      const ids = v.map((x) => x.id);
+      let tabIds = new Set<string>();
+      if (ids.length) {
+        const { data: charges } = await (supabase as any)
+          .from("visit_charges")
+          .select("visit_id")
+          .is("settled_sale_id", null)
+          .in("visit_id", ids);
+        tabIds = new Set((charges ?? []).map((c: any) => c.visit_id));
+      }
+      return v.filter((x) => x.payment_due || tabIds.has(x.id));
+    },
+    refetchInterval: 30_000,
   });
 
   const subtotal = useMemo(() => cart.reduce((s, l) => s + l.qty * l.unit_price, 0), [cart]);
@@ -228,6 +253,9 @@ export default function POS() {
         }
       }
     }
+    if ((visit as any)?.payment_due) {
+      toast.warning(t("pos.payLaterScanned"), { duration: 6000 });
+    }
     setKeyCode("");
   };
 
@@ -328,6 +356,7 @@ export default function POS() {
       qc.invalidateQueries({ queryKey: ["shift-sales"] });
       qc.invalidateQueries({ queryKey: ["pos-products"] });
       qc.invalidateQueries({ queryKey: ["open-visits"] });
+      qc.invalidateQueries({ queryKey: ["pending-pay-later"] });
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -374,6 +403,32 @@ export default function POS() {
           </Button>
         )}
       </div>
+
+      {(pendingPayLater as any[]).length > 0 && (
+        <Alert variant="destructive" className="border-amber-500/60 bg-amber-500/10 text-amber-900 dark:text-amber-200 [&>svg]:text-amber-600">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle className="flex items-center gap-2">
+            {t("pos.payLaterAlertTitle")}
+            <Badge variant="outline" className="border-amber-500/60">
+              {t("pos.payLaterCount", { count: (pendingPayLater as any[]).length })}
+            </Badge>
+          </AlertTitle>
+          <AlertDescription>
+            <div className="text-xs opacity-90 mb-2">{t("pos.payLaterAlertHint")}</div>
+            <ul className="flex flex-wrap gap-1.5">
+              {(pendingPayLater as any[]).slice(0, 12).map((v) => (
+                <li key={v.id}>
+                  <Badge variant="secondary" className="gap-1">
+                    <KeyRound className="h-3 w-3" />
+                    {v.pool_keys?.key_code ?? "—"} · {v.customers?.full_name ?? "—"}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
+
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
@@ -464,6 +519,16 @@ export default function POS() {
                   </div>
                 )}
               </div>
+
+              {openVisit?.payment_due && (
+                <Alert variant="destructive" className="border-amber-500/60 bg-amber-500/10 text-amber-900 dark:text-amber-200 [&>svg]:text-amber-600">
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTitle>{t("visits.paymentDue")}</AlertTitle>
+                  <AlertDescription className="text-xs">{t("pos.payLaterScanned")}</AlertDescription>
+                </Alert>
+              )}
+
+
 
 
               {cart.length === 0 ? (

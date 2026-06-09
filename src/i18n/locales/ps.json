@@ -197,7 +197,12 @@
     "keyNotFound": "کیلي ونه موندل شوه",
     "keyOpenVisit": "خلاصه لیدنه",
     "keyLastHolder": "وروستی لرونکی",
-    "entryLine": "ننوتل"
+    "entryLine": "ننوتل",
+    "payLaterAlertTitle": "د «وروسته تادیه» مشتریان په تمه",
+    "payLaterAlertHint": "دا مشتریان باید د وتلو دمخه تادیه وکړي.",
+    "payLaterScanned": "دا مشتري د ننوتلو پیسې پور دي — د وتلو دمخه یې واخلئ.",
+    "payLaterCount_one": "{{count}} مشتري پور لري",
+    "payLaterCount_other": "{{count}} مشتریان پور لري"
   },
   "reports": {
     "title": "راپورونه",
@@ -305,7 +310,8 @@
     "nothingDue": "د تادیې وړ نشته",
     "paymentMethod": "د تادیې طریقه",
     "addItem": "قلم اضافه کړئ",
-    "paymentDue": "د وتلو پر مهال تادیه"
+    "paymentDue": "د وتلو پر مهال تادیه",
+    "cannotExitOwes": "مشتری باید د وتلو دمخه پاتې پیسې ورکړي."
   },
   "entryFees": {
     "title": "د ننوتلو لګښتونه",
