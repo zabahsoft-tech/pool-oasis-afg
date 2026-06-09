@@ -23,9 +23,11 @@ import {
   LayoutDashboard, Users, KeyRound, LogIn as LogInIcon, Settings as SettingsIcon,
   Building2, UserCog, LogOut, Waves, Package, BadgeCheck, ShoppingCart, Boxes,
   BarChart3, Megaphone, ScrollText, Receipt, Calculator, Calendar, LockKeyhole,
-  History, TrendingUp, Wallet as WalletIcon,
+  History, TrendingUp, Wallet as WalletIcon, Headphones, Inbox,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { Badge } from "@/components/ui/badge";
+import { useSupportUnread } from "@/lib/chat/useSupportUnread";
 
 type Item = { to: string; icon: any; label: string; end?: boolean };
 type Group = { label: string; items: Item[] };
