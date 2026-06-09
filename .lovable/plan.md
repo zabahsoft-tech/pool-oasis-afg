@@ -1,75 +1,67 @@
-## Maintenance mode
+# Enhanced Expenses
 
-Super admin can flip the whole platform (or one tenant) into maintenance with a custom message and ETA. Every user — except super admins — sees a friendly blocking screen until it's lifted. Lovable-style.
+Turn `src/pages/Expenses.tsx` from a single dialog list into a full page with three tabs: **All expenses**, **Templates** (frequent), and **Scheduled** (auto‑recurring). Add multi‑file receipt uploads on every expense.
 
-### What users see
+## Backend (one migration)
 
-When maintenance is ON:
-- Full-screen overlay with the AquaPool logo, a calm illustration/spinner, the admin's custom title + message, and an ETA line ("Back by 14:30 local time") when set.
-- A "Check again" button (re-fetches the flag) and a status pill.
-- Auth pages stay reachable so a super admin can sign in and toggle it off.
-- Customer portal pages also blocked.
-- Super admin sessions bypass the block and see a small persistent yellow bar at the top: "Maintenance mode is ON — only you can see the app. Turn off →".
+**New table `expense_templates`** — reusable presets owned by tenant:
+- `name`, `category`, `default_amount`, `payment_method`, `vendor`, `note`
+- `recurrence`: `none` | `daily` | `weekly` | `monthly`
+- `recurrence_day` (int, 1–31 for monthly, 0–6 for weekly), `next_run_at` (date), `active` (bool)
+- Standard tenant/created_by/timestamps. RLS: tenant_admin manages; receptionist/shopkeeper SELECT only.
 
-When OFF but a **scheduled** maintenance is set within the next 24h, a dismissible info banner appears on every page: "Scheduled maintenance: <message> · starts <time>".
+**Alter `expenses`**:
+- `template_id uuid` (nullable, FK to `expense_templates`)
+- `attachments jsonb default '[]'` — array of `{path, name, mime, size}`
 
-### Super admin control
+**Storage bucket `expense-receipts`** (private). RLS on `storage.objects`:
+- INSERT/SELECT/DELETE limited to tenant members where the first path segment equals their `current_tenant_id()`. Path convention: `<tenant_id>/<expense_id>/<uuid>-<filename>`.
 
-New card in Super Admin → **Health** tab → "Maintenance mode":
-- Toggle: Off / On now
-- Title (short, default "We'll be right back")
-- Message (textarea, markdown-free, ~500 chars)
-- ETA (datetime-local, optional)
-- Scope: Whole platform, or specific tenants (multi-select) — tenant-scope only blocks users of those tenants
-- Allow customer portal? checkbox (so admins can keep staff out but customers in, or vice versa) — default: blocks everyone
-- "Save" + "Turn off" buttons
-- Audit row written to `audit_logs` on every change
+**RPCs**:
+- `create_expense_from_template(_template_id, _amount?, _paid_at?)` — inserts an expense, stamps `template_id`, advances `next_run_at` for recurring templates.
+- `run_due_expense_templates()` — security definer; loops `active` templates where `next_run_at <= today`, inserts the expense, advances `next_run_at` by the recurrence interval. Callable by tenant_admin (manual "Run due now" button); also safe for a future cron.
 
-### How it's built
+No automated cron in this scope — tenant_admin clicks "Run due now" to materialize due recurrences. Plan note for later: pg_cron job hitting `run_due_expense_templates()` per tenant.
 
-**Backend (one migration):**
+## Frontend
 
-Table `public.platform_settings` (single-row, key/value style isn't needed — one row, id=1):
-- `id smallint primary key default 1 check (id = 1)`
-- `maintenance_on boolean not null default false`
-- `maintenance_title text`
-- `maintenance_message text`
-- `maintenance_eta timestamptz`
-- `maintenance_tenant_ids uuid[] not null default '{}'` (empty = all tenants)
-- `allow_customer_portal boolean not null default false`
-- `updated_by uuid`, `updated_at timestamptz not null default now()`
-- GRANTS: `SELECT` to `anon, authenticated` (public read so the maintenance screen works even mid-outage); `service_role` ALL; no INSERT/UPDATE/DELETE to anyone (writes only via RPC).
-- RLS enabled; single policy `for select using (true)`.
+### Routing
+Expenses already has its own route — keep it. Replace inline dialog UX with a real page layout:
 
-Functions:
-- `public.get_maintenance_status()` → returns the single row as JSON, with a derived field `applies_to_me boolean` computed from the caller's tenant + role. Safe for anon (logged-out users always get `applies_to_me = maintenance_on AND tenant_ids = {} AND not super_admin`). `SECURITY DEFINER`, `SET search_path = public`.
-- `public.set_maintenance(...)` → super-admin-only setter that upserts the row, stamps `updated_by`, writes an `audit_logs` entry.
-- Seed: insert id=1 row with defaults.
+```
+/app/expenses
+├── Header: title + month filter + "New expense" + "New template"
+├── Summary strip: total, count, top category (current month)
+└── Tabs: All | Templates | Scheduled
+```
 
-**Frontend:**
+### Files
+- `src/pages/Expenses.tsx` — page shell, tabs, month filter, summary stats.
+- `src/components/expenses/ExpenseList.tsx` — list rows with category, amount, vendor, method, paid_at, attachment count (paperclip + n), delete.
+- `src/components/expenses/ExpenseFormDialog.tsx` — create/edit form. Includes:
+  - All current fields
+  - "Use template" select (optional) — prefills fields
+  - `AttachmentUploader` (multi‑file, images + PDF, max 5 × 5 MB)
+- `src/components/expenses/TemplatesTab.tsx` — grid/list of templates with "Quick add" button (one‑click create expense at default amount) and edit/delete.
+- `src/components/expenses/TemplateFormDialog.tsx` — name, category, default amount, payment method, vendor, note, recurrence selector (none/daily/weekly/monthly), recurrence day, active toggle.
+- `src/components/expenses/ScheduledTab.tsx` — only templates with `recurrence != none`. Columns: name, schedule, next run, last generated, "Run now" button. Top "Run all due now" button calls `run_due_expense_templates`.
+- `src/components/expenses/AttachmentUploader.tsx` — uploads to `expense-receipts` bucket under `<tenant_id>/tmp/...` for new expenses (moved to `<expense_id>/...` on save) or directly under `<expense_id>/` when editing. Shows thumbnails for images, file icon + name for PDFs; click opens signed URL in new tab; delete removes from bucket and `attachments` array.
+- `src/components/expenses/ExpenseDetailDrawer.tsx` — read‑only view of one expense with full attachment gallery and download links.
 
-- `src/lib/maintenance/useMaintenance.ts` — React Query hook calling `get_maintenance_status` with `refetchInterval: 30s`, deny-listed from IndexedDB cache (so stale "ON" doesn't paint after we lift it).
-- `src/components/maintenance/MaintenanceGate.tsx` — wraps `<App>` routes; if `applies_to_me`, render `<MaintenanceScreen>`; else render children.
-- `src/components/maintenance/MaintenanceScreen.tsx` — full-screen card with logo, title, message, ETA countdown, "Check again" button. Renders in current locale (en/fa/ps) and respects RTL.
-- `src/components/maintenance/SuperAdminBypassBar.tsx` — shown only to super admins when maintenance is ON.
-- `src/components/maintenance/ScheduledBanner.tsx` — dismissible banner when scheduled within 24h (uses `sessionStorage` for dismissal).
-- `src/components/admin/MaintenanceCard.tsx` — the settings card, added to `PlatformHealthTab` above the Database card.
-- Wiring: `MaintenanceGate` is mounted just inside `App.tsx` so it covers every route except `/auth` and `/maintenance-preview` (so admin can always log in). Auth pages also remain reachable.
-- i18n: add `maintenance.*` keys to en/fa/ps.
-- `src/lib/queryPersister.ts` already denies anything matching `system-health`; add `maintenance` to the deny list.
+### Permissions (unchanged contract)
+- `tenant_admin`: full access to expenses + templates + scheduled.
+- `shopkeeper`: create/view expenses, can use templates, cannot create/edit/delete templates.
+- `receptionist`: view only.
 
-### Out of scope
+### i18n
+Add keys under `expenses.*`: `tabs.all`, `tabs.templates`, `tabs.scheduled`, `template.new`, `template.recurrence`, `template.runNow`, `template.runAllDue`, `attachments.add`, `attachments.empty`, `attachments.tooLarge`, etc. — for en, fa, ps.
 
-- No automated cron to auto-turn-on/off at a scheduled time (the ETA is informational only). Can be added later via a pg_cron job hitting `set_maintenance`.
-- Edge functions / webhooks keep running — this only affects the web UI. (Acceptable because back-end work like Stripe webhooks shouldn't pause.)
+## Out of scope
+- Automated cron (manual "Run due now" only; documented for follow‑up).
+- OCR / receipt parsing.
+- Multi‑currency.
 
-### Files touched
-
-- new migration: `platform_settings` table, `get_maintenance_status`, `set_maintenance`, seed row
-- new: `src/lib/maintenance/useMaintenance.ts`
-- new: `src/components/maintenance/{MaintenanceGate,MaintenanceScreen,SuperAdminBypassBar,ScheduledBanner}.tsx`
-- new: `src/components/admin/MaintenanceCard.tsx`
-- edit: `src/App.tsx` (mount `MaintenanceGate` + `SuperAdminBypassBar` + `ScheduledBanner`)
-- edit: `src/components/admin/PlatformHealthTab.tsx` (render `MaintenanceCard`)
-- edit: `src/lib/queryPersister.ts` (deny `maintenance`)
-- edit: `src/i18n/locales/{en,fa,ps}.json`
+## Technical notes
+- Use signed URLs (`createSignedUrl`, 1 h) for previews — bucket is private.
+- Persist `attachments` as `jsonb` on the expense row; storage paths are the source of truth for the files themselves.
+- React Query keys: `["expenses", tenant.id, filterCat, ym]`, `["expense-templates", tenant.id]`, `["expense-templates-due", tenant.id]`.
