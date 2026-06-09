@@ -18,6 +18,9 @@ export default function Auth() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(() => {
+    try { return localStorage.getItem("aquapool_remember_me") !== "false"; } catch { return true; }
+  });
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
