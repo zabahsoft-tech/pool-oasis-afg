@@ -272,6 +272,7 @@ export default function POS() {
       setCart([]);
       setDiscount(0);
       setCustomerId("");
+      setKeyHint(null);
       qc.invalidateQueries({ queryKey: ["shift-sales"] });
       qc.invalidateQueries({ queryKey: ["pos-products"] });
     },
