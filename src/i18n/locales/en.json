@@ -212,7 +212,17 @@
     "topProducts": "Top items",
     "shifts": "Shifts",
     "sales": "Sales",
-    "expected": "Expected"
+    "expected": "Expected",
+    "trend7d": "7-day revenue trend",
+    "paymentMix": "Payment mix",
+    "hourly": "Hourly sales",
+    "vsYesterday": "vs yesterday",
+    "rangeDay": "Day",
+    "range7d": "7 days",
+    "cash": "Cash",
+    "card": "Card",
+    "other": "Other",
+    "noData": "No data"
   },
   "packages": {
     "title": "Packages",
