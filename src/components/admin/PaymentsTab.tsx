@@ -78,7 +78,7 @@ export function PaymentsTab() {
           </Button>
         </CardHeader>
         <CardContent>
-          <Table topups={pending} onApprove={(id) => approve.mutate(id)} onReject={setRejectId} t={t} />
+          <Table topups={pending} onApprove={(id: string) => approve.mutate(id)} onReject={setRejectId} t={t} />
         </CardContent>
       </Card>
 
