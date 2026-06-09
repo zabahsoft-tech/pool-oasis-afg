@@ -70,6 +70,16 @@ export default function Auth() {
                 <Label htmlFor="password">{t("common.password")}</Label>
                 <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="rememberMe"
+                  checked={rememberMe}
+                  onCheckedChange={(v) => setRememberMe(v === true)}
+                />
+                <Label htmlFor="rememberMe" className="cursor-pointer text-sm font-normal">
+                  {t("auth.rememberMe")}
+                </Label>
+              </div>
               <Button type="submit" className="w-full" disabled={submitting}>
                 {t("auth.signInWithEmail")}
               </Button>
