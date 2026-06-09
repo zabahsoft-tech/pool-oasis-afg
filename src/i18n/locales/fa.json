@@ -312,7 +312,20 @@
     "reminders": "یادآوری‌ها",
     "remindersHint": "بررسی عضویت‌های فعال که در ۳ روز آینده منقضی می‌شوند یا ۲ ورود یا کمتر باقی دارند.",
     "runReminders": "اجرای یادآوری‌ها",
-    "remindersDone": "یادآوری‌ها ایجاد شد"
+    "remindersDone": "یادآوری‌ها ایجاد شد",
+    "branding": "برندینگ و لوگو",
+    "uploadLogo": "بارگذاری لوگو",
+    "logoUploaded": "لوگو به‌روزرسانی شد",
+    "logoRemoved": "لوگو حذف شد",
+    "logoTooLarge": "لوگو باید کمتر از ۲ مگابایت باشد",
+    "brandColor": "رنگ برند",
+    "contact": "اطلاعات تماس",
+    "address": "آدرس",
+    "website": "وب‌سایت",
+    "taxId": "شماره مالیاتی",
+    "receipt": "متن رسید",
+    "receiptHeader": "یادداشت بالای رسید",
+    "receiptFooter": "یادداشت پایین رسید"
   },
   "superAdmin": {
     "title": "استخرهای پلتفرم",
