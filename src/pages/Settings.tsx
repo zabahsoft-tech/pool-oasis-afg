@@ -132,6 +132,9 @@ export default function Settings() {
     <div className="space-y-6 max-w-2xl">
       <h1 className="text-2xl font-bold">{t("settings.title")}</h1>
 
+      <MyProfileCard />
+
+
       <Card>
         <CardHeader><CardTitle className="text-base">{t("settings.branding") || "Branding & receipt"}</CardTitle></CardHeader>
         <CardContent className="space-y-4">
