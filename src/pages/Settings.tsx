@@ -257,3 +257,17 @@ export default function Settings() {
     </div>
   );
 }
+
+function MyProfileCard() {
+  const { user } = useAuthHook();
+  if (!user) return null;
+  return (
+    <Card>
+      <CardHeader><CardTitle className="text-base">My profile</CardTitle></CardHeader>
+      <CardContent>
+        <ProfileForm userId={user.id} ownerId={user.id} />
+      </CardContent>
+    </Card>
+  );
+}
+
