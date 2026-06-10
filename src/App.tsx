@@ -39,6 +39,7 @@ import Insights from "@/pages/Insights";
 import SuperAdmin from "@/pages/SuperAdmin";
 import Support from "@/pages/Support";
 import SupportInbox from "@/pages/admin/SupportInbox";
+import LandingEditor from "@/pages/admin/LandingEditor";
 import CustomerPortal from "@/pages/CustomerPortal";
 import CustomerMemberships from "@/pages/CustomerMemberships";
 import CustomerVisits from "@/pages/CustomerVisits";
@@ -155,6 +156,7 @@ export default function App() {
                 <Route element={<AppShell variant="admin" />}>
                   <Route path="/admin" element={<SuperAdmin />} />
                   <Route path="/admin/support" element={<SupportInbox />} />
+                  <Route path="/admin/landing" element={<LandingEditor />} />
                 </Route>
               </Route>
 
