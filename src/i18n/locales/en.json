@@ -156,6 +156,77 @@
     "stock": "Stock",
     "lowThreshold": "Low-stock threshold",
     "lowStock": "Low stock",
+    "reorderPoint": "Reorder point",
+    "reorderQty": "Reorder qty",
+    "avgCost": "Avg cost",
+    "stockValue": "Stock value",
+    "needsReorder": "Needs reorder",
+    "tabs": {
+      "products": "Products",
+      "movements": "Stock movements",
+      "suppliers": "Suppliers"
+    },
+    "actions": {
+      "receive": "Receive stock",
+      "adjust": "Adjust",
+      "count": "Count",
+      "history": "History"
+    },
+    "receive": {
+      "title": "Receive stock",
+      "qty": "Quantity received",
+      "unitCost": "Unit cost",
+      "supplier": "Supplier",
+      "reference": "Reference / Invoice #",
+      "note": "Note",
+      "submit": "Receive"
+    },
+    "adjust": {
+      "title": "Adjust stock",
+      "delta": "Delta (+/-)",
+      "kind": "Type",
+      "reason": "Reason",
+      "kinds": {
+        "adjustment": "Adjustment",
+        "waste": "Waste / damage",
+        "transfer_in": "Transfer in",
+        "transfer_out": "Transfer out",
+        "initial": "Initial stock"
+      },
+      "submit": "Apply"
+    },
+    "count": {
+      "title": "Stock count",
+      "current": "Current stock",
+      "counted": "Counted quantity",
+      "variance": "Variance",
+      "submit": "Save count"
+    },
+    "history": {
+      "title": "Stock history",
+      "empty": "No movements yet",
+      "kinds": {
+        "receive": "Received",
+        "adjustment": "Adjustment",
+        "sale": "Sale",
+        "void": "Void restock",
+        "count": "Count",
+        "waste": "Waste",
+        "transfer_in": "Transfer in",
+        "transfer_out": "Transfer out",
+        "initial": "Initial"
+      }
+    },
+    "suppliers": {
+      "title": "Suppliers",
+      "new": "New supplier",
+      "contact": "Contact",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "notes": "Notes",
+      "empty": "No suppliers yet"
+    },
     "cat": {
       "drink": "Drink",
       "food": "Food",
@@ -164,6 +235,7 @@
       "other": "Other"
     }
   },
+
   "pos": {
     "title": "Point of Sale",
     "cart": "Cart",

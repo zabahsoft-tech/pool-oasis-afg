@@ -922,6 +922,7 @@ export type Database = {
       products: {
         Row: {
           active: boolean
+          avg_cost: number | null
           category: Database["public"]["Enums"]["product_category"]
           cost: number | null
           created_at: string
@@ -930,6 +931,8 @@ export type Database = {
           low_stock_threshold: number | null
           name: string
           price: number
+          reorder_point: number | null
+          reorder_qty: number | null
           sku: string | null
           stock_qty: number | null
           tenant_id: string
@@ -937,6 +940,7 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          avg_cost?: number | null
           category?: Database["public"]["Enums"]["product_category"]
           cost?: number | null
           created_at?: string
@@ -945,6 +949,8 @@ export type Database = {
           low_stock_threshold?: number | null
           name: string
           price?: number
+          reorder_point?: number | null
+          reorder_qty?: number | null
           sku?: string | null
           stock_qty?: number | null
           tenant_id: string
@@ -952,6 +958,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          avg_cost?: number | null
           category?: Database["public"]["Enums"]["product_category"]
           cost?: number | null
           created_at?: string
@@ -960,6 +967,8 @@ export type Database = {
           low_stock_threshold?: number | null
           name?: string
           price?: number
+          reorder_point?: number | null
+          reorder_qty?: number | null
           sku?: string | null
           stock_qty?: number | null
           tenant_id?: string
@@ -1318,6 +1327,86 @@ export type Database = {
           },
         ]
       }
+      stock_movements: {
+        Row: {
+          balance_after: number | null
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: Database["public"]["Enums"]["stock_movement_kind"]
+          note: string | null
+          product_id: string
+          qty: number
+          reason: string | null
+          reference: string | null
+          sale_id: string | null
+          supplier_id: string | null
+          tenant_id: string
+          unit_cost: number | null
+        }
+        Insert: {
+          balance_after?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["stock_movement_kind"]
+          note?: string | null
+          product_id: string
+          qty: number
+          reason?: string | null
+          reference?: string | null
+          sale_id?: string | null
+          supplier_id?: string | null
+          tenant_id: string
+          unit_cost?: number | null
+        }
+        Update: {
+          balance_after?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["stock_movement_kind"]
+          note?: string | null
+          product_id?: string
+          qty?: number
+          reason?: string | null
+          reference?: string | null
+          sale_id?: string | null
+          supplier_id?: string | null
+          tenant_id?: string
+          unit_cost?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       super_admin_impersonations: {
         Row: {
           created_at: string
@@ -1337,6 +1426,56 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "super_admin_impersonations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      suppliers: {
+        Row: {
+          active: boolean
+          address: string | null
+          contact_name: string | null
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          address?: string | null
+          contact_name?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          address?: string | null
+          contact_name?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suppliers_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -1958,6 +2097,37 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      adjust_stock: {
+        Args: {
+          _delta: number
+          _kind?: Database["public"]["Enums"]["stock_movement_kind"]
+          _note?: string
+          _product_id: string
+          _reason: string
+        }
+        Returns: {
+          balance_after: number | null
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: Database["public"]["Enums"]["stock_movement_kind"]
+          note: string | null
+          product_id: string
+          qty: number
+          reason: string | null
+          reference: string | null
+          sale_id: string | null
+          supplier_id: string | null
+          tenant_id: string
+          unit_cost: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "stock_movements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       analytics_attendance_forecast: { Args: never; Returns: Json }
       analytics_cohort_retention: { Args: never; Returns: Json }
       analytics_customer_ltv: { Args: never; Returns: Json }
@@ -2041,6 +2211,31 @@ export type Database = {
         }
       }
       compute_entry_fee: { Args: { _customer_id: string }; Returns: Json }
+      count_stock: {
+        Args: { _counted_qty: number; _note?: string; _product_id: string }
+        Returns: {
+          balance_after: number | null
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: Database["public"]["Enums"]["stock_movement_kind"]
+          note: string | null
+          product_id: string
+          qty: number
+          reason: string | null
+          reference: string | null
+          sale_id: string | null
+          supplier_id: string | null
+          tenant_id: string
+          unit_cost: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "stock_movements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_expense_from_template: {
         Args: { _amount?: number; _paid_at?: string; _template_id: string }
         Returns: string
@@ -2098,6 +2293,38 @@ export type Database = {
         }
       }
       platform_health_snapshot: { Args: never; Returns: Json }
+      receive_stock: {
+        Args: {
+          _note?: string
+          _product_id: string
+          _qty: number
+          _reference?: string
+          _supplier_id?: string
+          _unit_cost?: number
+        }
+        Returns: {
+          balance_after: number | null
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: Database["public"]["Enums"]["stock_movement_kind"]
+          note: string | null
+          product_id: string
+          qty: number
+          reason: string | null
+          reference: string | null
+          sale_id: string | null
+          supplier_id: string | null
+          tenant_id: string
+          unit_cost: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "stock_movements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       redeem_coupon: { Args: { _code: string }; Returns: Json }
       reject_topup: {
         Args: { _id: string; _reason: string }
@@ -2167,6 +2394,16 @@ export type Database = {
       sale_status: "completed" | "voided"
       session_gender: "any" | "male" | "female"
       session_slot_status: "scheduled" | "cancelled"
+      stock_movement_kind:
+        | "receive"
+        | "adjustment"
+        | "sale"
+        | "void"
+        | "count"
+        | "waste"
+        | "transfer_out"
+        | "transfer_in"
+        | "initial"
       system_notification_audience:
         | "tenant_admin"
         | "shopkeeper"
@@ -2341,6 +2578,17 @@ export const Constants = {
       sale_status: ["completed", "voided"],
       session_gender: ["any", "male", "female"],
       session_slot_status: ["scheduled", "cancelled"],
+      stock_movement_kind: [
+        "receive",
+        "adjustment",
+        "sale",
+        "void",
+        "count",
+        "waste",
+        "transfer_out",
+        "transfer_in",
+        "initial",
+      ],
       system_notification_audience: [
         "tenant_admin",
         "shopkeeper",
