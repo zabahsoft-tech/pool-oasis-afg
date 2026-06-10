@@ -615,6 +615,36 @@ export type Database = {
           },
         ]
       }
+      landing_content: {
+        Row: {
+          created_at: string
+          draft: Json
+          id: number
+          published: Json
+          published_at: string | null
+          published_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          draft?: Json
+          id?: number
+          published?: Json
+          published_at?: string | null
+          published_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          draft?: Json
+          id?: number
+          published?: Json
+          published_at?: string | null
+          published_by?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lockers: {
         Row: {
           code: string
@@ -2322,6 +2352,7 @@ export type Database = {
       }
       ensure_support_thread: { Args: { _tenant_id: string }; Returns: string }
       expire_stale_memberships: { Args: never; Returns: undefined }
+      get_landing_published: { Args: never; Returns: Json }
       get_maintenance_status: { Args: never; Returns: Json }
       has_feature: { Args: { _key: string }; Returns: boolean }
       has_role: {
@@ -2364,6 +2395,7 @@ export type Database = {
         }
       }
       platform_health_snapshot: { Args: never; Returns: Json }
+      publish_landing: { Args: never; Returns: undefined }
       receive_stock: {
         Args: {
           _note?: string
@@ -2401,7 +2433,9 @@ export type Database = {
         Args: { _id: string; _reason: string }
         Returns: undefined
       }
+      revert_landing_draft: { Args: never; Returns: undefined }
       run_due_expense_templates: { Args: never; Returns: number }
+      save_landing_draft: { Args: { _draft: Json }; Returns: undefined }
       scan_expiring_memberships: { Args: never; Returns: number }
       set_impersonation: { Args: { _tenant_id: string }; Returns: undefined }
       set_maintenance: {
