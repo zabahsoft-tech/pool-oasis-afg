@@ -1,29 +1,56 @@
-import { Link, useNavigate } from "react-router-dom";
-import { useEffect } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Waves, Users, KeyRound, BarChart3, ShieldCheck } from "lucide-react";
+import { Waves } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchPublishedLanding, fetchDraftLanding } from "@/lib/landing/api";
+import type { LandingContent } from "@/lib/landing/types";
+import { DEFAULT_LANDING } from "@/lib/landing/defaults";
+import { Hero } from "@/components/landing/Hero";
+import { FeatureGrid } from "@/components/landing/FeatureGrid";
+import { Pricing } from "@/components/landing/Pricing";
+import { Testimonials } from "@/components/landing/Testimonials";
+import { LogoCloud } from "@/components/landing/LogoCloud";
+import { FAQ } from "@/components/landing/FAQ";
+import { Footer } from "@/components/landing/Footer";
 
 export default function Landing() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { session, loading, roles, tenant } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const previewMode = params.get("preview") === "draft" && roles.includes("super_admin");
+  const [content, setContent] = useState<LandingContent>(DEFAULT_LANDING);
 
   useEffect(() => {
+    (previewMode ? fetchDraftLanding() : fetchPublishedLanding())
+      .then(setContent)
+      .catch(() => setContent(DEFAULT_LANDING));
+  }, [previewMode]);
+
+  useEffect(() => {
+    if (previewMode) return;
     if (loading || !session) return;
     const customerOnly = roles.length > 0 && roles.every((r) => r === "customer");
     if (customerOnly) navigate("/me", { replace: true });
     else if (roles.includes("super_admin") && !tenant) navigate("/admin", { replace: true });
     else if (tenant && tenant.status !== "active") navigate("/pending", { replace: true });
     else navigate("/app", { replace: true });
-  }, [loading, session, roles, tenant, navigate]);
+  }, [loading, session, roles, tenant, navigate, previewMode]);
+
+  const lang = i18n.language || "en";
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/40">
       <SEO title="AquaPool — Swimming Pool Management Software" description="Run your pool with memberships, visits, lockers, POS, sessions, and reports — built for Afghanistan in Dari, Pashto, and English." path="/" />
+      {previewMode && (
+        <div className="bg-amber-500 text-amber-950 text-center text-sm py-2 font-medium">
+          Draft preview — only super admins see this
+        </div>
+      )}
       <header className="flex items-center justify-between px-6 py-4 max-w-6xl mx-auto">
         <div className="flex items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
@@ -39,40 +66,15 @@ export default function Landing() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-16 md:py-24">
-        <div className="text-center max-w-3xl mx-auto">
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-foreground">
-            {t("landing.heroTitle")}
-          </h1>
-          <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
-            {t("landing.heroSub")}
-          </p>
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <Button size="lg" asChild>
-              <Link to="/signup-pool">{t("landing.cta")}</Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
-              <Link to="/auth">{t("landing.signIn")}</Link>
-            </Button>
-          </div>
-        </div>
-
-        <div className="mt-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[
-            { icon: Users, title: t("customers.title") },
-            { icon: KeyRound, title: t("keys.title") },
-            { icon: BarChart3, title: t("dashboard.title") },
-            { icon: ShieldCheck, title: t("settings.title") },
-          ].map((f) => (
-            <div key={f.title} className="rounded-2xl border bg-card p-6 shadow-sm">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <f.icon className="h-5 w-5" />
-              </div>
-              <div className="mt-4 font-semibold">{f.title}</div>
-            </div>
-          ))}
-        </div>
+      <main>
+        <Hero data={content.hero} lang={lang} />
+        <FeatureGrid data={content.features} lang={lang} />
+        <Pricing data={content.pricing} lang={lang} />
+        <LogoCloud data={content.logos} lang={lang} />
+        <Testimonials data={content.testimonials} lang={lang} />
+        <FAQ data={content.faq} lang={lang} />
       </main>
+      <Footer data={content.footer} lang={lang} />
     </div>
   );
 }
