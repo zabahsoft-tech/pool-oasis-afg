@@ -12,7 +12,7 @@ interface Props {
 }
 
 export function LocalizedField({ label, value, onChange, multiline }: Props) {
-  const safe: LocalizedText = { en: "", fa: "", ps: "", ...((value as Partial<LocalizedText>) || {}) } as LocalizedText;
+  const safe: LocalizedText = { en: value?.en || "", fa: value?.fa || "", ps: value?.ps || "" };
   return (
     <div className="space-y-1.5">
       <Label className="text-xs font-medium">{label}</Label>
