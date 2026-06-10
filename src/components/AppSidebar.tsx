@@ -23,7 +23,7 @@ import {
   LayoutDashboard, Users, KeyRound, LogIn as LogInIcon, Settings as SettingsIcon,
   Building2, UserCog, LogOut, Waves, Package, BadgeCheck, ShoppingCart, Boxes,
   BarChart3, Megaphone, ScrollText, Receipt, Calculator, Calendar, LockKeyhole,
-  History, TrendingUp, Wallet as WalletIcon, Headphones, Inbox,
+  History, TrendingUp, Wallet as WalletIcon, Headphones, Inbox, LayoutTemplate,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
@@ -56,6 +56,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
         items: [
           { to: "/admin", icon: Building2, label: t("nav.tenants"), end: true },
           { to: "/admin/support", icon: Inbox, label: t("support.inboxNav"), badge: supportUnread },
+          { to: "/admin/landing", icon: LayoutTemplate, label: "Landing CMS" },
         ],
       }]
     : [
