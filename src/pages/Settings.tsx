@@ -13,6 +13,8 @@ import { TENANT_LOGO_BUCKET, logoStoragePath } from "@/lib/tenantLogo";
 import { toast } from "sonner";
 import { Copy, BellRing, Upload, Trash2 } from "lucide-react";
 import { EntryFeesCard } from "@/components/admin/EntryFeesCard";
+import { ProfileForm } from "@/components/profile/ProfileForm";
+import { useAuth as useAuthHook } from "@/lib/auth/AuthContext";
 
 interface TenantForm {
   name: string;
