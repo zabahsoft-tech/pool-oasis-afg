@@ -15,6 +15,9 @@ import { CustomerProfileForm } from "@/components/profile/CustomerProfileForm";
 export default function CustomerDetail() {
   const { id } = useParams();
   const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [editOpen, setEditOpen] = useState(false);
+
 
   const { data } = useQuery({
     queryKey: ["customer", id],
