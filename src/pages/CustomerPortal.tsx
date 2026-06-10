@@ -1,14 +1,22 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { MembershipBadge } from "@/components/MembershipBadge";
+import { CustomerProfileForm } from "@/components/profile/CustomerProfileForm";
+import { Pencil } from "lucide-react";
 
 export default function CustomerPortal() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const [editOpen, setEditOpen] = useState(false);
+
+
 
   const { data } = useQuery({
     queryKey: ["my-portal", user?.id],
@@ -48,7 +56,18 @@ export default function CustomerPortal() {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">{c.full_name}</CardTitle>
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="text-lg">{c.full_name}</CardTitle>
+            <Dialog open={editOpen} onOpenChange={setEditOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm"><Pencil className="h-4 w-4 me-2" />Edit profile</Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader><DialogTitle>My profile</DialogTitle></DialogHeader>
+                <CustomerProfileForm customerId={c.id} onSaved={() => setEditOpen(false)} />
+              </DialogContent>
+            </Dialog>
+          </div>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           <div className="flex items-center gap-2">
@@ -59,6 +78,7 @@ export default function CustomerPortal() {
           <div><span className="text-muted-foreground">{t("portal.pool")}: </span>{c.tenants?.name}</div>
         </CardContent>
       </Card>
+
 
       <Card>
         <CardHeader><CardTitle className="text-base">{t("portal.status")}</CardTitle></CardHeader>

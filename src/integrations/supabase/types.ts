@@ -238,61 +238,88 @@ export type Database = {
       }
       customers: {
         Row: {
+          address: string | null
+          admin_notes: string | null
           auth_user_id: string | null
           birth_date: string | null
+          city: string | null
           created_at: string
           emergency_contact: string | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
           entry_category: string | null
           father_name: string | null
           full_name: string
           gender: string | null
           id: string
+          medical_notes: string | null
           member_code: string
           national_id: string | null
           notes: string | null
           phone: string | null
           photo_url: string | null
+          postal_code: string | null
+          preferred_language: string | null
           status: Database["public"]["Enums"]["customer_status"]
+          swim_level: string | null
           tenant_id: string
           updated_at: string
           user_id: string | null
         }
         Insert: {
+          address?: string | null
+          admin_notes?: string | null
           auth_user_id?: string | null
           birth_date?: string | null
+          city?: string | null
           created_at?: string
           emergency_contact?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
           entry_category?: string | null
           father_name?: string | null
           full_name: string
           gender?: string | null
           id?: string
+          medical_notes?: string | null
           member_code: string
           national_id?: string | null
           notes?: string | null
           phone?: string | null
           photo_url?: string | null
+          postal_code?: string | null
+          preferred_language?: string | null
           status?: Database["public"]["Enums"]["customer_status"]
+          swim_level?: string | null
           tenant_id: string
           updated_at?: string
           user_id?: string | null
         }
         Update: {
+          address?: string | null
+          admin_notes?: string | null
           auth_user_id?: string | null
           birth_date?: string | null
+          city?: string | null
           created_at?: string
           emergency_contact?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
           entry_category?: string | null
           father_name?: string | null
           full_name?: string
           gender?: string | null
           id?: string
+          medical_notes?: string | null
           member_code?: string
           national_id?: string | null
           notes?: string | null
           phone?: string | null
           photo_url?: string | null
+          postal_code?: string | null
+          preferred_language?: string | null
           status?: Database["public"]["Enums"]["customer_status"]
+          swim_level?: string | null
           tenant_id?: string
           updated_at?: string
           user_id?: string | null
@@ -987,30 +1014,69 @@ export type Database = {
       profiles: {
         Row: {
           active: boolean
+          address: string | null
+          admin_notes: string | null
+          avatar_url: string | null
+          city: string | null
           created_at: string
+          dob: string | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
           full_name: string | null
+          gender: string | null
           id: string
           locale: string
+          medical_notes: string | null
           phone: string | null
+          postal_code: string | null
+          preferred_language: string | null
+          swim_level: string | null
           tenant_id: string | null
+          updated_at: string
         }
         Insert: {
           active?: boolean
+          address?: string | null
+          admin_notes?: string | null
+          avatar_url?: string | null
+          city?: string | null
           created_at?: string
+          dob?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
           full_name?: string | null
+          gender?: string | null
           id: string
           locale?: string
+          medical_notes?: string | null
           phone?: string | null
+          postal_code?: string | null
+          preferred_language?: string | null
+          swim_level?: string | null
           tenant_id?: string | null
+          updated_at?: string
         }
         Update: {
           active?: boolean
+          address?: string | null
+          admin_notes?: string | null
+          avatar_url?: string | null
+          city?: string | null
           created_at?: string
+          dob?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
           full_name?: string | null
+          gender?: string | null
           id?: string
           locale?: string
+          medical_notes?: string | null
           phone?: string | null
+          postal_code?: string | null
+          preferred_language?: string | null
+          swim_level?: string | null
           tenant_id?: string | null
+          updated_at?: string
         }
         Relationships: [
           {
@@ -2127,6 +2193,11 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      admin_remove_staff: { Args: { _user_id: string }; Returns: undefined }
+      admin_set_staff_active: {
+        Args: { _active: boolean; _user_id: string }
+        Returns: undefined
       }
       analytics_attendance_forecast: { Args: never; Returns: Json }
       analytics_cohort_retention: { Args: never; Returns: Json }

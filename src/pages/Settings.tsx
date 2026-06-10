@@ -13,6 +13,8 @@ import { TENANT_LOGO_BUCKET, logoStoragePath } from "@/lib/tenantLogo";
 import { toast } from "sonner";
 import { Copy, BellRing, Upload, Trash2 } from "lucide-react";
 import { EntryFeesCard } from "@/components/admin/EntryFeesCard";
+import { ProfileForm } from "@/components/profile/ProfileForm";
+import { useAuth as useAuthHook } from "@/lib/auth/AuthContext";
 
 interface TenantForm {
   name: string;
@@ -129,6 +131,9 @@ export default function Settings() {
   return (
     <div className="space-y-6 max-w-2xl">
       <h1 className="text-2xl font-bold">{t("settings.title")}</h1>
+
+      <MyProfileCard />
+
 
       <Card>
         <CardHeader><CardTitle className="text-base">{t("settings.branding") || "Branding & receipt"}</CardTitle></CardHeader>
@@ -252,3 +257,17 @@ export default function Settings() {
     </div>
   );
 }
+
+function MyProfileCard() {
+  const { user } = useAuthHook();
+  if (!user) return null;
+  return (
+    <Card>
+      <CardHeader><CardTitle className="text-base">My profile</CardTitle></CardHeader>
+      <CardContent>
+        <ProfileForm userId={user.id} ownerId={user.id} />
+      </CardContent>
+    </Card>
+  );
+}
+

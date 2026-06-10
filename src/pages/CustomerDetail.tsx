@@ -1,17 +1,23 @@
+import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Plus } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ArrowRight, Plus, Pencil } from "lucide-react";
 import { MembershipBadge } from "@/components/MembershipBadge";
 import { SellMembershipDialog } from "@/components/SellMembershipDialog";
+import { CustomerProfileForm } from "@/components/profile/CustomerProfileForm";
 
 export default function CustomerDetail() {
   const { id } = useParams();
   const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [editOpen, setEditOpen] = useState(false);
+
 
   const { data } = useQuery({
     queryKey: ["customer", id],
@@ -59,7 +65,22 @@ export default function CustomerDetail() {
         <CardHeader>
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <CardTitle>{c.full_name}</CardTitle>
-            <MembershipBadge customerId={c.id} size="md" />
+            <div className="flex items-center gap-2">
+              <MembershipBadge customerId={c.id} size="md" />
+              <Dialog open={editOpen} onOpenChange={setEditOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" variant="outline"><Pencil className="h-4 w-4 me-2" />Edit</Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                  <DialogHeader><DialogTitle>Edit customer profile</DialogTitle></DialogHeader>
+                  <CustomerProfileForm
+                    customerId={c.id}
+                    isAdminView
+                    onSaved={() => { setEditOpen(false); qc.invalidateQueries({ queryKey: ["customer", id] }); }}
+                  />
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
@@ -68,13 +89,19 @@ export default function CustomerDetail() {
           <Info label={t("common.phone")} value={c.phone} />
           <Info label={t("customers.gender")} value={c.gender} />
           <Info label={t("customers.nationalId")} value={c.national_id} />
-          <Info label={t("customers.emergencyContact")} value={c.emergency_contact} />
+          <Info label="Emergency contact" value={(c as any).emergency_contact_name || c.emergency_contact} />
+          <Info label="Emergency phone" value={(c as any).emergency_contact_phone} />
+          <Info label="Address" value={[(c as any).address, (c as any).city, (c as any).postal_code].filter(Boolean).join(", ")} />
+          <Info label="Swim level" value={(c as any).swim_level} />
+          <Info label="Medical notes" value={(c as any).medical_notes} className="md:col-span-3" />
           <Info label={t("customers.notes")} value={c.notes} className="md:col-span-3" />
+          <Info label="Admin notes" value={(c as any).admin_notes} className="md:col-span-3" />
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
+
           <div className="flex items-center justify-between">
             <CardTitle className="text-base">{t("memberships.history")}</CardTitle>
             <SellMembershipDialog

@@ -1,0 +1,164 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { toast } from "sonner";
+import { z } from "zod";
+
+const schema = z.object({
+  full_name: z.string().trim().min(1).max(120),
+  father_name: z.string().trim().max(120).optional().nullable(),
+  phone: z.string().trim().max(30).optional().nullable(),
+  birth_date: z.string().optional().nullable(),
+  gender: z.string().optional().nullable(),
+  national_id: z.string().trim().max(60).optional().nullable(),
+  address: z.string().trim().max(200).optional().nullable(),
+  city: z.string().trim().max(80).optional().nullable(),
+  postal_code: z.string().trim().max(20).optional().nullable(),
+  emergency_contact_name: z.string().trim().max(120).optional().nullable(),
+  emergency_contact_phone: z.string().trim().max(30).optional().nullable(),
+  medical_notes: z.string().trim().max(1000).optional().nullable(),
+  swim_level: z.string().optional().nullable(),
+  preferred_language: z.string().optional().nullable(),
+  notes: z.string().trim().max(1000).optional().nullable(),
+  admin_notes: z.string().trim().max(1000).optional().nullable(),
+});
+
+type FormShape = z.infer<typeof schema>;
+
+const EMPTY: FormShape = {
+  full_name: "", father_name: "", phone: "", birth_date: "", gender: "",
+  national_id: "", address: "", city: "", postal_code: "",
+  emergency_contact_name: "", emergency_contact_phone: "",
+  medical_notes: "", swim_level: "", preferred_language: "",
+  notes: "", admin_notes: "",
+};
+
+interface Props {
+  customerId: string;
+  isAdminView?: boolean;
+  onSaved?: () => void;
+}
+
+export function CustomerProfileForm({ customerId, isAdminView, onSaved }: Props) {
+  const [form, setForm] = useState<FormShape>(EMPTY);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      setLoading(true);
+      const { data } = await supabase.from("customers").select("*").eq("id", customerId).maybeSingle();
+      if (data) {
+        setForm({
+          full_name: data.full_name ?? "",
+          father_name: data.father_name ?? "",
+          phone: data.phone ?? "",
+          birth_date: data.birth_date ?? "",
+          gender: data.gender ?? "",
+          national_id: data.national_id ?? "",
+          address: (data as any).address ?? "",
+          city: (data as any).city ?? "",
+          postal_code: (data as any).postal_code ?? "",
+          emergency_contact_name: (data as any).emergency_contact_name ?? "",
+          emergency_contact_phone: (data as any).emergency_contact_phone ?? "",
+          medical_notes: (data as any).medical_notes ?? "",
+          swim_level: (data as any).swim_level ?? "",
+          preferred_language: (data as any).preferred_language ?? "",
+          notes: data.notes ?? "",
+          admin_notes: (data as any).admin_notes ?? "",
+        });
+      }
+      setLoading(false);
+    })();
+  }, [customerId]);
+
+  const set = <K extends keyof FormShape>(k: K, v: FormShape[K]) => setForm((f) => ({ ...f, [k]: v }));
+
+  const save = async () => {
+    const parsed = schema.safeParse(form);
+    if (!parsed.success) { toast.error(parsed.error.errors[0]?.message ?? "Invalid input"); return; }
+    setSaving(true);
+    const payload: any = { ...parsed.data };
+    if (!payload.birth_date) payload.birth_date = null;
+    if (!isAdminView) delete payload.admin_notes;
+    const { error } = await supabase.from("customers").update(payload).eq("id", customerId);
+    setSaving(false);
+    if (error) toast.error(error.message);
+    else { toast.success("Profile saved"); onSaved?.(); }
+  };
+
+  if (loading) return <div className="text-sm text-muted-foreground">Loading…</div>;
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <F label="Full name"><Input value={form.full_name} onChange={(e) => set("full_name", e.target.value)} /></F>
+        <F label="Father's name"><Input value={form.father_name ?? ""} onChange={(e) => set("father_name", e.target.value)} /></F>
+        <F label="Phone"><Input value={form.phone ?? ""} onChange={(e) => set("phone", e.target.value)} /></F>
+        <F label="National ID"><Input value={form.national_id ?? ""} onChange={(e) => set("national_id", e.target.value)} /></F>
+        <F label="Date of birth"><Input type="date" value={form.birth_date ?? ""} onChange={(e) => set("birth_date", e.target.value)} /></F>
+        <F label="Gender">
+          <Select value={form.gender ?? ""} onValueChange={(v) => set("gender", v)}>
+            <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="male">Male</SelectItem>
+              <SelectItem value="female">Female</SelectItem>
+              <SelectItem value="other">Other</SelectItem>
+            </SelectContent>
+          </Select>
+        </F>
+        <F label="Address" className="md:col-span-2"><Input value={form.address ?? ""} onChange={(e) => set("address", e.target.value)} /></F>
+        <F label="City"><Input value={form.city ?? ""} onChange={(e) => set("city", e.target.value)} /></F>
+        <F label="Postal code"><Input value={form.postal_code ?? ""} onChange={(e) => set("postal_code", e.target.value)} /></F>
+        <F label="Emergency contact name"><Input value={form.emergency_contact_name ?? ""} onChange={(e) => set("emergency_contact_name", e.target.value)} /></F>
+        <F label="Emergency contact phone"><Input value={form.emergency_contact_phone ?? ""} onChange={(e) => set("emergency_contact_phone", e.target.value)} /></F>
+        <F label="Swim level">
+          <Select value={form.swim_level ?? ""} onValueChange={(v) => set("swim_level", v)}>
+            <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="beginner">Beginner</SelectItem>
+              <SelectItem value="intermediate">Intermediate</SelectItem>
+              <SelectItem value="advanced">Advanced</SelectItem>
+              <SelectItem value="competitive">Competitive</SelectItem>
+            </SelectContent>
+          </Select>
+        </F>
+        <F label="Preferred language">
+          <Select value={form.preferred_language ?? ""} onValueChange={(v) => set("preferred_language", v)}>
+            <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="en">English</SelectItem>
+              <SelectItem value="fa">دری</SelectItem>
+              <SelectItem value="ps">پښتو</SelectItem>
+            </SelectContent>
+          </Select>
+        </F>
+        <F label="Medical notes" className="md:col-span-2">
+          <Textarea rows={2} value={form.medical_notes ?? ""} onChange={(e) => set("medical_notes", e.target.value)} />
+        </F>
+        <F label="Notes" className="md:col-span-2">
+          <Textarea rows={2} value={form.notes ?? ""} onChange={(e) => set("notes", e.target.value)} />
+        </F>
+        {isAdminView && (
+          <F label="Admin notes (private)" className="md:col-span-2">
+            <Textarea rows={2} value={form.admin_notes ?? ""} onChange={(e) => set("admin_notes", e.target.value)} />
+          </F>
+        )}
+      </div>
+      <Button onClick={save} disabled={saving}>{saving ? "…" : "Save profile"}</Button>
+    </div>
+  );
+}
+
+function F({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`space-y-1 ${className ?? ""}`}>
+      <Label>{label}</Label>
+      {children}
+    </div>
+  );
+}
