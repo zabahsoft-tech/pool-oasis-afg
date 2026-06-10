@@ -9,18 +9,17 @@ import { Check } from "lucide-react";
 type Plan = {
   id: string;
   name: string;
-  price_monthly: number | null;
-  price_yearly: number | null;
-  features: string[] | null;
-  currency: string | null;
+  monthly_fee: number | null;
+  features: any;
+  code: string;
 };
 
 export function Pricing({ data, lang }: { data: LandingContent["pricing"]; lang: string }) {
   const [plans, setPlans] = useState<Plan[]>([]);
 
   useEffect(() => {
-    supabase.from("plans").select("id, name, price_monthly, price_yearly, features, currency")
-      .eq("is_active", true)
+    supabase.from("plans").select("id, name, monthly_fee, features, code")
+      .is("archived_at", null)
       .then(({ data }) => setPlans((data as any) || []));
   }, []);
 
