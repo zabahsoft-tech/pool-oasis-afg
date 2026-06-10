@@ -48,12 +48,12 @@ export function Pricing({ data, lang }: { data: LandingContent["pricing"]; lang:
               >
                 <div className="font-semibold text-lg">{p.name}</div>
                 <div className="mt-3 flex items-baseline gap-1">
-                  <span className="text-4xl font-bold">{p.price_monthly ?? 0}</span>
-                  <span className="text-muted-foreground text-sm">{p.currency || "AFN"} /mo</span>
+                  <span className="text-4xl font-bold">{p.monthly_fee ?? 0}</span>
+                  <span className="text-muted-foreground text-sm">AFN /mo</span>
                 </div>
                 <ul className="mt-6 space-y-2 text-sm">
-                  {(p.features || []).map((f, i) => (
-                    <li key={i} className="flex gap-2"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>{f}</span></li>
+                  {(Array.isArray(p.features) ? p.features : []).map((f: any, i: number) => (
+                    <li key={i} className="flex gap-2"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>{String(f)}</span></li>
                   ))}
                 </ul>
                 <Button asChild className="mt-6 w-full" variant={highlighted ? "default" : "outline"}>
