@@ -1,13 +1,16 @@
+import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Plus } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ArrowRight, Plus, Pencil } from "lucide-react";
 import { MembershipBadge } from "@/components/MembershipBadge";
 import { SellMembershipDialog } from "@/components/SellMembershipDialog";
+import { CustomerProfileForm } from "@/components/profile/CustomerProfileForm";
 
 export default function CustomerDetail() {
   const { id } = useParams();
