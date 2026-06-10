@@ -14,6 +14,9 @@ import { Pencil } from "lucide-react";
 export default function CustomerPortal() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const [editOpen, setEditOpen] = useState(false);
+
+
 
   const { data } = useQuery({
     queryKey: ["my-portal", user?.id],
