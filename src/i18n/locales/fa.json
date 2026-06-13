@@ -156,6 +156,77 @@
     "stock": "موجودی",
     "lowThreshold": "حد هشدار کمبود",
     "lowStock": "موجودی کم",
+    "reorderPoint": "نقطه سفارش مجدد",
+    "reorderQty": "مقدار سفارش مجدد",
+    "avgCost": "میانگین قیمت تمام شده",
+    "stockValue": "ارزش موجودی",
+    "needsReorder": "نیاز به سفارش",
+    "tabs": {
+      "products": "اجناس",
+      "movements": "حرکات موجودی",
+      "suppliers": "تأمین‌کنندگان"
+    },
+    "actions": {
+      "receive": "دریافت موجودی",
+      "adjust": "تعدیل",
+      "count": "شمارش",
+      "history": "تاریخچه"
+    },
+    "receive": {
+      "title": "دریافت موجودی",
+      "qty": "مقدار دریافتی",
+      "unitCost": "قیمت واحد",
+      "supplier": "تأمین‌کننده",
+      "reference": "شماره فاکتور/مرجع",
+      "note": "یادداشت",
+      "submit": "دریافت"
+    },
+    "adjust": {
+      "title": "تعدیل موجودی",
+      "delta": "تغییر (+/-)",
+      "kind": "نوع",
+      "reason": "دلیل",
+      "kinds": {
+        "adjustment": "تعدیل",
+        "waste": "ضایعات/خرابی",
+        "transfer_in": "انتقال ورودی",
+        "transfer_out": "انتقال خروجی",
+        "initial": "موجودی اولیه"
+      },
+      "submit": "اعمال"
+    },
+    "count": {
+      "title": "شمارش موجودی",
+      "current": "موجودی فعلی",
+      "counted": "مقدار شمارش شده",
+      "variance": "اختلاف",
+      "submit": "ذخیره شمارش"
+    },
+    "history": {
+      "title": "تاریخچه موجودی",
+      "empty": "هنوز حرکتی ثبت نشده",
+      "kinds": {
+        "receive": "دریافت",
+        "adjustment": "تعدیل",
+        "sale": "فروش",
+        "void": "بازگشت ابطالی",
+        "count": "شمارش",
+        "waste": "ضایعات",
+        "transfer_in": "انتقال ورودی",
+        "transfer_out": "انتقال خروجی",
+        "initial": "اولیه"
+      }
+    },
+    "suppliers": {
+      "title": "تأمین‌کنندگان",
+      "new": "تأمین‌کننده جدید",
+      "contact": "تماس",
+      "phone": "تلفن",
+      "email": "ایمیل",
+      "address": "آدرس",
+      "notes": "یادداشت",
+      "empty": "هنوز تأمین‌کننده‌ای ثبت نشده"
+    },
     "cat": {
       "drink": "نوشیدنی",
       "food": "خوراکی",
@@ -326,9 +397,13 @@
   "entryFees": {
     "title": "هزینه‌های ورودی",
     "hint": "هزینه پایه ورودی را برای هر دسته تنظیم کنید. صفر یعنی غیرفعال.",
-    "cat_male": "مرد", "cat_female": "زن", "cat_kid": "کودک", "cat_senior": "سالمند",
+    "cat_male": "مرد",
+    "cat_female": "زن",
+    "cat_kid": "کودک",
+    "cat_senior": "سالمند",
     "discounts": "تخفیف‌های ورودی",
-    "name": "نام", "namePh": "ساعت خوش",
+    "name": "نام",
+    "namePh": "ساعت خوش",
     "percent": "درصد تخفیف",
     "window": "بازه زمانی",
     "days": "روزها",
@@ -336,7 +411,13 @@
     "appliesTo": "اعمال بر",
     "catsHint": "خالی بگذارید تا روی همه دسته‌ها اعمال شود.",
     "addDiscount": "افزودن تخفیف",
-    "dow_sun": "یک", "dow_mon": "دو", "dow_tue": "سه", "dow_wed": "چهار", "dow_thu": "پنج", "dow_fri": "جمعه", "dow_sat": "شنبه"
+    "dow_sun": "یک",
+    "dow_mon": "دو",
+    "dow_tue": "سه",
+    "dow_wed": "چهار",
+    "dow_thu": "پنج",
+    "dow_fri": "جمعه",
+    "dow_sat": "شنبه"
   },
   "settings": {
     "title": "تنظیمات",

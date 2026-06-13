@@ -150,17 +150,88 @@
     "title": "توکي",
     "new": "نوی توکی",
     "sku": "د توکي کوډ",
-    "category": "کټګوري",
+    "category": "ډلبندي",
     "price": "بیه",
     "cost": "لګښت",
-    "stock": "موجودي",
-    "lowThreshold": "د کموالي ګواښ کچه",
-    "lowStock": "موجودي کمه",
+    "stock": "زیرمه",
+    "lowThreshold": "د کمښت خبرتیا حد",
+    "lowStock": "کم زیرمه",
+    "reorderPoint": "د بیا فرمایش ټکی",
+    "reorderQty": "د بیا فرمایش اندازه",
+    "avgCost": "اوسط لګښت",
+    "stockValue": "د زیرمې ارزښت",
+    "needsReorder": "بیا فرمایش ته اړتیا",
+    "tabs": {
+      "products": "توکي",
+      "movements": "د زیرمې حرکتونه",
+      "suppliers": "اکمالوونکي"
+    },
+    "actions": {
+      "receive": "زیرمه ترلاسه کول",
+      "adjust": "سمون",
+      "count": "شمېرنه",
+      "history": "تاریخچه"
+    },
+    "receive": {
+      "title": "زیرمه ترلاسه کول",
+      "qty": "ترلاسه شوې اندازه",
+      "unitCost": "د واحد بیه",
+      "supplier": "اکمالوونکی",
+      "reference": "د انوائس/حواله نمبر",
+      "note": "یادښت",
+      "submit": "ترلاسه کول"
+    },
+    "adjust": {
+      "title": "د زیرمې سمون",
+      "delta": "بدلون (+/-)",
+      "kind": "ډول",
+      "reason": "دلیل",
+      "kinds": {
+        "adjustment": "سمون",
+        "waste": "ضایع/زیان",
+        "transfer_in": "راتګ لیږد",
+        "transfer_out": "تګ لیږد",
+        "initial": "لومړنۍ زیرمه"
+      },
+      "submit": "پلي کول"
+    },
+    "count": {
+      "title": "د زیرمې شمېرنه",
+      "current": "اوسنۍ زیرمه",
+      "counted": "شمېرل شوې اندازه",
+      "variance": "توپیر",
+      "submit": "شمېرنه خوندي کړئ"
+    },
+    "history": {
+      "title": "د زیرمې تاریخچه",
+      "empty": "تر اوسه حرکت نشته",
+      "kinds": {
+        "receive": "ترلاسه شوی",
+        "adjustment": "سمون",
+        "sale": "پلور",
+        "void": "د لغوې بیرته زیرمه",
+        "count": "شمېرنه",
+        "waste": "ضایع",
+        "transfer_in": "راتګ لیږد",
+        "transfer_out": "تګ لیږد",
+        "initial": "لومړنی"
+      }
+    },
+    "suppliers": {
+      "title": "اکمالوونکي",
+      "new": "نوی اکمالوونکی",
+      "contact": "اړیکه",
+      "phone": "تلیفون",
+      "email": "بریښنالیک",
+      "address": "پته",
+      "notes": "یادښتونه",
+      "empty": "تر اوسه اکمالوونکی نشته"
+    },
     "cat": {
       "drink": "څښاک",
       "food": "خواړه",
       "gear": "وسایل",
-      "service": "خدمت",
+      "service": "خدمتونه",
       "other": "نور"
     }
   },
@@ -326,9 +397,13 @@
   "entryFees": {
     "title": "د ننوتلو لګښتونه",
     "hint": "د هرې ډلې لپاره لومړنی لګښت وټاکئ. صفر یعنې غیرفعال.",
-    "cat_male": "نارینه", "cat_female": "ښځینه", "cat_kid": "ماشوم", "cat_senior": "زوړ",
+    "cat_male": "نارینه",
+    "cat_female": "ښځینه",
+    "cat_kid": "ماشوم",
+    "cat_senior": "زوړ",
     "discounts": "د ننوتلو تخفیفونه",
-    "name": "نوم", "namePh": "خوشحاله ساعت",
+    "name": "نوم",
+    "namePh": "خوشحاله ساعت",
     "percent": "د تخفیف سلنه",
     "window": "وخت",
     "days": "ورځې",
@@ -336,7 +411,13 @@
     "appliesTo": "پلی کیږي پر",
     "catsHint": "خالي پریږدئ ترڅو په ټولو ډلو پلی شي.",
     "addDiscount": "تخفیف اضافه کړئ",
-    "dow_sun": "یو", "dow_mon": "دوه", "dow_tue": "درې", "dow_wed": "څلور", "dow_thu": "پنځه", "dow_fri": "جمعه", "dow_sat": "شنبه"
+    "dow_sun": "یو",
+    "dow_mon": "دوه",
+    "dow_tue": "درې",
+    "dow_wed": "څلور",
+    "dow_thu": "پنځه",
+    "dow_fri": "جمعه",
+    "dow_sat": "شنبه"
   },
   "settings": {
     "title": "تنظیمات",
