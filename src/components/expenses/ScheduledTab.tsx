@@ -60,7 +60,7 @@ export function ScheduledTab() {
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground flex items-center gap-2">
           <CalendarClock className="h-4 w-4" />
-          {dueCount > 0 ? <Badge variant="destructive">{dueCount} due</Badge> : <span>All caught up</span>}
+          {dueCount > 0 ? <Badge variant="destructive">{dueCount} {t("expenses.template.due")}</Badge> : <span>{t("expenses.template.allCaughtUp")}</span>}
         </div>
         {isAdmin && (
           <Button size="sm" disabled={dueCount === 0 || runAll.isPending} onClick={() => runAll.mutate()}>
@@ -85,8 +85,8 @@ export function ScheduledTab() {
                       <div className="flex items-center gap-2">
                         <span className="font-medium truncate">{r.name}</span>
                         <Badge variant="outline" className="text-xs">{t(`expenses.template.${r.recurrence}`)}</Badge>
-                        {!r.active && <Badge variant="secondary" className="text-xs">inactive</Badge>}
-                        {due && <Badge variant="destructive" className="text-xs">due</Badge>}
+                        {!r.active && <Badge variant="secondary" className="text-xs">{t("expenses.template.inactive")}</Badge>}
+                        {due && <Badge variant="destructive" className="text-xs">{t("expenses.template.due")}</Badge>}
                       </div>
                       <div className="text-xs text-muted-foreground mt-0.5">
                         {r.default_amount} ؋ · {t("expenses.template.nextRun")}: {r.next_run_at ?? "—"}
