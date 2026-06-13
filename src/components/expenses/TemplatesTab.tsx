@@ -98,7 +98,7 @@ export function TemplatesTab() {
                       <Button size="icon" variant="ghost" onClick={() => { setEditing(tpl); setOpen(true); }}>
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button size="icon" variant="ghost" onClick={() => { if (confirm("Delete?")) del.mutate(tpl.id); }}>
+                      <Button size="icon" variant="ghost" onClick={() => { if (confirm(t("common.delete"))) del.mutate(tpl.id); }}>
                         <Trash2 className="h-4 w-4 text-rose-600" />
                       </Button>
                     </>

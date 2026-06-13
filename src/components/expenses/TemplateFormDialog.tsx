@@ -100,7 +100,7 @@ export function TemplateFormDialog({
         <div className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
           <div className="space-y-1">
             <Label>{t("expenses.template.name")}</Label>
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Monthly rent" />
+            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t("expenses.template.namePh")} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">

@@ -64,7 +64,7 @@ export function ExpenseList({ rows, onEdit }: { rows: any[]; onEdit: (e: any) =>
                   </Button>
                 )}
                 {canDelete && (
-                  <Button variant="ghost" size="icon" onClick={() => { if (confirm("Delete?")) del.mutate(r); }}>
+                  <Button variant="ghost" size="icon" onClick={() => { if (confirm(t("common.delete"))) del.mutate(r); }}>
                     <Trash2 className="h-4 w-4 text-rose-600" />
                   </Button>
                 )}
