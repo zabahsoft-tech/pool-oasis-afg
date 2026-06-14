@@ -52,7 +52,10 @@ export interface LandingContent {
     tagline: LocalizedText;
     email: string;
     phone: string;
+    whatsapp: string;
+    hours: LocalizedText;
     address: LocalizedText;
+    mapUrl: string;
     columns: Array<{
       id: string;
       title: LocalizedText;
