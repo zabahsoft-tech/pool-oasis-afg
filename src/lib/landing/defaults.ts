@@ -58,7 +58,10 @@ export const DEFAULT_LANDING: LandingContent = {
     tagline: T("Built for Afghanistan's pool owners.", "ساخته شده برای صاحبان استخر افغانستان.", "د افغانستان د حوض مالکانو لپاره جوړ شوی."),
     email: "hello@aquapool.af",
     phone: "",
+    whatsapp: "",
+    hours: T("Sat–Thu, 8:00 – 20:00", "شنبه تا پنج‌شنبه، ۸:۰۰ – ۲۰:۰۰", "د شنبې څخه پنجشنبې، ۸:۰۰ – ۲۰:۰۰"),
     address: T("Kabul, Afghanistan", "کابل، افغانستان", "کابل، افغانستان"),
+    mapUrl: "",
     columns: [
       {
         id: "c1",
