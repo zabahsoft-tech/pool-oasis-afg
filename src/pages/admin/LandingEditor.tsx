@@ -296,14 +296,23 @@ export default function LandingEditor() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label className="text-xs">Email</Label>
-              <Input value={c.footer.email} onChange={(e) => set((d) => { d.footer.email = e.target.value; })} />
+              <Input type="email" placeholder="hello@example.com" value={c.footer.email} onChange={(e) => set((d) => { d.footer.email = e.target.value; })} />
             </div>
             <div>
               <Label className="text-xs">Phone</Label>
-              <Input value={c.footer.phone} onChange={(e) => set((d) => { d.footer.phone = e.target.value; })} />
+              <Input placeholder="+93 70 000 0000" value={c.footer.phone} onChange={(e) => set((d) => { d.footer.phone = e.target.value; })} />
+            </div>
+            <div>
+              <Label className="text-xs">WhatsApp</Label>
+              <Input placeholder="+93 70 000 0000" value={c.footer.whatsapp} onChange={(e) => set((d) => { d.footer.whatsapp = e.target.value; })} />
+            </div>
+            <div>
+              <Label className="text-xs">Map URL (optional)</Label>
+              <Input placeholder="https://maps.google.com/..." value={c.footer.mapUrl} onChange={(e) => set((d) => { d.footer.mapUrl = e.target.value; })} />
             </div>
           </div>
           <LocalizedField label="Address" value={c.footer.address} onChange={(v) => set((d) => { d.footer.address = v; })} />
+          <LocalizedField label="Business hours" value={c.footer.hours} onChange={(v) => set((d) => { d.footer.hours = v; })} />
           <div className="space-y-3">
             <Label className="text-xs">Link columns</Label>
             {c.footer.columns.map((col, ci) => (
