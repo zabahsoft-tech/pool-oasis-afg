@@ -2562,6 +2562,10 @@ export type Database = {
         | "membership_expiring"
         | "shift_variance"
         | "daily_summary"
+        | "sale_completed"
+        | "cashbox_closed"
+        | "support_message"
+        | "announcement"
       tenant_status: "pending" | "active" | "suspended"
     }
     CompositeTypes: {
@@ -2748,6 +2752,10 @@ export const Constants = {
         "membership_expiring",
         "shift_variance",
         "daily_summary",
+        "sale_completed",
+        "cashbox_closed",
+        "support_message",
+        "announcement",
       ],
       tenant_status: ["pending", "active", "suspended"],
     },
