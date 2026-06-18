@@ -69,11 +69,16 @@ export function AppShell({ variant = "tenant" }: Props) {
                 <span className="font-semibold text-sm truncate">{tenant?.name || brand.shortName}</span>
               </div>
             </div>
-            <div className="flex items-center gap-1 md:hidden">
-              <NotificationsBell />
-              <Button variant="ghost" size="sm" onClick={handleSignOut}>
-                <LogOut className="h-4 w-4" />
+            <div className="flex items-center gap-1">
+              <Button asChild variant="ghost" size="icon" title="Help">
+                <a href="/docs"><HelpCircle className="h-4 w-4" /></a>
               </Button>
+              <div className="md:hidden flex items-center gap-1">
+                <NotificationsBell />
+                <Button variant="ghost" size="sm" onClick={handleSignOut}>
+                  <LogOut className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </header>
 

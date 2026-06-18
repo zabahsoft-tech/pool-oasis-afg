@@ -85,13 +85,14 @@ export default function Docs() {
     </nav>
   );
 
+  useEffect(() => {
+    const titleText = topic ? `${topic.title} — ${t("docs.title", "Help center")}` : t("docs.title", "Help center");
+    document.title = titleText;
+  }, [topic, t]);
+
   return (
     <div className="min-h-screen bg-background">
-      <Helmet>
-        <title>{topic ? `${topic.title} — ${t("docs.title", "Help center")}` : t("docs.title", "Help center")}</title>
-        <meta name="description" content={topic?.summary ?? t("docs.metaDesc", "Documentation for Pool Oasis")} />
-        <link rel="canonical" href={`${window.location.origin}/docs/${sectionId}/${topicId}`} />
-      </Helmet>
+
 
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
         <div className="container mx-auto flex h-14 items-center gap-2 px-4">
