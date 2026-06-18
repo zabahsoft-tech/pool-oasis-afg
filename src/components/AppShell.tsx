@@ -9,7 +9,7 @@ import { AppSidebar } from "@/components/AppSidebar";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { TenantLogo } from "@/components/TenantLogo";
 import { useBranding } from "@/lib/branding/useBranding";
-import { LogOut, PanelLeft, PanelRight } from "lucide-react";
+import { LogOut, PanelLeft, PanelRight, HelpCircle } from "lucide-react";
 import { useNotificationsRealtime } from "@/hooks/useNotificationsRealtime";
 
 
