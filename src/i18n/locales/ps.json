@@ -985,5 +985,14 @@
       "inapp": "دننه",
       "telegram": "ټلیګرام"
     }
+  },
+  "docs": {
+    "title": "د مرستې مرکز",
+    "metaDesc": "د پول اوسیس لارښود",
+    "searchPlaceholder": "په لارښود کې لټون…",
+    "noResults": "پایلې نشته",
+    "backToApp": "اپ ته بیرته",
+    "notFound": "موضوع و نه موندل شو.",
+    "openHelp": "مرسته"
   }
 }

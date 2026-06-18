@@ -9,7 +9,7 @@ import { AppSidebar } from "@/components/AppSidebar";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { TenantLogo } from "@/components/TenantLogo";
 import { useBranding } from "@/lib/branding/useBranding";
-import { LogOut, PanelLeft, PanelRight } from "lucide-react";
+import { LogOut, PanelLeft, PanelRight, HelpCircle } from "lucide-react";
 import { useNotificationsRealtime } from "@/hooks/useNotificationsRealtime";
 
 
@@ -69,11 +69,16 @@ export function AppShell({ variant = "tenant" }: Props) {
                 <span className="font-semibold text-sm truncate">{tenant?.name || brand.shortName}</span>
               </div>
             </div>
-            <div className="flex items-center gap-1 md:hidden">
-              <NotificationsBell />
-              <Button variant="ghost" size="sm" onClick={handleSignOut}>
-                <LogOut className="h-4 w-4" />
+            <div className="flex items-center gap-1">
+              <Button asChild variant="ghost" size="icon" title="Help">
+                <a href="/docs"><HelpCircle className="h-4 w-4" /></a>
               </Button>
+              <div className="md:hidden flex items-center gap-1">
+                <NotificationsBell />
+                <Button variant="ghost" size="sm" onClick={handleSignOut}>
+                  <LogOut className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </header>
 
