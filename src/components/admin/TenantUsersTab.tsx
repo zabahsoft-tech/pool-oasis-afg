@@ -453,7 +453,7 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
               type={show ? "text" : "password"}
               value={pwd}
               onChange={(e) => setPwd(e.target.value)}
-                minLength={MIN_PASSWORD_LENGTH}
+              minLength={MIN_PASSWORD_LENGTH}
             />
             <button
               type="button"
