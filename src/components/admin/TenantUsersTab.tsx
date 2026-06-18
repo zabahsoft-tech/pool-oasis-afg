@@ -225,8 +225,8 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
   const issue = passwordIssue(password);
 
   const create = useMutation({
-    mutationFn: () =>
-      callAdmin({
+    mutationFn: async () =>
+      await callAdmin({
         action: "create",
         tenant_id: tenantId,
         email: email.trim(),
@@ -235,7 +235,11 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
         phone: phone.trim(),
         role,
       }),
-    onSuccess: () => {
+    onSuccess: (res) => {
+      if (res?.code === "weak_password") {
+        toast.error(res.error);
+        return;
+      }
       toast.success(t("superAdmin.users.created", "User created"));
       setOpen(false);
       setEmail(""); setPassword(""); setFullName(""); setPhone(""); setRole("receptionist");
@@ -323,9 +327,13 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
   const issue = passwordIssue(pwd);
 
   const save = useMutation({
-    mutationFn: () =>
-      callAdmin({ action: "set_password", tenant_id: tenantId, user_id: userId, password: pwd }),
-    onSuccess: () => {
+    mutationFn: async () =>
+      await callAdmin({ action: "set_password", tenant_id: tenantId, user_id: userId, password: pwd }),
+    onSuccess: (res) => {
+      if (res?.code === "weak_password") {
+        toast.error(res.error);
+        return;
+      }
       toast.success(t("superAdmin.users.passwordSet", "Password updated"));
       setOpen(false); setPwd("");
     },
