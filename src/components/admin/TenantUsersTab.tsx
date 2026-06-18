@@ -170,14 +170,14 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
       toast.success(t("common.saved"));
       invalidate();
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(getErrorMessage(e)),
   });
 
   const setActive = useMutation({
     mutationFn: (v: { user_id: string; active: boolean }) =>
       callAdmin({ action: "set_active", tenant_id: tenantId, ...v }),
     onSuccess: () => invalidate(),
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(getErrorMessage(e)),
   });
 
   const remove = useMutation({
@@ -186,14 +186,14 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
       toast.success(t("superAdmin.users.removed", "User removed"));
       invalidate();
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(getErrorMessage(e)),
   });
 
   const sendReset = useMutation({
     mutationFn: (user_id: string) =>
       callAdmin({ action: "reset_password_email", tenant_id: tenantId, user_id }),
     onSuccess: () => toast.success(t("superAdmin.users.resetSent", "Reset email sent")),
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(getErrorMessage(e)),
   });
 
   return (
@@ -311,7 +311,7 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
       setRole("receptionist");
       onCreated();
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(getErrorMessage(e)),
   });
 
   return (
@@ -338,7 +338,7 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
                 type={show ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                minLength={8}
+                minLength={MIN_PASSWORD_LENGTH}
               />
               <button
                 type="button"
@@ -431,7 +431,7 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
       setOpen(false);
       setPwd("");
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(getErrorMessage(e)),
   });
 
   return (
@@ -453,7 +453,7 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
               type={show ? "text" : "password"}
               value={pwd}
               onChange={(e) => setPwd(e.target.value)}
-              minLength={8}
+                minLength={MIN_PASSWORD_LENGTH}
             />
             <button
               type="button"
@@ -463,7 +463,7 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
               {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className={issue ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
             {issue
               ? t(issue.key, issue.fallback)
               : t(
