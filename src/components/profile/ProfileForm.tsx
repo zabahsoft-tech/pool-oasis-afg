@@ -87,7 +87,22 @@ export function ProfileForm({ userId, ownerId, isAdminView, onSaved }: ProfileFo
     else { toast.success("Profile saved"); onSaved?.(); }
   };
 
-  if (loading) return <div className="text-sm text-muted-foreground">Loading…</div>;
+  if (loading) return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <div className="h-16 w-16 rounded-full bg-muted animate-pulse" />
+        <div className="h-4 w-32 bg-muted animate-pulse rounded" />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="space-y-2">
+            <div className="h-3 w-24 bg-muted animate-pulse rounded" />
+            <div className="h-10 w-full bg-muted animate-pulse rounded" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
     <div className="space-y-4">

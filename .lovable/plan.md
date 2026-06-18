@@ -1,40 +1,22 @@
 ## Goal
 
-Remove the global HTML top progress bar (`TopProgress` / `nprogress`) and rely on **skeleton placeholders** inside each page/section while data is loading. This gives a calmer, modern "content-shaped" loading feel instead of a browser-style bar.
+Stop blocking pages behind a full-page loader. Render the page chrome (header, tabs, action buttons) immediately and only show skeletons in the **sections that actually depend on the pending data**.
 
-## Changes
+## Files & changes
 
-### 1. Remove the global top progress loader
-- Delete `src/components/TopProgress.tsx`.
-- Remove its import + `<TopProgress />` usage from `src/App.tsx`.
-- Remove the NProgress styles block from `src/styles.css`.
-- Drop the `nprogress` dependency from `package.json`.
-- Keep route-level `<Suspense>` working with a lightweight skeleton fallback (full-page skeleton) instead of a spinner.
+1. **`src/pages/admin/Branding.tsx`** — remove the `if (isLoading) return <FormSkeleton />` early-return. Render the page shell (sticky header with title + Save button) always; in the body, when `isLoading` is true, render `<FormSkeleton rows={6} />` in place of the identity card and a small skeleton block for the logo/preview card. Disable the Save button while loading.
 
-### 2. Add reusable skeleton building blocks
-New file `src/components/skeletons/Skeletons.tsx` exporting small composable pieces built on the existing shadcn `Skeleton`:
-- `PageSkeleton` — header + a few content blocks (used as Suspense fallback).
-- `TableSkeleton({ rows, cols })` — skeleton rows for data tables / lists.
-- `CardGridSkeleton({ count })` — grid of card placeholders (dashboards, product/package grids).
-- `StatsSkeleton` — KPI tiles row.
-- `FormSkeleton` — labeled input rows (drawers/dialogs).
-- `ListSkeleton` — avatar + two-line rows (customers, sessions).
+2. **`src/pages/admin/LandingEditor.tsx`** — remove the `if (!content) return <Loader2 …/>` early-return. Render the header and tabs immediately; show inline skeletons inside the editor body until `content` is ready. Disable Save/Publish buttons while `!content`.
 
-All use `bg-muted` via the existing `Skeleton` component so they inherit branding-aware colors.
+3. **`src/components/profile/ProfileForm.tsx`** — replace `if (loading) return <div>Loading…</div>` with the form rendered and a `<FormSkeleton rows={4} />` inline where the fields go (or skeleton inputs), so the surrounding page doesn't collapse.
 
-### 3. Wire skeletons into pages with loading state
-For each page already exposing `isLoading` / `isPending` from React Query (Customers, Products, Packages, Sessions, Visits, Wallet, Keys, Memberships, POS, Lockers, Announcements, CustomerBook, admin/Branding, and the listed admin/components tabs), replace any current "Loading…" text or empty state-while-loading with the most appropriate skeleton:
-- Tables/lists → `TableSkeleton` or `ListSkeleton`.
-- Card grids → `CardGridSkeleton`.
-- Dashboards with KPIs → `StatsSkeleton` + `CardGridSkeleton`.
-- Drawers/dialog forms → `FormSkeleton`.
+4. **`src/components/profile/CustomerProfileForm.tsx`** — same treatment as `ProfileForm`.
 
-No business logic changes — purely swapping the loading branch's JSX.
+5. **`src/components/FeatureGate.tsx`** — keep the inline `<Skeleton />` (already inline, not a page block). No change.
 
-### 4. Suspense fallback
-Update the top-level `<Suspense fallback=…>` in `src/App.tsx` to render `<PageSkeleton />` instead of the current fallback, so lazy route transitions feel consistent with in-page loading.
+No skeleton component changes; reuse `FormSkeleton`, `ListSkeleton`, and `Skeleton` from `src/components/skeletons/Skeletons.tsx` and `src/components/ui/skeleton`.
 
 ## Out of scope
-- No backend, query, or routing logic changes.
-- No new dependencies (uses existing `@/components/ui/skeleton`).
-- Branding, i18n, and scrollbar styling untouched.
+- No changes to query logic, routing, or business logic.
+- No new skeleton variants.
+- Other pages that already render inline skeletons (Customers, Products, Packages, Memberships) are unchanged.
