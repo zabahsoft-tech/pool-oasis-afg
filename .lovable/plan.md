@@ -1,26 +1,51 @@
 ## Goal
-Translate all hardcoded English strings in the admin Landing Page CMS editor (`src/pages/admin/LandingEditor.tsx`) into English, Farsi, and Pashto, using the existing `react-i18next` setup.
+Give the public landing page a cohesive aquatic visual identity using inline SVG decorations (waves, bubbles, ripples, water droplets, pool-tile patterns) — no new dependencies, no behavioral changes.
 
-## Scope
-Only translates editor chrome (labels, buttons, placeholders, toasts, confirm dialog). User-entered content (hero text, features, etc.) remains localized through `LocalizedField` as today. Frontend-only change.
+## Approach
+Add a small library of reusable aquatic SVG components and weave them into the existing landing sections (`Hero`, `FeatureGrid`, `Pricing`, `Testimonials`, `FAQ`, `Footer`) as decorative backgrounds and dividers. All visuals use design-system tokens (primary/accent/muted) so they respect light/dark themes — no hardcoded hex colors.
 
 ## Changes
 
-### 1. `src/i18n/locales/en.json`, `fa.json`, `ps.json`
-Add a new `landingEditor` namespace with keys for:
-- Header: `title` ("Landing Page CMS"), `description`, `previewDraft`, `revert`, `saveDraft`, `publish`
-- Toasts/dialogs: `draftSaved`, `published`, `reverted`, `confirmRevert`
-- Section titles: `hero`, `features`, `pricing`, `testimonials`, `logos` ("Partner logos"), `faq`, `footer`
-- Common field labels: `eyebrow`, `title`, `subtitle`, `heroImage`, `primaryCta`, `secondaryCta`, `label`, `link`, `icon`, `description`, `sectionTitle`, `sectionSubtitle`, `quote`, `author`, `avatar`, `role`, `altText`, `question`, `answer`, `tagline`, `email`, `phone`, `whatsapp`, `mapUrl`, `address`, `businessHours`, `linkColumns`, `columnTitle`, `url`, `socialLinks`, `platform`, `copyright`
-- Pricing helpers: `visiblePlansHelp`, `highlightedPlan`, `none`
-- Buttons: `addFeature`, `addTestimonial`, `addLogo`, `addQuestion`, `addLink`, `addColumn`, `addSocial`
-- Placeholders: `platformPlaceholder` ("e.g. Twitter"), `urlPlaceholder`, `phonePlaceholder`, `emailPlaceholder`, `mapUrlPlaceholder`
+### 1. New: `src/components/landing/aquatic/`
+- `WaveDivider.tsx` — layered SVG wave for top/bottom section dividers, configurable flip + color stops via tokens.
+- `BubbleField.tsx` — softly-floating bubble circles (CSS keyframes `@keyframes float`) as an absolute-positioned background layer.
+- `Ripple.tsx` — concentric circles with subtle pulse for accent spots.
+- `PoolTilePattern.tsx` — SVG `<pattern>` of diamond/tile mosaic for low-opacity backgrounds.
+- `WaterDrop.tsx` — droplet shape for small decorative accents.
 
-### 2. `src/pages/admin/LandingEditor.tsx`
-- Import `useTranslation` from `react-i18next`.
-- Replace every hardcoded English string (labels, placeholders, button text, `toast.success/error` messages, `confirm()` text, section CardTitles) with `t('landingEditor.<key>')`.
-- No structural/logic changes.
+### 2. `src/index.css`
+Add keyframes used by the aquatic components:
+- `@keyframes float-bubble` (translateY + slight x-drift, opacity pulse)
+- `@keyframes ripple-pulse` (scale + fade)
+- `@keyframes wave-shift` (subtle horizontal drift for layered waves)
+Plus utility classes `.animate-float-bubble`, `.animate-ripple`, `.animate-wave-shift`.
+
+### 3. `src/components/landing/Hero.tsx`
+- Wrap in `relative overflow-hidden`.
+- Background layer: gradient using `--primary` → `--accent` tokens + `PoolTilePattern` at ~5% opacity + `BubbleField` floating behind text.
+- Add `WaveDivider` at the bottom transitioning into the next section's background.
+
+### 4. `src/components/landing/FeatureGrid.tsx`
+- Add `WaveDivider` (flipped) at top.
+- Decorate each feature card with a small `Ripple` or `WaterDrop` accent behind the icon.
+- Subtle radial gradient background using tokens.
+
+### 5. `src/components/landing/Pricing.tsx`
+- Add aquatic bubble accents on highlighted plan card.
+- Section background: faint `PoolTilePattern`.
+
+### 6. `src/components/landing/Testimonials.tsx`
+- Replace quote-mark decoration with a stylized water-drop quote.
+- Add wave divider at top/bottom.
+
+### 7. `src/components/landing/FAQ.tsx`
+- Background bubbles drifting on the side.
+
+### 8. `src/components/landing/Footer.tsx`
+- Add `WaveDivider` at the very top of the footer so the section flows from page into footer.
 
 ## Out of scope
-- The `LocalizedField` and `ImagePicker` components (already handle their own UI; if they contain English strings, they'll be addressed separately).
-- Schema, defaults, or rendering of the public landing page.
+- Admin CMS schema, defaults, copy.
+- Layout/structure changes beyond decoration wrappers.
+- New libraries (no Three.js, Lottie, etc. — pure inline SVG + CSS).
+- Color palette overhaul (uses existing design tokens).
