@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Helmet } from "react-helmet-async";
+
 import { DOCS_SECTIONS, DEFAULT_TOPIC } from "@/docs/meta";
 import { getDocsContent } from "@/docs";
 import { DocBlock } from "@/components/docs/DocBlock";
