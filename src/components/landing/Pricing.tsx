@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { LandingContent } from "@/lib/landing/types";
 import { pickText } from "@/lib/landing/text";
 import { Check } from "lucide-react";
+import { PoolTilePattern } from "./aquatic/PoolTilePattern";
+import { WaterDrop } from "./aquatic/WaterDrop";
 
 type Plan = {
   id: string;
@@ -30,22 +32,30 @@ export function Pricing({ data, lang }: { data: LandingContent["pricing"]; lang:
     : plans;
 
   return (
-    <section id="pricing" className="max-w-6xl mx-auto px-6 py-16">
-      <div className="text-center max-w-2xl mx-auto">
+    <section id="pricing" className="relative max-w-6xl mx-auto px-6 py-16">
+      <PoolTilePattern colorClassName="text-primary" opacity={0.04} />
+      <div className="relative text-center max-w-2xl mx-auto">
         <h2 className="text-3xl md:text-4xl font-bold">{pickText(data.title, lang)}</h2>
         <p className="mt-3 text-muted-foreground">{pickText(data.subtitle, lang)}</p>
       </div>
       {visible.length === 0 ? (
-        <div className="mt-8 text-center text-sm text-muted-foreground">No plans available yet.</div>
+        <div className="relative mt-8 text-center text-sm text-muted-foreground">No plans available yet.</div>
       ) : (
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="relative mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
           {visible.map((p) => {
             const highlighted = data.highlightedPlanId === p.id;
             return (
               <div
                 key={p.id}
-                className={`rounded-2xl border p-6 ${highlighted ? "border-primary shadow-xl ring-2 ring-primary/20 bg-card" : "bg-card shadow-sm"}`}
+                className={`relative overflow-hidden rounded-2xl border p-6 transition-all ${
+                  highlighted
+                    ? "border-primary shadow-2xl ring-2 ring-primary/30 bg-gradient-to-b from-primary/5 to-card scale-[1.02]"
+                    : "bg-card shadow-sm hover:shadow-md"
+                }`}
               >
+                {highlighted && (
+                  <WaterDrop className="absolute -top-2 -right-2 text-primary/30 rotate-12" size={56} />
+                )}
                 <div className="font-semibold text-lg">{p.name}</div>
                 <div className="mt-3 flex items-baseline gap-1">
                   <span className="text-4xl font-bold">{p.monthly_fee ?? 0}</span>

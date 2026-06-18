@@ -1,6 +1,7 @@
 import type { LandingContent } from "@/lib/landing/types";
 import { pickText } from "@/lib/landing/text";
 import { Mail, Phone, MessageCircle, MapPin, Clock, Waves, Twitter, Facebook, Instagram, Linkedin, Youtube, Github, Globe } from "lucide-react";
+import { WaveDivider } from "./aquatic/WaveDivider";
 
 const SOCIAL_ICONS: Record<string, typeof Globe> = {
   twitter: Twitter, x: Twitter, facebook: Facebook, instagram: Instagram,
@@ -16,8 +17,12 @@ export function Footer({ data, lang }: { data: LandingContent["footer"]; lang: s
   const hours = pickText(data.hours, lang);
   const waNumber = data.whatsapp.replace(/[^\d+]/g, "");
   return (
-    <footer className="border-t bg-gradient-to-b from-muted/30 to-muted/60 mt-16">
+    <footer className="relative border-t bg-gradient-to-b from-muted/30 to-muted/60 mt-16">
+      <div aria-hidden className="absolute -top-px left-0 right-0 -translate-y-full text-muted/60">
+        <WaveDivider colorClassName="text-muted/60" />
+      </div>
       <div className="max-w-6xl mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
+
         <div className="md:col-span-5 space-y-4">
           <div className="flex items-center gap-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">

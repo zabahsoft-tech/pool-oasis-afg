@@ -2,46 +2,63 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import type { LandingContent } from "@/lib/landing/types";
 import { pickText } from "@/lib/landing/text";
+import { BubbleField } from "./aquatic/BubbleField";
+import { PoolTilePattern } from "./aquatic/PoolTilePattern";
+import { Ripple } from "./aquatic/Ripple";
+import { WaveDivider } from "./aquatic/WaveDivider";
 
 export function Hero({ data, lang }: { data: LandingContent["hero"]; lang: string }) {
   return (
-    <section className="max-w-6xl mx-auto px-6 py-16 md:py-24">
-      <div className="grid md:grid-cols-2 gap-12 items-center">
-        <div>
-          {pickText(data.eyebrow, lang) && (
-            <div className="inline-block text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 rounded-full px-3 py-1">
-              {pickText(data.eyebrow, lang)}
-            </div>
-          )}
-          <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-foreground">
-            {pickText(data.title, lang)}
-          </h1>
-          <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
-            {pickText(data.subtitle, lang)}
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {pickText(data.primaryCta.label, lang) && (
-              <Button size="lg" asChild>
-                <Link to={data.primaryCta.href || "/signup-pool"}>{pickText(data.primaryCta.label, lang)}</Link>
-              </Button>
+    <section className="relative overflow-hidden">
+      {/* Aquatic backdrop */}
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-primary/10 via-accent/5 to-transparent" />
+      <PoolTilePattern colorClassName="text-primary" opacity={0.05} />
+      <BubbleField />
+
+      <div className="relative max-w-6xl mx-auto px-6 py-16 md:py-24">
+        <div className="grid md:grid-cols-2 gap-12 items-center">
+          <div className="relative">
+            <Ripple className="-top-8 -left-10 hidden md:block" size={140} />
+            {pickText(data.eyebrow, lang) && (
+              <div className="inline-block text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 ring-1 ring-primary/20 rounded-full px-3 py-1 backdrop-blur-sm">
+                {pickText(data.eyebrow, lang)}
+              </div>
             )}
-            {pickText(data.secondaryCta.label, lang) && (
-              <Button size="lg" variant="outline" asChild>
-                <Link to={data.secondaryCta.href || "/auth"}>{pickText(data.secondaryCta.label, lang)}</Link>
-              </Button>
+            <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-foreground">
+              {pickText(data.title, lang)}
+            </h1>
+            <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
+              {pickText(data.subtitle, lang)}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {pickText(data.primaryCta.label, lang) && (
+                <Button size="lg" asChild>
+                  <Link to={data.primaryCta.href || "/signup-pool"}>{pickText(data.primaryCta.label, lang)}</Link>
+                </Button>
+              )}
+              {pickText(data.secondaryCta.label, lang) && (
+                <Button size="lg" variant="outline" asChild>
+                  <Link to={data.secondaryCta.href || "/auth"}>{pickText(data.secondaryCta.label, lang)}</Link>
+                </Button>
+              )}
+            </div>
+          </div>
+          <div className="relative">
+            {/* decorative ring */}
+            <div aria-hidden className="absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-primary/20 via-accent/10 to-transparent blur-2xl" />
+            {data.image ? (
+              <img src={data.image} alt="" className="relative w-full rounded-3xl shadow-2xl ring-1 ring-primary/10 object-cover aspect-[4/3]" />
+            ) : (
+              <div className="relative w-full rounded-3xl bg-gradient-to-br from-primary/30 via-primary/10 to-transparent aspect-[4/3] flex items-center justify-center overflow-hidden">
+                <BubbleField />
+                <div className="relative w-24 h-24 rounded-full bg-primary/40 animate-pulse" />
+              </div>
             )}
           </div>
         </div>
-        <div className="relative">
-          {data.image ? (
-            <img src={data.image} alt="" className="w-full rounded-3xl shadow-xl object-cover aspect-[4/3]" />
-          ) : (
-            <div className="w-full rounded-3xl bg-gradient-to-br from-primary/20 via-primary/5 to-transparent aspect-[4/3] flex items-center justify-center">
-              <div className="w-24 h-24 rounded-full bg-primary/30 animate-pulse" />
-            </div>
-          )}
-        </div>
       </div>
+
+      <WaveDivider colorClassName="text-background" className="-mb-px" />
     </section>
   );
 }
