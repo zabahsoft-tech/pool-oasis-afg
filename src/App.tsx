@@ -120,17 +120,19 @@ export default function App() {
         <AuthProvider>
           <Toaster richColors position="top-center" />
           <BrowserRouter>
-            <BrandingEffects />
-            <SuperAdminBypassBar />
-            <MaintenanceGate>
-            <Routes>
-              <Route path="/" element={<Landing />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/signup-pool" element={<SignupPool />} />
-              <Route path="/customer-signup" element={<CustomerSignup />} />
-              <Route path="/pending" element={<PendingApproval />} />
+            <OfflineBanner />
+            <RootErrorBoundary>
+              <BrandingEffects />
+              <SuperAdminBypassBar />
+              <MaintenanceGate>
+              <Routes>
+                <Route path="/" element={<Landing />} />
+                <Route path="/auth" element={<Auth />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/signup-pool" element={<SignupPool />} />
+                <Route path="/customer-signup" element={<CustomerSignup />} />
+                <Route path="/pending" element={<PendingApproval />} />
 
               <Route element={<ProtectedRoute />}>
                 <Route element={<AppShell />}>
