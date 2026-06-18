@@ -8,6 +8,7 @@ import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { TenantLogo } from "@/components/TenantLogo";
+import { useBranding } from "@/lib/branding/useBranding";
 import { LogOut, PanelLeft, PanelRight } from "lucide-react";
 
 
@@ -39,6 +40,8 @@ export function AppShell({ variant = "tenant" }: Props) {
   const { t } = useTranslation();
   const { signOut, tenant } = useAuth();
   const navigate = useNavigate();
+  const brand = useBranding();
+
 
   const handleSignOut = async () => {
     await signOut();
