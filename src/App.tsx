@@ -54,6 +54,7 @@ import LockedFeature from "@/pages/LockedFeature";
 import NotificationsPage from "@/pages/app/Notifications";
 import NotificationSettings from "@/pages/app/NotificationSettings";
 import NotFound from "@/pages/NotFound";
+import Docs from "@/pages/Docs";
 import { MaintenanceGate } from "@/components/maintenance/MaintenanceGate";
 import { SuperAdminBypassBar } from "@/components/maintenance/SuperAdminBypassBar";
 
@@ -135,6 +136,10 @@ export default function App() {
                 <Route path="/signup-pool" element={<SignupPool />} />
                 <Route path="/customer-signup" element={<CustomerSignup />} />
                 <Route path="/pending" element={<PendingApproval />} />
+                <Route path="/docs" element={<Docs />} />
+                <Route path="/docs/:section" element={<Docs />} />
+                <Route path="/docs/:section/:topic" element={<Docs />} />
+
 
               <Route element={<ProtectedRoute />}>
                 <Route element={<AppShell />}>
