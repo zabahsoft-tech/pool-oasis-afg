@@ -130,16 +130,14 @@ export function AppSidebar({ variant = "tenant" }: Props) {
       <SidebarHeader>
         <div className="flex items-center gap-2 px-2 py-2">
           {variant === "admin" || !tenant ? (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Waves className="h-5 w-5" />
-            </div>
+            <BrandLogo size={36} />
           ) : (
             <TenantLogo logoUrl={tenant.logo_url} name={tenant.name} size={36} className="shrink-0" />
           )}
           {!collapsed && (
             <div className="flex flex-col min-w-0">
               <span className="font-semibold leading-tight truncate">
-                {variant === "admin" ? t("app.name") : (tenant?.name || t("app.name"))}
+                {variant === "admin" ? brand.shortName : (tenant?.name || brand.shortName)}
               </span>
               <span className="text-xs text-muted-foreground truncate">
                 {variant === "admin" ? "Super Admin" : (tenant?.city || tenant?.slug || "")}
