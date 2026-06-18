@@ -892,5 +892,35 @@
     "ogImage": "Social share image (1200×630)",
     "primaryColor": "Primary color",
     "primaryColorHelp": "Applied to buttons, links, and accents across the app after saving."
+  },
+  "errors": {
+    "tryAgain": "Try again",
+    "retryNow": "Retry now",
+    "retryingIn": "Retrying in {{seconds}}s…",
+    "goHome": "Go home",
+    "goBack": "Go back",
+    "technicalDetails": "Technical details",
+    "notFound": {
+      "title": "Page not found",
+      "description": "The page you’re looking for doesn’t exist or has been moved."
+    },
+    "serverError": {
+      "title": "Something went wrong",
+      "description": "An unexpected error occurred. You can try again or head back home."
+    },
+    "offline": {
+      "title": "You’re offline",
+      "description": "Check your internet connection. We’ll keep trying in the background.",
+      "banner": "You’re offline — reconnecting…"
+    },
+    "chunk": {
+      "title": "A new version is available",
+      "description": "We’ll reload the app to pick up the latest update.",
+      "reloading": "Reloading…"
+    },
+    "generic": {
+      "title": "Something went wrong",
+      "description": "Please try again in a moment."
+    }
   }
 }
