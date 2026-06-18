@@ -137,7 +137,12 @@ export function NotificationsBell() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
-        <DropdownMenuLabel>{t("announcements.title")}</DropdownMenuLabel>
+        <DropdownMenuLabel className="flex items-center justify-between">
+          <span>{t("announcements.title")}</span>
+          <Link to="/app/settings/notifications" onClick={() => setOpen(false)} className="text-xs text-muted-foreground hover:underline">
+            {t("notifications.settings", "Settings")}
+          </Link>
+        </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {items.length === 0 ? (
           <div className="p-4 text-sm text-muted-foreground text-center">—</div>
@@ -172,6 +177,14 @@ export function NotificationsBell() {
             })}
           </ul>
         )}
+        <DropdownMenuSeparator />
+        <Link
+          to="/app/notifications"
+          onClick={() => setOpen(false)}
+          className="block text-center text-xs py-2 text-primary hover:underline"
+        >
+          {t("notifications.viewAll", "View all")}
+        </Link>
       </DropdownMenuContent>
     </DropdownMenu>
   );
