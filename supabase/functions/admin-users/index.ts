@@ -33,7 +33,7 @@ const Body = z.discriminatedUnion('action', [
     action: z.literal('create'),
     tenant_id: z.string().uuid(),
     email: z.string().email().max(255),
-    password: z.string().min(MIN_PASSWORD_LENGTH).max(200),
+    password: z.string().min(1).max(200),
     full_name: z.string().trim().max(120).optional().default(''),
     phone: z.string().trim().max(30).optional().default(''),
     role: z.enum(STAFF_ROLES),
@@ -64,7 +64,7 @@ const Body = z.discriminatedUnion('action', [
     action: z.literal('set_password'),
     tenant_id: z.string().uuid(),
     user_id: z.string().uuid(),
-    password: z.string().min(MIN_PASSWORD_LENGTH).max(200),
+    password: z.string().min(1).max(200),
   }),
 ]);
 
