@@ -18,6 +18,7 @@ import {
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ListSkeleton } from "@/components/skeletons/Skeletons";
 import { toast } from "sonner";
 import {
   Plus, Pencil, AlertTriangle, MoreHorizontal, PackagePlus,
@@ -255,7 +256,7 @@ export default function Products() {
           <Card>
             <CardContent className="p-0">
               {isLoading ? (
-                <div className="p-8 text-center text-muted-foreground">{t("common.loading")}</div>
+                <ListSkeleton rows={6} />
               ) : visible.length === 0 ? (
                 <div className="p-8 text-center text-muted-foreground">—</div>
               ) : (

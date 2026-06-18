@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { ImagePicker } from "@/components/admin/landing/ImagePicker";
 import { BrandLogo } from "@/components/BrandLogo";
+import { FormSkeleton } from "@/components/skeletons/Skeletons";
 
 type Form = {
   brand_name: string;
@@ -89,7 +90,11 @@ export default function Branding() {
     }
   }
 
-  if (isLoading) return <div className="p-6"><Loader2 className="h-5 w-5 animate-spin" /></div>;
+  if (isLoading) return (
+    <div className="container max-w-4xl py-6 space-y-6">
+      <FormSkeleton rows={6} />
+    </div>
+  );
 
   return (
     <div className="container max-w-4xl py-6 space-y-6">
