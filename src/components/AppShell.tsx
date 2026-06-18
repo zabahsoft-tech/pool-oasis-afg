@@ -61,7 +61,7 @@ export function AppShell({ variant = "tenant" }: Props) {
               </div>
               <div className="md:hidden flex items-center gap-2 min-w-0">
                 <TenantLogo logoUrl={tenant?.logo_url} name={tenant?.name} size={28} />
-                <span className="font-semibold text-sm truncate">{tenant?.name || t("app.name")}</span>
+                <span className="font-semibold text-sm truncate">{tenant?.name || brand.shortName}</span>
               </div>
             </div>
             <div className="flex items-center gap-1 md:hidden">
