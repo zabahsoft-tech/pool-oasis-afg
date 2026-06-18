@@ -985,5 +985,14 @@
       "inapp": "In-app",
       "telegram": "Telegram"
     }
+  },
+  "docs": {
+    "title": "Help center",
+    "metaDesc": "Documentation for Pool Oasis",
+    "searchPlaceholder": "Search docs…",
+    "noResults": "No results",
+    "backToApp": "Back to app",
+    "notFound": "Topic not found.",
+    "openHelp": "Open help"
   }
 }
