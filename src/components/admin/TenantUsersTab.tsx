@@ -50,7 +50,23 @@ type UserRow = {
 
 async function callAdmin(body: Record<string, unknown>) {
   const { data, error } = await supabase.functions.invoke("admin-users", { body });
-  if (error) throw new Error(error.message);
+  if (error) {
+    // Try to extract the actual error message from the response body
+    let msg = error.message;
+    const ctx = (error as any).context;
+    if (ctx && typeof ctx.json === "function") {
+      try {
+        const parsed = await ctx.json();
+        if (parsed?.error) msg = typeof parsed.error === "string" ? parsed.error : JSON.stringify(parsed.error);
+      } catch {
+        try {
+          const txt = await ctx.text();
+          if (txt) msg = txt;
+        } catch { /* noop */ }
+      }
+    }
+    throw new Error(msg);
+  }
   if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "request_failed");
   return data;
 }
