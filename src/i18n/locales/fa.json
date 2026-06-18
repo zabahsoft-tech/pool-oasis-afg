@@ -993,6 +993,9 @@
     "noResults": "نتیجه‌ای نیست",
     "backToApp": "بازگشت به برنامه",
     "notFound": "موضوع پیدا نشد.",
-    "openHelp": "راهنما"
+    "openHelp": "راهنما",
+    "onThisPage": "در این صفحه",
+    "previous": "قبلی",
+    "next": "بعدی"
   }
 }
