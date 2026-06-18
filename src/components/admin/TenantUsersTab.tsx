@@ -33,7 +33,15 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
-import { Eye, EyeOff, KeyRound, Mail, Plus, Trash2, UserPlus } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  KeyRound,
+  Mail,
+  Plus,
+  Trash2,
+  UserPlus,
+} from "lucide-react";
 
 const STAFF_ROLES = ["tenant_admin", "receptionist", "shopkeeper"] as const;
 type StaffRole = (typeof STAFF_ROLES)[number];
@@ -50,51 +58,100 @@ type UserRow = {
 
 const MIN_PASSWORD_LENGTH = 12;
 
+type AdminResponse = {
+  users?: UserRow[];
+  ok?: boolean;
+  user_id?: string;
+  email?: string;
+  error?: unknown;
+  code?: string;
+};
+
+type FunctionErrorContext = {
+  json?: () => Promise<unknown>;
+  text?: () => Promise<string>;
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
+
 const passwordIssue = (password: string) => {
   if (password.length < MIN_PASSWORD_LENGTH) {
-    return { key: "superAdmin.users.passwordTooShort", fallback: "Use at least 12 characters." };
+    return {
+      key: "superAdmin.users.passwordTooShort",
+      fallback: "Use at least 12 characters.",
+    };
   }
-  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
-    return { key: "superAdmin.users.passwordComplexity", fallback: "Use uppercase, lowercase, a number, and a symbol." };
+  if (
+    !/[a-z]/.test(password) ||
+    !/[A-Z]/.test(password) ||
+    !/\d/.test(password) ||
+    !/[^A-Za-z0-9]/.test(password)
+  ) {
+    return {
+      key: "superAdmin.users.passwordComplexity",
+      fallback: "Use uppercase, lowercase, a number, and a symbol.",
+    };
   }
 
   const normalized = password.toLowerCase();
   if (
-    ["password", "admin", "qwerty", "welcome", "letmein"].some((word) => normalized.includes(word)) ||
+    ["password", "admin", "qwerty", "welcome", "letmein"].some((word) =>
+      normalized.includes(word),
+    ) ||
     /(?:123456|654321|111111|000000)/.test(normalized) ||
     /(.)\1{3,}/.test(normalized)
   ) {
-    return { key: "superAdmin.users.passwordCommon", fallback: "Choose a less common password." };
+    return {
+      key: "superAdmin.users.passwordCommon",
+      fallback: "Choose a less common password.",
+    };
   }
 
   return null;
 };
 
 const generateSecurePassword = () => {
-  const groups = ["ABCDEFGHJKLMNPQRSTUVWXYZ", "abcdefghijkmnopqrstuvwxyz", "23456789", "!@#$%&*?-"];
+  const groups = [
+    "ABCDEFGHJKLMNPQRSTUVWXYZ",
+    "abcdefghijkmnopqrstuvwxyz",
+    "23456789",
+    "!@#$%&*?-",
+  ];
   const all = groups.join("");
   const bytes = new Uint32Array(18);
   crypto.getRandomValues(bytes);
   const chars = groups.map((group, i) => group[bytes[i] % group.length]);
-  for (let i = chars.length; i < bytes.length; i += 1) chars.push(all[bytes[i] % all.length]);
-  return chars.sort(() => crypto.getRandomValues(new Uint32Array(1))[0] - 2 ** 31).join("");
+  for (let i = chars.length; i < bytes.length; i += 1) {
+    chars.push(all[bytes[i] % all.length]);
+  }
+  return chars
+    .sort(() => crypto.getRandomValues(new Uint32Array(1))[0] - 2 ** 31)
+    .join("");
 };
 
-async function callAdmin(body: Record<string, unknown>) {
+async function callAdmin(body: Record<string, unknown>): Promise<AdminResponse> {
   const { data, error } = await supabase.functions.invoke("admin-users", { body });
   if (error) {
     // Try to extract the actual error message from the response body
     let msg = error.message;
-    const ctx = (error as any).context;
+    const ctx = (error as { context?: FunctionErrorContext }).context;
     if (ctx && typeof ctx.json === "function") {
       try {
         const parsed = await ctx.json();
-        if (parsed?.error) msg = typeof parsed.error === "string" ? parsed.error : JSON.stringify(parsed.error);
+        if (isRecord(parsed) && parsed.error) {
+          msg = typeof parsed.error === "string" ? parsed.error : JSON.stringify(parsed.error);
+        }
       } catch {
         try {
           const txt = await ctx.text();
           if (txt) msg = txt;
-        } catch { /* noop */ }
+        } catch {
+          /* noop */
+        }
       }
     }
     throw new Error(msg);
