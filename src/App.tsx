@@ -181,9 +181,11 @@ export default function App() {
                 </Route>
               </Route>
 
+              <Route path="/error" element={<ErrorScreen variant="generic" />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             </MaintenanceGate>
+            </RootErrorBoundary>
           </BrowserRouter>
         </AuthProvider>
       </TooltipProvider>
