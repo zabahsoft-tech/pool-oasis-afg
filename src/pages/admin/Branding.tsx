@@ -90,12 +90,6 @@ export default function Branding() {
     }
   }
 
-  if (isLoading) return (
-    <div className="container max-w-4xl py-6 space-y-6">
-      <FormSkeleton rows={6} />
-    </div>
-  );
-
   return (
     <div className="container max-w-4xl py-6 space-y-6">
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b -mx-6 px-6 py-3 flex items-center justify-between">
@@ -105,11 +99,22 @@ export default function Branding() {
             {t("branding.subtitle", "System name, logo, favicon and primary color — applied platform-wide.")}
           </p>
         </div>
-        <Button onClick={handleSave} disabled={saving} size="sm">
+        <Button onClick={handleSave} disabled={saving || isLoading} size="sm">
           {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />}
           {t("common.save", "Save")}
         </Button>
       </div>
+
+      {isLoading ? (
+        <>
+          <Card><CardContent className="p-6"><FormSkeleton rows={4} /></CardContent></Card>
+          <Card><CardContent className="p-6"><FormSkeleton rows={4} /></CardContent></Card>
+          <Card><CardContent className="p-6"><FormSkeleton rows={2} /></CardContent></Card>
+        </>
+      ) : (
+      <></>
+      )}
+      {!isLoading && (<></>)}
 
       {/* IDENTITY */}
       <Card>
