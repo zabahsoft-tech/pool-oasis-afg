@@ -99,7 +99,7 @@ export default function Docs() {
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden"><Menu className="h-5 w-5" /></Button>
             </SheetTrigger>
-            <SheetContent side="start" className="w-72 p-0">{Sidebar}</SheetContent>
+            <SheetContent side="left" className="w-72 p-0">{Sidebar}</SheetContent>
           </Sheet>
           <Link to="/docs" className="flex items-center gap-2 font-semibold">
             <BookOpen className="h-5 w-5" />
