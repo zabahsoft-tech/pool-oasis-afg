@@ -134,3 +134,23 @@
     font-family: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
   }
 }
+
+/* Aquatic decorative animations */
+@keyframes float-bubble {
+  0% { transform: translateY(0) translateX(0); opacity: 0.0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.5; }
+  100% { transform: translateY(-120px) translateX(var(--drift, 10px)); opacity: 0; }
+}
+@keyframes ripple-pulse {
+  0% { transform: scale(0.6); opacity: 0.55; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+@keyframes wave-shift {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(-25px); }
+  100% { transform: translateX(0); }
+}
+.animate-float-bubble { animation: float-bubble 9s ease-in infinite; }
+.animate-ripple { animation: ripple-pulse 3.6s ease-out infinite; }
+.animate-wave-shift { animation: wave-shift 9s ease-in-out infinite; }
