@@ -102,7 +102,8 @@
     "export": "Export",
     "from": "From",
     "to": "To",
-    "saved": "Saved"
+    "saved": "Saved",
+    "reset": "Reset"
   },
   "auth": {
     "signIn": "Sign in",
@@ -252,7 +253,6 @@
       "other": "Other"
     }
   },
-
   "pos": {
     "title": "Point of Sale",
     "cart": "Cart",
@@ -429,7 +429,13 @@
     "appliesTo": "Applies to",
     "catsHint": "Leave empty for all categories.",
     "addDiscount": "Add discount",
-    "dow_sun": "Sun", "dow_mon": "Mon", "dow_tue": "Tue", "dow_wed": "Wed", "dow_thu": "Thu", "dow_fri": "Fri", "dow_sat": "Sat"
+    "dow_sun": "Sun",
+    "dow_mon": "Mon",
+    "dow_tue": "Tue",
+    "dow_wed": "Wed",
+    "dow_thu": "Thu",
+    "dow_fri": "Fri",
+    "dow_sat": "Sat"
   },
   "settings": {
     "title": "Settings",
@@ -561,8 +567,15 @@
     "method_card": "Card",
     "method_bank": "Bank",
     "method_other": "Other",
-    "tabs": { "all": "All", "templates": "Templates", "scheduled": "Scheduled" },
-    "filter": { "month": "Month", "category": "Category" },
+    "tabs": {
+      "all": "All",
+      "templates": "Templates",
+      "scheduled": "Scheduled"
+    },
+    "filter": {
+      "month": "Month",
+      "category": "Category"
+    },
     "template": {
       "title": "Templates",
       "subtitle": "Reusable presets for frequent expenses",
@@ -836,5 +849,23 @@
     "phonePlaceholder": "+93 70 000 0000",
     "emailPlaceholder": "hello@example.com",
     "mapUrlPlaceholder": "https://maps.google.com/..."
+  },
+  "branding": {
+    "title": "Branding",
+    "subtitle": "System name, logo, favicon and primary color — applied platform-wide.",
+    "saved": "Branding saved",
+    "identity": "Identity",
+    "brandName": "Brand name",
+    "shortName": "Short name (sidebar / browser tab)",
+    "supportEmail": "Support email",
+    "supportPhone": "Support phone",
+    "logoFavicon": "Logo & favicon",
+    "livePreview": "Live preview of current logo tile",
+    "logo": "Logo (used in headers & sidebar)",
+    "darkLogo": "Dark-mode logo (optional)",
+    "favicon": "Favicon (square, .png/.ico)",
+    "ogImage": "Social share image (1200×630)",
+    "primaryColor": "Primary color",
+    "primaryColorHelp": "Applied to buttons, links, and accents across the app after saving."
   }
 }
