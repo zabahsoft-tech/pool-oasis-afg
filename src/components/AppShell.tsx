@@ -8,6 +8,7 @@ import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { TenantLogo } from "@/components/TenantLogo";
+import { useBranding } from "@/lib/branding/useBranding";
 import { LogOut, PanelLeft, PanelRight } from "lucide-react";
 
 
@@ -39,6 +40,8 @@ export function AppShell({ variant = "tenant" }: Props) {
   const { t } = useTranslation();
   const { signOut, tenant } = useAuth();
   const navigate = useNavigate();
+  const brand = useBranding();
+
 
   const handleSignOut = async () => {
     await signOut();
@@ -61,7 +64,7 @@ export function AppShell({ variant = "tenant" }: Props) {
               </div>
               <div className="md:hidden flex items-center gap-2 min-w-0">
                 <TenantLogo logoUrl={tenant?.logo_url} name={tenant?.name} size={28} />
-                <span className="font-semibold text-sm truncate">{tenant?.name || t("app.name")}</span>
+                <span className="font-semibold text-sm truncate">{tenant?.name || brand.shortName}</span>
               </div>
             </div>
             <div className="flex items-center gap-1 md:hidden">

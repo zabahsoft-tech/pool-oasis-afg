@@ -6,12 +6,14 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { NotificationsBell } from "@/components/NotificationsBell";
 import { ImpersonationBanner } from "@/components/admin/ImpersonationBanner";
 import { TenantLogo } from "@/components/TenantLogo";
+import { useBranding } from "@/lib/branding/useBranding";
 import { User, BadgeCheck, LogIn as LogInIcon, ShoppingBag, LogOut, Calendar } from "lucide-react";
 
 export function CustomerShell() {
   const { t } = useTranslation();
   const { signOut, user, tenant } = useAuth();
   const navigate = useNavigate();
+  const brand = useBranding();
 
   const nav = [
     { to: "/me", icon: User, label: t("portal.profile"), end: true },
@@ -33,7 +35,7 @@ export function CustomerShell() {
         <div className="max-w-4xl mx-auto flex items-center justify-between px-4 py-3 gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <TenantLogo logoUrl={tenant?.logo_url} name={tenant?.name} size={36} />
-            <span className="font-semibold truncate">{tenant?.name || t("app.name")}</span>
+            <span className="font-semibold truncate">{tenant?.name || brand.shortName}</span>
           </div>
 
           <div className="flex items-center gap-2">

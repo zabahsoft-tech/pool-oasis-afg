@@ -908,34 +908,61 @@ export type Database = {
       platform_settings: {
         Row: {
           allow_customer_portal: boolean
+          brand_name: string | null
+          brand_short_name: string | null
+          favicon_url: string | null
           id: number
+          logo_dark_url: string | null
+          logo_url: string | null
           maintenance_eta: string | null
           maintenance_message: string | null
           maintenance_on: boolean
           maintenance_tenant_ids: string[]
           maintenance_title: string | null
+          og_image_url: string | null
+          primary_color: string | null
+          support_email: string | null
+          support_phone: string | null
           updated_at: string
           updated_by: string | null
         }
         Insert: {
           allow_customer_portal?: boolean
+          brand_name?: string | null
+          brand_short_name?: string | null
+          favicon_url?: string | null
           id?: number
+          logo_dark_url?: string | null
+          logo_url?: string | null
           maintenance_eta?: string | null
           maintenance_message?: string | null
           maintenance_on?: boolean
           maintenance_tenant_ids?: string[]
           maintenance_title?: string | null
+          og_image_url?: string | null
+          primary_color?: string | null
+          support_email?: string | null
+          support_phone?: string | null
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
           allow_customer_portal?: boolean
+          brand_name?: string | null
+          brand_short_name?: string | null
+          favicon_url?: string | null
           id?: number
+          logo_dark_url?: string | null
+          logo_url?: string | null
           maintenance_eta?: string | null
           maintenance_message?: string | null
           maintenance_on?: boolean
           maintenance_tenant_ids?: string[]
           maintenance_title?: string | null
+          og_image_url?: string | null
+          primary_color?: string | null
+          support_email?: string | null
+          support_phone?: string | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -2437,6 +2464,20 @@ export type Database = {
       run_due_expense_templates: { Args: never; Returns: number }
       save_landing_draft: { Args: { _draft: Json }; Returns: undefined }
       scan_expiring_memberships: { Args: never; Returns: number }
+      set_branding: {
+        Args: {
+          _brand_name: string
+          _brand_short_name: string
+          _favicon_url: string
+          _logo_dark_url: string
+          _logo_url: string
+          _og_image_url: string
+          _primary_color: string
+          _support_email: string
+          _support_phone: string
+        }
+        Returns: undefined
+      }
       set_impersonation: { Args: { _tenant_id: string }; Returns: undefined }
       set_maintenance: {
         Args: {

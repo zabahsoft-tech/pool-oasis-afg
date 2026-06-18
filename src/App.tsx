@@ -10,6 +10,7 @@ import { AuthProvider } from "@/lib/auth/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AppShell } from "@/components/AppShell";
 import { TopProgress } from "@/components/TopProgress";
+import { BrandingEffects } from "@/components/BrandingEffects";
 import { CustomerShell } from "@/components/CustomerShell";
 import Landing from "@/pages/Landing";
 import Auth from "@/pages/Auth";
@@ -43,6 +44,7 @@ import SuperAdmin from "@/pages/SuperAdmin";
 import Support from "@/pages/Support";
 import SupportInbox from "@/pages/admin/SupportInbox";
 import LandingEditor from "@/pages/admin/LandingEditor";
+import BrandingPage from "@/pages/admin/Branding";
 import CustomerPortal from "@/pages/CustomerPortal";
 import CustomerMemberships from "@/pages/CustomerMemberships";
 import CustomerVisits from "@/pages/CustomerVisits";
@@ -108,6 +110,7 @@ export default function App() {
         <AuthProvider>
           <Toaster richColors position="top-center" />
           <BrowserRouter>
+            <BrandingEffects />
             <TopProgress />
             <SuperAdminBypassBar />
             <MaintenanceGate>
@@ -163,6 +166,7 @@ export default function App() {
                   <Route path="/admin" element={<SuperAdmin />} />
                   <Route path="/admin/support" element={<SupportInbox />} />
                   <Route path="/admin/landing" element={<LandingEditor />} />
+                  <Route path="/admin/branding" element={<BrandingPage />} />
                 </Route>
               </Route>
 

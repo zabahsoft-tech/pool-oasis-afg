@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Waves } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
+import { useBranding } from "@/lib/branding/useBranding";
 import { SEO } from "@/components/SEO";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { fetchPublishedLanding, fetchDraftLanding } from "@/lib/landing/api";
@@ -20,6 +21,7 @@ import { Footer } from "@/components/landing/Footer";
 export default function Landing() {
   const { t, i18n } = useTranslation();
   const { session, loading, roles, tenant } = useAuth();
+  const brand = useBranding();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const previewMode = params.get("preview") === "draft" && roles.includes("super_admin");
@@ -53,10 +55,8 @@ export default function Landing() {
       )}
       <header className="flex items-center justify-between px-6 py-4 max-w-6xl mx-auto">
         <div className="flex items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <Waves className="h-5 w-5" />
-          </div>
-          <span className="font-semibold text-lg">{t("app.name")}</span>
+          <BrandLogo size={40} />
+          <span className="font-semibold text-lg">{brand.name}</span>
         </div>
         <div className="flex items-center gap-3">
           <div className="w-36"><LanguageSwitcher /></div>

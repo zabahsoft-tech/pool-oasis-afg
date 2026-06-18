@@ -23,8 +23,10 @@ import {
   LayoutDashboard, Users, KeyRound, LogIn as LogInIcon, Settings as SettingsIcon,
   Building2, UserCog, LogOut, Waves, Package, BadgeCheck, ShoppingCart, Boxes,
   BarChart3, Megaphone, ScrollText, Receipt, Calculator, Calendar, LockKeyhole,
-  History, TrendingUp, Wallet as WalletIcon, Headphones, Inbox, LayoutTemplate,
+  History, TrendingUp, Wallet as WalletIcon, Headphones, Inbox, LayoutTemplate, Palette,
 } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
+import { useBranding } from "@/lib/branding/useBranding";
 import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { useSupportUnread } from "@/lib/chat/useSupportUnread";
@@ -49,6 +51,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
   const { data: features } = useFeatures();
   const has = (k: FeatureKey) => !features || features[k] !== false;
   const supportUnread = useSupportUnread();
+  const brand = useBranding();
 
   const groups: Group[] = variant === "admin"
     ? [{
@@ -57,6 +60,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
           { to: "/admin", icon: Building2, label: t("nav.tenants"), end: true },
           { to: "/admin/support", icon: Inbox, label: t("support.inboxNav"), badge: supportUnread },
           { to: "/admin/landing", icon: LayoutTemplate, label: "Landing CMS" },
+          { to: "/admin/branding", icon: Palette, label: "Branding" },
         ],
       }]
     : [
@@ -127,16 +131,14 @@ export function AppSidebar({ variant = "tenant" }: Props) {
       <SidebarHeader>
         <div className="flex items-center gap-2 px-2 py-2">
           {variant === "admin" || !tenant ? (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Waves className="h-5 w-5" />
-            </div>
+            <BrandLogo size={36} />
           ) : (
             <TenantLogo logoUrl={tenant.logo_url} name={tenant.name} size={36} className="shrink-0" />
           )}
           {!collapsed && (
             <div className="flex flex-col min-w-0">
               <span className="font-semibold leading-tight truncate">
-                {variant === "admin" ? t("app.name") : (tenant?.name || t("app.name"))}
+                {variant === "admin" ? brand.shortName : (tenant?.name || brand.shortName)}
               </span>
               <span className="text-xs text-muted-foreground truncate">
                 {variant === "admin" ? "Super Admin" : (tenant?.city || tenant?.slug || "")}
