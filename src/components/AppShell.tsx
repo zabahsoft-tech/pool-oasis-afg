@@ -42,6 +42,7 @@ export function AppShell({ variant = "tenant" }: Props) {
   const { signOut, tenant } = useAuth();
   const navigate = useNavigate();
   const brand = useBranding();
+  useNotificationsRealtime();
 
 
   const handleSignOut = async () => {
