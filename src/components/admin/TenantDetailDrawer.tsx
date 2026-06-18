@@ -324,6 +324,12 @@ export function TenantDetailDrawer({
             </div>
           </TabsContent>
 
+          <TabsContent value="users" className="pt-4">
+            {tenantId && <TenantUsersTab tenantId={tenantId} />}
+          </TabsContent>
+
+
+
           <TabsContent value="activity" className="pt-4">
             {activity.length === 0 ? (
               <p className="text-sm text-muted-foreground">—</p>
