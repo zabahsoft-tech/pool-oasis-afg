@@ -48,26 +48,104 @@ type UserRow = {
   created_at: string;
 };
 
-async function callAdmin(body: Record<string, unknown>) {
+const MIN_PASSWORD_LENGTH = 12;
+
+type AdminResponse = {
+  users?: UserRow[];
+  ok?: boolean;
+  user_id?: string;
+  email?: string;
+  error?: unknown;
+  code?: string;
+};
+
+type FunctionErrorContext = {
+  json?: () => Promise<unknown>;
+  text?: () => Promise<string>;
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
+
+const adminErrorText = (value: unknown) => (typeof value === "string" ? value : "request_failed");
+
+const passwordIssue = (password: string) => {
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return {
+      key: "superAdmin.users.passwordTooShort",
+      fallback: "Use at least 12 characters.",
+    };
+  }
+  if (
+    !/[a-z]/.test(password) ||
+    !/[A-Z]/.test(password) ||
+    !/\d/.test(password) ||
+    !/[^A-Za-z0-9]/.test(password)
+  ) {
+    return {
+      key: "superAdmin.users.passwordComplexity",
+      fallback: "Use uppercase, lowercase, a number, and a symbol.",
+    };
+  }
+
+  const normalized = password.toLowerCase();
+  if (
+    ["password", "admin", "qwerty", "welcome", "letmein"].some((word) =>
+      normalized.includes(word),
+    ) ||
+    /(?:123456|654321|111111|000000)/.test(normalized) ||
+    /(.)\1{3,}/.test(normalized)
+  ) {
+    return {
+      key: "superAdmin.users.passwordCommon",
+      fallback: "Choose a less common password.",
+    };
+  }
+
+  return null;
+};
+
+const generateSecurePassword = () => {
+  const groups = ["ABCDEFGHJKLMNPQRSTUVWXYZ", "abcdefghijkmnopqrstuvwxyz", "23456789", "!@#$%&*?-"];
+  const all = groups.join("");
+  const bytes = new Uint32Array(18);
+  crypto.getRandomValues(bytes);
+  const chars = groups.map((group, i) => group[bytes[i] % group.length]);
+  for (let i = chars.length; i < bytes.length; i += 1) {
+    chars.push(all[bytes[i] % all.length]);
+  }
+  return chars.sort(() => crypto.getRandomValues(new Uint32Array(1))[0] - 2 ** 31).join("");
+};
+
+async function callAdmin(body: Record<string, unknown>): Promise<AdminResponse> {
   const { data, error } = await supabase.functions.invoke("admin-users", { body });
   if (error) {
     // Try to extract the actual error message from the response body
     let msg = error.message;
-    const ctx = (error as any).context;
+    const ctx = (error as { context?: FunctionErrorContext }).context;
     if (ctx && typeof ctx.json === "function") {
       try {
         const parsed = await ctx.json();
-        if (parsed?.error) msg = typeof parsed.error === "string" ? parsed.error : JSON.stringify(parsed.error);
+        if (isRecord(parsed) && parsed.error) {
+          msg = typeof parsed.error === "string" ? parsed.error : JSON.stringify(parsed.error);
+        }
       } catch {
         try {
-          const txt = await ctx.text();
+          const txt = typeof ctx.text === "function" ? await ctx.text() : "";
           if (txt) msg = txt;
-        } catch { /* noop */ }
+        } catch {
+          /* noop */
+        }
       }
     }
     throw new Error(msg);
   }
-  if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "request_failed");
+  if (isRecord(data) && data.error && data.code !== "weak_password") {
+    throw new Error(adminErrorText(data.error));
+  }
   return data;
 }
 
@@ -83,35 +161,39 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
     },
   });
 
-  const invalidate = () =>
-    qc.invalidateQueries({ queryKey: ["admin-tenant-users", tenantId] });
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["admin-tenant-users", tenantId] });
 
   const setRole = useMutation({
     mutationFn: (v: { user_id: string; role: StaffRole }) =>
       callAdmin({ action: "set_role", tenant_id: tenantId, ...v }),
-    onSuccess: () => { toast.success(t("common.saved")); invalidate(); },
-    onError: (e: any) => toast.error(e.message),
+    onSuccess: () => {
+      toast.success(t("common.saved"));
+      invalidate();
+    },
+    onError: (e: unknown) => toast.error(getErrorMessage(e)),
   });
 
   const setActive = useMutation({
     mutationFn: (v: { user_id: string; active: boolean }) =>
       callAdmin({ action: "set_active", tenant_id: tenantId, ...v }),
     onSuccess: () => invalidate(),
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(getErrorMessage(e)),
   });
 
   const remove = useMutation({
-    mutationFn: (user_id: string) =>
-      callAdmin({ action: "remove", tenant_id: tenantId, user_id }),
-    onSuccess: () => { toast.success(t("superAdmin.users.removed", "User removed")); invalidate(); },
-    onError: (e: any) => toast.error(e.message),
+    mutationFn: (user_id: string) => callAdmin({ action: "remove", tenant_id: tenantId, user_id }),
+    onSuccess: () => {
+      toast.success(t("superAdmin.users.removed", "User removed"));
+      invalidate();
+    },
+    onError: (e: unknown) => toast.error(getErrorMessage(e)),
   });
 
   const sendReset = useMutation({
     mutationFn: (user_id: string) =>
       callAdmin({ action: "reset_password_email", tenant_id: tenantId, user_id }),
     onSuccess: () => toast.success(t("superAdmin.users.resetSent", "Reset email sent")),
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(getErrorMessage(e)),
   });
 
   return (
@@ -144,9 +226,13 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
               <div className="flex items-center gap-2 flex-wrap">
                 <Select
                   value={u.role}
-                  onValueChange={(v) => setRole.mutate({ user_id: u.user_id, role: v as StaffRole })}
+                  onValueChange={(v) =>
+                    setRole.mutate({ user_id: u.user_id, role: v as StaffRole })
+                  }
                 >
-                  <SelectTrigger className="h-8 w-[160px]"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-8 w-[160px]">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     {STAFF_ROLES.map((r) => (
                       <SelectItem key={r} value={r}>
@@ -165,12 +251,20 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
                 </div>
 
                 <div className="ms-auto flex gap-1">
-                  <Button size="sm" variant="outline" onClick={() => sendReset.mutate(u.user_id)} disabled={sendReset.isPending}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => sendReset.mutate(u.user_id)}
+                    disabled={sendReset.isPending}
+                  >
                     <Mail className="h-3 w-3 me-1" />
                     {t("superAdmin.users.sendReset", "Send reset")}
                   </Button>
                   <SetPasswordDialog tenantId={tenantId} userId={u.user_id} />
-                  <RemoveButton onConfirm={() => remove.mutate(u.user_id)} name={u.full_name || u.email || ""} />
+                  <RemoveButton
+                    onConfirm={() => remove.mutate(u.user_id)}
+                    name={u.full_name || u.email || ""}
+                  />
                 </div>
               </div>
             </li>
@@ -190,10 +284,11 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
   const [phone, setPhone] = useState("");
   const [role, setRole] = useState<StaffRole>("receptionist");
   const [show, setShow] = useState(false);
+  const issue = passwordIssue(password);
 
   const create = useMutation({
-    mutationFn: () =>
-      callAdmin({
+    mutationFn: async () =>
+      await callAdmin({
         action: "create",
         tenant_id: tenantId,
         email: email.trim(),
@@ -202,22 +297,35 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
         phone: phone.trim(),
         role,
       }),
-    onSuccess: () => {
+    onSuccess: (res) => {
+      if (res?.code === "weak_password") {
+        toast.error(adminErrorText(res.error));
+        return;
+      }
       toast.success(t("superAdmin.users.created", "User created"));
       setOpen(false);
-      setEmail(""); setPassword(""); setFullName(""); setPhone(""); setRole("receptionist");
+      setEmail("");
+      setPassword("");
+      setFullName("");
+      setPhone("");
+      setRole("receptionist");
       onCreated();
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(getErrorMessage(e)),
   });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm"><UserPlus className="h-4 w-4 me-1" />{t("superAdmin.users.add", "Add user")}</Button>
+        <Button size="sm">
+          <UserPlus className="h-4 w-4 me-1" />
+          {t("superAdmin.users.add", "Add user")}
+        </Button>
       </DialogTrigger>
       <DialogContent>
-        <DialogHeader><DialogTitle>{t("superAdmin.users.add", "Add user")}</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>{t("superAdmin.users.add", "Add user")}</DialogTitle>
+        </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1">
             <Label className="text-xs">{t("settings.email", "Email")}</Label>
@@ -230,12 +338,33 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
                 type={show ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                minLength={8}
+                minLength={MIN_PASSWORD_LENGTH}
               />
-              <button type="button" onClick={() => setShow((s) => !s)}
-                className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground">
+              <button
+                type="button"
+                onClick={() => setShow((s) => !s)}
+                className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+              >
                 {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <p className={issue ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+                {issue
+                  ? t(issue.key, issue.fallback)
+                  : t(
+                      "superAdmin.users.passwordHint",
+                      "At least 12 characters with uppercase, lowercase, a number, and a symbol.",
+                    )}
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setPassword(generateSecurePassword())}
+              >
+                {t("superAdmin.users.generatePassword", "Generate")}
+              </Button>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -251,22 +380,26 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
           <div className="space-y-1">
             <Label className="text-xs">{t("superAdmin.users.roleLabel", "Role")}</Label>
             <Select value={role} onValueChange={(v) => setRole(v as StaffRole)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 {STAFF_ROLES.map((r) => (
-                  <SelectItem key={r} value={r}>{t(`superAdmin.users.role.${r}`, r)}</SelectItem>
+                  <SelectItem key={r} value={r}>
+                    {t(`superAdmin.users.role.${r}`, r)}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel", "Cancel")}</Button>
-          <Button
-            onClick={() => create.mutate()}
-            disabled={create.isPending || !email || password.length < 8}
-          >
-            <Plus className="h-4 w-4 me-1" />{t("common.create", "Create")}
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            {t("common.cancel", "Cancel")}
+          </Button>
+          <Button onClick={() => create.mutate()} disabled={create.isPending || !email || !!issue}>
+            <Plus className="h-4 w-4 me-1" />
+            {t("common.create", "Create")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -279,15 +412,26 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
   const [open, setOpen] = useState(false);
   const [pwd, setPwd] = useState("");
   const [show, setShow] = useState(false);
+  const issue = passwordIssue(pwd);
 
   const save = useMutation({
-    mutationFn: () =>
-      callAdmin({ action: "set_password", tenant_id: tenantId, user_id: userId, password: pwd }),
-    onSuccess: () => {
+    mutationFn: async () =>
+      await callAdmin({
+        action: "set_password",
+        tenant_id: tenantId,
+        user_id: userId,
+        password: pwd,
+      }),
+    onSuccess: (res) => {
+      if (res?.code === "weak_password") {
+        toast.error(adminErrorText(res.error));
+        return;
+      }
       toast.success(t("superAdmin.users.passwordSet", "Password updated"));
-      setOpen(false); setPwd("");
+      setOpen(false);
+      setPwd("");
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(getErrorMessage(e)),
   });
 
   return (
@@ -309,20 +453,39 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
               type={show ? "text" : "password"}
               value={pwd}
               onChange={(e) => setPwd(e.target.value)}
-              minLength={8}
+              minLength={MIN_PASSWORD_LENGTH}
             />
-            <button type="button" onClick={() => setShow((s) => !s)}
-              className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground">
+            <button
+              type="button"
+              onClick={() => setShow((s) => !s)}
+              className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+            >
               {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {t("superAdmin.users.passwordHint", "At least 8 characters. Share it securely with the user.")}
+          <p className={issue ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+            {issue
+              ? t(issue.key, issue.fallback)
+              : t(
+                  "superAdmin.users.passwordHint",
+                  "At least 12 characters with uppercase, lowercase, a number, and a symbol.",
+                )}
           </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="w-fit px-0"
+            onClick={() => setPwd(generateSecurePassword())}
+          >
+            {t("superAdmin.users.generatePassword", "Generate")}
+          </Button>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel", "Cancel")}</Button>
-          <Button onClick={() => save.mutate()} disabled={pwd.length < 8 || save.isPending}>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            {t("common.cancel", "Cancel")}
+          </Button>
+          <Button onClick={() => save.mutate()} disabled={!!issue || save.isPending}>
             {t("common.save", "Save")}
           </Button>
         </DialogFooter>
@@ -341,9 +504,15 @@ function RemoveButton({ onConfirm, name }: { onConfirm: () => void; name: string
       </Button>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t("superAdmin.users.removeTitle", "Remove user from tenant?")}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t("superAdmin.users.removeTitle", "Remove user from tenant?")}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            {t("superAdmin.users.removeDesc", "{{name}} will lose access to this tenant. Their account is kept.", { name })}
+            {t(
+              "superAdmin.users.removeDesc",
+              "{{name}} will lose access to this tenant. Their account is kept.",
+              { name },
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

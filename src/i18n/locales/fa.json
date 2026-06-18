@@ -539,7 +539,11 @@
       "setPassword": "تعیین رمز",
       "newPassword": "رمز جدید",
       "passwordSet": "رمز به‌روز شد",
-      "passwordHint": "حداقل ۸ کاراکتر. آن را به‌صورت امن با کاربر در میان بگذارید.",
+      "passwordHint": "حداقل ۱۲ کاراکتر همراه با حروف بزرگ و کوچک، عدد و نماد.",
+      "passwordTooShort": "حداقل ۱۲ کاراکتر استفاده کنید.",
+      "passwordComplexity": "از حروف بزرگ و کوچک، عدد و نماد استفاده کنید.",
+      "passwordCommon": "رمز کمتر رایج انتخاب کنید.",
+      "generatePassword": "ایجاد رمز",
       "roleLabel": "نقش",
       "role": {
         "tenant_admin": "مدیر مستاجر",

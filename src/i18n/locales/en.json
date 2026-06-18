@@ -539,7 +539,11 @@
       "setPassword": "Set password",
       "newPassword": "New password",
       "passwordSet": "Password updated",
-      "passwordHint": "At least 8 characters. Share it securely with the user.",
+      "passwordHint": "At least 12 characters with uppercase, lowercase, a number, and a symbol.",
+      "passwordTooShort": "Use at least 12 characters.",
+      "passwordComplexity": "Use uppercase, lowercase, a number, and a symbol.",
+      "passwordCommon": "Choose a less common password.",
+      "generatePassword": "Generate",
       "roleLabel": "Role",
       "role": {
         "tenant_admin": "Tenant admin",

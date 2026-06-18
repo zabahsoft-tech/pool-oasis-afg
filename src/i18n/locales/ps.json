@@ -539,7 +539,11 @@
       "setPassword": "پټنوم وټاکئ",
       "newPassword": "نوی پټنوم",
       "passwordSet": "پټنوم تازه شو",
-      "passwordHint": "لږ تر لږه ۸ توري. په خوندي توګه یې له کاروونکي سره شریک کړئ.",
+      "passwordHint": "لږ تر لږه ۱۲ توري، لوی او کوچني توري، عدد او نښه وکاروئ.",
+      "passwordTooShort": "لږ تر لږه ۱۲ توري وکاروئ.",
+      "passwordComplexity": "لوی او کوچني توري، عدد او نښه وکاروئ.",
+      "passwordCommon": "لږ عام پټنوم وټاکئ.",
+      "generatePassword": "جوړول",
       "roleLabel": "رول",
       "role": {
         "tenant_admin": "د مستاجر مدیر",
