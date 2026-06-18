@@ -57,14 +57,24 @@ import { SuperAdminBypassBar } from "@/components/maintenance/SuperAdminBypassBa
 
 declare const __APP_VERSION__: string;
 
+import { queryRetry, queryRetryDelay } from "@/lib/queryRetry";
+import { RootErrorBoundary } from "@/components/errors/RootErrorBoundary";
+import { OfflineBanner } from "@/components/errors/OfflineBanner";
+import { ErrorScreen } from "@/components/errors/ErrorScreen";
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60_000,
       gcTime: 24 * 60 * 60 * 1000,
-      retry: 1,
+      retry: queryRetry,
+      retryDelay: queryRetryDelay,
       refetchOnMount: "always",
       refetchOnWindowFocus: false,
+    },
+    mutations: {
+      retry: queryRetry,
+      retryDelay: queryRetryDelay,
     },
   },
 });
