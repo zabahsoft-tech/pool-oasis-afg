@@ -1580,6 +1580,45 @@ export type Database = {
           },
         ]
       }
+      super_broadcasts: {
+        Row: {
+          audience: Database["public"]["Enums"]["super_broadcast_audience"]
+          audience_filter: Json
+          body: string | null
+          channels: string[]
+          created_at: string
+          id: string
+          pin_as_announcement: boolean
+          sent_by: string | null
+          stats: Json
+          title: string
+        }
+        Insert: {
+          audience?: Database["public"]["Enums"]["super_broadcast_audience"]
+          audience_filter?: Json
+          body?: string | null
+          channels?: string[]
+          created_at?: string
+          id?: string
+          pin_as_announcement?: boolean
+          sent_by?: string | null
+          stats?: Json
+          title: string
+        }
+        Update: {
+          audience?: Database["public"]["Enums"]["super_broadcast_audience"]
+          audience_filter?: Json
+          body?: string | null
+          channels?: string[]
+          created_at?: string
+          id?: string
+          pin_as_announcement?: boolean
+          sent_by?: string | null
+          stats?: Json
+          title?: string
+        }
+        Relationships: []
+      }
       suppliers: {
         Row: {
           active: boolean
@@ -2638,6 +2677,7 @@ export type Database = {
         | "transfer_out"
         | "transfer_in"
         | "initial"
+      super_broadcast_audience: "all_tenants" | "active_only" | "specific_plan"
       system_notification_audience:
         | "tenant_admin"
         | "shopkeeper"
@@ -2827,6 +2867,7 @@ export const Constants = {
         "transfer_in",
         "initial",
       ],
+      super_broadcast_audience: ["all_tenants", "active_only", "specific_plan"],
       system_notification_audience: [
         "tenant_admin",
         "shopkeeper",
