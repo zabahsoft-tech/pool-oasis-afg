@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, Compass, RefreshCw, WifiOff, ArrowLeft, Home } from "lucide-react";
+import { AlertTriangle, Compass, RefreshCw, WifiOff, ArrowLeft, Home, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export type ErrorVariant = "404" | "500" | "offline" | "chunk" | "generic";
@@ -102,6 +102,12 @@ export function ErrorScreen({
               <Link to="/">
                 <Home className="h-4 w-4 me-2" aria-hidden />
                 {t("errors.goHome")}
+              </Link>
+            </Button>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/docs">
+                <BookOpen className="h-4 w-4 me-2" aria-hidden />
+                {t("docs.openHelp", "Help center")}
               </Link>
             </Button>
           </>
