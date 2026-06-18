@@ -12,6 +12,8 @@ import { AppShell } from "@/components/AppShell";
 import { CustomerShell } from "@/components/CustomerShell";
 import Landing from "@/pages/Landing";
 import Auth from "@/pages/Auth";
+import ForgotPassword from "@/pages/ForgotPassword";
+import ResetPassword from "@/pages/ResetPassword";
 import SignupPool from "@/pages/SignupPool";
 import CustomerSignup from "@/pages/CustomerSignup";
 import PendingApproval from "@/pages/PendingApproval";
@@ -110,6 +112,8 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Landing />} />
               <Route path="/auth" element={<Auth />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/signup-pool" element={<SignupPool />} />
               <Route path="/customer-signup" element={<CustomerSignup />} />
               <Route path="/pending" element={<PendingApproval />} />
