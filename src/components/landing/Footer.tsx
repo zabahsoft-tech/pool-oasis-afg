@@ -25,10 +25,7 @@ export function Footer({ data, lang }: { data: LandingContent["footer"]; lang: s
 
         <div className="md:col-span-5 space-y-4">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Waves className="h-4 w-4" />
-            </div>
-            <span className="font-semibold text-lg">AquaPool</span>
+            <BrandTitle />
           </div>
           <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">{pickText(data.tagline, lang)}</p>
           {data.social.length > 0 && (

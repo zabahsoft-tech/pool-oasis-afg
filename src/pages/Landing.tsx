@@ -21,6 +21,7 @@ import { Footer } from "@/components/landing/Footer";
 export default function Landing() {
   const { t, i18n } = useTranslation();
   const { session, loading, roles, tenant } = useAuth();
+  const brand = useBranding();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const previewMode = params.get("preview") === "draft" && roles.includes("super_admin");
