@@ -78,6 +78,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const getErrorMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
+const adminErrorText = (value: unknown) =>
+  typeof value === "string" ? value : "request_failed";
+
 const passwordIssue = (password: string) => {
   if (password.length < MIN_PASSWORD_LENGTH) {
     return {
@@ -147,7 +150,7 @@ async function callAdmin(body: Record<string, unknown>): Promise<AdminResponse> 
         }
       } catch {
         try {
-          const txt = await ctx.text();
+          const txt = typeof ctx.text === "function" ? await ctx.text() : "";
           if (txt) msg = txt;
         } catch {
           /* noop */
@@ -156,7 +159,9 @@ async function callAdmin(body: Record<string, unknown>): Promise<AdminResponse> 
     }
     throw new Error(msg);
   }
-  if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "request_failed");
+  if (isRecord(data) && data.error && data.code !== "weak_password") {
+    throw new Error(adminErrorText(data.error));
+  }
   return data;
 }
 
@@ -294,7 +299,7 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
       }),
     onSuccess: (res) => {
       if (res?.code === "weak_password") {
-        toast.error(res.error);
+        toast.error(adminErrorText(res.error));
         return;
       }
       toast.success(t("superAdmin.users.created", "User created"));
@@ -388,7 +393,7 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
       await callAdmin({ action: "set_password", tenant_id: tenantId, user_id: userId, password: pwd }),
     onSuccess: (res) => {
       if (res?.code === "weak_password") {
-        toast.error(res.error);
+        toast.error(adminErrorText(res.error));
         return;
       }
       toast.success(t("superAdmin.users.passwordSet", "Password updated"));
