@@ -65,7 +65,7 @@ export default function SignupPool() {
           phone: form.phone,
           email: form.email,
           created_by: userId,
-          status: "pending",
+          status: "active",
         })
         .select("id")
         .single();
@@ -78,8 +78,8 @@ export default function SignupPool() {
       });
       if (rErr) throw rErr;
 
-      toast.success("Pool registered. Awaiting approval.");
-      navigate("/pending", { replace: true });
+      toast.success("Pool registered. Welcome aboard!");
+      navigate("/admin", { replace: true });
     } catch (err: any) {
       toast.error(err?.message ?? "Could not register pool");
     } finally {
