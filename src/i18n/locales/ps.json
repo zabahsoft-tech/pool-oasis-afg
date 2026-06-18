@@ -993,6 +993,9 @@
     "noResults": "پایلې نشته",
     "backToApp": "اپ ته بیرته",
     "notFound": "موضوع و نه موندل شو.",
-    "openHelp": "مرسته"
+    "openHelp": "مرسته",
+    "onThisPage": "په دې پاڼه کې",
+    "previous": "مخکینی",
+    "next": "راتلونکی"
   }
 }

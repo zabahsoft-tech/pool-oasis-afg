@@ -993,6 +993,10 @@
     "noResults": "No results",
     "backToApp": "Back to app",
     "notFound": "Topic not found.",
-    "openHelp": "Open help"
+    "openHelp": "Open help",
+    "onThisPage": "On this page",
+    "previous": "Previous",
+    "next": "Next"
   }
+
 }
