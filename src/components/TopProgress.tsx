@@ -14,8 +14,8 @@ export function TopProgress() {
   // useNavigation is data-router only; guard against errors
   let navState: string | undefined;
   try {
-    // @ts-expect-error -- only present under data routers
-    navState = useNavigation?.()?.state;
+    const fn = useNavigation as unknown as (() => { state?: string }) | undefined;
+    navState = fn?.()?.state;
   } catch { /* not a data router */ }
 
   // Route change pulse
