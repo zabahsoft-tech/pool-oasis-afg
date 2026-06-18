@@ -102,7 +102,8 @@
     "export": "وتلې",
     "from": "له",
     "to": "تر",
-    "saved": "خوندي شو"
+    "saved": "خوندي شو",
+    "reset": "بیا تنظیمول"
   },
   "auth": {
     "signIn": "ننوتل",
@@ -566,8 +567,15 @@
     "method_card": "کارت",
     "method_bank": "بانک",
     "method_other": "بل",
-    "tabs": { "all": "ټول", "templates": "قالبونه", "scheduled": "مهال‌وېش" },
-    "filter": { "month": "میاشت", "category": "ډله" },
+    "tabs": {
+      "all": "ټول",
+      "templates": "قالبونه",
+      "scheduled": "مهال‌وېش"
+    },
+    "filter": {
+      "month": "میاشت",
+      "category": "ډله"
+    },
     "template": {
       "title": "قالبونه",
       "subtitle": "د تکراري مصارفو لپاره بیا کارېدونکې قالبونه",
@@ -841,5 +849,23 @@
     "phonePlaceholder": "+93 70 000 0000",
     "emailPlaceholder": "hello@example.com",
     "mapUrlPlaceholder": "https://maps.google.com/..."
+  },
+  "branding": {
+    "title": "برنډنګ",
+    "subtitle": "د سیسټم نوم، لوګو، فاویکون او اصلي رنګ — په ټوله پلیټفارم کې پلي کیږي.",
+    "saved": "برنډنګ خوندي شو",
+    "identity": "هویت",
+    "brandName": "د برنډ نوم",
+    "shortName": "لنډ نوم (څنډنۍ پټه / براوزر ټب)",
+    "supportEmail": "د ملاتړ بریښنالیک",
+    "supportPhone": "د ملاتړ ټیلیفون",
+    "logoFavicon": "لوګو او فاویکون",
+    "livePreview": "د اوسني لوګو ژوندۍ مخکتنه",
+    "logo": "لوګو (په سرلیکونو او څنډنۍ پټه کې)",
+    "darkLogo": "د تیاره حالت لوګو (اختیاري)",
+    "favicon": "فاویکون (مربع، .png/.ico)",
+    "ogImage": "د ټولنیزې شریکولو انځور (۱۲۰۰×۶۳۰)",
+    "primaryColor": "اصلي رنګ",
+    "primaryColorHelp": "د خوندي کولو وروسته په ټګمو، لینکونو او د ټینګار توکو کې په ټوله ایپ کې پلي کیږي."
   }
 }

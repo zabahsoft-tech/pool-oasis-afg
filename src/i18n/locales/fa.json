@@ -102,7 +102,8 @@
     "export": "خروجی",
     "from": "از",
     "to": "تا",
-    "saved": "ذخیره شد"
+    "saved": "ذخیره شد",
+    "reset": "بازنشانی"
   },
   "auth": {
     "signIn": "ورود",
@@ -566,8 +567,15 @@
     "method_card": "کارت",
     "method_bank": "بانک",
     "method_other": "دیگر",
-    "tabs": { "all": "همه", "templates": "الگوها", "scheduled": "زمان‌بندی‌شده" },
-    "filter": { "month": "ماه", "category": "دسته" },
+    "tabs": {
+      "all": "همه",
+      "templates": "الگوها",
+      "scheduled": "زمان‌بندی‌شده"
+    },
+    "filter": {
+      "month": "ماه",
+      "category": "دسته"
+    },
     "template": {
       "title": "الگوها",
       "subtitle": "الگوهای قابل استفادهٔ مجدد برای مصارف تکراری",
@@ -841,5 +849,23 @@
     "phonePlaceholder": "+93 70 000 0000",
     "emailPlaceholder": "hello@example.com",
     "mapUrlPlaceholder": "https://maps.google.com/..."
+  },
+  "branding": {
+    "title": "برندینگ",
+    "subtitle": "نام سیستم، لوگو، فاوآیکون و رنگ اصلی — در سراسر پلتفرم اعمال می‌شود.",
+    "saved": "برندینگ ذخیره شد",
+    "identity": "هویت",
+    "brandName": "نام برند",
+    "shortName": "نام کوتاه (نوار کناری / تب مرورگر)",
+    "supportEmail": "ایمیل پشتیبانی",
+    "supportPhone": "تلفن پشتیبانی",
+    "logoFavicon": "لوگو و فاوآیکون",
+    "livePreview": "پیش‌نمایش زنده لوگوی فعلی",
+    "logo": "لوگو (در سرصفحه و نوار کناری)",
+    "darkLogo": "لوگوی حالت تاریک (اختیاری)",
+    "favicon": "فاوآیکون (مربع، .png/.ico)",
+    "ogImage": "تصویر اشتراک‌گذاری اجتماعی (۱۲۰۰×۶۳۰)",
+    "primaryColor": "رنگ اصلی",
+    "primaryColorHelp": "پس از ذخیره به دکمه‌ها، لینک‌ها و عناصر تأکیدی در سراسر برنامه اعمال می‌شود."
   }
 }
