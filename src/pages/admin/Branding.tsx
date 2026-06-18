@@ -112,91 +112,90 @@ export default function Branding() {
           <Card><CardContent className="p-6"><FormSkeleton rows={2} /></CardContent></Card>
         </>
       ) : (
-      <></>
+        <>
+          {/* IDENTITY */}
+          <Card>
+            <CardHeader><CardTitle>{t("branding.identity", "Identity")}</CardTitle></CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label className="text-xs">{t("branding.brandName", "Brand name")}</Label>
+                <Input value={form.brand_name} placeholder="AquaPool" onChange={(e) => update("brand_name", e.target.value)} />
+              </div>
+              <div>
+                <Label className="text-xs">{t("branding.shortName", "Short name (sidebar / browser tab)")}</Label>
+                <Input value={form.brand_short_name} placeholder="AquaPool" onChange={(e) => update("brand_short_name", e.target.value)} />
+              </div>
+              <div>
+                <Label className="text-xs">{t("branding.supportEmail", "Support email")}</Label>
+                <Input type="email" value={form.support_email} placeholder="support@example.com" onChange={(e) => update("support_email", e.target.value)} />
+              </div>
+              <div>
+                <Label className="text-xs">{t("branding.supportPhone", "Support phone")}</Label>
+                <Input value={form.support_phone} placeholder="+93 70 000 0000" onChange={(e) => update("support_phone", e.target.value)} />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* LOGOS */}
+          <Card>
+            <CardHeader><CardTitle>{t("branding.logoFavicon", "Logo & favicon")}</CardTitle></CardHeader>
+            <CardContent className="space-y-5">
+              <div className="flex items-center gap-4 rounded-lg border bg-muted/30 p-3">
+                <BrandLogo size={48} />
+                <div className="text-sm text-muted-foreground">{t("branding.livePreview", "Live preview of current logo tile")}</div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-xs">{t("branding.logo", "Logo (used in headers & sidebar)")}</Label>
+                  <div className="mt-1"><ImagePicker value={form.logo_url} onChange={(v) => update("logo_url", v)} section="branding" /></div>
+                </div>
+                <div>
+                  <Label className="text-xs">{t("branding.darkLogo", "Dark-mode logo (optional)")}</Label>
+                  <div className="mt-1"><ImagePicker value={form.logo_dark_url} onChange={(v) => update("logo_dark_url", v)} section="branding" /></div>
+                </div>
+                <div>
+                  <Label className="text-xs">{t("branding.favicon", "Favicon (square, .png/.ico)")}</Label>
+                  <div className="mt-1"><ImagePicker value={form.favicon_url} onChange={(v) => update("favicon_url", v)} section="branding" /></div>
+                </div>
+                <div>
+                  <Label className="text-xs">{t("branding.ogImage", "Social share image (1200×630)")}</Label>
+                  <div className="mt-1"><ImagePicker value={form.og_image_url} onChange={(v) => update("og_image_url", v)} section="branding" /></div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* COLOR */}
+          <Card>
+            <CardHeader><CardTitle className="flex items-center gap-2"><Palette className="h-4 w-4" />{t("branding.primaryColor", "Primary color")}</CardTitle></CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={form.primary_color || "#0ea5e9"}
+                  onChange={(e) => update("primary_color", e.target.value)}
+                  className="h-10 w-14 rounded border bg-transparent cursor-pointer"
+                  aria-label="Primary color"
+                />
+                <Input
+                  value={form.primary_color}
+                  placeholder="#0ea5e9"
+                  onChange={(e) => update("primary_color", e.target.value)}
+                  className="max-w-[200px]"
+                />
+                {form.primary_color && (
+                  <Button variant="ghost" size="sm" onClick={() => update("primary_color", "")}>
+                    {t("common.reset", "Reset")}
+                  </Button>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {t("branding.primaryColorHelp", "Applied to buttons, links, and accents across the app after saving.")}
+              </p>
+            </CardContent>
+          </Card>
+        </>
       )}
-      {!isLoading && (<></>)}
-
-      {/* IDENTITY */}
-      <Card>
-        <CardHeader><CardTitle>{t("branding.identity", "Identity")}</CardTitle></CardHeader>
-        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <Label className="text-xs">{t("branding.brandName", "Brand name")}</Label>
-            <Input value={form.brand_name} placeholder="AquaPool" onChange={(e) => update("brand_name", e.target.value)} />
-          </div>
-          <div>
-            <Label className="text-xs">{t("branding.shortName", "Short name (sidebar / browser tab)")}</Label>
-            <Input value={form.brand_short_name} placeholder="AquaPool" onChange={(e) => update("brand_short_name", e.target.value)} />
-          </div>
-          <div>
-            <Label className="text-xs">{t("branding.supportEmail", "Support email")}</Label>
-            <Input type="email" value={form.support_email} placeholder="support@example.com" onChange={(e) => update("support_email", e.target.value)} />
-          </div>
-          <div>
-            <Label className="text-xs">{t("branding.supportPhone", "Support phone")}</Label>
-            <Input value={form.support_phone} placeholder="+93 70 000 0000" onChange={(e) => update("support_phone", e.target.value)} />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* LOGOS */}
-      <Card>
-        <CardHeader><CardTitle>{t("branding.logoFavicon", "Logo & favicon")}</CardTitle></CardHeader>
-        <CardContent className="space-y-5">
-          <div className="flex items-center gap-4 rounded-lg border bg-muted/30 p-3">
-            <BrandLogo size={48} />
-            <div className="text-sm text-muted-foreground">{t("branding.livePreview", "Live preview of current logo tile")}</div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label className="text-xs">{t("branding.logo", "Logo (used in headers & sidebar)")}</Label>
-              <div className="mt-1"><ImagePicker value={form.logo_url} onChange={(v) => update("logo_url", v)} section="branding" /></div>
-            </div>
-            <div>
-              <Label className="text-xs">{t("branding.darkLogo", "Dark-mode logo (optional)")}</Label>
-              <div className="mt-1"><ImagePicker value={form.logo_dark_url} onChange={(v) => update("logo_dark_url", v)} section="branding" /></div>
-            </div>
-            <div>
-              <Label className="text-xs">{t("branding.favicon", "Favicon (square, .png/.ico)")}</Label>
-              <div className="mt-1"><ImagePicker value={form.favicon_url} onChange={(v) => update("favicon_url", v)} section="branding" /></div>
-            </div>
-            <div>
-              <Label className="text-xs">{t("branding.ogImage", "Social share image (1200×630)")}</Label>
-              <div className="mt-1"><ImagePicker value={form.og_image_url} onChange={(v) => update("og_image_url", v)} section="branding" /></div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* COLOR */}
-      <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><Palette className="h-4 w-4" />{t("branding.primaryColor", "Primary color")}</CardTitle></CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex items-center gap-3">
-            <input
-              type="color"
-              value={form.primary_color || "#0ea5e9"}
-              onChange={(e) => update("primary_color", e.target.value)}
-              className="h-10 w-14 rounded border bg-transparent cursor-pointer"
-              aria-label="Primary color"
-            />
-            <Input
-              value={form.primary_color}
-              placeholder="#0ea5e9"
-              onChange={(e) => update("primary_color", e.target.value)}
-              className="max-w-[200px]"
-            />
-            {form.primary_color && (
-              <Button variant="ghost" size="sm" onClick={() => update("primary_color", "")}>
-                {t("common.reset", "Reset")}
-              </Button>
-            )}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {t("branding.primaryColorHelp", "Applied to buttons, links, and accents across the app after saving.")}
-          </p>
-        </CardContent>
-      </Card>
     </div>
   );
 }
