@@ -57,14 +57,24 @@ import { SuperAdminBypassBar } from "@/components/maintenance/SuperAdminBypassBa
 
 declare const __APP_VERSION__: string;
 
+import { queryRetry, queryRetryDelay } from "@/lib/queryRetry";
+import { RootErrorBoundary } from "@/components/errors/RootErrorBoundary";
+import { OfflineBanner } from "@/components/errors/OfflineBanner";
+import { ErrorScreen } from "@/components/errors/ErrorScreen";
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60_000,
       gcTime: 24 * 60 * 60 * 1000,
-      retry: 1,
+      retry: queryRetry,
+      retryDelay: queryRetryDelay,
       refetchOnMount: "always",
       refetchOnWindowFocus: false,
+    },
+    mutations: {
+      retry: queryRetry,
+      retryDelay: queryRetryDelay,
     },
   },
 });
@@ -110,17 +120,19 @@ export default function App() {
         <AuthProvider>
           <Toaster richColors position="top-center" />
           <BrowserRouter>
-            <BrandingEffects />
-            <SuperAdminBypassBar />
-            <MaintenanceGate>
-            <Routes>
-              <Route path="/" element={<Landing />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/signup-pool" element={<SignupPool />} />
-              <Route path="/customer-signup" element={<CustomerSignup />} />
-              <Route path="/pending" element={<PendingApproval />} />
+            <OfflineBanner />
+            <RootErrorBoundary>
+              <BrandingEffects />
+              <SuperAdminBypassBar />
+              <MaintenanceGate>
+              <Routes>
+                <Route path="/" element={<Landing />} />
+                <Route path="/auth" element={<Auth />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/signup-pool" element={<SignupPool />} />
+                <Route path="/customer-signup" element={<CustomerSignup />} />
+                <Route path="/pending" element={<PendingApproval />} />
 
               <Route element={<ProtectedRoute />}>
                 <Route element={<AppShell />}>
@@ -169,9 +181,11 @@ export default function App() {
                 </Route>
               </Route>
 
+              <Route path="/error" element={<ErrorScreen variant="generic" />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             </MaintenanceGate>
+            </RootErrorBoundary>
           </BrowserRouter>
         </AuthProvider>
       </TooltipProvider>

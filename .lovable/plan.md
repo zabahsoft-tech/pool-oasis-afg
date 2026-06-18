@@ -1,66 +1,71 @@
 ## Goal
 
-Add a **Users** tab in the super-admin Tenant drawer to manage that tenant's staff accounts: list, create, assign/change role, remove, send password reset email, and set a new password directly.
+Replace the bare 404 page, add a global error boundary, a network/chunk-load error screen, and an auto-retry mechanism for transient failures — all fully localized (en/fa/ps) with RTL support.
 
-Scope: staff roles only — `tenant_admin`, `receptionist`, `shopkeeper`. Customer accounts are not touched here.
+## Changes
 
-## Backend
+### 1. New `src/components/errors/ErrorScreen.tsx`
+Reusable, branded error view used by every error surface.
+- Props: `variant` (`"404" | "500" | "offline" | "chunk" | "generic"`), `title?`, `description?`, `error?`, `onRetry?`, `autoRetry?`.
+- Layout: large icon (lucide: `Compass` / `AlertTriangle` / `WifiOff` / `RefreshCw`), localized title + description, primary "Try again" and secondary "Go home" / "Go back" buttons.
+- Shows a small countdown ("Retrying in Ns…") and a manual "Retry now" link when `autoRetry` is on.
+- Collapsible "Technical details" with `error.message` (dev only via `import.meta.env.DEV`).
+- Uses semantic tokens only (no hardcoded colors), respects `dir="rtl"` from i18n.
 
-### Edge function `admin-users` (new, super-admin only)
+### 2. New `src/components/errors/RootErrorBoundary.tsx`
+Class component wrapping the app inside `BrowserRouter`.
+- Catches render errors → renders `<ErrorScreen variant="500" />`.
+- Detects chunk-load failures (`/Loading chunk|Failed to fetch dynamically imported module|ChunkLoadError/`) → renders `variant="chunk"` and auto-reloads once after 3s (guarded by `sessionStorage` key to avoid reload loops).
+- "Try again" resets boundary state.
 
-A single function with an `action` field, called from the drawer. Uses `SUPABASE_SERVICE_ROLE_KEY` to reach `auth.admin.*` and respects existing role/RLS via the caller's JWT for the authorization check.
+### 3. New `src/components/errors/OfflineBanner.tsx` (lightweight)
+Listens to `window.online/offline`. When offline, shows a slim top banner ("You're offline — retrying…"). When back online, invalidates React Query cache so queries refetch.
 
-Auth check on every call:
-1. Read caller JWT, get user.
-2. Confirm `has_role(user.id, 'super_admin')` via the user-scoped client.
-3. Reject otherwise.
+### 4. Auto-retry mechanism
+- `src/lib/queryRetry.ts`: shared `retry` function for React Query — retry up to 3× with exponential backoff (500ms, 1.5s, 4s) on network/5xx errors; do **not** retry on 4xx (except 408/429). Skip retry when `navigator.onLine === false` and resume on `online` event.
+- Wire into `queryClient` defaults in `src/App.tsx` (replace `retry: 1`).
+- `src/lib/fetchWithRetry.ts`: small wrapper for direct fetch/edge-function calls used in non-Query code paths (optional, only where already failing).
 
-Actions:
+### 5. Rewrite `src/pages/NotFound.tsx`
+Use `<ErrorScreen variant="404" />`. Logs the bad path once via `console.warn`.
 
-| action | input | behavior |
-|---|---|---|
-| `list` | `{ tenant_id }` | Returns staff users: `{ user_id, email, full_name, phone, active, role, created_at }`. Built from `user_roles` joined to `profiles` for that tenant where role in staff set, then enriched with `email` via `auth.admin.getUserById` (batched). |
-| `create` | `{ tenant_id, email, password, full_name, phone, role }` | `auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name, phone } })`, then insert `user_roles(user_id, tenant_id, role)`. Returns the new row. Tenant `staff_cap` is already enforced by `enforce_staff_cap` trigger. |
-| `set_role` | `{ tenant_id, user_id, role }` | Delete existing staff roles for that user in that tenant, insert the new one (single staff role per user per tenant). |
-| `remove` | `{ tenant_id, user_id }` | Delete that user's staff role rows in that tenant (auth user kept — they may belong to other tenants). |
-| `reset_password_email` | `{ tenant_id, user_id }` | Look up email, call `auth.admin.generateLink({ type: 'recovery', email, options: { redirectTo: SITE_URL + '/reset-password' } })`. Email is sent automatically by Supabase Auth. |
-| `set_password` | `{ tenant_id, user_id, password }` | `auth.admin.updateUserById(user_id, { password })`. Server-side zod validation (min 8 chars). |
+### 6. Wire into `src/App.tsx`
+- Wrap `<AppShell>` tree (and customer tree) with `<RootErrorBoundary>`.
+- Mount `<OfflineBanner />` near `<Toaster />`.
+- Add a catch-all route `errorElement`-style fallback already covered by `*` → `NotFound`; add `/error` route rendering `<ErrorScreen variant="generic" />` for redirects.
 
-All actions verify the target user actually has a staff role in the given tenant (except `create`) so a super admin can't accidentally touch a user via a tenant they don't belong to.
+### 7. Localization
+Add an `errors` namespace to `src/i18n/locales/{en,fa,ps}.json`:
+```
+errors: {
+  notFound: { title, description, goHome, goBack },
+  serverError: { title, description, retry, details },
+  offline: { title, description, banner },
+  chunk: { title, description, reloading },
+  generic: { title, description },
+  retryingIn: "Retrying in {{seconds}}s…",
+  retryNow: "Retry now",
+  technicalDetails: "Technical details"
+}
+```
+Translations provided for English, Dari (fa), and Pashto (ps).
 
-`SITE_URL` is read from env (fallback to request origin); `reset-password` route already exists in the app.
+## Technical notes
 
-### No DB migration
-
-`user_roles` and `profiles` already cover what's needed. `enforce_staff_cap` already blocks over-limit creates. No schema changes.
-
-## Frontend
-
-### `src/components/admin/TenantUsersTab.tsx` (new)
-
-- Lists staff with email, full name, role badge, "active" toggle (calls existing `admin_set_staff_active` via the function as super admin is not the tenant admin — alternative: include it as another action in the edge function).
-- Row actions: **Change role** (inline `<Select>`), **Send reset email**, **Set password** (dialog with new-password input + show/hide), **Remove** (confirm).
-- Header: **Add user** button → dialog with email / password / full name / phone / role.
-- Translated strings under `superAdmin.users.*`; existing translation files (`en/fa/ps`) get new keys.
-- Uses `supabase.functions.invoke('admin-users', { body: { action, ... } })`.
-
-### Wire into drawer
-
-In `TenantDetailDrawer.tsx`:
-- Add a new tab `users` between `plan` and `activity`. `<TabsList>` switches from `grid-cols-5` to `grid-cols-6`.
-- Render `<TenantUsersTab tenantId={tenantId!} />` inside the tab.
-
-## Out of scope
-
-- Customer accounts.
-- Inviting via magic link / email-only signup (we create with password directly).
-- Bulk operations, audit-log UI for these actions (DB triggers already log).
-- Editing a user's email (Supabase requires confirmation flow; can be added later).
-- Cross-tenant role view.
+- Error boundary must live **inside** `BrowserRouter` so "Go home" `<Link>` works.
+- Chunk-error auto-reload uses `sessionStorage.setItem("chunk-reload-attempt", "1")`, cleared on next successful mount.
+- React Query retry function signature: `(failureCount, error) => boolean` plus `retryDelay: attempt => Math.min(4000, 500 * 3 ** attempt)`.
+- No backend or schema changes.
 
 ## Files
 
-- **New**: `supabase/functions/admin-users/index.ts`
-- **New**: `src/components/admin/TenantUsersTab.tsx`
-- **Edit**: `src/components/admin/TenantDetailDrawer.tsx` (add tab)
-- **Edit**: `src/i18n/locales/en.json`, `fa.json`, `ps.json` (new `superAdmin.users.*` keys)
+**New**
+- `src/components/errors/ErrorScreen.tsx`
+- `src/components/errors/RootErrorBoundary.tsx`
+- `src/components/errors/OfflineBanner.tsx`
+- `src/lib/queryRetry.ts`
+
+**Edited**
+- `src/App.tsx` (wrap with boundary, mount banner, use shared retry config, add `/error` route)
+- `src/pages/NotFound.tsx`
+- `src/i18n/locales/en.json`, `fa.json`, `ps.json`
