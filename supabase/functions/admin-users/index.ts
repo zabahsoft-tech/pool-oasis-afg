@@ -3,6 +3,29 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3.23.8';
 
 const STAFF_ROLES = ['tenant_admin', 'receptionist', 'shopkeeper'] as const;
+const MIN_PASSWORD_LENGTH = 12;
+
+const weakPasswordMessage =
+  'Use a stronger password with at least 12 characters, uppercase and lowercase letters, a number, and a symbol. Avoid common words or leaked passwords.';
+
+const isExpectedWeakPasswordError = (message?: string) =>
+  !!message && /weak|easy to guess|password/i.test(message);
+
+const validatePassword = (password: string) => {
+  if (password.length < MIN_PASSWORD_LENGTH) return weakPasswordMessage;
+  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+    return weakPasswordMessage;
+  }
+  const normalized = password.toLowerCase();
+  if (
+    ['password', 'admin', 'qwerty', 'welcome', 'letmein'].some((word) => normalized.includes(word)) ||
+    /(?:123456|654321|111111|000000)/.test(normalized) ||
+    /(.)\1{3,}/.test(normalized)
+  ) {
+    return weakPasswordMessage;
+  }
+  return null;
+};
 
 const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('list'), tenant_id: z.string().uuid() }),
@@ -10,7 +33,7 @@ const Body = z.discriminatedUnion('action', [
     action: z.literal('create'),
     tenant_id: z.string().uuid(),
     email: z.string().email().max(255),
-    password: z.string().min(8).max(200),
+    password: z.string().min(MIN_PASSWORD_LENGTH).max(200),
     full_name: z.string().trim().max(120).optional().default(''),
     phone: z.string().trim().max(30).optional().default(''),
     role: z.enum(STAFF_ROLES),
@@ -41,7 +64,7 @@ const Body = z.discriminatedUnion('action', [
     action: z.literal('set_password'),
     tenant_id: z.string().uuid(),
     user_id: z.string().uuid(),
-    password: z.string().min(8).max(200),
+    password: z.string().min(MIN_PASSWORD_LENGTH).max(200),
   }),
 ]);
 
@@ -138,13 +161,19 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === 'create') {
+      const passwordError = validatePassword(body.password);
+      if (passwordError) return json({ error: passwordError, code: 'weak_password' }, 200);
+
       const { data: created, error: cErr } = await admin.auth.admin.createUser({
         email: body.email,
         password: body.password,
         email_confirm: true,
         user_metadata: { full_name: body.full_name, phone: body.phone },
       });
-      if (cErr || !created.user) return json({ error: cErr?.message ?? 'create_failed' }, 400);
+      if (cErr || !created.user) {
+        const message = isExpectedWeakPasswordError(cErr?.message) ? weakPasswordMessage : cErr?.message ?? 'create_failed';
+        return json({ error: message, code: isExpectedWeakPasswordError(cErr?.message) ? 'weak_password' : 'create_failed' }, isExpectedWeakPasswordError(cErr?.message) ? 200 : 400);
+      }
 
       const userId = created.user.id;
       // profile auto-created by handle_new_user trigger; patch full_name/phone if provided.
@@ -221,10 +250,16 @@ Deno.serve(async (req) => {
 
     if (body.action === 'set_password') {
       await ensureMember(body.tenant_id, body.user_id);
+      const passwordError = validatePassword(body.password);
+      if (passwordError) return json({ error: passwordError, code: 'weak_password' }, 200);
+
       const { error } = await admin.auth.admin.updateUserById(body.user_id, {
         password: body.password,
       });
-      if (error) return json({ error: error.message }, 400);
+      if (error) {
+        const message = isExpectedWeakPasswordError(error.message) ? weakPasswordMessage : error.message;
+        return json({ error: message, code: isExpectedWeakPasswordError(error.message) ? 'weak_password' : 'set_password_failed' }, isExpectedWeakPasswordError(error.message) ? 200 : 400);
+      }
       return json({ ok: true });
     }
 

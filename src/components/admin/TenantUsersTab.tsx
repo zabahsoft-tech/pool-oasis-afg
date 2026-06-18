@@ -270,6 +270,14 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
                 {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
+            <div className="flex items-center justify-between gap-2">
+              <p className={issue ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+                {issue ? t(issue.key, issue.fallback) : t("superAdmin.users.passwordHint", "At least 12 characters with uppercase, lowercase, a number, and a symbol.")}
+              </p>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setPassword(generateSecurePassword())}>
+                {t("superAdmin.users.generatePassword", "Generate")}
+              </Button>
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
@@ -351,8 +359,11 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
             </button>
           </div>
           <p className="text-xs text-muted-foreground">
-            {t("superAdmin.users.passwordHint", "At least 8 characters. Share it securely with the user.")}
+            {issue ? t(issue.key, issue.fallback) : t("superAdmin.users.passwordHint", "At least 12 characters with uppercase, lowercase, a number, and a symbol.")}
           </p>
+          <Button type="button" size="sm" variant="ghost" className="w-fit px-0" onClick={() => setPwd(generateSecurePassword())}>
+            {t("superAdmin.users.generatePassword", "Generate")}
+          </Button>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel", "Cancel")}</Button>
