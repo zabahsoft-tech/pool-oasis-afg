@@ -48,6 +48,38 @@ type UserRow = {
   created_at: string;
 };
 
+const MIN_PASSWORD_LENGTH = 12;
+
+const passwordIssue = (password: string) => {
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return { key: "superAdmin.users.passwordTooShort", fallback: "Use at least 12 characters." };
+  }
+  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+    return { key: "superAdmin.users.passwordComplexity", fallback: "Use uppercase, lowercase, a number, and a symbol." };
+  }
+
+  const normalized = password.toLowerCase();
+  if (
+    ["password", "admin", "qwerty", "welcome", "letmein"].some((word) => normalized.includes(word)) ||
+    /(?:123456|654321|111111|000000)/.test(normalized) ||
+    /(.)\1{3,}/.test(normalized)
+  ) {
+    return { key: "superAdmin.users.passwordCommon", fallback: "Choose a less common password." };
+  }
+
+  return null;
+};
+
+const generateSecurePassword = () => {
+  const groups = ["ABCDEFGHJKLMNPQRSTUVWXYZ", "abcdefghijkmnopqrstuvwxyz", "23456789", "!@#$%&*?-"];
+  const all = groups.join("");
+  const bytes = new Uint32Array(18);
+  crypto.getRandomValues(bytes);
+  const chars = groups.map((group, i) => group[bytes[i] % group.length]);
+  for (let i = chars.length; i < bytes.length; i += 1) chars.push(all[bytes[i] % all.length]);
+  return chars.sort(() => crypto.getRandomValues(new Uint32Array(1))[0] - 2 ** 31).join("");
+};
+
 async function callAdmin(body: Record<string, unknown>) {
   const { data, error } = await supabase.functions.invoke("admin-users", { body });
   if (error) {
@@ -190,6 +222,7 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
   const [phone, setPhone] = useState("");
   const [role, setRole] = useState<StaffRole>("receptionist");
   const [show, setShow] = useState(false);
+  const issue = passwordIssue(password);
 
   const create = useMutation({
     mutationFn: () =>
@@ -264,7 +297,7 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
           <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel", "Cancel")}</Button>
           <Button
             onClick={() => create.mutate()}
-            disabled={create.isPending || !email || password.length < 8}
+            disabled={create.isPending || !email || !!issue}
           >
             <Plus className="h-4 w-4 me-1" />{t("common.create", "Create")}
           </Button>
@@ -279,6 +312,7 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
   const [open, setOpen] = useState(false);
   const [pwd, setPwd] = useState("");
   const [show, setShow] = useState(false);
+  const issue = passwordIssue(pwd);
 
   const save = useMutation({
     mutationFn: () =>
@@ -322,7 +356,7 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel", "Cancel")}</Button>
-          <Button onClick={() => save.mutate()} disabled={pwd.length < 8 || save.isPending}>
+          <Button onClick={() => save.mutate()} disabled={!!issue || save.isPending}>
             {t("common.save", "Save")}
           </Button>
         </DialogFooter>
