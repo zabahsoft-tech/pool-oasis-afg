@@ -51,6 +51,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
   const { data: features } = useFeatures();
   const has = (k: FeatureKey) => !features || features[k] !== false;
   const supportUnread = useSupportUnread();
+  const brand = useBranding();
 
   const groups: Group[] = variant === "admin"
     ? [{
