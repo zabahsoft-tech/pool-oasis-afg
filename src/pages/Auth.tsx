@@ -67,7 +67,12 @@ export default function Auth() {
                 <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">{t("common.password")}</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password">{t("common.password")}</Label>
+                  <Link to="/forgot-password" className="text-xs text-primary underline-offset-4 hover:underline">
+                    {t("auth.forgotPassword")}
+                  </Link>
+                </div>
                 <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
               <div className="flex items-center gap-2">
