@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Plus, Search } from "lucide-react";
 import { MembershipBadge } from "@/components/MembershipBadge";
+import { ListSkeleton } from "@/components/skeletons/Skeletons";
 
 interface CustomerRow {
   id: string;
@@ -140,7 +141,7 @@ export default function Customers() {
       <Card>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="p-8 text-center text-muted-foreground">{t("common.loading")}</div>
+            <ListSkeleton rows={6} />
           ) : customers.length === 0 ? (
             <div className="p-8 text-center text-muted-foreground">—</div>
           ) : (

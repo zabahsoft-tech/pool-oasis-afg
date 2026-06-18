@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { Plus, Pencil } from "lucide-react";
+import { ListSkeleton } from "@/components/skeletons/Skeletons";
 
 const emptyForm = {
   id: "",
@@ -140,7 +141,7 @@ export default function Packages() {
       <Card>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="p-8 text-center text-muted-foreground">{t("common.loading")}</div>
+            <ListSkeleton rows={5} />
           ) : packages.length === 0 ? (
             <div className="p-8 text-center text-muted-foreground">—</div>
           ) : (

@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ListSkeleton } from "@/components/skeletons/Skeletons";
 
 const statuses = ["active", "expired", "exhausted", "cancelled"] as const;
 
@@ -43,7 +44,7 @@ export default function Memberships() {
       <Card>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="p-8 text-center text-muted-foreground">{t("common.loading")}</div>
+            <ListSkeleton rows={6} />
           ) : data.length === 0 ? (
             <div className="p-8 text-center text-muted-foreground">—</div>
           ) : (
