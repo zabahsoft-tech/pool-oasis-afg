@@ -105,7 +105,7 @@ export default function NotificationsPage() {
                       <div className="flex items-center gap-2">
                         <div className="font-medium text-sm">{n.title}</div>
                         <Badge variant="outline" className="text-[10px]">
-                          {t(`notifications.kind.${n.kind}`, n.kind)}
+                          {t(`notifications.kind.${n.kind}`, { defaultValue: n.kind }) as string}
                         </Badge>
                         {!n.read_at && (
                           <span className="h-2 w-2 rounded-full bg-primary" />

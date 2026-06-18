@@ -76,7 +76,7 @@ export function PreferencesMatrix() {
             <tbody>
               {KINDS.map((k) => (
                 <tr key={k} className="border-t">
-                  <td className="py-2">{t(`notifications.kind.${k}`, k)}</td>
+                  <td className="py-2">{t(`notifications.kind.${k}`, { defaultValue: k }) as string}</td>
                   {(["inapp", "telegram"] as Channel[]).map((c) => (
                     <td key={c} className="py-2 text-center">
                       <Switch
