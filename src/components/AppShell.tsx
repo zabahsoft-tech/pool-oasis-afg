@@ -10,6 +10,7 @@ import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { TenantLogo } from "@/components/TenantLogo";
 import { useBranding } from "@/lib/branding/useBranding";
 import { LogOut, PanelLeft, PanelRight } from "lucide-react";
+import { useNotificationsRealtime } from "@/hooks/useNotificationsRealtime";
 
 
 function AppSidebarTrigger() {
@@ -41,6 +42,7 @@ export function AppShell({ variant = "tenant" }: Props) {
   const { signOut, tenant } = useAuth();
   const navigate = useNavigate();
   const brand = useBranding();
+  useNotificationsRealtime();
 
 
   const handleSignOut = async () => {

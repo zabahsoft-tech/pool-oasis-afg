@@ -922,5 +922,41 @@
       "title": "Something went wrong",
       "description": "Please try again in a moment."
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "settings": "Settings",
+    "viewAll": "View all",
+    "all": "All",
+    "unread": "Unread",
+    "items": "items",
+    "empty": "No notifications",
+    "markAllRead": "Mark all read",
+    "kind": {
+      "low_stock": "Low stock",
+      "membership_expiring": "Membership expiring",
+      "shift_variance": "Cash variance",
+      "daily_summary": "Daily summary",
+      "sale_completed": "Sale completed",
+      "cashbox_closed": "Shift closed",
+      "support_message": "Support reply",
+      "announcement": "Announcement"
+    },
+    "telegram": {
+      "title": "Telegram",
+      "linked": "Linked",
+      "unlink": "Unlink",
+      "unlinked": "Telegram unlinked",
+      "link": "Link Telegram",
+      "openBot": "Open Telegram bot",
+      "help": "Receive notifications on Telegram. Generate a code, open the bot, and the link is set up automatically.",
+      "codeHint": "Send /start with this code to the bot. The code expires in 15 minutes."
+    },
+    "prefs": {
+      "title": "Per-event preferences",
+      "event": "Event",
+      "inapp": "In-app",
+      "telegram": "Telegram"
+    }
   }
 }

@@ -51,6 +51,8 @@ import CustomerVisits from "@/pages/CustomerVisits";
 import CustomerPurchases from "@/pages/CustomerPurchases";
 import Wallet from "@/pages/Wallet";
 import LockedFeature from "@/pages/LockedFeature";
+import NotificationsPage from "@/pages/app/Notifications";
+import NotificationSettings from "@/pages/app/NotificationSettings";
 import NotFound from "@/pages/NotFound";
 import { MaintenanceGate } from "@/components/maintenance/MaintenanceGate";
 import { SuperAdminBypassBar } from "@/components/maintenance/SuperAdminBypassBar";
@@ -159,6 +161,8 @@ export default function App() {
                   <Route path="/app/locked" element={<LockedFeature />} />
                   <Route path="/app/support" element={<Support />} />
                   <Route path="/app/settings" element={<Settings />} />
+                  <Route path="/app/notifications" element={<NotificationsPage />} />
+                  <Route path="/app/settings/notifications" element={<NotificationSettings />} />
                 </Route>
               </Route>
 
