@@ -43,7 +43,20 @@ export default function LandingEditor() {
       .then(({ data }) => setPlans((data as any) || []));
   }, []);
 
-  if (!content) return <div className="p-6"><Loader2 className="h-5 w-5 animate-spin" /></div>;
+  if (!content) return (
+    <div className="container max-w-5xl py-6 space-y-4">
+      <Card><CardContent className="p-6 space-y-3">
+        <div className="h-7 w-48 bg-muted animate-pulse rounded" />
+        <div className="h-3 w-72 bg-muted animate-pulse rounded" />
+      </CardContent></Card>
+      <Card><CardContent className="p-6 space-y-3">
+        <div className="h-4 w-32 bg-muted animate-pulse rounded" />
+        <div className="h-10 w-full bg-muted animate-pulse rounded" />
+        <div className="h-10 w-full bg-muted animate-pulse rounded" />
+        <div className="h-24 w-full bg-muted animate-pulse rounded" />
+      </CardContent></Card>
+    </div>
+  );
 
   const c = content;
   const set = (updater: (d: LandingContent) => void) => {
