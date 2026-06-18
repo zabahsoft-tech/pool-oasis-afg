@@ -9,6 +9,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AppShell } from "@/components/AppShell";
+import { TopProgress } from "@/components/TopProgress";
 import { CustomerShell } from "@/components/CustomerShell";
 import Landing from "@/pages/Landing";
 import Auth from "@/pages/Auth";
@@ -107,6 +108,7 @@ export default function App() {
         <AuthProvider>
           <Toaster richColors position="top-center" />
           <BrowserRouter>
+            <TopProgress />
             <SuperAdminBypassBar />
             <MaintenanceGate>
             <Routes>
