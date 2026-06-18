@@ -6,7 +6,7 @@ import { Ripple } from "./aquatic/Ripple";
 export function FeatureGrid({ data, lang }: { data: LandingContent["features"]; lang: string }) {
   return (
     <section id="features" className="relative max-w-6xl mx-auto px-6 py-16">
-      <div aria-hidden className="absolute inset-x-0 top-0 h-72 bg-gradient-radial from-accent/10 via-transparent to-transparent" />
+      <div aria-hidden className="absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-accent/10 via-transparent to-transparent blur-2xl" />
       <div className="relative text-center max-w-2xl mx-auto">
         <h2 className="text-3xl md:text-4xl font-bold">{pickText(data.title, lang)}</h2>
         <p className="mt-3 text-muted-foreground">{pickText(data.subtitle, lang)}</p>
