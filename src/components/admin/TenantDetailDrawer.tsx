@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner";
 import { Eye, Trash2, Save } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { TenantUsersTab } from "@/components/admin/TenantUsersTab";
 
 type Tenant = {
   id: string;
@@ -214,10 +215,11 @@ export function TenantDetailDrawer({
         </SheetHeader>
 
         <Tabs defaultValue="overview" className="mt-4">
-          <TabsList className="grid grid-cols-5">
+          <TabsList className="grid grid-cols-6">
             <TabsTrigger value="overview">{t("superAdmin.tabOverview")}</TabsTrigger>
             <TabsTrigger value="details">{t("superAdmin.tabDetails")}</TabsTrigger>
             <TabsTrigger value="plan">{t("superAdmin.tabPlan")}</TabsTrigger>
+            <TabsTrigger value="users">{t("superAdmin.tabUsers", "Users")}</TabsTrigger>
             <TabsTrigger value="activity">{t("superAdmin.tabActivity")}</TabsTrigger>
             <TabsTrigger value="danger">{t("superAdmin.tabDanger")}</TabsTrigger>
           </TabsList>
