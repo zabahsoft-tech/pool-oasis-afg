@@ -525,7 +525,28 @@
     "reject": "Reject",
     "reason": "Reason (optional)",
     "chargeAll": "Charge monthly fees",
-    "chargedN": "Charged {{n}} tenants"
+    "chargedN": "Charged {{n}} tenants",
+    "tabUsers": "Users",
+    "users": {
+      "add": "Add user",
+      "empty": "No staff users yet.",
+      "created": "User created",
+      "removed": "User removed",
+      "removeTitle": "Remove user from tenant?",
+      "removeDesc": "{{name}} will lose access to this tenant. Their account is kept.",
+      "sendReset": "Send reset",
+      "resetSent": "Reset email sent",
+      "setPassword": "Set password",
+      "newPassword": "New password",
+      "passwordSet": "Password updated",
+      "passwordHint": "At least 8 characters. Share it securely with the user.",
+      "roleLabel": "Role",
+      "role": {
+        "tenant_admin": "Tenant admin",
+        "receptionist": "Receptionist",
+        "shopkeeper": "Shopkeeper"
+      }
+    }
   },
   "insights": {
     "title": "Insights",
