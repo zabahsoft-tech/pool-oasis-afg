@@ -107,60 +107,60 @@ export function CustomerProfileForm({ customerId, isAdminView, onSaved }: Props)
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <F label="Full name"><Input value={form.full_name} onChange={(e) => set("full_name", e.target.value)} /></F>
-        <F label="Father's name"><Input value={form.father_name ?? ""} onChange={(e) => set("father_name", e.target.value)} /></F>
-        <F label="Phone"><Input value={form.phone ?? ""} onChange={(e) => set("phone", e.target.value)} /></F>
-        <F label="National ID"><Input value={form.national_id ?? ""} onChange={(e) => set("national_id", e.target.value)} /></F>
-        <F label="Date of birth"><Input type="date" value={form.birth_date ?? ""} onChange={(e) => set("birth_date", e.target.value)} /></F>
-        <F label="Gender">
+        <F label={t("profile.fields.fullName")}><Input value={form.full_name} onChange={(e) => set("full_name", e.target.value)} /></F>
+        <F label={t("profile.fields.fatherName")}><Input value={form.father_name ?? ""} onChange={(e) => set("father_name", e.target.value)} /></F>
+        <F label={t("profile.fields.phone")}><Input value={form.phone ?? ""} onChange={(e) => set("phone", e.target.value)} /></F>
+        <F label={t("profile.fields.nationalId")}><Input value={form.national_id ?? ""} onChange={(e) => set("national_id", e.target.value)} /></F>
+        <F label={t("profile.fields.dob")}><Input type="date" value={form.birth_date ?? ""} onChange={(e) => set("birth_date", e.target.value)} /></F>
+        <F label={t("profile.fields.gender")}>
           <Select value={form.gender ?? ""} onValueChange={(v) => set("gender", v)}>
-            <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder={t("profile.placeholder")} /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="male">Male</SelectItem>
-              <SelectItem value="female">Female</SelectItem>
-              <SelectItem value="other">Other</SelectItem>
+              <SelectItem value="male">{t("profile.gender.male")}</SelectItem>
+              <SelectItem value="female">{t("profile.gender.female")}</SelectItem>
+              <SelectItem value="other">{t("profile.gender.other")}</SelectItem>
             </SelectContent>
           </Select>
         </F>
-        <F label="Address" className="md:col-span-2"><Input value={form.address ?? ""} onChange={(e) => set("address", e.target.value)} /></F>
-        <F label="City"><Input value={form.city ?? ""} onChange={(e) => set("city", e.target.value)} /></F>
-        <F label="Postal code"><Input value={form.postal_code ?? ""} onChange={(e) => set("postal_code", e.target.value)} /></F>
-        <F label="Emergency contact name"><Input value={form.emergency_contact_name ?? ""} onChange={(e) => set("emergency_contact_name", e.target.value)} /></F>
-        <F label="Emergency contact phone"><Input value={form.emergency_contact_phone ?? ""} onChange={(e) => set("emergency_contact_phone", e.target.value)} /></F>
-        <F label="Swim level">
+        <F label={t("profile.fields.address")} className="md:col-span-2"><Input value={form.address ?? ""} onChange={(e) => set("address", e.target.value)} /></F>
+        <F label={t("profile.fields.city")}><Input value={form.city ?? ""} onChange={(e) => set("city", e.target.value)} /></F>
+        <F label={t("profile.fields.postalCode")}><Input value={form.postal_code ?? ""} onChange={(e) => set("postal_code", e.target.value)} /></F>
+        <F label={t("profile.fields.emergencyName")}><Input value={form.emergency_contact_name ?? ""} onChange={(e) => set("emergency_contact_name", e.target.value)} /></F>
+        <F label={t("profile.fields.emergencyPhone")}><Input value={form.emergency_contact_phone ?? ""} onChange={(e) => set("emergency_contact_phone", e.target.value)} /></F>
+        <F label={t("profile.fields.swimLevel")}>
           <Select value={form.swim_level ?? ""} onValueChange={(v) => set("swim_level", v)}>
-            <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder={t("profile.placeholder")} /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="beginner">Beginner</SelectItem>
-              <SelectItem value="intermediate">Intermediate</SelectItem>
-              <SelectItem value="advanced">Advanced</SelectItem>
-              <SelectItem value="competitive">Competitive</SelectItem>
+              <SelectItem value="beginner">{t("profile.swim.beginner")}</SelectItem>
+              <SelectItem value="intermediate">{t("profile.swim.intermediate")}</SelectItem>
+              <SelectItem value="advanced">{t("profile.swim.advanced")}</SelectItem>
+              <SelectItem value="competitive">{t("profile.swim.competitive")}</SelectItem>
             </SelectContent>
           </Select>
         </F>
-        <F label="Preferred language">
+        <F label={t("profile.fields.preferredLanguage")}>
           <Select value={form.preferred_language ?? ""} onValueChange={(v) => set("preferred_language", v)}>
-            <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder={t("profile.placeholder")} /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="en">English</SelectItem>
-              <SelectItem value="fa">دری</SelectItem>
-              <SelectItem value="ps">پښتو</SelectItem>
+              <SelectItem value="en">{t("profile.language.en")}</SelectItem>
+              <SelectItem value="fa">{t("profile.language.fa")}</SelectItem>
+              <SelectItem value="ps">{t("profile.language.ps")}</SelectItem>
             </SelectContent>
           </Select>
         </F>
-        <F label="Medical notes" className="md:col-span-2">
+        <F label={t("profile.fields.medicalNotes")} className="md:col-span-2">
           <Textarea rows={2} value={form.medical_notes ?? ""} onChange={(e) => set("medical_notes", e.target.value)} />
         </F>
-        <F label="Notes" className="md:col-span-2">
+        <F label={t("profile.fields.notes")} className="md:col-span-2">
           <Textarea rows={2} value={form.notes ?? ""} onChange={(e) => set("notes", e.target.value)} />
         </F>
         {isAdminView && (
-          <F label="Admin notes (private)" className="md:col-span-2">
+          <F label={t("profile.fields.adminNotes")} className="md:col-span-2">
             <Textarea rows={2} value={form.admin_notes ?? ""} onChange={(e) => set("admin_notes", e.target.value)} />
           </F>
         )}
       </div>
-      <Button onClick={save} disabled={saving}>{saving ? "…" : "Save profile"}</Button>
+      <Button onClick={save} disabled={saving}>{saving ? t("profile.saving") : t("profile.save")}</Button>
     </div>
   );
 }
