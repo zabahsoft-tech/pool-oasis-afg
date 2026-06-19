@@ -82,7 +82,7 @@ export function CustomerProfileForm({ customerId, isAdminView, onSaved }: Props)
 
   const save = async () => {
     const parsed = schema.safeParse(form);
-    if (!parsed.success) { toast.error(parsed.error.errors[0]?.message ?? "Invalid input"); return; }
+    if (!parsed.success) { toast.error(parsed.error.errors[0]?.message ?? t("profile.invalid")); return; }
     setSaving(true);
     const payload: any = { ...parsed.data };
     if (!payload.birth_date) payload.birth_date = null;
@@ -90,7 +90,7 @@ export function CustomerProfileForm({ customerId, isAdminView, onSaved }: Props)
     const { error } = await supabase.from("customers").update(payload).eq("id", customerId);
     setSaving(false);
     if (error) toast.error(error.message);
-    else { toast.success("Profile saved"); onSaved?.(); }
+    else { toast.success(t("profile.saved")); onSaved?.(); }
   };
 
   if (loading) return (
