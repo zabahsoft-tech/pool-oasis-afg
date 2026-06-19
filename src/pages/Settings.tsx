@@ -260,10 +260,11 @@ export default function Settings() {
 
 function MyProfileCard() {
   const { user } = useAuthHook();
+  const { t } = useTranslation();
   if (!user) return null;
   return (
     <Card>
-      <CardHeader><CardTitle className="text-base">My profile</CardTitle></CardHeader>
+      <CardHeader><CardTitle className="text-base">{t("profile.title")}</CardTitle></CardHeader>
       <CardContent>
         <ProfileForm userId={user.id} ownerId={user.id} />
       </CardContent>
