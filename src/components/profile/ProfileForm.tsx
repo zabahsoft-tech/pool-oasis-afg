@@ -78,7 +78,7 @@ export function ProfileForm({ userId, ownerId, isAdminView, onSaved }: ProfileFo
 
   const save = async () => {
     const parsed = schema.safeParse(form);
-    if (!parsed.success) { toast.error(parsed.error.errors[0]?.message ?? "Invalid input"); return; }
+    if (!parsed.success) { toast.error(parsed.error.errors[0]?.message ?? t("profile.invalid")); return; }
     setSaving(true);
     const payload: any = { ...parsed.data, avatar_url: form.avatar_url };
     if (!payload.dob) payload.dob = null;
@@ -86,7 +86,7 @@ export function ProfileForm({ userId, ownerId, isAdminView, onSaved }: ProfileFo
     const { error } = await supabase.from("profiles").update(payload).eq("id", userId);
     setSaving(false);
     if (error) toast.error(error.message);
-    else { toast.success("Profile saved"); onSaved?.(); }
+    else { toast.success(t("profile.saved")); onSaved?.(); }
   };
 
   if (loading) return (
