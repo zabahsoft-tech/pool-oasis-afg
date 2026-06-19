@@ -997,6 +997,47 @@
     "onThisPage": "On this page",
     "previous": "Previous",
     "next": "Next"
+  },
+  "profile": {
+    "title": "My profile",
+    "save": "Save profile",
+    "saving": "…",
+    "saved": "Profile saved",
+    "invalid": "Invalid input",
+    "fields": {
+      "fullName": "Full name",
+      "fatherName": "Father's name",
+      "phone": "Phone",
+      "nationalId": "National ID",
+      "dob": "Date of birth",
+      "gender": "Gender",
+      "address": "Address",
+      "city": "City",
+      "postalCode": "Postal code",
+      "emergencyName": "Emergency contact name",
+      "emergencyPhone": "Emergency contact phone",
+      "swimLevel": "Swim level",
+      "preferredLanguage": "Preferred language",
+      "medicalNotes": "Medical notes",
+      "notes": "Notes",
+      "adminNotes": "Admin notes (private)"
+    },
+    "placeholder": "—",
+    "gender": {
+      "male": "Male",
+      "female": "Female",
+      "other": "Other"
+    },
+    "swim": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "competitive": "Competitive"
+    },
+    "language": {
+      "en": "English",
+      "fa": "دری",
+      "ps": "پښتو"
+    }
   }
-
 }

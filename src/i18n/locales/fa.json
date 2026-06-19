@@ -997,5 +997,47 @@
     "onThisPage": "در این صفحه",
     "previous": "قبلی",
     "next": "بعدی"
+  },
+  "profile": {
+    "title": "پروفایل من",
+    "save": "ذخیره پروفایل",
+    "saving": "…",
+    "saved": "پروفایل ذخیره شد",
+    "invalid": "ورودی نامعتبر",
+    "fields": {
+      "fullName": "نام مکمل",
+      "fatherName": "نام پدر",
+      "phone": "شماره تماس",
+      "nationalId": "شماره تذکره",
+      "dob": "تاریخ تولد",
+      "gender": "جنسیت",
+      "address": "آدرس",
+      "city": "شهر",
+      "postalCode": "کد پستی",
+      "emergencyName": "نام تماس اضطراری",
+      "emergencyPhone": "شماره تماس اضطراری",
+      "swimLevel": "سطح شنا",
+      "preferredLanguage": "زبان ترجیحی",
+      "medicalNotes": "یادداشت‌های صحی",
+      "notes": "یادداشت‌ها",
+      "adminNotes": "یادداشت‌های مدیر (خصوصی)"
+    },
+    "placeholder": "—",
+    "gender": {
+      "male": "مرد",
+      "female": "زن",
+      "other": "دیگر"
+    },
+    "swim": {
+      "beginner": "مبتدی",
+      "intermediate": "متوسط",
+      "advanced": "پیشرفته",
+      "competitive": "رقابتی"
+    },
+    "language": {
+      "en": "English",
+      "fa": "دری",
+      "ps": "پښتو"
+    }
   }
 }
