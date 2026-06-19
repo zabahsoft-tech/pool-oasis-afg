@@ -45,6 +45,7 @@ interface Props {
 }
 
 export function CustomerProfileForm({ customerId, isAdminView, onSaved }: Props) {
+  const { t } = useTranslation();
   const [form, setForm] = useState<FormShape>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
