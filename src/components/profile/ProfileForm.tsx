@@ -43,6 +43,7 @@ const EMPTY: FormShape = {
 };
 
 export function ProfileForm({ userId, ownerId, isAdminView, onSaved }: ProfileFormProps) {
+  const { t } = useTranslation();
   const [form, setForm] = useState<FormShape>(EMPTY);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
