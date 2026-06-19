@@ -128,19 +128,19 @@ export function AppSidebar({ variant = "tenant" }: Props) {
 
   return (
     <Sidebar collapsible="icon" side={isRtl ? "right" : "left"}>
-      <SidebarHeader>
-        <div className="flex items-center gap-2 px-2 py-2">
+      <SidebarHeader className="border-b border-sidebar-border/60">
+        <div className={`flex items-center gap-3 rounded-xl bg-gradient-to-br from-primary/12 via-primary/5 to-transparent ${collapsed ? "p-2 justify-center" : "p-2.5"}`}>
           {variant === "admin" || !tenant ? (
             <BrandLogo size={36} />
           ) : (
-            <TenantLogo logoUrl={tenant.logo_url} name={tenant.name} size={36} className="shrink-0" />
+            <TenantLogo logoUrl={tenant.logo_url} name={tenant.name} size={36} className="shrink-0 ring-1 ring-primary/20 rounded-md" />
           )}
           {!collapsed && (
             <div className="flex flex-col min-w-0">
-              <span className="font-semibold leading-tight truncate">
+              <span className="font-display font-semibold leading-tight truncate text-sm">
                 {variant === "admin" ? brand.shortName : (tenant?.name || brand.shortName)}
               </span>
-              <span className="text-xs text-muted-foreground truncate">
+              <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground truncate">
                 {variant === "admin" ? "Super Admin" : (tenant?.city || tenant?.slug || "")}
               </span>
             </div>
@@ -148,29 +148,45 @@ export function AppSidebar({ variant = "tenant" }: Props) {
         </div>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="px-1">
         {groups.map((g) => {
           const items = g.items.filter(Boolean);
           if (items.length === 0) return null;
           return (
-            <SidebarGroup key={g.label}>
-
-              {!collapsed && <SidebarGroupLabel>{g.label}</SidebarGroupLabel>}
+            <SidebarGroup key={g.label} className="py-1">
+              {!collapsed && (
+                <SidebarGroupLabel className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground/80 px-3 mt-2 mb-1">
+                  {g.label}
+                </SidebarGroupLabel>
+              )}
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {items.map((item) => (
-                    <SidebarMenuItem key={item.to}>
-                      <SidebarMenuButton asChild isActive={isActive(item)} tooltip={item.label}>
-                        <NavLink to={item.to} end={item.end} className="flex items-center gap-2">
-                          <item.icon className="h-4 w-4 shrink-0" />
-                          <span className="flex-1">{item.label}</span>
-                          {!!item.badge && item.badge > 0 && (
-                            <Badge variant="default" className="h-5 px-1.5 text-[10px]">{item.badge > 99 ? "99+" : item.badge}</Badge>
-                          )}
-                        </NavLink>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
+                  {items.map((item) => {
+                    const active = isActive(item);
+                    return (
+                      <SidebarMenuItem key={item.to}>
+                        <SidebarMenuButton
+                          asChild
+                          isActive={active}
+                          tooltip={item.label}
+                          className={`group relative rounded-lg transition-all data-[active=true]:bg-[image:var(--gradient-primary)] data-[active=true]:text-primary-foreground data-[active=true]:shadow-glow data-[active=true]:font-medium hover:bg-sidebar-accent/70`}
+                        >
+                          <NavLink to={item.to} end={item.end} className="flex items-center gap-2.5">
+                            <item.icon className={`h-4 w-4 shrink-0 transition-colors ${active ? "text-primary-foreground" : "text-muted-foreground group-hover:text-primary"}`} />
+                            <span className="flex-1 text-sm">{item.label}</span>
+                            {!!item.badge && item.badge > 0 && (
+                              <Badge
+                                variant="default"
+                                className={`h-5 px-1.5 text-[10px] ring-1 ${active ? "bg-primary-foreground/20 text-primary-foreground ring-primary-foreground/30" : "bg-primary text-primary-foreground ring-primary/30"}`}
+                              >
+                                {item.badge > 99 ? "99+" : item.badge}
+                              </Badge>
+                            )}
+                          </NavLink>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -178,17 +194,22 @@ export function AppSidebar({ variant = "tenant" }: Props) {
         })}
       </SidebarContent>
 
-      <SidebarFooter>
+      <SidebarFooter className="border-t border-sidebar-border/60 gap-2 p-2">
         {!collapsed && (
           <>
-            <div className="flex items-center justify-between px-2">
+            <div className="flex items-center justify-between rounded-full border border-sidebar-border/60 bg-sidebar-accent/40 px-1 py-1">
               <LanguageSwitcher />
               <NotificationsBell />
             </div>
-            <div className="px-3 py-1 text-xs text-muted-foreground truncate">{user?.email}</div>
+            <div className="px-2 text-[11px] text-muted-foreground truncate">{user?.email}</div>
           </>
         )}
-        <Button variant="ghost" size={collapsed ? "icon" : "default"} className={collapsed ? "" : "w-full justify-start"} onClick={handleSignOut}>
+        <Button
+          variant="ghost"
+          size={collapsed ? "icon" : "default"}
+          className={`${collapsed ? "" : "w-full justify-start"} text-muted-foreground hover:text-destructive hover:bg-destructive/10`}
+          onClick={handleSignOut}
+        >
           <LogOut className="h-4 w-4" />
           {!collapsed && <span className="ms-2">{t("nav.signOut")}</span>}
         </Button>
