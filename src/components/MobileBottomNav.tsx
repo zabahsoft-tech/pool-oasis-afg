@@ -76,10 +76,10 @@ export function MobileBottomNav({ variant = "tenant" }: Props) {
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border/60 surface-glass"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-5 px-1 pt-1.5 pb-1">
         {primary.map((item) => {
           const active = isActive(item);
           return (
@@ -88,8 +88,10 @@ export function MobileBottomNav({ variant = "tenant" }: Props) {
                 to={item.to}
                 end={item.end}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium",
-                  active ? "text-primary" : "text-muted-foreground"
+                  "mx-0.5 flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium transition-all",
+                  active
+                    ? "bg-[image:var(--gradient-primary)] text-primary-foreground shadow-glow"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 <item.icon className="h-5 w-5" />
@@ -102,7 +104,7 @@ export function MobileBottomNav({ variant = "tenant" }: Props) {
           <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
             <SheetTrigger asChild>
               <button
-                className="w-full flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium text-muted-foreground"
+                className="w-full flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors"
                 aria-label={t("sidebar.toggle")}
               >
                 <MoreHorizontal className="h-5 w-5" />

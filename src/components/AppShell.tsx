@@ -52,37 +52,53 @@ export function AppShell({ variant = "tenant" }: Props) {
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-muted/30">
+      <div className="relative flex min-h-screen w-full bg-background">
+        {/* Ambient gradient backdrop */}
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.08),transparent_55%),radial-gradient(ellipse_at_bottom_right,hsl(var(--primary)/0.06),transparent_50%)]"
+        />
+
         <div className="hidden md:block">
           <AppSidebar variant={variant} />
         </div>
 
         <div className="flex-1 flex flex-col min-w-0">
           <ImpersonationBanner />
-          <header className="flex items-center justify-between border-b bg-card px-3 py-2 md:px-4">
-            <div className="flex items-center gap-2">
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/60 surface-glass px-3 md:px-5">
+            <div className="flex items-center gap-3 min-w-0">
               <div className="hidden md:block">
                 <AppSidebarTrigger />
               </div>
               <div className="md:hidden flex items-center gap-2 min-w-0">
-                <TenantLogo logoUrl={tenant?.logo_url} name={tenant?.name} size={28} />
-                <span className="font-semibold text-sm truncate">{tenant?.name || brand.shortName}</span>
+                <TenantLogo logoUrl={tenant?.logo_url} name={tenant?.name} size={30} />
+                <span className="font-display font-semibold text-sm truncate">{tenant?.name || brand.shortName}</span>
+              </div>
+              <div className="hidden md:flex items-center gap-2 min-w-0">
+                <span className="font-display font-semibold text-sm truncate text-foreground/90">
+                  {variant === "admin" ? brand.shortName : (tenant?.name || brand.shortName)}
+                </span>
+                {variant !== "admin" && tenant?.city && (
+                  <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground truncate">
+                    · {tenant.city}
+                  </span>
+                )}
               </div>
             </div>
-            <div className="flex items-center gap-1">
-              <Button asChild variant="ghost" size="icon" title="Help">
+            <div className="flex items-center gap-1 rounded-full border border-border/60 bg-muted/40 px-1 py-1">
+              <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-full" title={t("nav.help", { defaultValue: "Help" })}>
                 <a href="/docs"><HelpCircle className="h-4 w-4" /></a>
               </Button>
               <div className="md:hidden flex items-center gap-1">
                 <NotificationsBell />
-                <Button variant="ghost" size="sm" onClick={handleSignOut}>
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={handleSignOut} title={t("nav.signOut")}>
                   <LogOut className="h-4 w-4" />
                 </Button>
               </div>
             </div>
           </header>
 
-          <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto pb-20 md:pb-8">
+          <main key={typeof window !== "undefined" ? window.location.pathname : ""} className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto pb-24 md:pb-10 animate-fade-in">
             <Outlet />
           </main>
         </div>
