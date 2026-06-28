@@ -10,6 +10,7 @@ import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { TenantLogo } from "@/components/TenantLogo";
 import { useBranding } from "@/lib/branding/useBranding";
 import { LogOut, PanelLeft, PanelRight, HelpCircle } from "lucide-react";
+import { UserMenu } from "@/components/profile/UserMenu";
 import { useNotificationsRealtime } from "@/hooks/useNotificationsRealtime";
 
 
@@ -85,16 +86,14 @@ export function AppShell({ variant = "tenant" }: Props) {
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-1 rounded-full border border-border/60 bg-muted/40 px-1 py-1">
-              <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-full" title={t("nav.help", { defaultValue: "Help" })}>
-                <a href="/docs"><HelpCircle className="h-4 w-4" /></a>
-              </Button>
-              <div className="md:hidden flex items-center gap-1">
-                <NotificationsBell />
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={handleSignOut} title={t("nav.signOut")}>
-                  <LogOut className="h-4 w-4" />
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 rounded-full border border-border/60 bg-muted/40 px-1 py-1">
+                <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-full" title={t("nav.help", { defaultValue: "Help" })}>
+                  <a href="/docs"><HelpCircle className="h-4 w-4" /></a>
                 </Button>
+                <NotificationsBell />
               </div>
+              <UserMenu />
             </div>
           </header>
 
