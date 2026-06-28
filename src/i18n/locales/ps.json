@@ -998,46 +998,44 @@
     "previous": "مخکینی",
     "next": "راتلونکی"
   },
+  "roles": {
+    "super_admin": "سوپر اډمین",
+    "tenant_admin": "د پول مدیر",
+    "receptionist": "استقبالیه",
+    "shopkeeper": "پلورونکی",
+    "customer": "پیرودونکی"
+  },
   "profile": {
     "title": "زما پروفایل",
     "save": "پروفایل خوندي کړئ",
     "saving": "…",
     "saved": "پروفایل وساتل شو",
     "invalid": "ناسم ننوت",
+    "memberSince": "غړی له",
+    "tabs": { "info": "شخصي معلومات", "photo": "انځور", "security": "امنیت" },
+    "password": {
+      "title": "د پټنوم بدلون",
+      "desc": "قوي پټنوم وټاکئ — لږ تر لږه ۸ توري.",
+      "new": "نوی پټنوم",
+      "confirm": "پټنوم تایید کړئ",
+      "save": "پټنوم تازه کړئ",
+      "updated": "پټنوم تازه شو.",
+      "tooShort": "لږ تر لږه ۸ توري وکاروئ.",
+      "mismatch": "پټنومونه سره نه ورته دي."
+    },
     "fields": {
-      "fullName": "بشپړ نوم",
-      "fatherName": "د پلار نوم",
-      "phone": "د اړیکې شمېره",
-      "nationalId": "د تذکرې شمېره",
-      "dob": "د زېږېدنې نېټه",
-      "gender": "جنس",
-      "address": "پته",
-      "city": "ښار",
-      "postalCode": "پستي کوډ",
-      "emergencyName": "د بېړنۍ اړیکې نوم",
-      "emergencyPhone": "د بېړنۍ اړیکې شمېره",
-      "swimLevel": "د لامبو کچه",
-      "preferredLanguage": "غوره ژبه",
-      "medicalNotes": "روغتیایي یادښتونه",
-      "notes": "یادښتونه",
+      "fullName": "بشپړ نوم", "fatherName": "د پلار نوم", "phone": "د اړیکې شمېره",
+      "nationalId": "د تذکرې شمېره", "dob": "د زېږېدنې نېټه", "gender": "جنس",
+      "address": "پته", "city": "ښار", "postalCode": "پستي کوډ",
+      "emergencyName": "د بېړنۍ اړیکې نوم", "emergencyPhone": "د بېړنۍ اړیکې شمېره",
+      "swimLevel": "د لامبو کچه", "preferredLanguage": "غوره ژبه",
+      "medicalNotes": "روغتیایي یادښتونه", "notes": "یادښتونه",
       "adminNotes": "د مدیر یادښتونه (خصوصي)"
     },
     "placeholder": "—",
-    "gender": {
-      "male": "نارینه",
-      "female": "ښځینه",
-      "other": "بل"
-    },
-    "swim": {
-      "beginner": "پیلوونکی",
-      "intermediate": "منځنی",
-      "advanced": "پرمختللی",
-      "competitive": "سیالۍ"
-    },
-    "language": {
-      "en": "English",
-      "fa": "دری",
-      "ps": "پښتو"
-    }
+    "gender": { "male": "نارینه", "female": "ښځینه", "other": "بل" },
+    "swim": { "beginner": "پیلوونکی", "intermediate": "منځنی", "advanced": "پرمختللی", "competitive": "سیالۍ" },
+    "language": { "en": "English", "fa": "دری", "ps": "پښتو" }
   }
+}
 }

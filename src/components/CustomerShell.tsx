@@ -8,6 +8,7 @@ import { ImpersonationBanner } from "@/components/admin/ImpersonationBanner";
 import { TenantLogo } from "@/components/TenantLogo";
 import { useBranding } from "@/lib/branding/useBranding";
 import { User, BadgeCheck, LogIn as LogInIcon, ShoppingBag, LogOut, Calendar } from "lucide-react";
+import { UserMenu } from "@/components/profile/UserMenu";
 
 export function CustomerShell() {
   const { t } = useTranslation();
@@ -41,9 +42,7 @@ export function CustomerShell() {
           <div className="flex items-center gap-2">
             <NotificationsBell />
             <div className="hidden md:block w-32"><LanguageSwitcher /></div>
-            <Button variant="ghost" size="sm" onClick={handleSignOut}>
-              <LogOut className="h-4 w-4 me-2" />{t("nav.signOut")}
-            </Button>
+            <UserMenu customerHome />
           </div>
         </div>
         <nav className="max-w-4xl mx-auto px-2 flex gap-1 overflow-x-auto">
