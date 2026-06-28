@@ -998,12 +998,35 @@
     "previous": "Previous",
     "next": "Next"
   },
+  "roles": {
+    "super_admin": "Super admin",
+    "tenant_admin": "Pool admin",
+    "receptionist": "Receptionist",
+    "shopkeeper": "Shopkeeper",
+    "customer": "Customer"
+  },
   "profile": {
     "title": "My profile",
     "save": "Save profile",
     "saving": "…",
     "saved": "Profile saved",
     "invalid": "Invalid input",
+    "memberSince": "Member since",
+    "tabs": {
+      "info": "Personal info",
+      "photo": "Photo",
+      "security": "Security"
+    },
+    "password": {
+      "title": "Change password",
+      "desc": "Set a strong password — at least 8 characters.",
+      "new": "New password",
+      "confirm": "Confirm password",
+      "save": "Update password",
+      "updated": "Password updated.",
+      "tooShort": "Use at least 8 characters.",
+      "mismatch": "Passwords do not match."
+    },
     "fields": {
       "fullName": "Full name",
       "fatherName": "Father's name",
@@ -1023,21 +1046,8 @@
       "adminNotes": "Admin notes (private)"
     },
     "placeholder": "—",
-    "gender": {
-      "male": "Male",
-      "female": "Female",
-      "other": "Other"
-    },
-    "swim": {
-      "beginner": "Beginner",
-      "intermediate": "Intermediate",
-      "advanced": "Advanced",
-      "competitive": "Competitive"
-    },
-    "language": {
-      "en": "English",
-      "fa": "دری",
-      "ps": "پښتو"
-    }
+    "gender": { "male": "Male", "female": "Female", "other": "Other" },
+    "swim": { "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced", "competitive": "Competitive" },
+    "language": { "en": "English", "fa": "دری", "ps": "پښتو" }
   }
 }
