@@ -2508,6 +2508,18 @@ export type Database = {
       expire_stale_memberships: { Args: never; Returns: undefined }
       get_landing_published: { Args: never; Returns: Json }
       get_maintenance_status: { Args: never; Returns: Json }
+      get_public_tenant: {
+        Args: { _slug: string }
+        Returns: {
+          brand_color: string
+          city: string
+          id: string
+          logo_url: string
+          name: string
+          slug: string
+          status: Database["public"]["Enums"]["tenant_status"]
+        }[]
+      }
       has_feature: { Args: { _key: string }; Returns: boolean }
       has_role: {
         Args: {
