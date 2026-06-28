@@ -53,6 +53,7 @@ import Wallet from "@/pages/Wallet";
 import LockedFeature from "@/pages/LockedFeature";
 import NotificationsPage from "@/pages/app/Notifications";
 import NotificationSettings from "@/pages/app/NotificationSettings";
+import ProfilePage from "@/pages/app/Profile";
 import NotFound from "@/pages/NotFound";
 import Docs from "@/pages/Docs";
 import { MaintenanceGate } from "@/components/maintenance/MaintenanceGate";
@@ -168,6 +169,7 @@ export default function App() {
                   <Route path="/app/settings" element={<Settings />} />
                   <Route path="/app/notifications" element={<NotificationsPage />} />
                   <Route path="/app/settings/notifications" element={<NotificationSettings />} />
+                  <Route path="/app/profile" element={<ProfilePage />} />
                 </Route>
               </Route>
 
@@ -178,6 +180,7 @@ export default function App() {
                   <Route path="/me/visits" element={<CustomerVisits />} />
                   <Route path="/me/purchases" element={<CustomerPurchases />} />
                   <Route path="/me/book" element={<CustomerBook />} />
+                  <Route path="/me/profile" element={<ProfilePage variant="customer" />} />
                 </Route>
               </Route>
 
