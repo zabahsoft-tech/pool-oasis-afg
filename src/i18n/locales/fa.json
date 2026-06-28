@@ -998,46 +998,44 @@
     "previous": "قبلی",
     "next": "بعدی"
   },
+  "roles": {
+    "super_admin": "سوپر ادمین",
+    "tenant_admin": "مدیر استخر",
+    "receptionist": "پذیرش",
+    "shopkeeper": "فروشنده",
+    "customer": "مشتری"
+  },
   "profile": {
     "title": "پروفایل من",
     "save": "ذخیره پروفایل",
     "saving": "…",
     "saved": "پروفایل ذخیره شد",
     "invalid": "ورودی نامعتبر",
+    "memberSince": "عضو از",
+    "tabs": { "info": "اطلاعات شخصی", "photo": "عکس", "security": "امنیت" },
+    "password": {
+      "title": "تغییر رمز عبور",
+      "desc": "یک رمز قوی انتخاب کنید — حداقل ۸ کاراکتر.",
+      "new": "رمز جدید",
+      "confirm": "تکرار رمز",
+      "save": "به‌روزرسانی رمز",
+      "updated": "رمز به‌روز شد.",
+      "tooShort": "حداقل ۸ کاراکتر وارد کنید.",
+      "mismatch": "رمزها مطابقت ندارند."
+    },
     "fields": {
-      "fullName": "نام مکمل",
-      "fatherName": "نام پدر",
-      "phone": "شماره تماس",
-      "nationalId": "شماره تذکره",
-      "dob": "تاریخ تولد",
-      "gender": "جنسیت",
-      "address": "آدرس",
-      "city": "شهر",
-      "postalCode": "کد پستی",
-      "emergencyName": "نام تماس اضطراری",
-      "emergencyPhone": "شماره تماس اضطراری",
-      "swimLevel": "سطح شنا",
-      "preferredLanguage": "زبان ترجیحی",
-      "medicalNotes": "یادداشت‌های صحی",
-      "notes": "یادداشت‌ها",
+      "fullName": "نام مکمل", "fatherName": "نام پدر", "phone": "شماره تماس",
+      "nationalId": "شماره تذکره", "dob": "تاریخ تولد", "gender": "جنسیت",
+      "address": "آدرس", "city": "شهر", "postalCode": "کد پستی",
+      "emergencyName": "نام تماس اضطراری", "emergencyPhone": "شماره تماس اضطراری",
+      "swimLevel": "سطح شنا", "preferredLanguage": "زبان ترجیحی",
+      "medicalNotes": "یادداشت‌های صحی", "notes": "یادداشت‌ها",
       "adminNotes": "یادداشت‌های مدیر (خصوصی)"
     },
     "placeholder": "—",
-    "gender": {
-      "male": "مرد",
-      "female": "زن",
-      "other": "دیگر"
-    },
-    "swim": {
-      "beginner": "مبتدی",
-      "intermediate": "متوسط",
-      "advanced": "پیشرفته",
-      "competitive": "رقابتی"
-    },
-    "language": {
-      "en": "English",
-      "fa": "دری",
-      "ps": "پښتو"
-    }
+    "gender": { "male": "مرد", "female": "زن", "other": "دیگر" },
+    "swim": { "beginner": "مبتدی", "intermediate": "متوسط", "advanced": "پیشرفته", "competitive": "رقابتی" },
+    "language": { "en": "English", "fa": "دری", "ps": "پښتو" }
   }
+}
 }
