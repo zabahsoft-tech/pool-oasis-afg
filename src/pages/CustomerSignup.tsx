@@ -22,8 +22,10 @@ export default function CustomerSignup() {
 
   useEffect(() => {
     if (!slug) return;
-    supabase.from("tenants").select("name").eq("slug", slug).eq("status", "active").maybeSingle()
-      .then(({ data }) => setTenantName(data?.name ?? null));
+    (supabase.rpc as any)("get_public_tenant", { _slug: slug })
+      .then(({ data }: { data: Array<{ name: string }> | null }) =>
+        setTenantName(data?.[0]?.name ?? null),
+      );
   }, [slug]);
 
   const onSubmit = async (e: React.FormEvent) => {
