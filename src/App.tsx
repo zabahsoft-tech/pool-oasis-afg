@@ -171,6 +171,7 @@ export default function App() {
                   <Route path="/app/notifications" element={<NotificationsPage />} />
                   <Route path="/app/settings/notifications" element={<NotificationSettings />} />
                   <Route path="/app/profile" element={<ProfilePage />} />
+                  <Route path="/app/settings/documents" element={<DocumentsEditor mode="tenant" />} />
                 </Route>
               </Route>
 
