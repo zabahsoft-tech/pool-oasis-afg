@@ -1142,6 +1142,16 @@
         "addQr": "Add a QR placeholder",
         "addLogo": "Add a logo header with brand color"
       }
+    },
+    "gallery": {
+      "button": "Template gallery",
+      "title": "Ready-to-use templates",
+      "subtitle": "Pick a polished, modern starting point — you can tweak it after.",
+      "searchPlaceholder": "Search styles, e.g. luxe, minimal, ticket…",
+      "all": "All",
+      "use": "Use this",
+      "applied": "Template added — opened in the editor",
+      "empty": "No templates match your search."
     }
   }
 }
