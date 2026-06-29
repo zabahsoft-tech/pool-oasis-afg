@@ -61,6 +61,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
           { to: "/admin/support", icon: Inbox, label: t("support.inboxNav"), badge: supportUnread },
           { to: "/admin/landing", icon: LayoutTemplate, label: "Landing CMS" },
           { to: "/admin/branding", icon: Palette, label: "Branding" },
+          { to: "/admin/documents", icon: FileText, label: "Documents" },
         ],
       }]
     : [
