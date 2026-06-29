@@ -45,6 +45,7 @@ import Support from "@/pages/Support";
 import SupportInbox from "@/pages/admin/SupportInbox";
 import LandingEditor from "@/pages/admin/LandingEditor";
 import BrandingPage from "@/pages/admin/Branding";
+import DocumentsEditor from "@/pages/admin/DocumentsEditor";
 import CustomerPortal from "@/pages/CustomerPortal";
 import CustomerMemberships from "@/pages/CustomerMemberships";
 import CustomerVisits from "@/pages/CustomerVisits";
