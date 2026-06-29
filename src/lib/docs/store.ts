@@ -49,6 +49,13 @@ type State = {
   seedFromGlobal: (globalId: string, tenantId?: string) => Promise<string | null>;
   rename: (id: string, name: string) => Promise<void>;
   setPaper: (id: string, paper: DocumentTemplate["paper"]) => Promise<void>;
+  applyPreset: (preset: {
+    kind: DocKind;
+    name: string;
+    html: string;
+    css: string;
+    paper: DocumentTemplate["paper"];
+  }) => Promise<string | null>;
 };
 
 export const useDocsStore = create<State>((set, get) => ({
@@ -211,5 +218,32 @@ export const useDocsStore = create<State>((set, get) => ({
     set((s) => ({
       templates: s.templates.map((t) => (t.id === id ? { ...t, paper } : t)),
     }));
+  },
+
+  applyPreset: async (preset) => {
+    const scope = get().scope;
+    if (!scope) return null;
+    const tenant_id = scope.mode === "tenant" ? scope.tenantId : null;
+    const { data, error } = await (supabase as any)
+      .from("document_templates")
+      .insert({
+        tenant_id,
+        kind: preset.kind,
+        name: preset.name,
+        html: preset.html,
+        css: preset.css,
+        paper: preset.paper,
+      })
+      .select("*")
+      .single();
+    if (error) throw error;
+    await get().load();
+    set({
+      activeId: data.id,
+      draftHtml: preset.html,
+      draftCss: preset.css,
+      dirty: false,
+    });
+    return data.id as string;
   },
 }));
