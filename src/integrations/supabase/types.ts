@@ -334,6 +334,120 @@ export type Database = {
           },
         ]
       }
+      document_renders: {
+        Row: {
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["document_kind"]
+          rendered_by: string | null
+          subject_id: string | null
+          template_id: string | null
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: Database["public"]["Enums"]["document_kind"]
+          rendered_by?: string | null
+          subject_id?: string | null
+          template_id?: string | null
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["document_kind"]
+          rendered_by?: string | null
+          subject_id?: string | null
+          template_id?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_renders_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "document_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_renders_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          css: string
+          description: string | null
+          html: string
+          id: string
+          is_active: boolean
+          is_default: boolean
+          kind: Database["public"]["Enums"]["document_kind"]
+          name: string
+          paper: Database["public"]["Enums"]["document_paper"]
+          source_global_id: string | null
+          tenant_id: string | null
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          css?: string
+          description?: string | null
+          html?: string
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          kind: Database["public"]["Enums"]["document_kind"]
+          name: string
+          paper?: Database["public"]["Enums"]["document_paper"]
+          source_global_id?: string | null
+          tenant_id?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          css?: string
+          description?: string | null
+          html?: string
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          kind?: Database["public"]["Enums"]["document_kind"]
+          name?: string
+          paper?: Database["public"]["Enums"]["document_paper"]
+          source_global_id?: string | null
+          tenant_id?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_templates_source_global_id_fkey"
+            columns: ["source_global_id"]
+            isOneToOne: false
+            referencedRelation: "document_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_templates_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       entry_fee_discounts: {
         Row: {
           active: boolean
@@ -2603,6 +2717,10 @@ export type Database = {
       run_due_expense_templates: { Args: never; Returns: number }
       save_landing_draft: { Args: { _draft: Json }; Returns: undefined }
       scan_expiring_memberships: { Args: never; Returns: number }
+      seed_document_template_from_global: {
+        Args: { _global_id: string; _tenant_id?: string }
+        Returns: string
+      }
       set_branding: {
         Args: {
           _brand_name: string
@@ -2615,6 +2733,10 @@ export type Database = {
           _support_email: string
           _support_phone: string
         }
+        Returns: undefined
+      }
+      set_default_document_template: {
+        Args: { _id: string }
         Returns: undefined
       }
       set_impersonation: { Args: { _tenant_id: string }; Returns: undefined }
@@ -2656,6 +2778,20 @@ export type Database = {
         | "customer"
       cashbox_status: "open" | "closed"
       customer_status: "active" | "inactive"
+      document_kind:
+        | "pos_receipt"
+        | "membership_invoice"
+        | "package_invoice"
+        | "refund_slip"
+        | "membership_card"
+        | "visit_pass"
+        | "cashbox_report"
+        | "expense_report"
+        | "monthly_pnl"
+        | "welcome_letter"
+        | "overdue_notice"
+        | "suspension_notice"
+      document_paper: "a4" | "letter" | "receipt80" | "receipt58" | "card"
       expense_category:
         | "salary"
         | "utilities"
@@ -2844,6 +2980,21 @@ export const Constants = {
       ],
       cashbox_status: ["open", "closed"],
       customer_status: ["active", "inactive"],
+      document_kind: [
+        "pos_receipt",
+        "membership_invoice",
+        "package_invoice",
+        "refund_slip",
+        "membership_card",
+        "visit_pass",
+        "cashbox_report",
+        "expense_report",
+        "monthly_pnl",
+        "welcome_letter",
+        "overdue_notice",
+        "suspension_notice",
+      ],
+      document_paper: ["a4", "letter", "receipt80", "receipt58", "card"],
       expense_category: [
         "salary",
         "utilities",

@@ -1,66 +1,139 @@
-# Modern App Shell Redesign
 
-Locked design choices:
-- **Palette:** Midnight Indigo — deep navy surfaces with electric indigo (#4f46e5) accents
-- **Typography:** Outfit (headings) + Figtree (body), Vazirmatn preserved for RTL
-- **Layout:** Refined sidebar shell (existing structure, modernized)
+## Branding Document Kit
 
-## 1. Design tokens (`src/styles.css`)
+A unified template system for receipts, invoices, membership/visit passes, financial reports, and letters/notices. Tenants own their templates; super admin maintains a global library and can seed/reset any tenant.
 
-Rewrite `:root` and `.dark` so the whole app picks up the new palette automatically — no component-by-component repainting:
+---
 
-- Light: near-white background `#fafbfc`, ink foreground `#0a0a1a`, card `#ffffff`, border `oklch(0.93 0.01 270)`, primary `#4f46e5`, secondary surface `#141432`/10%, ring matches primary.
-- Dark: background `#0a0a1a`, card `#141432`, border `oklch(1 0 0 / 8%)`, primary `#6366f1` (lighter for contrast), accent `#4f46e5`.
-- Sidebar tokens: in light = subtle indigo-tinted off-white; in dark = `#0a0a1a` with `#141432` accent + faint indigo border. Active item uses `linear-gradient` from `#4f46e5` → `#6366f1`.
-- Add new tokens: `--gradient-primary: linear-gradient(135deg, #4f46e5, #6366f1)`, `--gradient-surface`, `--shadow-elevated: 0 10px 30px -10px hsl(232 83% 30% / 0.25)`, `--shadow-glow: 0 0 0 1px hsl(232 83% 60% / 0.15), 0 8px 24px -12px hsl(232 83% 50% / 0.35)`.
+### 1. Data model (new tables)
 
-## 2. Typography
+`document_templates` — actual templates (global + per-tenant)
+- `id`, `tenant_id` (nullable → global library), `kind` (enum), `name`, `description`
+- `html` (Handlebars-style `{{var}}` body), `css` (scoped styles), `paper` (`a4|letter|receipt80|receipt58`)
+- `is_default` (one default per kind per tenant), `is_active`, `version`, `created_by`, timestamps
 
-- `bun add @fontsource/outfit @fontsource/figtree` and import the 400/500/600/700 weights in `src/main.tsx`.
-- Update `@theme inline` in `styles.css`:
-  - `--font-sans: "Figtree", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;`
-  - `--font-display: "Outfit", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;`
-- Add a `.font-display` utility and a base rule applying it to `h1,h2,h3,h4` with tighter tracking (`letter-spacing: -0.02em`).
-- Keep RTL override mapping `html[dir="rtl"]` to Vazirmatn.
+`document_template_kinds` (enum):
+`pos_receipt`, `membership_invoice`, `package_invoice`, `refund_slip`, `membership_card`, `visit_pass`, `cashbox_report`, `expense_report`, `monthly_pnl`, `welcome_letter`, `overdue_notice`, `suspension_notice`
 
-## 3. AppShell (`src/components/AppShell.tsx`)
+`document_renders` — audit/history of rendered docs (optional but useful)
+- `id`, `tenant_id`, `template_id`, `kind`, `subject_id` (sale/membership/etc.), `pdf_url?`, `created_at`
 
-Refine without restructuring routes:
+RLS:
+- Templates: tenants read globals (`tenant_id IS NULL` & `is_active`) + their own; tenant_admin can CRUD their own; super_admin can CRUD all.
+- Renders: tenant-scoped read; staff insert.
 
-- Replace flat `bg-muted/30` with a layered background: base `bg-background` plus a subtle radial gradient overlay (`bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.08),transparent_60%)]`) for depth.
-- Header: switch to sticky, translucent `bg-card/70 backdrop-blur-xl`, thinner border, taller (`h-14`), add an inline page title slot (reads from route via a small `usePageTitle` derived from `useLocation` matching nav items — falls back to tenant name).
-- Group header right side actions inside a rounded `bg-muted/50` pill (Help, Notifications, Sign out icons) for visual cohesion.
-- Main wrapper: keep `max-w-7xl`, increase top spacing, wrap children in a `motion`-free `animate-fade-in` for soft route transitions.
+GRANTs to `authenticated` + `service_role` per the public-schema rule.
 
-## 4. AppSidebar (`src/components/AppSidebar.tsx`)
+### 2. Variable catalog (the "codebase with comments for AI")
 
-- SidebarHeader: brand block on a subtle `bg-gradient-to-br from-primary/10 to-transparent` card with rounded-xl, brand name in `font-display font-semibold`, role/city in `text-[11px] uppercase tracking-wider text-muted-foreground`.
-- Group labels: uppercase, `text-[10px]`, `tracking-[0.14em]`, muted, more vertical breathing room.
-- Menu buttons:
-  - Default: rounded-lg, `text-sm`, icon in muted color.
-  - Hover: `bg-sidebar-accent/60`, icon tints to primary.
-  - Active: gradient background (`var(--gradient-primary)`), white text, soft glow (`shadow-glow`), left/right (RTL aware) 2px accent indicator using `before:` pseudo.
-- Badges: smaller, `bg-primary text-primary-foreground`, with subtle ring.
-- Footer: language switcher + bell sit in a single rounded pill; sign-out becomes outline-style with hover-red.
+`src/lib/docs/variables.ts` — single source of truth used by both the editor autocomplete and the AI assistant system prompt.
 
-## 5. Mobile bottom nav (`src/components/MobileBottomNav.tsx`)
+```ts
+// Each variable carries: path, type, sample, JSDoc-style comment.
+export const DOC_VARS = {
+  pos_receipt: {
+    "tenant.name":        { type: "string", sample: "AquaPool Kabul", doc: "Brand/business name on header" },
+    "tenant.logo_url":    { type: "url",    sample: "https://…/logo.png", doc: "Use in <img src> for header" },
+    "sale.number":        { type: "string", sample: "INV-000123", doc: "Human-readable sale ID" },
+    "sale.items[].name":  { type: "string", sample: "Goggles",   doc: "Line item name; iterate with {{#each sale.items}}" },
+    "sale.items[].qty":   { type: "number", sample: 2 },
+    "sale.items[].price": { type: "money",  sample: 250 },
+    "sale.total":         { type: "money",  sample: 500 },
+    "customer.full_name": { type: "string?", sample: "Ali Ahmadi" },
+    "payment.method":     { type: "enum",   sample: "cash | card | wallet" },
+    "now":                { type: "date",   sample: "2026-06-29 14:32" },
+    // …per kind
+  },
+  membership_card: { /* … */ },
+  // …all 12 kinds
+} as const;
+```
 
-- Frosted glass: `bg-card/80 backdrop-blur-xl border-t border-border/60`.
-- Active item: gradient pill behind icon + label, soft elevation.
-- (Read first to confirm structure; only restyle, don't change items.)
+Helpers in `src/lib/docs/render.ts`:
+- `renderTemplate(html, data)` — minimal Handlebars subset: `{{var}}`, `{{#each}}`, `{{#if}}`, `{{format date "YYYY-MM-DD"}}`, `{{money amount}}`.
+- `buildContext(kind, subjectId, tenant)` — fetches the right rows from DB and shapes the context per the catalog.
+- `printDocument(templateId, subjectId)` — opens a print-ready window with rendered HTML + CSS + paper size.
 
-## 6. Utility additions
+### 3. Global Zustand store
 
-- In `styles.css`, add `.card-elevated` (rounded-2xl, border, `shadow-elevated`, `bg-card`) and `.surface-glass` (`bg-card/70 backdrop-blur-xl border border-border/60`) as opt-in classes for future cards — no sweeping rewrite of page-level cards in this pass.
+`src/lib/docs/store.ts`
+- `templates: Template[]` (current tenant + globals visible to them)
+- `activeKind`, `activeTemplateId`, `dirty`, `previewData` (sample context)
+- Actions: `load(tenantId)`, `save(template)`, `duplicate(id)`, `resetToGlobal(id)`, `setDefault(id)`, `seedFromGlobal(kind)`
+- Subscribes to Supabase realtime on `document_templates` for live multi-admin editing.
 
-## Out of scope
+### 4. Editor UI
 
-- No changes to page-level content (Admin tables, Dashboard widgets, Docs, Landing). The new tokens will automatically refresh their look; deeper per-page polish can follow in a separate pass.
-- No business-logic, route, or auth changes.
+Route: `/app/settings/documents` (tenant_admin) and `/admin/documents` (super_admin global library).
 
-## Technical notes
+Layout (3-pane, responsive):
+```text
+┌───────────────┬─────────────────────────┬───────────────┐
+│ Templates     │  HTML/CSS editor        │ Live preview  │
+│ list by kind  │  (Monaco, tabs HTML|CSS)│ (iframe,      │
+│ + new/dup/    │  variable autocomplete  │  sample data, │
+│   reset       │  side: AI chat panel    │  paper sizes) │
+└───────────────┴─────────────────────────┴───────────────┘
+```
 
-- Tailwind v4 (`@theme inline`) — tokens defined as CSS custom properties; classes like `bg-primary`, `text-primary-foreground`, `bg-sidebar-accent` resolve through the existing mapping.
-- Avoid hardcoded color utilities in components; everything routes through semantic tokens.
-- Fonts loaded via `@fontsource/*` (no Google CDN, no `index.html` edits).
-- RTL preserved: Vazirmatn remains the active family under `html[dir="rtl"]`; Outfit/Figtree only apply to LTR.
+Components:
+- `DocumentsLayout.tsx`, `TemplateList.tsx`, `TemplateEditor.tsx` (Monaco via `@monaco-editor/react`), `LivePreview.tsx` (sandboxed iframe), `VariablePalette.tsx` (click-to-insert from catalog with docs tooltip), `AiAssistantPanel.tsx`, `PaperSwitcher.tsx`, `SeedFromGlobalDialog.tsx`.
+
+Toolbar actions: Save, Set as default, Duplicate, Reset to global, Print test, Export sample PDF (browser print).
+
+### 5. AI assistant (side panel)
+
+- Edge function `supabase/functions/docs-ai/index.ts` using AI SDK + Lovable AI Gateway (`google/gemini-3-flash-preview`), streaming via `toUIMessageStreamResponse`.
+- System prompt is generated from `DOC_VARS[kind]` (paths, types, samples, comments) + current template HTML/CSS + paper format. Instructs the model to return ONLY valid HTML+CSS using documented `{{vars}}`.
+- UI: AI Elements (`Conversation`, `Message`, `MessageResponse`, `PromptInput`, `Shimmer`) per chat-ui-composition rules.
+- Tool: `apply_template({ html, css })` (needsApproval) → on accept, replaces editor buffer; user can still undo.
+- "Improve", "Translate to FA/PS", "Make it RTL-friendly", "Compact for 80mm receipt" quick prompts.
+- One-conversation per editing session, no persistence (per chat-agent-ui-contract: one conversation + no persistence).
+
+### 6. Super admin surface
+
+`/admin/documents` (new tab in SuperAdmin dashboard):
+- Manage **Global library** (templates with `tenant_id = NULL`) — these are the seeds.
+- "Apply to tenant…" dialog: pick tenant(s) + kind(s) → copies global template into their `document_templates` (overwrites if `--force`).
+- "View as tenant" reuses existing impersonation to edit a specific tenant's templates.
+- Audit chip showing how many tenants use each global as their default.
+
+### 7. Wiring into existing flows
+
+- POS checkout success → `printDocument(defaultTemplate('pos_receipt'), sale.id)` replaces current hardcoded receipt in `src/lib/receipt.ts`.
+- Memberships/Packages sale → invoice via `membership_invoice` / `package_invoice`.
+- Visits/MembershipBadge → `visit_pass` / `membership_card` print.
+- Cashbox close, Expenses, Reports → matching report kinds.
+- Announcements/Support notices → letter kinds.
+
+Each call site adds a "Print" button that picks the tenant's default template for that kind (falls back to global).
+
+### 8. Seeds (initial global templates)
+
+Ship 12 ready-made HTML/CSS templates in `src/lib/docs/seeds/` mirrored into the DB on first migration:
+- POS receipt (80mm + A4 variants), Membership invoice, Package invoice, Refund slip, Membership card (credit-card size), Visit pass (with QR), Cashbox report, Expense report, Monthly P&L, Welcome letter, Overdue notice, Suspension notice.
+
+All use the existing branding tokens: `{{tenant.logo_url}}`, `{{tenant.name}}`, `{{tenant.brand_color}}`, `{{tenant.city}}`, `{{tenant.support_phone}}`.
+
+### 9. Localization
+
+Add `documents` namespace to `en/fa/ps` covering: kind labels, editor toolbar, AI panel copy, dialogs, empty states. RTL preview support in iframe via `dir` toggle.
+
+### 10. Out of scope (deferred)
+
+- Server-side PDF generation (current approach is browser-print → PDF, which works in all kiosks).
+- Email/Telegram delivery of generated PDFs (can be a later phase using existing notify-dispatch).
+- Versioned rollback UI (we store `version` but UI is added later).
+
+---
+
+### Implementation order
+
+1. Migration: tables, RLS, GRANTs, enum, seed inserts.
+2. `variables.ts` catalog + `render.ts` mini-Handlebars + `store.ts`.
+3. Editor route + Monaco + live preview + variable palette.
+4. `docs-ai` edge function + AI side panel.
+5. Super-admin Global Library + "Apply to tenant" dialog.
+6. Replace `receipt.ts` and add Print buttons at POS, Memberships, Packages, Visits, Cashbox, Expenses, Reports.
+7. Localization (en/fa/ps).
+8. QA pass: print each kind on A4 + 80mm; RTL check.
