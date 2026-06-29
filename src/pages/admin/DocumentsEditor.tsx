@@ -19,6 +19,7 @@ import { useDocsStore, type DocumentTemplate } from "@/lib/docs/store";
 import { DOC_VARS, sampleContextFor, variableReferenceMarkdown, type DocKind } from "@/lib/docs/variables";
 import { printDocument, renderTemplate } from "@/lib/docs/render";
 import { useAuth } from "@/lib/auth/AuthContext";
+import TemplateGallery from "@/components/docs/TemplateGallery";
 
 const KINDS: DocKind[] = [
   "pos_receipt", "membership_invoice", "package_invoice", "refund_slip",
