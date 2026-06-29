@@ -23,7 +23,7 @@ import {
   LayoutDashboard, Users, KeyRound, LogIn as LogInIcon, Settings as SettingsIcon,
   Building2, UserCog, LogOut, Waves, Package, BadgeCheck, ShoppingCart, Boxes,
   BarChart3, Megaphone, ScrollText, Receipt, Calculator, Calendar, LockKeyhole,
-  History, TrendingUp, Wallet as WalletIcon, Headphones, Inbox, LayoutTemplate, Palette,
+  History, TrendingUp, Wallet as WalletIcon, Headphones, Inbox, LayoutTemplate, Palette, FileText,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useBranding } from "@/lib/branding/useBranding";
