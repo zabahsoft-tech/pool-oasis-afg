@@ -190,4 +190,26 @@ export const useDocsStore = create<State>((set, get) => ({
     await get().load();
     return data as string;
   },
+
+  rename: async (id, name) => {
+    const { error } = await (supabase as any)
+      .from("document_templates")
+      .update({ name })
+      .eq("id", id);
+    if (error) throw error;
+    set((s) => ({
+      templates: s.templates.map((t) => (t.id === id ? { ...t, name } : t)),
+    }));
+  },
+
+  setPaper: async (id, paper) => {
+    const { error } = await (supabase as any)
+      .from("document_templates")
+      .update({ paper })
+      .eq("id", id);
+    if (error) throw error;
+    set((s) => ({
+      templates: s.templates.map((t) => (t.id === id ? { ...t, paper } : t)),
+    }));
+  },
 }));
