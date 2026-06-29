@@ -47,6 +47,8 @@ type State = {
   remove: (id: string) => Promise<void>;
   setDefault: (id: string) => Promise<void>;
   seedFromGlobal: (globalId: string, tenantId?: string) => Promise<string | null>;
+  rename: (id: string, name: string) => Promise<void>;
+  setPaper: (id: string, paper: DocumentTemplate["paper"]) => Promise<void>;
 };
 
 export const useDocsStore = create<State>((set, get) => ({
