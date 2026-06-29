@@ -126,7 +126,8 @@ export default function DocumentsEditor({ mode }: Props) {
           </h1>
           <p className="text-sm text-muted-foreground">{t("documents.subtitle")}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
+          <TemplateGallery />
           <NewTemplateDialog />
           {active && mode === "tenant" && <SeedDialog />}
         </div>
