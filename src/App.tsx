@@ -192,6 +192,7 @@ export default function App() {
                   <Route path="/admin/support" element={<SupportInbox />} />
                   <Route path="/admin/landing" element={<LandingEditor />} />
                   <Route path="/admin/branding" element={<BrandingPage />} />
+                  <Route path="/admin/documents" element={<DocumentsEditor mode="global" />} />
                 </Route>
               </Route>
 
