@@ -47,6 +47,8 @@ type State = {
   remove: (id: string) => Promise<void>;
   setDefault: (id: string) => Promise<void>;
   seedFromGlobal: (globalId: string, tenantId?: string) => Promise<string | null>;
+  rename: (id: string, name: string) => Promise<void>;
+  setPaper: (id: string, paper: DocumentTemplate["paper"]) => Promise<void>;
 };
 
 export const useDocsStore = create<State>((set, get) => ({
@@ -187,5 +189,27 @@ export const useDocsStore = create<State>((set, get) => ({
     if (error) throw error;
     await get().load();
     return data as string;
+  },
+
+  rename: async (id, name) => {
+    const { error } = await (supabase as any)
+      .from("document_templates")
+      .update({ name })
+      .eq("id", id);
+    if (error) throw error;
+    set((s) => ({
+      templates: s.templates.map((t) => (t.id === id ? { ...t, name } : t)),
+    }));
+  },
+
+  setPaper: async (id, paper) => {
+    const { error } = await (supabase as any)
+      .from("document_templates")
+      .update({ paper })
+      .eq("id", id);
+    if (error) throw error;
+    set((s) => ({
+      templates: s.templates.map((t) => (t.id === id ? { ...t, paper } : t)),
+    }));
   },
 }));

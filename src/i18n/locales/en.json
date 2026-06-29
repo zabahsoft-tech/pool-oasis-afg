@@ -1049,5 +1049,99 @@
     "gender": { "male": "Male", "female": "Female", "other": "Other" },
     "swim": { "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced", "competitive": "Competitive" },
     "language": { "en": "English", "fa": "دری", "ps": "پښتو" }
+  },
+  "documents": {
+    "nav": "Documents",
+    "title": "Document templates",
+    "subtitle": "Branded HTML templates for receipts, invoices, passes, reports and letters.",
+    "global": "Global library",
+    "new": "New",
+    "newTitle": "New template",
+    "kind": "Kind",
+    "name": "Name",
+    "namePlaceholder": "e.g. Custom POS receipt",
+    "create": "Create",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Saved",
+    "seed": "Seed",
+    "seedFromGlobal": "Seed from global",
+    "seedTitle": "Seed from global library",
+    "seedHint": "Copy a global template into this tenant so you can customize it.",
+    "noGlobals": "No global templates for this kind.",
+    "selectOne": "Select a template on the left or create a new one.",
+    "emptyHelp": "Tip: pick a category below and click \"Seed from global\" to start with a polished template.",
+    "preview": "Live preview",
+    "testPrint": "Test print",
+    "paper": "Paper",
+    "search": "Search templates",
+    "searchPlaceholder": "Search by name…",
+    "variables": "Variables",
+    "insertHint": "Click a variable to insert it where your cursor is.",
+    "duplicate": "Duplicate",
+    "setDefault": "Set as default",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this template? This cannot be undone.",
+    "defaultSet": "Set as default",
+    "applied": "Applied to editor — don't forget to Save",
+    "seeded": "Seeded from global",
+    "renamed": "Renamed",
+    "paperChanged": "Paper size updated",
+    "unsaved": "Unsaved changes",
+    "default": "Default",
+    "categories": {
+      "sales": "Sales & invoices",
+      "identity": "Cards & passes",
+      "reports": "Reports",
+      "letters": "Letters & notices"
+    },
+    "kinds": {
+      "pos_receipt": "POS receipt",
+      "membership_invoice": "Membership invoice",
+      "package_invoice": "Package invoice",
+      "refund_slip": "Refund slip",
+      "membership_card": "Membership card",
+      "visit_pass": "Visit pass",
+      "cashbox_report": "Cashbox report",
+      "expense_report": "Expense report",
+      "monthly_pnl": "Monthly P&L",
+      "welcome_letter": "Welcome letter",
+      "overdue_notice": "Overdue notice",
+      "suspension_notice": "Suspension notice"
+    },
+    "papers": {
+      "a4": "A4",
+      "letter": "Letter",
+      "receipt80": "Receipt 80mm",
+      "receipt58": "Receipt 58mm",
+      "card": "Card"
+    },
+    "tips": {
+      "title": "Quick tips",
+      "items": [
+        "Use {{tenant.name}}, {{tenant.logo_url}} and {{tenant.brand_color}} for branding.",
+        "Loop items with {{#each sale.items}}…{{/each}}.",
+        "Format money: {{money sale.total}}. Format dates: {{format now \"YYYY-MM-DD HH:mm\"}}.",
+        "Use the Test print button to verify the layout on your paper size."
+      ]
+    },
+    "ai": {
+      "title": "AI template assistant",
+      "placeholder": "Ask: 'Add a logo header with the brand color'…",
+      "send": "Send",
+      "apply": "Apply",
+      "thinking": "Thinking…",
+      "creditsOut": "AI credits exhausted",
+      "rateLimited": "Rate limited — try again shortly",
+      "error": "AI request failed",
+      "quick": {
+        "modern": "Make it more modern",
+        "translateFa": "Translate text to Dari",
+        "translatePs": "Translate text to Pashto",
+        "compact80": "Compact for 80mm receipt",
+        "addQr": "Add a QR placeholder",
+        "addLogo": "Add a logo header with brand color"
+      }
+    }
   }
 }
