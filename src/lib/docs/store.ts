@@ -219,4 +219,31 @@ export const useDocsStore = create<State>((set, get) => ({
       templates: s.templates.map((t) => (t.id === id ? { ...t, paper } : t)),
     }));
   },
+
+  applyPreset: async (preset) => {
+    const scope = get().scope;
+    if (!scope) return null;
+    const tenant_id = scope.mode === "tenant" ? scope.tenantId : null;
+    const { data, error } = await (supabase as any)
+      .from("document_templates")
+      .insert({
+        tenant_id,
+        kind: preset.kind,
+        name: preset.name,
+        html: preset.html,
+        css: preset.css,
+        paper: preset.paper,
+      })
+      .select("*")
+      .single();
+    if (error) throw error;
+    await get().load();
+    set({
+      activeId: data.id,
+      draftHtml: preset.html,
+      draftCss: preset.css,
+      dirty: false,
+    });
+    return data.id as string;
+  },
 }));
