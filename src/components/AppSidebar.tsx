@@ -23,7 +23,7 @@ import {
   LayoutDashboard, Users, KeyRound, LogIn as LogInIcon, Settings as SettingsIcon,
   Building2, UserCog, LogOut, Waves, Package, BadgeCheck, ShoppingCart, Boxes,
   BarChart3, Megaphone, ScrollText, Receipt, Calculator, Calendar, LockKeyhole,
-  History, TrendingUp, Wallet as WalletIcon, Headphones, Inbox, LayoutTemplate, Palette,
+  History, TrendingUp, Wallet as WalletIcon, Headphones, Inbox, LayoutTemplate, Palette, FileText,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useBranding } from "@/lib/branding/useBranding";
@@ -61,6 +61,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
           { to: "/admin/support", icon: Inbox, label: t("support.inboxNav"), badge: supportUnread },
           { to: "/admin/landing", icon: LayoutTemplate, label: "Landing CMS" },
           { to: "/admin/branding", icon: Palette, label: "Branding" },
+          { to: "/admin/documents", icon: FileText, label: "Documents" },
         ],
       }]
     : [
@@ -115,6 +116,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
           label: t("sidebar.system"),
           items: [
             ...(isAdmin ? [{ to: "/app/support", icon: Headphones, label: t("support.nav"), badge: supportUnread }] : []),
+            ...(isAdmin ? [{ to: "/app/settings/documents", icon: FileText, label: t("documents.nav", "Documents") }] : []),
             { to: "/app/settings", icon: SettingsIcon, label: t("nav.settings") },
             ...(roles.includes("super_admin") ? [{ to: "/admin", icon: Building2, label: t("nav.tenants") }] : []),
           ],

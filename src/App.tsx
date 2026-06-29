@@ -45,6 +45,7 @@ import Support from "@/pages/Support";
 import SupportInbox from "@/pages/admin/SupportInbox";
 import LandingEditor from "@/pages/admin/LandingEditor";
 import BrandingPage from "@/pages/admin/Branding";
+import DocumentsEditor from "@/pages/admin/DocumentsEditor";
 import CustomerPortal from "@/pages/CustomerPortal";
 import CustomerMemberships from "@/pages/CustomerMemberships";
 import CustomerVisits from "@/pages/CustomerVisits";
@@ -170,6 +171,7 @@ export default function App() {
                   <Route path="/app/notifications" element={<NotificationsPage />} />
                   <Route path="/app/settings/notifications" element={<NotificationSettings />} />
                   <Route path="/app/profile" element={<ProfilePage />} />
+                  <Route path="/app/settings/documents" element={<DocumentsEditor mode="tenant" />} />
                 </Route>
               </Route>
 
@@ -190,6 +192,7 @@ export default function App() {
                   <Route path="/admin/support" element={<SupportInbox />} />
                   <Route path="/admin/landing" element={<LandingEditor />} />
                   <Route path="/admin/branding" element={<BrandingPage />} />
+                  <Route path="/admin/documents" element={<DocumentsEditor mode="global" />} />
                 </Route>
               </Route>
 
