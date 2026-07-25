@@ -381,24 +381,30 @@ export default function POS() {
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <h1 className="text-2xl font-bold">{t("pos.title")}</h1>
+    <div className="space-y-5">
+      {/* Sticky top bar */}
+      <div className="sticky top-0 z-20 -mx-4 px-4 py-3 backdrop-blur-md bg-background/70 border-b flex items-center justify-between flex-wrap gap-3">
+        <div className="flex items-center gap-3">
+          <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary to-primary/60 text-primary-foreground grid place-items-center shadow-sm">
+            <Receipt className="h-4 w-4" />
+          </div>
+          <div>
+            <h1 className="text-lg font-bold leading-none">{t("pos.title")}</h1>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {shift ? `${t("pos.shiftOpenSince")} ${new Date(shift.opened_at).toLocaleTimeString()}` : t("pos.noShift")}
+            </p>
+          </div>
+        </div>
         {shift ? (
-          <Card className="border-emerald-500/30 bg-emerald-500/5">
-            <CardContent className="p-3 flex items-center gap-4">
-              <div className="flex items-center gap-2 text-sm">
-                <Unlock className="h-4 w-4 text-emerald-600" />
-                <span className="font-medium">{t("pos.shiftOpenSince")}</span>
-                <span>{new Date(shift.opened_at).toLocaleTimeString()}</span>
-                <span className="text-muted-foreground">·</span>
-                <span>{t("pos.openingFloat")}: {shift.opening_float} ؋</span>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => setCloseShiftDlg(true)}>
-                <Lock className="h-4 w-4 me-2" />{t("pos.closeShift")}
-              </Button>
-            </CardContent>
-          </Card>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 gap-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              {t("pos.openingFloat")}: {shift.opening_float} ؋
+            </Badge>
+            <Button size="sm" variant="outline" onClick={() => setCloseShiftDlg(true)}>
+              <Lock className="h-4 w-4 me-2" />{t("pos.closeShift")}
+            </Button>
+          </div>
         ) : (
           <Button onClick={() => setOpenShiftDlg(true)}>
             <Unlock className="h-4 w-4 me-2" />{t("pos.openShift")}
@@ -432,13 +438,13 @@ export default function POS() {
       )}
 
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <div className="lg:col-span-3 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="relative">
-              <KeyRound className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <KeyRound className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
               <Input
-                className="ps-9"
+                className="ps-9 h-11 border-primary/30 focus-visible:ring-primary/40 bg-primary/[0.03]"
                 placeholder={t("pos.searchKey")}
                 value={keyCode}
                 onChange={(e) => setKeyCode(e.target.value)}
@@ -448,45 +454,68 @@ export default function POS() {
             </div>
             <div className="relative">
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input className="ps-9" placeholder={t("common.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Input className="ps-9 h-11" placeholder={t("common.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
           </div>
 
 
-          <Card>
-            <CardHeader><CardTitle className="text-base">{t("products.title")}</CardTitle></CardHeader>
-            <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-2">
-              {filteredProducts.length === 0 ? (
-                <p className="text-sm text-muted-foreground col-span-full">—</p>
-              ) : filteredProducts.map((p: any) => (
-                <button key={p.id} type="button" onClick={() => addProduct(p)}
-                  className="text-start rounded-lg border p-3 hover:bg-accent transition disabled:opacity-50"
-                  disabled={p.stock_qty != null && p.stock_qty <= 0}>
-                  <div className="text-sm font-medium truncate">{p.name}</div>
-                  <div className="flex items-center justify-between mt-1 text-xs text-muted-foreground">
-                    <span>{p.price} ؋</span>
-                    {p.stock_qty != null && <span>×{p.stock_qty}</span>}
-                  </div>
-                </button>
-              ))}
-            </CardContent>
-          </Card>
+          <Tabs defaultValue="products" className="space-y-3">
+            <TabsList className="grid grid-cols-2 w-full sm:w-auto">
+              <TabsTrigger value="products" className="gap-2">
+                <Boxes className="h-4 w-4" />{t("products.title")}
+                <Badge variant="secondary" className="ms-1 h-5 px-1.5 text-[10px]">{filteredProducts.length}</Badge>
+              </TabsTrigger>
+              <TabsTrigger value="packages" className="gap-2">
+                <PackageIcon className="h-4 w-4" />{t("packages.title")}
+                <Badge variant="secondary" className="ms-1 h-5 px-1.5 text-[10px]">{packages.length}</Badge>
+              </TabsTrigger>
+            </TabsList>
 
-          <Card>
-            <CardHeader><CardTitle className="text-base">{t("packages.title")}</CardTitle></CardHeader>
-            <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-2">
-              {packages.length === 0 ? (
-                <p className="text-sm text-muted-foreground col-span-full">—</p>
-              ) : packages.map((p: any) => (
-                <button key={p.id} type="button" onClick={() => addPackage(p)}
-                  className="text-start rounded-lg border p-3 hover:bg-accent transition">
-                  <div className="text-sm font-medium truncate">{p.name}</div>
-                  <div className="text-xs text-muted-foreground mt-1">{p.price} ؋</div>
-                </button>
-              ))}
-            </CardContent>
-          </Card>
+            <TabsContent value="products" className="mt-0">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
+                {filteredProducts.length === 0 ? (
+                  <p className="text-sm text-muted-foreground col-span-full text-center py-8">—</p>
+                ) : filteredProducts.map((p: any) => {
+                  const low = p.stock_qty != null && p.stock_qty <= 5;
+                  const out = p.stock_qty != null && p.stock_qty <= 0;
+                  return (
+                    <button key={p.id} type="button" onClick={() => addProduct(p)}
+                      className="group relative text-start rounded-xl border bg-card p-3 hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                      disabled={out}>
+                      <div className="text-sm font-medium truncate">{p.name}</div>
+                      <div className="flex items-center justify-between mt-2">
+                        <span className="text-sm font-semibold text-primary">{p.price} ؋</span>
+                        {p.stock_qty != null && (
+                          <Badge variant={out ? "destructive" : low ? "outline" : "secondary"} className={`h-5 px-1.5 text-[10px] ${low && !out ? "border-amber-500/60 text-amber-700 dark:text-amber-300" : ""}`}>
+                            ×{p.stock_qty}
+                          </Badge>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="packages" className="mt-0">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
+                {packages.length === 0 ? (
+                  <p className="text-sm text-muted-foreground col-span-full text-center py-8">—</p>
+                ) : packages.map((p: any) => (
+                  <button key={p.id} type="button" onClick={() => addPackage(p)}
+                    className="group text-start rounded-xl border bg-gradient-to-br from-primary/5 to-transparent p-3 hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                    <div className="flex items-center gap-2 mb-1">
+                      <PackageIcon className="h-3.5 w-3.5 text-primary" />
+                      <div className="text-sm font-medium truncate">{p.name}</div>
+                    </div>
+                    <div className="text-sm font-semibold text-primary mt-1">{p.price} ؋</div>
+                  </button>
+                ))}
+              </div>
+            </TabsContent>
+          </Tabs>
         </div>
+
 
         <div className="space-y-4">
           <Card>
