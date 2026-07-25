@@ -15,8 +15,10 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer, KeyRound, Search, AlertTriangle } from "lucide-react";
+import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer, KeyRound, Search, AlertTriangle, Package as PackageIcon, Boxes, Receipt } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Separator } from "@/components/ui/separator";
 import { printSaleReceipt } from "@/lib/receipt";
 
 type CartLine = {
@@ -379,24 +381,30 @@ export default function POS() {
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <h1 className="text-2xl font-bold">{t("pos.title")}</h1>
+    <div className="space-y-5">
+      {/* Sticky top bar */}
+      <div className="sticky top-0 z-20 -mx-4 px-4 py-3 backdrop-blur-md bg-background/70 border-b flex items-center justify-between flex-wrap gap-3">
+        <div className="flex items-center gap-3">
+          <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary to-primary/60 text-primary-foreground grid place-items-center shadow-sm">
+            <Receipt className="h-4 w-4" />
+          </div>
+          <div>
+            <h1 className="text-lg font-bold leading-none">{t("pos.title")}</h1>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {shift ? `${t("pos.shiftOpenSince")} ${new Date(shift.opened_at).toLocaleTimeString()}` : t("pos.noShift")}
+            </p>
+          </div>
+        </div>
         {shift ? (
-          <Card className="border-emerald-500/30 bg-emerald-500/5">
-            <CardContent className="p-3 flex items-center gap-4">
-              <div className="flex items-center gap-2 text-sm">
-                <Unlock className="h-4 w-4 text-emerald-600" />
-                <span className="font-medium">{t("pos.shiftOpenSince")}</span>
-                <span>{new Date(shift.opened_at).toLocaleTimeString()}</span>
-                <span className="text-muted-foreground">·</span>
-                <span>{t("pos.openingFloat")}: {shift.opening_float} ؋</span>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => setCloseShiftDlg(true)}>
-                <Lock className="h-4 w-4 me-2" />{t("pos.closeShift")}
-              </Button>
-            </CardContent>
-          </Card>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 gap-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              {t("pos.openingFloat")}: {shift.opening_float} ؋
+            </Badge>
+            <Button size="sm" variant="outline" onClick={() => setCloseShiftDlg(true)}>
+              <Lock className="h-4 w-4 me-2" />{t("pos.closeShift")}
+            </Button>
+          </div>
         ) : (
           <Button onClick={() => setOpenShiftDlg(true)}>
             <Unlock className="h-4 w-4 me-2" />{t("pos.openShift")}
@@ -430,13 +438,13 @@ export default function POS() {
       )}
 
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <div className="lg:col-span-3 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="relative">
-              <KeyRound className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <KeyRound className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
               <Input
-                className="ps-9"
+                className="ps-9 h-11 border-primary/30 focus-visible:ring-primary/40 bg-primary/[0.03]"
                 placeholder={t("pos.searchKey")}
                 value={keyCode}
                 onChange={(e) => setKeyCode(e.target.value)}
@@ -446,52 +454,77 @@ export default function POS() {
             </div>
             <div className="relative">
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input className="ps-9" placeholder={t("common.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Input className="ps-9 h-11" placeholder={t("common.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
           </div>
 
 
-          <Card>
-            <CardHeader><CardTitle className="text-base">{t("products.title")}</CardTitle></CardHeader>
-            <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-2">
-              {filteredProducts.length === 0 ? (
-                <p className="text-sm text-muted-foreground col-span-full">—</p>
-              ) : filteredProducts.map((p: any) => (
-                <button key={p.id} type="button" onClick={() => addProduct(p)}
-                  className="text-start rounded-lg border p-3 hover:bg-accent transition disabled:opacity-50"
-                  disabled={p.stock_qty != null && p.stock_qty <= 0}>
-                  <div className="text-sm font-medium truncate">{p.name}</div>
-                  <div className="flex items-center justify-between mt-1 text-xs text-muted-foreground">
-                    <span>{p.price} ؋</span>
-                    {p.stock_qty != null && <span>×{p.stock_qty}</span>}
-                  </div>
-                </button>
-              ))}
-            </CardContent>
-          </Card>
+          <Tabs defaultValue="products" className="space-y-3">
+            <TabsList className="grid grid-cols-2 w-full sm:w-auto">
+              <TabsTrigger value="products" className="gap-2">
+                <Boxes className="h-4 w-4" />{t("products.title")}
+                <Badge variant="secondary" className="ms-1 h-5 px-1.5 text-[10px]">{filteredProducts.length}</Badge>
+              </TabsTrigger>
+              <TabsTrigger value="packages" className="gap-2">
+                <PackageIcon className="h-4 w-4" />{t("packages.title")}
+                <Badge variant="secondary" className="ms-1 h-5 px-1.5 text-[10px]">{packages.length}</Badge>
+              </TabsTrigger>
+            </TabsList>
 
-          <Card>
-            <CardHeader><CardTitle className="text-base">{t("packages.title")}</CardTitle></CardHeader>
-            <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-2">
-              {packages.length === 0 ? (
-                <p className="text-sm text-muted-foreground col-span-full">—</p>
-              ) : packages.map((p: any) => (
-                <button key={p.id} type="button" onClick={() => addPackage(p)}
-                  className="text-start rounded-lg border p-3 hover:bg-accent transition">
-                  <div className="text-sm font-medium truncate">{p.name}</div>
-                  <div className="text-xs text-muted-foreground mt-1">{p.price} ؋</div>
-                </button>
-              ))}
-            </CardContent>
-          </Card>
+            <TabsContent value="products" className="mt-0">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
+                {filteredProducts.length === 0 ? (
+                  <p className="text-sm text-muted-foreground col-span-full text-center py-8">—</p>
+                ) : filteredProducts.map((p: any) => {
+                  const low = p.stock_qty != null && p.stock_qty <= 5;
+                  const out = p.stock_qty != null && p.stock_qty <= 0;
+                  return (
+                    <button key={p.id} type="button" onClick={() => addProduct(p)}
+                      className="group relative text-start rounded-xl border bg-card p-3 hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                      disabled={out}>
+                      <div className="text-sm font-medium truncate">{p.name}</div>
+                      <div className="flex items-center justify-between mt-2">
+                        <span className="text-sm font-semibold text-primary">{p.price} ؋</span>
+                        {p.stock_qty != null && (
+                          <Badge variant={out ? "destructive" : low ? "outline" : "secondary"} className={`h-5 px-1.5 text-[10px] ${low && !out ? "border-amber-500/60 text-amber-700 dark:text-amber-300" : ""}`}>
+                            ×{p.stock_qty}
+                          </Badge>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="packages" className="mt-0">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
+                {packages.length === 0 ? (
+                  <p className="text-sm text-muted-foreground col-span-full text-center py-8">—</p>
+                ) : packages.map((p: any) => (
+                  <button key={p.id} type="button" onClick={() => addPackage(p)}
+                    className="group text-start rounded-xl border bg-gradient-to-br from-primary/5 to-transparent p-3 hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                    <div className="flex items-center gap-2 mb-1">
+                      <PackageIcon className="h-3.5 w-3.5 text-primary" />
+                      <div className="text-sm font-medium truncate">{p.name}</div>
+                    </div>
+                    <div className="text-sm font-semibold text-primary mt-1">{p.price} ؋</div>
+                  </button>
+                ))}
+              </div>
+            </TabsContent>
+          </Tabs>
         </div>
 
-        <div className="space-y-4">
-          <Card>
-            <CardHeader>
+
+        <div className="lg:col-span-2 space-y-4 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pe-1">
+          <Card className="border-primary/20 shadow-sm">
+            <CardHeader className="pb-3 bg-gradient-to-br from-primary/[0.06] to-transparent rounded-t-lg">
               <CardTitle className="text-base flex items-center gap-2">
-                <ShoppingCart className="h-4 w-4" />{t("pos.cart")}
+                <ShoppingCart className="h-4 w-4 text-primary" />{t("pos.cart")}
+                {cart.length > 0 && <Badge variant="secondary" className="ms-auto">{cart.length}</Badge>}
               </CardTitle>
+
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="space-y-1">
@@ -532,23 +565,26 @@ export default function POS() {
 
 
               {cart.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-4 text-center">—</p>
+                <div className="py-8 text-center border-2 border-dashed rounded-lg">
+                  <ShoppingCart className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
+                  <p className="text-xs text-muted-foreground">{t("pos.cart")} —</p>
+                </div>
               ) : (
-                <ul className="divide-y">
+                <ul className="divide-y rounded-lg border bg-muted/20">
                   {cart.map((l) => (
-                    <li key={l.key} className="py-2 flex items-center gap-2">
+                    <li key={l.key} className="p-2.5 flex items-center gap-2">
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm truncate">{l.name}</div>
-                        <div className="text-xs text-muted-foreground">{l.unit_price} ؋</div>
+                        <div className="text-sm font-medium truncate">{l.name}</div>
+                        <div className="text-xs text-muted-foreground">{l.unit_price} ؋ · {l.qty * l.unit_price} ؋</div>
                       </div>
                       {l.kind === "product" && (
-                        <>
-                          <Button size="icon" variant="ghost" onClick={() => bump(l.key, -1)}><Minus className="h-3 w-3" /></Button>
-                          <span className="w-6 text-center text-sm">{l.qty}</span>
-                          <Button size="icon" variant="ghost" onClick={() => bump(l.key, 1)}><Plus className="h-3 w-3" /></Button>
-                        </>
+                        <div className="flex items-center rounded-md border bg-background">
+                          <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => bump(l.key, -1)}><Minus className="h-3 w-3" /></Button>
+                          <span className="w-6 text-center text-sm font-medium">{l.qty}</span>
+                          <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => bump(l.key, 1)}><Plus className="h-3 w-3" /></Button>
+                        </div>
                       )}
-                      <Button size="icon" variant="ghost" onClick={() => remove(l.key)}>
+                      <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive" onClick={() => remove(l.key)}>
                         <Trash2 className="h-3 w-3" />
                       </Button>
                     </li>
@@ -581,18 +617,29 @@ export default function POS() {
                 </Select>
               </div>
 
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">{t("pos.subtotal")}</span>
-                <span>{subtotal} ؋</span>
-              </div>
-              <div className="flex justify-between text-lg font-bold">
-                <span>{t("memberships.totalDue")}</span>
-                <span>{total} ؋</span>
+              <Separator />
+
+              <div className="space-y-1.5 rounded-lg bg-gradient-to-br from-primary/[0.06] to-transparent p-3">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">{t("pos.subtotal")}</span>
+                  <span className="font-medium">{subtotal} ؋</span>
+                </div>
+                {discount > 0 && (
+                  <div className="flex justify-between text-sm text-amber-600">
+                    <span>−{t("pos.discount")}</span>
+                    <span>−{discount} ؋</span>
+                  </div>
+                )}
+                <div className="flex justify-between items-baseline pt-1 border-t">
+                  <span className="text-sm font-medium">{t("memberships.totalDue")}</span>
+                  <span className="text-2xl font-bold text-primary">{total} <span className="text-sm">؋</span></span>
+                </div>
               </div>
 
-              <Button className="w-full" disabled={!shift || cart.length === 0 || checkout.isPending} onClick={() => checkout.mutate()}>
+              <Button className="w-full h-11 text-base shadow-md" disabled={!shift || cart.length === 0 || checkout.isPending} onClick={() => checkout.mutate()}>
                 <Wallet className="h-4 w-4 me-2" />{t("pos.checkout")}
               </Button>
+
               {lastSaleId && (
                 <div className="grid grid-cols-2 gap-2">
                   {(["thermal", "a4"] as const).map((fmt) => (
