@@ -517,12 +517,14 @@ export default function POS() {
         </div>
 
 
-        <div className="space-y-4">
-          <Card>
-            <CardHeader>
+        <div className="lg:col-span-2 space-y-4 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pe-1">
+          <Card className="border-primary/20 shadow-sm">
+            <CardHeader className="pb-3 bg-gradient-to-br from-primary/[0.06] to-transparent rounded-t-lg">
               <CardTitle className="text-base flex items-center gap-2">
-                <ShoppingCart className="h-4 w-4" />{t("pos.cart")}
+                <ShoppingCart className="h-4 w-4 text-primary" />{t("pos.cart")}
+                {cart.length > 0 && <Badge variant="secondary" className="ms-auto">{cart.length}</Badge>}
               </CardTitle>
+
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="space-y-1">
