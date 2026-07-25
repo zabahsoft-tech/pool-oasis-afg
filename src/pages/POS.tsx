@@ -565,23 +565,26 @@ export default function POS() {
 
 
               {cart.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-4 text-center">—</p>
+                <div className="py-8 text-center border-2 border-dashed rounded-lg">
+                  <ShoppingCart className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
+                  <p className="text-xs text-muted-foreground">{t("pos.cart")} —</p>
+                </div>
               ) : (
-                <ul className="divide-y">
+                <ul className="divide-y rounded-lg border bg-muted/20">
                   {cart.map((l) => (
-                    <li key={l.key} className="py-2 flex items-center gap-2">
+                    <li key={l.key} className="p-2.5 flex items-center gap-2">
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm truncate">{l.name}</div>
-                        <div className="text-xs text-muted-foreground">{l.unit_price} ؋</div>
+                        <div className="text-sm font-medium truncate">{l.name}</div>
+                        <div className="text-xs text-muted-foreground">{l.unit_price} ؋ · {l.qty * l.unit_price} ؋</div>
                       </div>
                       {l.kind === "product" && (
-                        <>
-                          <Button size="icon" variant="ghost" onClick={() => bump(l.key, -1)}><Minus className="h-3 w-3" /></Button>
-                          <span className="w-6 text-center text-sm">{l.qty}</span>
-                          <Button size="icon" variant="ghost" onClick={() => bump(l.key, 1)}><Plus className="h-3 w-3" /></Button>
-                        </>
+                        <div className="flex items-center rounded-md border bg-background">
+                          <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => bump(l.key, -1)}><Minus className="h-3 w-3" /></Button>
+                          <span className="w-6 text-center text-sm font-medium">{l.qty}</span>
+                          <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => bump(l.key, 1)}><Plus className="h-3 w-3" /></Button>
+                        </div>
                       )}
-                      <Button size="icon" variant="ghost" onClick={() => remove(l.key)}>
+                      <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive" onClick={() => remove(l.key)}>
                         <Trash2 className="h-3 w-3" />
                       </Button>
                     </li>
@@ -614,18 +617,29 @@ export default function POS() {
                 </Select>
               </div>
 
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">{t("pos.subtotal")}</span>
-                <span>{subtotal} ؋</span>
-              </div>
-              <div className="flex justify-between text-lg font-bold">
-                <span>{t("memberships.totalDue")}</span>
-                <span>{total} ؋</span>
+              <Separator />
+
+              <div className="space-y-1.5 rounded-lg bg-gradient-to-br from-primary/[0.06] to-transparent p-3">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">{t("pos.subtotal")}</span>
+                  <span className="font-medium">{subtotal} ؋</span>
+                </div>
+                {discount > 0 && (
+                  <div className="flex justify-between text-sm text-amber-600">
+                    <span>−{t("pos.discount")}</span>
+                    <span>−{discount} ؋</span>
+                  </div>
+                )}
+                <div className="flex justify-between items-baseline pt-1 border-t">
+                  <span className="text-sm font-medium">{t("memberships.totalDue")}</span>
+                  <span className="text-2xl font-bold text-primary">{total} <span className="text-sm">؋</span></span>
+                </div>
               </div>
 
-              <Button className="w-full" disabled={!shift || cart.length === 0 || checkout.isPending} onClick={() => checkout.mutate()}>
+              <Button className="w-full h-11 text-base shadow-md" disabled={!shift || cart.length === 0 || checkout.isPending} onClick={() => checkout.mutate()}>
                 <Wallet className="h-4 w-4 me-2" />{t("pos.checkout")}
               </Button>
+
               {lastSaleId && (
                 <div className="grid grid-cols-2 gap-2">
                   {(["thermal", "a4"] as const).map((fmt) => (
