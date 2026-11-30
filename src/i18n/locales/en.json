@@ -136,7 +136,9 @@
     "passwordsDoNotMatch": "Passwords do not match.",
     "passwordTooShort": "Password must be at least 6 characters.",
     "invalidResetLink": "This reset link is invalid or expired.",
-    "requestNewLink": "Request new link"
+    "requestNewLink": "Request new link",
+    "continueWithGoogle": "Continue with Google",
+    "or": "or"
   },
   "pending": {
     "title": "Pool registration pending approval",
@@ -1046,9 +1048,22 @@
       "adminNotes": "Admin notes (private)"
     },
     "placeholder": "—",
-    "gender": { "male": "Male", "female": "Female", "other": "Other" },
-    "swim": { "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced", "competitive": "Competitive" },
-    "language": { "en": "English", "fa": "دری", "ps": "پښتو" }
+    "gender": {
+      "male": "Male",
+      "female": "Female",
+      "other": "Other"
+    },
+    "swim": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "competitive": "Competitive"
+    },
+    "language": {
+      "en": "English",
+      "fa": "دری",
+      "ps": "پښتو"
+    }
   },
   "documents": {
     "nav": "Documents",
