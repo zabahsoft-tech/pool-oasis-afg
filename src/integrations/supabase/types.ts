@@ -2622,6 +2622,7 @@ export type Database = {
       expire_stale_memberships: { Args: never; Returns: undefined }
       get_landing_published: { Args: never; Returns: Json }
       get_maintenance_status: { Args: never; Returns: Json }
+      get_public_branding: { Args: never; Returns: Json }
       get_public_tenant: {
         Args: { _slug: string }
         Returns: {

@@ -29,13 +29,7 @@ export function useBranding(): Branding {
   const { data } = useQuery({
     queryKey: ["platform-branding"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("platform_settings")
-        .select(
-          "brand_name, brand_short_name, logo_url, logo_dark_url, favicon_url, og_image_url, primary_color, support_email, support_phone"
-        )
-        .eq("id", 1)
-        .maybeSingle();
+      const { data, error } = await supabase.rpc("get_public_branding");
       if (error) throw error;
       return data as any;
     },
