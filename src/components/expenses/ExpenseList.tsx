@@ -39,9 +39,9 @@ export function ExpenseList({ rows, onEdit }: { rows: any[]; onEdit: (e: any) =>
             <TableRow>
               <TableHead>{t("expenses.category", "Category")}</TableHead>
               <TableHead>{t("expenses.amount")}</TableHead>
-              <TableHead className="hidden sm:table-cell">{t("expenses.paymentMethod", "Method")}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t("expenses.method", "Method")}</TableHead>
               <TableHead className="hidden md:table-cell">{t("expenses.vendor", "Vendor")}</TableHead>
-              <TableHead>{t("common.date", "Date")}</TableHead>
+              <TableHead>{t("expenses.paidAt")}</TableHead>
               {(canWrite || canDelete) && <TableHead className="text-end" />}
             </TableRow>
           </TableHeader>
