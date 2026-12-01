@@ -2047,6 +2047,8 @@ export type Database = {
           logo_url: string | null
           monthly_fee: number
           name: string
+          onboarding_completed_at: string | null
+          onboarding_step: number
           phone: string | null
           plan_id: string | null
           plan_tier: Database["public"]["Enums"]["plan_tier"]
@@ -2073,6 +2075,8 @@ export type Database = {
           logo_url?: string | null
           monthly_fee?: number
           name: string
+          onboarding_completed_at?: string | null
+          onboarding_step?: number
           phone?: string | null
           plan_id?: string | null
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
@@ -2099,6 +2103,8 @@ export type Database = {
           logo_url?: string | null
           monthly_fee?: number
           name?: string
+          onboarding_completed_at?: string | null
+          onboarding_step?: number
           phone?: string | null
           plan_id?: string | null
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
@@ -2618,6 +2624,7 @@ export type Database = {
         Args: { _tenant_id: string }
         Returns: undefined
       }
+      email_verified_or_in_grace: { Args: never; Returns: boolean }
       ensure_support_thread: { Args: { _tenant_id: string }; Returns: string }
       expire_stale_memberships: { Args: never; Returns: undefined }
       get_landing_published: { Args: never; Returns: Json }

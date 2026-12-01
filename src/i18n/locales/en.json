@@ -1168,5 +1168,100 @@
       "applied": "Template added — opened in the editor",
       "empty": "No templates match your search."
     }
+  },
+  "verify": {
+    "banner_one": "Please verify your email — {{count}} day left to use the app without verifying.",
+    "banner_other": "Please verify your email — {{count}} days left to use the app without verifying.",
+    "resend": "Resend email",
+    "sent": "Verification email sent. Check your inbox.",
+    "blockedTitle": "Please verify your email",
+    "blockedDesc": "Your 3-day trial without verification has ended. Click the link we sent to {{email}} to continue.",
+    "iVerified": "I've verified — check again",
+    "wrongEmail": "Wrong email? Enter the right one:",
+    "change": "Change"
+  },
+  "signup": {
+    "stepPool": "Your pool",
+    "stepAccount": "Your account",
+    "emailHint": "You can start right away and verify your email within 3 days.",
+    "togglePw": "Show or hide password",
+    "pwTooShort": "Password must be at least 8 characters.",
+    "strength": {
+      "weak": "Weak password",
+      "fair": "Okay password",
+      "strong": "Strong password"
+    },
+    "confirmRequired": "Account created. Please confirm your email, then sign in.",
+    "welcome": "Pool registered. Welcome aboard!",
+    "failed": "Could not register pool"
+  },
+  "onboarding": {
+    "title": "Welcome, {{name}}!",
+    "subtitle": "A few quick steps to get your pool ready. You can skip any step.",
+    "steps": {
+      "pool": "Pool",
+      "package": "Package",
+      "staff": "Staff",
+      "telegram": "Alerts",
+      "done": "Done"
+    },
+    "pool": {
+      "title": "Pool details",
+      "desc": "How customers and receipts will show your pool.",
+      "address": "Address",
+      "logo": "Upload your logo (optional)",
+      "logoDone": "Logo uploaded"
+    },
+    "package": {
+      "title": "Your first package",
+      "desc": "Create something you sell — you can add more later.",
+      "name": "Package name",
+      "price": "Price",
+      "entries": "Number of entries",
+      "days": "Valid for (days)",
+      "types": {
+        "single": "Single entry",
+        "multi_entry": "Multi entry",
+        "time_based": "Monthly / time"
+      },
+      "examples": {
+        "single": "Single swim",
+        "multi_entry": "10-visit card",
+        "time_based": "Monthly membership"
+      }
+    },
+    "staff": {
+      "title": "Invite your team",
+      "desc": "Add receptionists or shopkeepers who help run the pool.",
+      "hint": "Open the staff page to add team members. You can also do it later.",
+      "open": "Add staff"
+    },
+    "telegram": {
+      "title": "Get alerts on Telegram",
+      "desc": "Receive sales, shift and support alerts on your phone."
+    },
+    "done": {
+      "title": "You're all set!",
+      "desc": "Here's what to try next:",
+      "tip1": "Add your first customer",
+      "tip2": "Check a customer in at the front desk",
+      "tip3": "Make a sale at the point of sale"
+    },
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "skipAll": "Skip setup",
+    "goDashboard": "Go to dashboard",
+    "nameRequired": "Please enter your pool name.",
+    "logoSaved": "Logo saved",
+    "packageSaved": "Package created",
+    "checklist": {
+      "title": "Getting started",
+      "verify": "Verify your email",
+      "logo": "Add your logo",
+      "package": "Create a package",
+      "customer": "Add a customer",
+      "sale": "Make your first sale"
+    }
   }
 }

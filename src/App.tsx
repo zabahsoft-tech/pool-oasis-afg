@@ -20,6 +20,7 @@ import SignupPool from "@/pages/SignupPool";
 import CustomerSignup from "@/pages/CustomerSignup";
 import PendingApproval from "@/pages/PendingApproval";
 import Dashboard from "@/pages/Dashboard";
+import Onboarding from "@/pages/app/Onboarding";
 import Customers from "@/pages/Customers";
 import CustomerDetail from "@/pages/CustomerDetail";
 import Keys from "@/pages/Keys";
@@ -144,6 +145,7 @@ export default function App() {
 
 
               <Route element={<ProtectedRoute />}>
+                <Route path="/app/onboarding" element={<Onboarding />} />
                 <Route element={<AppShell />}>
                   <Route path="/app" element={<Dashboard />} />
                   <Route path="/app/customers" element={<Customers />} />

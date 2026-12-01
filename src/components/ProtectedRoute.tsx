@@ -1,5 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { EmailVerifyGate } from "@/components/onboarding/EmailVerifyGate";
+import { useOnboardingStatus } from "@/lib/onboarding";
 
 interface Props {
   requireSuperAdmin?: boolean;
@@ -9,6 +11,8 @@ interface Props {
 export function ProtectedRoute({ requireSuperAdmin, requireCustomer }: Props) {
   const { session, loading, roles, tenant } = useAuth();
   const location = useLocation();
+  const isOwner = roles.includes("tenant_admin") && !roles.includes("super_admin");
+  const onboarding = useOnboardingStatus(tenant?.id, isOwner && !requireSuperAdmin && !requireCustomer);
 
   if (loading) {
     return (
@@ -26,12 +30,12 @@ export function ProtectedRoute({ requireSuperAdmin, requireCustomer }: Props) {
 
   if (requireSuperAdmin) {
     if (!roles.includes("super_admin")) return <Navigate to="/app" replace />;
-    return <Outlet />;
+    return <EmailVerifyGate><Outlet /></EmailVerifyGate>;
   }
 
   if (requireCustomer) {
     if (!roles.includes("customer")) return <Navigate to="/app" replace />;
-    return <Outlet />;
+    return <EmailVerifyGate><Outlet /></EmailVerifyGate>;
   }
 
   // Tenant area:
@@ -42,5 +46,9 @@ export function ProtectedRoute({ requireSuperAdmin, requireCustomer }: Props) {
   if (tenant && tenant.status !== "active") {
     return <Navigate to="/pending" replace />;
   }
-  return <Outlet />;
+  const onWizard = location.pathname === "/app/onboarding";
+  if (isOwner && onboarding.data && !onboarding.data.completed && !onWizard) {
+    return <Navigate to="/app/onboarding" replace />;
+  }
+  return <EmailVerifyGate><Outlet /></EmailVerifyGate>;
 }
