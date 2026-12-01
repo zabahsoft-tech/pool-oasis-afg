@@ -11,7 +11,9 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { TenantLogo } from "@/components/TenantLogo";
 import { TENANT_LOGO_BUCKET, logoStoragePath } from "@/lib/tenantLogo";
 import { toast } from "sonner";
-import { Copy, BellRing, Upload, Trash2 } from "lucide-react";
+import { Copy, BellRing, Upload, Trash2, Palette, Phone, Receipt, Users, Settings2, LayoutGrid, FileText } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Link, useSearchParams } from "react-router-dom";
 import { EntryFeesCard } from "@/components/admin/EntryFeesCard";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import { useAuth as useAuthHook } from "@/lib/auth/AuthContext";
@@ -39,7 +41,11 @@ const EMPTY: TenantForm = {
 };
 
 export default function Settings() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const TABS = ["branding", "contact", "receipts", "customers", "general", "more"];
+  const tab = TABS.includes(params.get("tab") ?? "") ? params.get("tab")! : "branding";
+  const setTab = (v: string) => setParams((p) => { p.set("tab", v); return p; }, { replace: true });
   const { tenant, refresh } = useAuth();
   const [form, setForm] = useState<TenantForm>(EMPTY);
   const [saving, setSaving] = useState(false);
@@ -128,13 +134,31 @@ export default function Settings() {
     toast.success(t("settings.copied"));
   };
 
+  const saveBar = (
+    <Button onClick={save} disabled={saving}>{saving ? "…" : t("common.save")}</Button>
+  );
+  const formTab = ["branding", "contact", "receipts"].includes(tab);
+
   return (
-    <div className="space-y-6 max-w-2xl">
-      <h1 className="text-2xl font-bold">{t("settings.title")}</h1>
+    <div className="space-y-4 max-w-3xl">
+      <div className="sticky top-0 z-10 -mx-2 px-2 py-2 bg-background/80 backdrop-blur flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{t("settings.title")}</h1>
+        {formTab && saveBar}
+      </div>
 
-      <MyProfileCard />
+      <Tabs value={tab} onValueChange={setTab} dir={i18n.dir()}>
+        <div className="overflow-x-auto -mx-1 px-1">
+          <TabsList className="w-max">
+            <TabsTrigger value="branding" className="gap-1.5 shrink-0"><Palette className="h-4 w-4" />{t("settings.tabs.branding")}</TabsTrigger>
+            <TabsTrigger value="contact" className="gap-1.5 shrink-0"><Phone className="h-4 w-4" />{t("settings.tabs.contact")}</TabsTrigger>
+            <TabsTrigger value="receipts" className="gap-1.5 shrink-0"><Receipt className="h-4 w-4" />{t("settings.tabs.receipts")}</TabsTrigger>
+            <TabsTrigger value="customers" className="gap-1.5 shrink-0"><Users className="h-4 w-4" />{t("settings.tabs.customers")}</TabsTrigger>
+            <TabsTrigger value="general" className="gap-1.5 shrink-0"><Settings2 className="h-4 w-4" />{t("settings.tabs.general")}</TabsTrigger>
+            <TabsTrigger value="more" className="gap-1.5 shrink-0"><LayoutGrid className="h-4 w-4" />{t("settings.tabs.more")}</TabsTrigger>
+          </TabsList>
+        </div>
 
-
+        <TabsContent value="branding" className="space-y-6 mt-4">
       <Card>
         <CardHeader><CardTitle className="text-base">{t("settings.branding") || "Branding & receipt"}</CardTitle></CardHeader>
         <CardContent className="space-y-4">
@@ -175,7 +199,8 @@ export default function Settings() {
           </div>
         </CardContent>
       </Card>
-
+        </TabsContent>
+        <TabsContent value="contact" className="space-y-6 mt-4">
       <Card>
         <CardHeader><CardTitle className="text-base">{t("settings.contact") || "Contact information"}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-2 gap-3">
@@ -193,7 +218,8 @@ export default function Settings() {
             <Input value={form.tax_id} onChange={(e) => set("tax_id", e.target.value)} /></div>
         </CardContent>
       </Card>
-
+        </TabsContent>
+        <TabsContent value="receipts" className="space-y-6 mt-4">
       <Card>
         <CardHeader><CardTitle className="text-base">{t("settings.receipt") || "Receipt text & format"}</CardTitle></CardHeader>
         <CardContent className="space-y-3">
@@ -218,9 +244,8 @@ export default function Settings() {
             <Textarea rows={2} value={form.receipt_footer} placeholder="Thank you!" onChange={(e) => set("receipt_footer", e.target.value)} /></div>
         </CardContent>
       </Card>
-
-      <Button onClick={save} disabled={saving} size="lg">{saving ? "…" : t("common.save")}</Button>
-
+        </TabsContent>
+        <TabsContent value="customers" className="space-y-6 mt-4">
       <Card>
         <CardHeader><CardTitle className="text-base">{t("settings.customerSignup")}</CardTitle></CardHeader>
         <CardContent className="space-y-2">
@@ -233,9 +258,7 @@ export default function Settings() {
           </div>
         </CardContent>
       </Card>
-
       {tenant && <EntryFeesCard tenantId={tenant.id} />}
-
       <Card>
         <CardHeader><CardTitle className="text-base">{t("settings.reminders")}</CardTitle></CardHeader>
         <CardContent className="space-y-2">
@@ -249,11 +272,37 @@ export default function Settings() {
           </Button>
         </CardContent>
       </Card>
-
+        </TabsContent>
+        <TabsContent value="general" className="space-y-6 mt-4">
       <Card>
         <CardHeader><CardTitle className="text-base">{t("settings.language")}</CardTitle></CardHeader>
         <CardContent><LanguageSwitcher /></CardContent>
       </Card>
+      <MyProfileCard />
+        </TabsContent>
+        <TabsContent value="more" className="space-y-6 mt-4">
+      <div className="grid sm:grid-cols-2 gap-4">
+        <Link to="/app/settings/notifications">
+          <Card className="h-full hover:border-primary transition-colors">
+            <CardContent className="p-5 flex gap-3 items-start">
+              <BellRing className="h-5 w-5 text-primary shrink-0" />
+              <div><div className="font-medium">{t("settings.tabs.notifications")}</div>
+              <p className="text-sm text-muted-foreground">{t("settings.tabs.notificationsHint")}</p></div>
+            </CardContent>
+          </Card>
+        </Link>
+        <Link to="/app/settings/documents">
+          <Card className="h-full hover:border-primary transition-colors">
+            <CardContent className="p-5 flex gap-3 items-start">
+              <FileText className="h-5 w-5 text-primary shrink-0" />
+              <div><div className="font-medium">{t("settings.tabs.documents")}</div>
+              <p className="text-sm text-muted-foreground">{t("settings.tabs.documentsHint")}</p></div>
+            </CardContent>
+          </Card>
+        </Link>
+      </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

@@ -463,7 +463,19 @@
     "taxId": "شماره مالیاتی",
     "receipt": "متن رسید",
     "receiptHeader": "یادداشت بالای رسید",
-    "receiptFooter": "یادداشت پایین رسید"
+    "receiptFooter": "یادداشت پایین رسید",
+    "tabs": {
+      "branding": "برندینگ",
+      "contact": "تماس",
+      "receipts": "رسیدها",
+      "customers": "مشتریان",
+      "general": "عمومی",
+      "more": "بیشتر",
+      "notifications": "اعلان‌ها",
+      "notificationsHint": "انتخاب کنید کدام هشدارها در برنامه و تلگرام دریافت شوند.",
+      "documents": "قالب‌های اسناد",
+      "documentsHint": "طراحی رسید، کارت، فاکتور و نامه."
+    }
   },
   "superAdmin": {
     "title": "استخرهای پلتفرم",

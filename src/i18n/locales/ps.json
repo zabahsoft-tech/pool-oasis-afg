@@ -463,7 +463,19 @@
     "taxId": "د مالیې شمېره",
     "receipt": "د رسید متن",
     "receiptHeader": "پورتنۍ یادونه",
-    "receiptFooter": "ښکته یادونه"
+    "receiptFooter": "ښکته یادونه",
+    "tabs": {
+      "branding": "برانډینګ",
+      "contact": "اړیکه",
+      "receipts": "رسیدونه",
+      "customers": "پیرودونکي",
+      "general": "عمومي",
+      "more": "نور",
+      "notifications": "خبرتیاوې",
+      "notificationsHint": "وټاکئ چې کومې خبرتیاوې په اپ او ټلګرام کې ترلاسه کړئ.",
+      "documents": "د اسنادو قالبونه",
+      "documentsHint": "رسیدونه، کارتونه، بلونه او لیکونه ډیزاین کړئ."
+    }
   },
   "superAdmin": {
     "title": "د پلیټفارم حوضونه",

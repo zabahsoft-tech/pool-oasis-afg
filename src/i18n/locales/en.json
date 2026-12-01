@@ -463,7 +463,19 @@
     "taxId": "Tax ID",
     "receipt": "Receipt text",
     "receiptHeader": "Header note (above items)",
-    "receiptFooter": "Footer note (below total)"
+    "receiptFooter": "Footer note (below total)",
+    "tabs": {
+      "branding": "Branding",
+      "contact": "Contact",
+      "receipts": "Receipts",
+      "customers": "Customers",
+      "general": "General",
+      "more": "More",
+      "notifications": "Notifications",
+      "notificationsHint": "Choose which alerts you get in the app and on Telegram.",
+      "documents": "Document templates",
+      "documentsHint": "Design receipts, cards, invoices and letters."
+    }
   },
   "superAdmin": {
     "title": "Platform tenants",
