@@ -10,7 +10,7 @@ interface Props {
 export function MembershipBadge({ customerId, size = "sm" }: Props) {
   const { t } = useTranslation();
   const { data } = useQuery({
-    queryKey: ["active-membership", customerId],
+    queryKey: ["active-membership", customerId, "badge"],
     queryFn: async () => {
       const { data: m } = await (supabase.rpc as any)("active_membership_for", {
         _customer_id: customerId,
@@ -28,7 +28,7 @@ export function MembershipBadge({ customerId, size = "sm" }: Props) {
 
   const padding = size === "md" ? "px-3 py-1 text-sm" : "px-2 py-0.5 text-xs";
 
-  if (!data) {
+  if (!data || !(data as any).m) {
     return (
       <span className={`inline-flex items-center rounded-full bg-muted text-muted-foreground font-medium ${padding}`}>
         {t("memberships.walkIn")}
