@@ -1,4 +1,5 @@
 # Architecture rules
+- Shared and native table cells use logical alignment and spacing; isolate codes and signed numeric values with `bdi` so RTL languages do not reorder them.
 - Public branding must use an explicit visual-field projection, while full platform settings remain super-admin-only, to avoid leaking operational and contact details.
 - Private branding storage reads must be tenant-scoped or super-admin-scoped; published landing images continue using existing signed links so public pages do not require storage enumeration.- Email-verification grace is enforced both in the app gate (`EmailVerifyGate`) and by restrictive insert policies using `email_verified_or_in_grace()`, so the block cannot be bypassed from the browser; keep the grace length in sync between `src/lib/auth/emailGrace.ts` and that SQL function.
 - New-pool onboarding state lives on `tenants.onboarding_completed_at`; owners are redirected to `/app/onboarding` until it is set.

@@ -60,7 +60,8 @@ function Stat({ icon: Icon, label, value }: { icon: any; label: string; value: s
 }
 
 export default function Products() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const dir = i18n.dir();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(empty);
@@ -172,15 +173,15 @@ export default function Products() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="space-y-1 md:col-span-2">
                 <Label>{t("common.name")}</Label>
-                <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                <Input dir="auto" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               </div>
               <div className="space-y-1">
                 <Label>{t("products.sku")}</Label>
-                <Input value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} />
+                <Input dir="ltr" value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} />
               </div>
               <div className="space-y-1">
                 <Label>{t("products.category")}</Label>
-                <Select value={form.category} onValueChange={(v: any) => setForm({ ...form, category: v })}>
+                <Select dir={dir} value={form.category} onValueChange={(v: any) => setForm({ ...form, category: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="drink">{t("products.cat.drink")}</SelectItem>
@@ -236,8 +237,8 @@ export default function Products() {
         <Stat icon={Boxes} label={t("products.stockValue")} value={`${Math.round(stats.value)} ؋`} />
       </div>
 
-      <Tabs defaultValue="products">
-        <TabsList>
+      <Tabs dir={dir} defaultValue="products">
+        <TabsList className="max-w-full overflow-x-auto">
           <TabsTrigger value="products">{t("products.tabs.products")}</TabsTrigger>
           <TabsTrigger value="movements">{t("products.tabs.movements")}</TabsTrigger>
           <TabsTrigger value="suppliers">{t("products.tabs.suppliers")}</TabsTrigger>
@@ -265,10 +266,10 @@ export default function Products() {
                     const thr = p.reorder_point ?? p.low_stock_threshold;
                     const low = thr != null && p.stock_qty != null && p.stock_qty <= thr;
                     return (
-                      <li key={p.id} className="flex items-center justify-between p-4 gap-3">
-                        <div className="min-w-0">
-                          <div className="font-medium truncate flex items-center gap-2">
-                            {p.name}
+                      <li key={p.id} className="flex flex-wrap items-center justify-between p-4 gap-3 text-start">
+                        <div className="min-w-0 flex-1 basis-48">
+                          <div className="font-medium flex flex-wrap items-center gap-2">
+                            <bdi className="min-w-0 break-words">{p.name}</bdi>
                             {low && (
                               <span className="inline-flex items-center text-amber-600 text-xs gap-1">
                                 <AlertTriangle className="h-3 w-3" /> {t("products.lowStock")}
@@ -277,20 +278,20 @@ export default function Products() {
                           </div>
                           <div className="text-xs text-muted-foreground">
                             {t(`products.cat.${p.category}`)}
-                            {p.sku && ` · ${p.sku}`}
-                            {p.stock_qty != null && ` · ${t("products.stock")}: ${p.stock_qty}`}
-                            {p.avg_cost != null && ` · ${t("products.avgCost")}: ${Number(p.avg_cost).toFixed(2)} ؋`}
+                            {p.sku && <> · <bdi dir="ltr">{p.sku}</bdi></>}
+                            {p.stock_qty != null && <> · {t("products.stock")}: <bdi dir="ltr">{p.stock_qty}</bdi></>}
+                            {p.avg_cost != null && <> · {t("products.avgCost")}: <bdi dir="ltr">{Number(p.avg_cost).toFixed(2)} ؋</bdi></>}
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold">{p.price} ؋</span>
+                        <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
+                          <bdi dir="ltr" className="font-semibold whitespace-nowrap tabular-nums">{p.price} ؋</bdi>
                           <Badge variant={p.active ? "default" : "secondary"}>
                             {p.active ? t("packages.active") : t("packages.archived")}
                           </Badge>
                           <Button variant="ghost" size="sm" onClick={() => startEdit(p)}>
                             <Pencil className="h-4 w-4" />
                           </Button>
-                          <DropdownMenu>
+                          <DropdownMenu dir={dir}>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="sm"><MoreHorizontal className="h-4 w-4" /></Button>
                             </DropdownMenuTrigger>

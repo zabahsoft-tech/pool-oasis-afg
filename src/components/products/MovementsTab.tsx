@@ -29,16 +29,16 @@ export function MovementsTab() {
         ) : (
           <ul className="divide-y text-sm">
             {data.map((m: any) => (
-              <li key={m.id} className="p-3 flex items-center justify-between gap-3">
+              <li key={m.id} className="p-3 flex flex-wrap items-center justify-between gap-3 text-start">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge variant="secondary">{t(`products.history.kinds.${m.kind}`)}</Badge>
-                    <span className="font-medium truncate">{m.products?.name ?? "—"}</span>
-                    <span className={`font-mono font-semibold ${
+                    <bdi className="font-medium truncate">{m.products?.name ?? "—"}</bdi>
+                    <bdi dir="ltr" className={`font-mono font-semibold ${
                       Number(m.qty) > 0 ? "text-emerald-600" : "text-destructive"
                     }`}>
                       {Number(m.qty) > 0 ? `+${m.qty}` : m.qty}
-                    </span>
+                    </bdi>
                   </div>
                   <div className="text-xs text-muted-foreground truncate">
                     {[
@@ -47,9 +47,9 @@ export function MovementsTab() {
                     ].filter(Boolean).join(" · ")}
                   </div>
                 </div>
-                <div className="text-right text-xs text-muted-foreground shrink-0">
-                  <div>{new Date(m.created_at).toLocaleString()}</div>
-                  {m.balance_after != null && <div>= {m.balance_after}</div>}
+                <div className="ms-auto text-end text-xs text-muted-foreground shrink-0">
+                  <div><bdi>{new Date(m.created_at).toLocaleString()}</bdi></div>
+                  {m.balance_after != null && <div><bdi dir="ltr">= {m.balance_after}</bdi></div>}
                 </div>
               </li>
             ))}

@@ -142,6 +142,10 @@
     -webkit-font-smoothing: antialiased;
     font-feature-settings: "ss01", "cv11";
   }
+  /* Native tables follow the current language; explicit column alignment wins. */
+  th, td {
+    text-align: start;
+  }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
