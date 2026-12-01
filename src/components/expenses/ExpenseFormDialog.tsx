@@ -144,7 +144,7 @@ export function ExpenseFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader><DialogTitle>{isEdit ? t("expenses.edit") : t("expenses.new")}</DialogTitle></DialogHeader>
-        <div className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+        <div className="space-y-3 max-h-[70vh] overflow-y-auto pe-1">
           {!isEdit && templates.length > 0 && (
             <div className="space-y-1">
               <Label>{t("expenses.template.use")}</Label>

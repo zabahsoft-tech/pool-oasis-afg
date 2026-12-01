@@ -173,9 +173,9 @@ export function AppSidebar({ variant = "tenant" }: Props) {
                           tooltip={item.label}
                           className={`group relative rounded-lg transition-all data-[active=true]:bg-[image:var(--gradient-primary)] data-[active=true]:text-primary-foreground data-[active=true]:shadow-glow data-[active=true]:font-medium hover:bg-sidebar-accent/70`}
                         >
-                          <NavLink to={item.to} end={item.end} className="flex items-center gap-2.5">
+                          <NavLink to={item.to} end={item.end} className="flex w-full items-center justify-start gap-2.5">
                             <item.icon className={`h-4 w-4 shrink-0 transition-colors ${active ? "text-primary-foreground" : "text-muted-foreground group-hover:text-primary"}`} />
-                            <span className="flex-1 text-sm">{item.label}</span>
+                            <span className="flex-1 text-start text-sm">{item.label}</span>
                             {!!item.badge && item.badge > 0 && (
                               <Badge
                                 variant="default"

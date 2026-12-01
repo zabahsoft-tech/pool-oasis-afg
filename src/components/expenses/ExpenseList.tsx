@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Paperclip, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export function ExpenseList({ rows, onEdit }: { rows: any[]; onEdit: (e: any) => void }) {
   const { t } = useTranslation();
@@ -33,45 +34,53 @@ export function ExpenseList({ rows, onEdit }: { rows: any[]; onEdit: (e: any) =>
   return (
     <Card>
       <CardContent className="p-0">
-        <ul className="divide-y">
-          {rows.map((r) => {
-            const attCount = (r.attachments ?? []).length;
-            return (
-              <li key={r.id} className="px-4 py-3 flex items-center justify-between gap-3 text-sm">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Badge variant="outline">{t(`expenses.cat.${r.category}`)}</Badge>
-                    <span className="font-medium">{r.amount} ؋</span>
-                    <span className="text-xs text-muted-foreground">· {t(`expenses.method_${r.payment_method}`)}</span>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("expenses.category", "Category")}</TableHead>
+              <TableHead>{t("expenses.amount")}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t("expenses.paymentMethod", "Method")}</TableHead>
+              <TableHead className="hidden md:table-cell">{t("expenses.vendor", "Vendor")}</TableHead>
+              <TableHead>{t("common.date", "Date")}</TableHead>
+              {(canWrite || canDelete) && <TableHead className="text-end" />}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((r) => {
+              const attCount = (r.attachments ?? []).length;
+              return (
+                <TableRow key={r.id}>
+                  <TableCell><Badge variant="outline">{t(`expenses.cat.${r.category}`)}</Badge></TableCell>
+                  <TableCell className="font-medium whitespace-nowrap">
+                    <bdi>{r.amount}</bdi> ؋
                     {attCount > 0 && (
-                      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                        <Paperclip className="h-3 w-3" />{attCount}
+                      <span className="ms-2 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                        <Paperclip className="h-3 w-3" /><bdi>{attCount}</bdi>
                       </span>
                     )}
-                  </div>
-                  {(r.vendor || r.note) && (
-                    <div className="text-xs text-muted-foreground truncate mt-0.5">
-                      {r.vendor}{r.vendor && r.note ? " — " : ""}{r.note}
-                    </div>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell text-muted-foreground">{t(`expenses.method_${r.payment_method}`)}</TableCell>
+                  <TableCell className="hidden md:table-cell text-muted-foreground max-w-[260px] truncate">
+                    {r.vendor}{r.vendor && r.note ? " — " : ""}{r.note}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground whitespace-nowrap"><bdi>{new Date(r.paid_at).toLocaleDateString()}</bdi></TableCell>
+                  {(canWrite || canDelete) && (
+                    <TableCell className="text-end whitespace-nowrap">
+                      {canWrite && (
+                        <Button variant="ghost" size="icon" onClick={() => onEdit(r)}><Pencil className="h-4 w-4" /></Button>
+                      )}
+                      {canDelete && (
+                        <Button variant="ghost" size="icon" onClick={() => { if (confirm(t("common.delete"))) del.mutate(r); }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
+                    </TableCell>
                   )}
-                </div>
-                <div className="text-xs text-muted-foreground whitespace-nowrap">
-                  {new Date(r.paid_at).toLocaleDateString()}
-                </div>
-                {canWrite && (
-                  <Button variant="ghost" size="icon" onClick={() => onEdit(r)}>
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                )}
-                {canDelete && (
-                  <Button variant="ghost" size="icon" onClick={() => { if (confirm(t("common.delete"))) del.mutate(r); }}>
-                    <Trash2 className="h-4 w-4 text-rose-600" />
-                  </Button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
       </CardContent>
     </Card>
   );

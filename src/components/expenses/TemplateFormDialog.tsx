@@ -97,7 +97,7 @@ export function TemplateFormDialog({
         <DialogHeader>
           <DialogTitle>{isEdit ? t("expenses.template.edit") : t("expenses.template.new")}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+        <div className="space-y-3 max-h-[70vh] overflow-y-auto pe-1">
           <div className="space-y-1">
             <Label>{t("expenses.template.name")}</Label>
             <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t("expenses.template.namePh")} />
