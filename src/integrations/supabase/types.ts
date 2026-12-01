@@ -282,7 +282,7 @@ export type Database = {
           gender?: string | null
           id?: string
           medical_notes?: string | null
-          member_code: string
+          member_code?: string
           national_id?: string | null
           notes?: string | null
           phone?: string | null
@@ -2095,6 +2095,9 @@ export type Database = {
           email: string | null
           id: string
           logo_url: string | null
+          member_code_digits: number
+          member_code_prefix: string
+          member_code_seq: number
           monthly_fee: number
           name: string
           onboarding_completed_at: string | null
@@ -2123,6 +2126,9 @@ export type Database = {
           email?: string | null
           id?: string
           logo_url?: string | null
+          member_code_digits?: number
+          member_code_prefix?: string
+          member_code_seq?: number
           monthly_fee?: number
           name: string
           onboarding_completed_at?: string | null
@@ -2151,6 +2157,9 @@ export type Database = {
           email?: string | null
           id?: string
           logo_url?: string | null
+          member_code_digits?: number
+          member_code_prefix?: string
+          member_code_seq?: number
           monthly_fee?: number
           name?: string
           onboarding_completed_at?: string | null

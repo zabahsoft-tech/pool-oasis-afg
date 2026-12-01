@@ -24,6 +24,7 @@ import Onboarding from "@/pages/app/Onboarding";
 import Welcome from "@/pages/Welcome";
 import Customers from "@/pages/Customers";
 import CustomerDetail from "@/pages/CustomerDetail";
+import CustomerNew from "@/pages/CustomerNew";
 import Keys from "@/pages/Keys";
 import Visits from "@/pages/Visits";
 import Packages from "@/pages/Packages";
@@ -151,6 +152,7 @@ export default function App() {
                 <Route element={<AppShell />}>
                   <Route path="/app" element={<Dashboard />} />
                   <Route path="/app/customers" element={<Customers />} />
+                  <Route path="/app/customers/new" element={<CustomerNew />} />
                   <Route path="/app/customers/:id" element={<CustomerDetail />} />
                   <Route path="/app/keys" element={<Keys />} />
                   <Route path="/app/visits" element={<Visits />} />

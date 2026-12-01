@@ -15,6 +15,7 @@ import { Copy, BellRing, Upload, Trash2, Palette, Phone, Receipt, Users, Setting
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link, useSearchParams } from "react-router-dom";
 import { EntryFeesCard } from "@/components/admin/EntryFeesCard";
+import { MemberCodeCard } from "@/components/customers/MemberCodeCard";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import { useAuth as useAuthHook } from "@/lib/auth/AuthContext";
 
@@ -258,6 +259,7 @@ export default function Settings() {
           </div>
         </CardContent>
       </Card>
+      {tenant && <MemberCodeCard tenantId={tenant.id} />}
       {tenant && <EntryFeesCard tenantId={tenant.id} />}
       <Card>
         <CardHeader><CardTitle className="text-base">{t("settings.reminders")}</CardTitle></CardHeader>

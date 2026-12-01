@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -6,183 +6,306 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowRight, Plus, Pencil } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ArrowLeft, Plus, Pencil, Printer, Activity, Wallet, Clock, CalendarDays, Ticket, TrendingUp, LogIn, Star } from "lucide-react";
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, AreaChart, Area } from "recharts";
 import { MembershipBadge } from "@/components/MembershipBadge";
 import { SellMembershipDialog } from "@/components/SellMembershipDialog";
 import { CustomerProfileForm } from "@/components/profile/CustomerProfileForm";
+import { StatsSkeleton, ListSkeleton } from "@/components/skeletons/Skeletons";
+import { useAuth } from "@/lib/auth/AuthContext";
+
+const money = (n: number) => `${Math.round(n).toLocaleString()} ؋`;
+const fmtD = (s?: string | null) => (s ? new Date(s).toLocaleDateString() : "—");
+const fmtDT = (s?: string | null) => (s ? new Date(s).toLocaleString() : "—");
+const esc = (s: any) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 
 export default function CustomerDetail() {
   const { id } = useParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
+  const { tenant } = useAuth() as any;
   const [editOpen, setEditOpen] = useState(false);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
 
-
-  const { data } = useQuery({
-    queryKey: ["customer", id],
+  const { data, isLoading } = useQuery({
+    queryKey: ["customer-full", id],
+    enabled: !!id,
     queryFn: async () => {
-      const [customer, visits] = await Promise.all([
+      const [c, v, m, s, r] = await Promise.all([
         supabase.from("customers").select("*").eq("id", id!).maybeSingle(),
-        supabase
-          .from("visits")
-          .select("id, entry_time, exit_time, duration_minutes, pool_keys(key_code)")
-          .eq("customer_id", id!)
-          .order("entry_time", { ascending: false })
-          .limit(50),
+        (supabase.from("visits") as any).select("id, entry_time, exit_time, duration_minutes, payment_due, pool_keys(key_code), lockers(code)")
+          .eq("customer_id", id!).order("entry_time", { ascending: false }).limit(1000),
+        (supabase.from("memberships") as any).select("id, starts_at, expires_at, entries_total, entries_used, price_paid, status, created_at, packages(name, color)")
+          .eq("customer_id", id!).order("created_at", { ascending: false }),
+        (supabase.from("sales") as any).select("id, created_at, total, discount, payment_method, status, sale_items(id, kind, qty, unit_price, line_total, products(name), packages(name))")
+          .eq("customer_id", id!).order("created_at", { ascending: false }).limit(1000),
+        (supabase.from("reservations") as any).select("id, status, source, created_at, session_slots(name, starts_at, ends_at)")
+          .eq("customer_id", id!).order("created_at", { ascending: false }).limit(500),
       ]);
-      return { customer: customer.data, visits: visits.data ?? [] };
+      if (c.error) throw c.error;
+      return { customer: c.data as any, visits: (v.data ?? []) as any[], memberships: (m.data ?? []) as any[], sales: (s.data ?? []) as any[], reservations: (r.data ?? []) as any[] };
     },
-    enabled: !!id,
   });
 
-  const { data: memberships = [] } = useQuery({
-    queryKey: ["customer-memberships", id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("memberships")
-        .select("id, starts_at, expires_at, entries_total, entries_used, price_paid, status, packages(name, color)")
-        .eq("customer_id", id!)
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data ?? [];
-    },
-    enabled: !!id,
-  });
+  const inRange = (d: string) => (!from || d >= from) && (!to || d.slice(0, 10) <= to);
+  const visits = useMemo(() => (data?.visits ?? []).filter((v) => inRange(v.entry_time)), [data, from, to]);
+  const sales = useMemo(() => (data?.sales ?? []).filter((s) => s.status !== "voided" && inRange(s.created_at)), [data, from, to]);
+  const memberships = data?.memberships ?? [];
 
-  if (!data?.customer) {
-    return <div className="text-muted-foreground">{t("common.loading")}</div>;
+  const stats = useMemo(() => {
+    const now = new Date();
+    const monthKey = now.toISOString().slice(0, 7);
+    const spent = sales.reduce((a, s) => a + (s.total ?? 0), 0);
+    const durs = visits.map((v) => v.duration_minutes).filter((x) => typeof x === "number");
+    const active = memberships.find((m) => m.status === "active");
+    const dow = new Array(7).fill(0);
+    const hours = new Array(24).fill(0);
+    visits.forEach((v) => { const d = new Date(v.entry_time); dow[d.getDay()]++; hours[d.getHours()]++; });
+    const months: { key: string; label: string; visits: number; spent: number }[] = [];
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      months.push({ key, label: d.toLocaleDateString(i18n.language, { month: "short" }), visits: 0, spent: 0 });
+    }
+    const idx = Object.fromEntries(months.map((m, i) => [m.key, i]));
+    visits.forEach((v) => { const i = idx[v.entry_time.slice(0, 7)]; if (i != null) months[i].visits++; });
+    sales.forEach((s) => { const i = idx[s.created_at.slice(0, 7)]; if (i != null) months[i].spent += s.total ?? 0; });
+    const topProducts: Record<string, number> = {};
+    sales.forEach((s) => s.sale_items?.forEach((it: any) => {
+      const n = it.products?.name ?? it.packages?.name ?? it.kind; topProducts[n] = (topProducts[n] ?? 0) + it.qty;
+    }));
+    return {
+      totalVisits: visits.length,
+      monthVisits: visits.filter((v) => v.entry_time.startsWith(monthKey)).length,
+      spent, avgSpend: visits.length ? spent / visits.length : 0,
+      lastVisit: visits[0]?.entry_time ?? null,
+      avgStay: durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length) : 0,
+      active, dow, hours, months,
+      top: Object.entries(topProducts).sort((a, b) => b[1] - a[1]).slice(0, 5),
+      bestDay: dow.indexOf(Math.max(...dow)),
+      bestHour: hours.indexOf(Math.max(...hours)),
+      membershipSpend: memberships.reduce((a, m) => a + (m.price_paid ?? 0), 0),
+      attended: (data?.reservations ?? []).filter((r) => r.status === "checked_in").length,
+    };
+  }, [visits, sales, memberships, data, i18n.language]);
+
+  if (isLoading || !data) {
+    return <div className="space-y-6"><StatsSkeleton /><ListSkeleton rows={6} /></div>;
   }
+  if (!data.customer) return <div className="text-muted-foreground p-8 text-center">404</div>;
   const c = data.customer;
+  const dayName = (i: number) => new Date(2024, 0, 7 + i).toLocaleDateString(i18n.language, { weekday: "short" });
+  const maxHour = Math.max(1, ...stats.hours);
+
+  const printReport = () => {
+    const dir = i18n.dir();
+    const rows = (arr: any[], cols: ((x: any) => any)[]) => arr.map((x) => `<tr>${cols.map((f) => `<td>${esc(f(x))}</td>`).join("")}</tr>`).join("");
+    const html = `<!doctype html><html dir="${dir}"><head><meta charset="utf-8"><title>${esc(c.full_name)} – ${esc(t("customers.cx.report"))}</title>
+<style>body{font-family:system-ui,sans-serif;color:#111;margin:24px}h1{margin:0}h2{font-size:15px;margin:22px 0 6px;border-bottom:2px solid ${tenant?.brand_color || "#0ea5e9"};padding-bottom:4px}
+.muted{color:#666;font-size:12px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.k{border:1px solid #ddd;border-radius:8px;padding:8px}.k b{display:block;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid #eee;padding:4px;text-align:start}</style></head><body>
+<div class="muted">${esc(tenant?.name ?? "")}</div><h1>${esc(c.full_name)}</h1>
+<div class="muted">${esc(c.member_code)} · ${esc(c.phone ?? "")} · ${esc(t("customers.cx.period"))}: ${esc(from || "…")} → ${esc(to || "…")}</div>
+<div class="kpis"><div class="k">${esc(t("customers.cx.totalVisits"))}<b>${stats.totalVisits}</b></div><div class="k">${esc(t("customers.cx.totalSpent"))}<b>${money(stats.spent)}</b></div>
+<div class="k">${esc(t("customers.cx.avgStay"))}<b>${stats.avgStay} min</b></div><div class="k">${esc(t("customers.cx.lastVisit"))}<b>${fmtD(stats.lastVisit)}</b></div></div>
+<h2>${esc(t("memberships.history"))}</h2><table>${rows(memberships, [(m) => m.packages?.name, (m) => fmtD(m.starts_at), (m) => fmtD(m.expires_at), (m) => m.entries_total != null ? `${m.entries_used}/${m.entries_total}` : "∞", (m) => money(m.price_paid), (m) => m.status])}</table>
+<h2>${esc(t("customers.cx.purchases"))}</h2><table>${rows(sales, [(s) => fmtDT(s.created_at), (s) => s.sale_items?.map((i: any) => `${i.products?.name ?? i.packages?.name ?? i.kind} ×${i.qty}`).join(", "), (s) => s.payment_method, (s) => money(s.total)])}</table>
+<h2>${esc(t("visits.title"))}</h2><table>${rows(visits.slice(0, 200), [(v) => fmtDT(v.entry_time), (v) => fmtDT(v.exit_time), (v) => v.duration_minutes != null ? `${v.duration_minutes} min` : "", (v) => v.pool_keys?.key_code])}</table>
+<p class="muted">${new Date().toLocaleString()}</p><script>window.onload=()=>window.print()</script></body></html>`;
+    const w = window.open("", "_blank"); if (!w) return; w.document.write(html); w.document.close();
+  };
+
+  const kpis = [
+    { icon: Activity, label: t("customers.cx.totalVisits"), value: stats.totalVisits },
+    { icon: CalendarDays, label: t("customers.cx.monthVisits"), value: stats.monthVisits },
+    { icon: Wallet, label: t("customers.cx.totalSpent"), value: money(stats.spent) },
+    { icon: TrendingUp, label: t("customers.cx.avgSpend"), value: money(stats.avgSpend) },
+    { icon: LogIn, label: t("customers.cx.lastVisit"), value: fmtD(stats.lastVisit) },
+    { icon: Clock, label: t("customers.cx.avgStay"), value: `${stats.avgStay} ${t("customers.cx.min")}` },
+    { icon: Star, label: t("customers.cx.memberSince"), value: fmtD(c.created_at) },
+    { icon: Ticket, label: t("customers.cx.activePlan"), value: stats.active
+        ? (stats.active.entries_total != null ? `${stats.active.entries_total - stats.active.entries_used} ${t("customers.cx.left")}` : fmtD(stats.active.expires_at))
+        : "—" },
+  ];
 
   return (
     <div className="space-y-6">
-      <Button variant="ghost" asChild>
-        <Link to="/app/customers"><ArrowRight className="h-4 w-4 me-1 rtl:rotate-180" /> {t("common.back")}</Link>
+      <Button variant="ghost" size="sm" asChild>
+        <Link to="/app/customers"><ArrowLeft className="h-4 w-4 me-1 rtl:rotate-180" /> {t("common.back")}</Link>
       </Button>
 
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <CardTitle>{c.full_name}</CardTitle>
-            <div className="flex items-center gap-2">
-              <MembershipBadge customerId={c.id} size="md" />
-              <Dialog open={editOpen} onOpenChange={setEditOpen}>
-                <DialogTrigger asChild>
-                  <Button size="sm" variant="outline"><Pencil className="h-4 w-4 me-2" />Edit</Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                  <DialogHeader><DialogTitle>Edit customer profile</DialogTitle></DialogHeader>
-                  <CustomerProfileForm
-                    customerId={c.id}
-                    isAdminView
-                    onSaved={() => { setEditOpen(false); qc.invalidateQueries({ queryKey: ["customer", id] }); }}
-                  />
-                </DialogContent>
-              </Dialog>
+      <Card className="overflow-hidden">
+        <div className="h-20 bg-gradient-to-r from-primary/30 via-primary/10 to-transparent" />
+        <CardContent className="-mt-10 flex flex-wrap items-end justify-between gap-4">
+          <div className="flex items-end gap-4">
+            <div className="h-20 w-20 rounded-2xl border-4 border-background bg-muted grid place-items-center text-2xl font-bold overflow-hidden">
+              {c.photo_url ? <img src={c.photo_url} alt="" className="h-full w-full object-cover" /> : c.full_name?.[0]}
+            </div>
+            <div className="pb-1">
+              <h1 className="text-2xl font-bold">{c.full_name}</h1>
+              <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                <span className="font-mono" dir="ltr">{c.member_code}</span>
+                {c.phone && <span dir="ltr">· {c.phone}</span>}
+                <Badge variant={c.status === "active" ? "default" : "secondary"}>{c.status === "active" ? t("customers.active") : t("customers.inactive")}</Badge>
+                <MembershipBadge customerId={c.id} size="md" />
+              </div>
             </div>
           </div>
-        </CardHeader>
-        <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-          <Info label={t("customers.memberCode")} value={c.member_code} />
-          <Info label={t("customers.fatherName")} value={c.father_name} />
-          <Info label={t("common.phone")} value={c.phone} />
-          <Info label={t("customers.gender")} value={c.gender} />
-          <Info label={t("customers.nationalId")} value={c.national_id} />
-          <Info label="Emergency contact" value={(c as any).emergency_contact_name || c.emergency_contact} />
-          <Info label="Emergency phone" value={(c as any).emergency_contact_phone} />
-          <Info label="Address" value={[(c as any).address, (c as any).city, (c as any).postal_code].filter(Boolean).join(", ")} />
-          <Info label="Swim level" value={(c as any).swim_level} />
-          <Info label="Medical notes" value={(c as any).medical_notes} className="md:col-span-3" />
-          <Info label={t("customers.notes")} value={c.notes} className="md:col-span-3" />
-          <Info label="Admin notes" value={(c as any).admin_notes} className="md:col-span-3" />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-base">{t("memberships.history")}</CardTitle>
-            <SellMembershipDialog
-              customerId={c.id}
-              trigger={<Button size="sm"><Plus className="h-4 w-4 me-2" />{t("memberships.sell")}</Button>}
-            />
+          <div className="flex flex-wrap gap-2">
+            <SellMembershipDialog customerId={c.id} trigger={<Button size="sm"><Plus className="h-4 w-4 me-2" />{t("memberships.sell")}</Button>} />
+            <Button size="sm" variant="outline" asChild><Link to="/app/visits"><LogIn className="h-4 w-4 me-2" />{t("visits.checkIn")}</Link></Button>
+            <Button size="sm" variant="outline" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4 me-2" />{t("customers.cx.edit")}</Button>
           </div>
-        </CardHeader>
-        <CardContent>
-          {memberships.length === 0 ? (
-            <p className="text-sm text-muted-foreground">—</p>
-          ) : (
-            <ul className="divide-y">
-              {memberships.map((m: any) => (
-                <li key={m.id} className="flex items-center justify-between py-2 text-sm gap-3">
-                  <div className="min-w-0 flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: m.packages?.color ?? "#3b82f6" }} />
-                    <div className="min-w-0">
-                      <div className="font-medium truncate">{m.packages?.name}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {new Date(m.starts_at).toLocaleDateString()}
-                        {m.expires_at && ` → ${new Date(m.expires_at).toLocaleDateString()}`}
-                        {m.entries_total != null && ` · ${m.entries_total - m.entries_used}/${m.entries_total}`}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-xs">{m.price_paid} ؋</span>
-                    <Badge variant={m.status === "active" ? "default" : "secondary"}>
-                      {t(`memberships.status.${m.status}`)}
-                    </Badge>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">{t("visits.title")}</CardTitle></CardHeader>
-        <CardContent>
-          {data.visits.length === 0 ? (
-            <p className="text-sm text-muted-foreground">—</p>
-          ) : (
-            <ul className="divide-y">
-              {data.visits.map((v: any) => (
-                <li key={v.id} className="flex items-center justify-between py-2 text-sm">
-                  <div>
-                    <div>{new Date(v.entry_time).toLocaleString()}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {t("keys.code")}: {v.pool_keys?.key_code ?? "—"}
-                    </div>
-                  </div>
-                  <div className="text-end">
-                    {v.exit_time ? (
-                      <>
-                        <div className="text-xs text-muted-foreground">{new Date(v.exit_time).toLocaleTimeString()}</div>
-                        <div className="text-xs">{v.duration_minutes} {t("common.minutes")}</div>
-                      </>
-                    ) : (
-                      <span className="inline-flex items-center rounded-full bg-blue-500/10 text-blue-600 px-2 py-0.5 text-xs font-medium">
-                        {t("visits.currentInside")}
-                      </span>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+        <CardContent className="flex flex-wrap items-end gap-3 p-4">
+          <div className="space-y-1"><div className="text-xs text-muted-foreground">{t("visits.from")}</div><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
+          <div className="space-y-1"><div className="text-xs text-muted-foreground">{t("visits.to")}</div><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
+          {(from || to) && <Button variant="ghost" onClick={() => { setFrom(""); setTo(""); }}>{t("customers.cx.allTime")}</Button>}
+          <Button className="ms-auto" variant="secondary" onClick={printReport}><Printer className="h-4 w-4 me-2" />{t("customers.cx.printReport")}</Button>
         </CardContent>
       </Card>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {kpis.map((k) => (
+          <Card key={k.label}><CardContent className="p-4">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground"><k.icon className="h-4 w-4 text-primary" />{k.label}</div>
+            <div className="mt-1 text-xl font-bold">{k.value}</div>
+          </CardContent></Card>
+        ))}
+      </div>
+
+      <Tabs defaultValue="overview">
+        <TabsList className="w-full justify-start overflow-x-auto">
+          <TabsTrigger value="overview">{t("customers.cx.overview")}</TabsTrigger>
+          <TabsTrigger value="visits">{t("visits.title")} ({visits.length})</TabsTrigger>
+          <TabsTrigger value="memberships">{t("memberships.history")} ({memberships.length})</TabsTrigger>
+          <TabsTrigger value="purchases">{t("customers.cx.purchases")} ({sales.length})</TabsTrigger>
+          <TabsTrigger value="reservations">{t("customers.cx.reservations")} ({data.reservations.length})</TabsTrigger>
+          <TabsTrigger value="profile">{t("customers.cx.profile")}</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview" className="mt-4 grid gap-4 lg:grid-cols-2">
+          <Card><CardHeader><CardTitle className="text-base">{t("customers.cx.visitsPerMonth")}</CardTitle></CardHeader>
+            <CardContent className="h-64"><ResponsiveContainer><BarChart data={stats.months}>
+              <CartesianGrid strokeDasharray="3 3" className="stroke-border" /><XAxis dataKey="label" fontSize={11} /><YAxis allowDecimals={false} fontSize={11} width={30} />
+              <Tooltip /><Bar dataKey="visits" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+            </BarChart></ResponsiveContainer></CardContent></Card>
+          <Card><CardHeader><CardTitle className="text-base">{t("customers.cx.spendPerMonth")}</CardTitle></CardHeader>
+            <CardContent className="h-64"><ResponsiveContainer><AreaChart data={stats.months}>
+              <CartesianGrid strokeDasharray="3 3" className="stroke-border" /><XAxis dataKey="label" fontSize={11} /><YAxis fontSize={11} width={40} />
+              <Tooltip formatter={(v: any) => money(v)} /><Area dataKey="spent" stroke="hsl(var(--primary))" fill="hsl(var(--primary) / 0.25)" />
+            </AreaChart></ResponsiveContainer></CardContent></Card>
+          <Card><CardHeader><CardTitle className="text-base">{t("customers.cx.habits")}</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-7 gap-1">
+                {stats.dow.map((n, i) => (
+                  <div key={i} className="text-center">
+                    <div className="h-16 rounded bg-muted flex items-end overflow-hidden"><div className="w-full bg-primary" style={{ height: `${(n / Math.max(1, ...stats.dow)) * 100}%` }} /></div>
+                    <div className="text-[10px] mt-1 text-muted-foreground">{dayName(i)}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex gap-px" dir="ltr">
+                {stats.hours.map((n, h) => (
+                  <div key={h} title={`${h}:00 · ${n}`} className="flex-1 h-6 rounded-sm bg-primary" style={{ opacity: 0.08 + (n / maxHour) * 0.92 }} />
+                ))}
+              </div>
+              {stats.totalVisits > 0 && (
+                <p className="text-sm text-muted-foreground">{t("customers.cx.favourite")}: <b>{dayName(stats.bestDay)}</b> · <b dir="ltr">{stats.bestHour}:00</b></p>
+              )}
+            </CardContent></Card>
+          <Card><CardHeader><CardTitle className="text-base">{t("customers.cx.summary")}</CardTitle></CardHeader>
+            <CardContent className="space-y-2 text-sm">
+              <Row k={t("customers.cx.membershipSpend")} v={money(stats.membershipSpend)} />
+              <Row k={t("customers.cx.attended")} v={`${stats.attended} / ${data.reservations.length}`} />
+              <Row k={t("customers.cx.unpaid")} v={visits.filter((v) => v.payment_due).length} />
+              <div className="pt-2 font-medium">{t("customers.cx.topItems")}</div>
+              {stats.top.length === 0 ? <p className="text-muted-foreground">—</p> : stats.top.map(([n, q]) => <Row key={n} k={n} v={`×${q}`} />)}
+            </CardContent></Card>
+        </TabsContent>
+
+        <TabsContent value="visits" className="mt-4"><Card><CardContent className="p-0">
+          <Table head={[t("visits.entryTime"), t("visits.exitTime"), t("visits.duration"), t("keys.code"), t("customers.cx.locker")]}
+            rows={visits.map((v) => [fmtDT(v.entry_time), v.exit_time ? fmtDT(v.exit_time) : <Badge key="in">{t("customers.cx.inside")}</Badge>,
+              v.duration_minutes != null ? `${v.duration_minutes} ${t("customers.cx.min")}` : "—", v.pool_keys?.key_code ?? "—", v.lockers?.code ?? "—"])} />
+        </CardContent></Card></TabsContent>
+
+        <TabsContent value="memberships" className="mt-4 space-y-3">
+          {memberships.length === 0 && <Card><CardContent className="p-8 text-center text-muted-foreground">—</CardContent></Card>}
+          {memberships.map((m) => {
+            const pct = m.entries_total ? (m.entries_used / m.entries_total) * 100 : null;
+            return (
+              <Card key={m.id}><CardContent className="p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-medium"><span className="h-3 w-3 rounded-full" style={{ backgroundColor: m.packages?.color ?? "hsl(var(--primary))" }} />{m.packages?.name}</div>
+                  <div className="flex items-center gap-2"><span className="text-sm">{money(m.price_paid)}</span>
+                    <Badge variant={m.status === "active" ? "default" : "secondary"}>{t(`memberships.status.${m.status}`)}</Badge></div>
+                </div>
+                <div className="text-xs text-muted-foreground">{fmtD(m.starts_at)} → {fmtD(m.expires_at)}{m.entries_total != null && ` · ${m.entries_used}/${m.entries_total}`}</div>
+                {pct != null && <Progress value={pct} />}
+              </CardContent></Card>
+            );
+          })}
+        </TabsContent>
+
+        <TabsContent value="purchases" className="mt-4"><Card><CardContent className="p-0">
+          <Table head={[t("customers.cx.date"), t("customers.cx.items"), t("customers.cx.payment"), t("customers.cx.total")]}
+            rows={sales.map((s) => [fmtDT(s.created_at),
+              s.sale_items?.map((i: any) => `${i.products?.name ?? i.packages?.name ?? i.kind} ×${i.qty}`).join(", ") || "—",
+              s.payment_method, money(s.total)])} />
+        </CardContent></Card></TabsContent>
+
+        <TabsContent value="reservations" className="mt-4"><Card><CardContent className="p-0">
+          <Table head={[t("customers.cx.session"), t("customers.cx.date"), t("customers.cx.status")]}
+            rows={data.reservations.map((r) => [r.session_slots?.name ?? "—", fmtDT(r.session_slots?.starts_at), <Badge key="s" variant="secondary">{r.status}</Badge>])} />
+        </CardContent></Card></TabsContent>
+
+        <TabsContent value="profile" className="mt-4"><Card><CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm p-6">
+          <Info label={t("customers.fatherName")} value={c.father_name} />
+          <Info label={t("customers.gender")} value={c.gender} />
+          <Info label={t("customers.birthDate")} value={c.birth_date} />
+          <Info label={t("customers.nationalId")} value={c.national_id} />
+          <Info label={t("customers.cx.emergencyName")} value={c.emergency_contact_name || c.emergency_contact} />
+          <Info label={t("customers.cx.emergencyPhone")} value={c.emergency_contact_phone} />
+          <Info label={t("customers.cx.address")} value={[c.address, c.city, c.postal_code].filter(Boolean).join(", ")} />
+          <Info label={t("customers.cx.swimLevel")} value={c.swim_level} />
+          <Info label={t("customers.cx.medical")} value={c.medical_notes} className="md:col-span-3" />
+          <Info label={t("customers.notes")} value={c.notes} className="md:col-span-3" />
+          <Info label={t("customers.cx.adminNotes")} value={c.admin_notes} className="md:col-span-3" />
+        </CardContent></Card></TabsContent>
+      </Tabs>
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader><DialogTitle>{t("customers.cx.edit")}</DialogTitle></DialogHeader>
+          <CustomerProfileForm customerId={c.id} isAdminView
+            onSaved={() => { setEditOpen(false); qc.invalidateQueries({ queryKey: ["customer-full", id] }); }} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-function Info({ label, value, className }: { label: string; value?: string | null; className?: string }) {
+function Row({ k, v }: { k: string; v: any }) {
+  return <div className="flex justify-between gap-3"><span className="text-muted-foreground truncate">{k}</span><span className="font-medium">{v}</span></div>;
+}
+function Table({ head, rows }: { head: string[]; rows: any[][] }) {
+  if (rows.length === 0) return <div className="p-8 text-center text-muted-foreground">—</div>;
   return (
-    <div className={className}>
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="font-medium">{value || "—"}</div>
-    </div>
+    <div className="overflow-x-auto"><table className="w-full text-sm">
+      <thead className="bg-muted/50"><tr>{head.map((h) => <th key={h} className="p-3 text-start font-medium text-muted-foreground">{h}</th>)}</tr></thead>
+      <tbody className="divide-y">{rows.map((r, i) => <tr key={i}>{r.map((cell, j) => <td key={j} className="p-3">{cell}</td>)}</tr>)}</tbody>
+    </table></div>
   );
+}
+function Info({ label, value, className }: { label: string; value?: string | null; className?: string }) {
+  return <div className={className}><div className="text-xs text-muted-foreground">{label}</div><div className="font-medium">{value || "—"}</div></div>;
 }
