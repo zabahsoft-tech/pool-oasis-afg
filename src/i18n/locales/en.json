@@ -1263,5 +1263,41 @@
       "customer": "Add a customer",
       "sale": "Make your first sale"
     }
+  },
+  "welcome": {
+    "title": "You're not part of a pool yet",
+    "subtitle": "Signed in as {{email}}. Choose how to get started.",
+    "createTitle": "Create my pool",
+    "createDesc": "I own or manage a pool and want to set it up.",
+    "joinTitle": "Join an existing pool",
+    "joinDesc": "I work at a pool and need access.",
+    "createBtn": "Create pool",
+    "poolSearch": "Which pool?",
+    "poolSearchHint": "Type at least 2 letters",
+    "note": "Note (optional)",
+    "noteHint": "e.g. I'm the new receptionist",
+    "joinBtn": "Send request",
+    "pickPool": "Please enter the pool name.",
+    "sent": "Request sent",
+    "pendingTitle": "Request sent — waiting for assignment",
+    "pendingDesc": "We've asked the administrator to add you to {{name}}. This page will update automatically.",
+    "cancel": "Cancel request",
+    "declined": "Your last request was declined"
+  },
+  "joinReq": {
+    "tab": "Join requests",
+    "empty": "No pending requests.",
+    "wants": "Asked for",
+    "pickPool": "Choose a pool",
+    "assign": "Assign",
+    "decline": "Decline",
+    "reason": "Reason (optional, shown to the user)",
+    "approved": "User assigned",
+    "declinedMsg": "Request declined",
+    "roles": {
+      "tenant_admin": "Owner",
+      "receptionist": "Receptionist",
+      "shopkeeper": "Shopkeeper"
+    }
   }
 }

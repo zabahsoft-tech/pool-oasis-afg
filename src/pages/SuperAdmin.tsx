@@ -21,6 +21,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { toast } from "sonner";
 import { PlatformHealthTab } from "@/components/admin/PlatformHealthTab";
 import { BroadcastTab } from "@/components/admin/BroadcastTab";
+import { JoinRequestsTab, useJoinRequests } from "@/components/admin/JoinRequestsTab";
 
 const TONE: Record<string, string> = {
   pending: "bg-amber-500/10 text-amber-600",
@@ -55,6 +56,7 @@ type SortKey = "name" | "status" | "plan_tier" | "customers" | "revenue" | "visi
 export default function SuperAdmin() {
   const { t } = useTranslation();
   const { viewAsTenant } = useAuth();
+  const joinCount = useJoinRequests().data?.length ?? 0;
   const [start, setStart] = useState(todayMinus(30));
   const [end, setEnd] = useState(todayMinus(0));
   const [search, setSearch] = useState("");
@@ -186,6 +188,7 @@ export default function SuperAdmin() {
           <TabsTrigger value="coupons">{t("superAdmin.tabCoupons")}</TabsTrigger>
           <TabsTrigger value="health">{t("superAdmin.tabHealth", "Health")}</TabsTrigger>
           <TabsTrigger value="broadcast">{t("superAdmin.tabBroadcast", "Broadcast")}</TabsTrigger>
+          <TabsTrigger value="join" className="gap-1.5">{t("joinReq.tab")}{joinCount > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">{joinCount}</span>}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="tenants" className="space-y-4 mt-4">
@@ -311,6 +314,7 @@ export default function SuperAdmin() {
         <TabsContent value="coupons" className="mt-4"><CouponsTab /></TabsContent>
         <TabsContent value="health" className="mt-4"><PlatformHealthTab /></TabsContent>
         <TabsContent value="broadcast" className="mt-4"><BroadcastTab /></TabsContent>
+        <TabsContent value="join" className="mt-4"><JoinRequestsTab /></TabsContent>
       </Tabs>
 
       <TenantDetailDrawer tenantId={openTenantId} onClose={() => setOpenTenantId(null)} />

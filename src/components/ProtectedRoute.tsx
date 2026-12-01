@@ -38,6 +38,12 @@ export function ProtectedRoute({ requireSuperAdmin, requireCustomer }: Props) {
     return <EmailVerifyGate><Outlet /></EmailVerifyGate>;
   }
 
+  // Signed in but not part of any pool yet.
+  if (roles.length === 0 && !tenant) {
+    return location.pathname === "/welcome" ? <Outlet /> : <Navigate to="/welcome" replace />;
+  }
+  if (location.pathname === "/welcome") return <Navigate to="/app" replace />;
+
   // Tenant area:
   if (isCustomerOnly) return <Navigate to="/me" replace />;
   if (roles.includes("super_admin") && !tenant) {

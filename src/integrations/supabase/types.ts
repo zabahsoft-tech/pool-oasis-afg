@@ -2004,6 +2004,56 @@ export type Database = {
           },
         ]
       }
+      tenant_join_requests: {
+        Row: {
+          created_at: string
+          decline_reason: string | null
+          id: string
+          note: string | null
+          requested_name: string | null
+          requested_tenant_id: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          decline_reason?: string | null
+          id?: string
+          note?: string | null
+          requested_name?: string | null
+          requested_tenant_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          decline_reason?: string | null
+          id?: string
+          note?: string | null
+          requested_name?: string | null
+          requested_tenant_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_join_requests_requested_tenant_id_fkey"
+            columns: ["requested_tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_wallets: {
         Row: {
           balance: number
@@ -2514,6 +2564,14 @@ export type Database = {
         Args: { _end: string; _start: string }
         Returns: Json
       }
+      approve_join_request: {
+        Args: {
+          _id: string
+          _role: Database["public"]["Enums"]["app_role"]
+          _tenant_id: string
+        }
+        Returns: undefined
+      }
       approve_topup: { Args: { _id: string }; Returns: undefined }
       book_slot: {
         Args: { _slot_id: string }
@@ -2615,10 +2673,18 @@ export type Database = {
         Args: { _amount?: number; _paid_at?: string; _template_id: string }
         Returns: string
       }
+      create_own_tenant: {
+        Args: { _city: string; _name: string; _phone: string }
+        Returns: string
+      }
       current_tenant_id: { Args: never; Returns: string }
       customer_signup: {
         Args: { _full_name: string; _phone: string; _tenant_slug: string }
         Returns: string
+      }
+      decline_join_request: {
+        Args: { _id: string; _reason: string }
+        Returns: undefined
       }
       delete_tenant_if_empty: {
         Args: { _tenant_id: string }
@@ -2656,6 +2722,21 @@ export type Database = {
       }
       is_my_customer: { Args: { _customer_id: string }; Returns: boolean }
       is_super_admin: { Args: never; Returns: boolean }
+      list_join_requests: {
+        Args: never
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          note: string
+          requested_name: string
+          requested_tenant_id: string
+          requested_tenant_name: string
+          status: string
+          user_id: string
+        }[]
+      }
       mark_support_read: { Args: { _thread_id: string }; Returns: undefined }
       monthly_pnl: { Args: { _month: number; _year: number }; Returns: Json }
       open_shift: {
@@ -2725,6 +2806,14 @@ export type Database = {
       run_due_expense_templates: { Args: never; Returns: number }
       save_landing_draft: { Args: { _draft: Json }; Returns: undefined }
       scan_expiring_memberships: { Args: never; Returns: number }
+      search_active_pools: {
+        Args: { _q: string }
+        Returns: {
+          city: string
+          id: string
+          name: string
+        }[]
+      }
       seed_document_template_from_global: {
         Args: { _global_id: string; _tenant_id?: string }
         Returns: string
