@@ -253,3 +253,16 @@
     height: 6px;
   }
 }
+
+/* Brand loader */
+@keyframes loader-ripple { 0% { transform: scale(1); opacity: .7 } 100% { transform: scale(1.9); opacity: 0 } }
+@keyframes loader-wave { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+@keyframes loader-bar { 0% { inset-inline-start: -35% } 100% { inset-inline-start: 100% } }
+@keyframes loader-fade-in { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+.animate-loader-ripple { animation: loader-ripple 1.6s ease-out infinite; }
+.animate-loader-wave { animation: loader-wave 2.4s linear infinite; inset-inline-start: 0; }
+.animate-loader-bar { animation: loader-bar 1.4s ease-in-out infinite; }
+.animate-fade-in { animation: loader-fade-in .35s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-loader-ripple, .animate-loader-wave, .animate-loader-bar { animation: none; }
+}

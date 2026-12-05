@@ -1,3 +1,4 @@
+import { lockerRentalTotal, type LockerRates } from "@/lib/lockers/rentals";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -32,10 +33,10 @@ type Props = {
   lockers: Locker[];
   rental?: LockerRental | null;
   preselectedLockerId?: string | null;
-  standardPrice: number;
+  rates: LockerRates;
 };
 
-export function LockerRentalDialog({ open, onOpenChange, lockers, rental, preselectedLockerId, standardPrice }: Props) {
+export function LockerRentalDialog({ open, onOpenChange, lockers, rental, preselectedLockerId, rates }: Props) {
   const { t } = useTranslation();
   const { tenant, canManageAccounting } = useAuth();
   const qc = useQueryClient();
@@ -94,8 +95,8 @@ export function LockerRentalDialog({ open, onOpenChange, lockers, rental, presel
 
   const selectedCustomer = customers.find((c) => c.id === customerId) ?? rental?.customers;
   const selectedLocker = lockers.find((l) => l.id === lockerId);
-  const numericPrice = rental?.price ?? standardPrice;
   const validDays = startsOn && endsOn && endsOn >= startsOn ? rentalDurationDays(startsOn, endsOn) : 0;
+  const numericPrice = rental?.payment_status === "paid" ? rental.price : lockerRentalTotal(validDays, rates);
 
   const changeStart = (value: string) => {
     setStartsOn(value);
@@ -185,7 +186,7 @@ export function LockerRentalDialog({ open, onOpenChange, lockers, rental, presel
               />
               <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">AFN</span>
             </div>
-            <p className="text-xs leading-5 text-muted-foreground">{t(editing ? "lockers.existingRentalPrice" : "lockers.standardPriceLocked")}</p>
+            <p className="text-xs leading-5 text-muted-foreground">{t(editing ? "lockers.existingRentalPrice" : "lockers.periodPriceLocked")}</p>
           </div>
 
           {!editing && (

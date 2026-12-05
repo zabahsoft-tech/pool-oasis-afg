@@ -37,3 +37,9 @@ test("scheduled and expired rentals are distinct from current rentals", () => {
   expect(rentalPhase({ status: "active", starts_on: "2026-12-01", ends_on: "2026-12-04" }, "2026-12-05")).toBe("expired");
   expect(rentalPhase({ status: "ended", starts_on: "2026-12-01", ends_on: "2026-12-04" }, "2026-12-05")).toBe("closed");
 });
+
+import { lockerRentalTotal } from "../src/lib/lockers/rentals";
+const rates = { day: 20, week: 100, month: 300 };
+test("short locker rentals use the daily price", () => expect(lockerRentalTotal(3, rates)).toBe(60));
+test("a 7-day locker rental uses the weekly price", () => expect(lockerRentalTotal(7, rates)).toBe(100));
+test("39 days = 1 month + 1 week + 2 days", () => expect(lockerRentalTotal(39, rates)).toBe(440));

@@ -104,3 +104,13 @@ export function rentalStatusKey(rental: LockerRental, today = todayInputValue())
   if (isRentalExpiring(rental, today)) return "expiring";
   return "current";
 }
+
+export type LockerRates = { day: number; week: number; month: number };
+
+/** Total = full 30-day months × monthly + full 7-day weeks × weekly + leftover days × daily (mirrors SQL locker_rental_total). */
+export function lockerRentalTotal(days: number, rates: LockerRates) {
+  if (!Number.isFinite(days) || days <= 0) return 0;
+  const months = Math.floor(days / 30);
+  const rest = days % 30;
+  return months * rates.month + Math.floor(rest / 7) * rates.week + (rest % 7) * rates.day;
+}

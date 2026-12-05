@@ -82,7 +82,7 @@ export default function Lockers() {
   const [editingLocker, setEditingLocker] = useState<Locker | null>(null);
   const [paymentRental, setPaymentRental] = useState<LockerRental | null>(null);
   const [priceOpen, setPriceOpen] = useState(false);
-  const standardPrice = tenant?.locker_rental_price ?? 0;
+  const rates = { day: tenant?.locker_rental_price ?? 0, week: tenant?.locker_price_week ?? 0, month: tenant?.locker_price_month ?? 0 };
 
   const { data: lockers = [], isLoading: lockersLoading, isError: lockersError, refetch: refetchLockers } = useQuery({
     queryKey: ["lockers", tenant?.id],
@@ -246,9 +246,13 @@ export default function Lockers() {
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
-            <div className="text-end">
-              <p className="text-xl font-bold"><bdi>{standardPrice.toLocaleString()} AFN</bdi></p>
-              <p className="text-xs text-muted-foreground">{t("lockers.perRental")}</p>
+            <div className="grid grid-cols-3 gap-2">
+              {(["day", "week", "month"] as const).map((k) => (
+                <div key={k} className="rounded-lg border bg-background px-3 py-2 text-center">
+                  <p className="text-base font-bold"><bdi>{rates[k].toLocaleString()} AFN</bdi></p>
+                  <p className="text-xs text-muted-foreground">{t(`lockers.per_${k}`)}</p>
+                </div>
+              ))}
             </div>
             {canEditLockers && <Button variant="outline" size="sm" onClick={() => setPriceOpen(true)}>{t("lockers.setStandardPrice")}</Button>}
           </div>
@@ -395,7 +399,7 @@ export default function Lockers() {
         </TabsContent>
       </Tabs>
 
-      <LockerRentalDialog open={rentalOpen} onOpenChange={setRentalOpen} lockers={lockers} rental={editingRental} preselectedLockerId={preselectedLockerId} standardPrice={standardPrice} />
+      <LockerRentalDialog open={rentalOpen} onOpenChange={setRentalOpen} lockers={lockers} rental={editingRental} preselectedLockerId={preselectedLockerId} rates={rates} />
       <LockerFormDialog open={lockerFormOpen} onOpenChange={setLockerFormOpen} locker={editingLocker} hasActiveRental={!!editingLocker && activeByLocker.has(editingLocker.id)} />
       <LockerDetailsDialog
         open={!!detailsLockerId}
@@ -411,7 +415,7 @@ export default function Lockers() {
         onPayment={openPayment}
       />
       <LockerPaymentDialog open={!!paymentRental} onOpenChange={(open) => { if (!open) setPaymentRental(null); }} rental={paymentRental} />
-      <LockerPriceDialog open={priceOpen} onOpenChange={setPriceOpen} value={standardPrice} onSaved={refresh} />
+      <LockerPriceDialog open={priceOpen} onOpenChange={setPriceOpen} value={rates} onSaved={refresh} />
     </div>
   );
 }

@@ -908,13 +908,13 @@
     "customer": "Customer",
     "noCustomers": "No active customers found.",
     "price": "Rental price",
-    "standardPrice": "Standard locker price",
-    "standardPriceHint": "One total price for every new rental, whatever its duration.",
-    "standardPriceAdminHint": "Set the amount once. It applies automatically whenever any locker is assigned.",
+    "standardPrice": "Locker prices",
+    "standardPriceHint": "Daily, weekly and monthly rates; each rental total is built from them.",
+    "standardPriceAdminHint": "Set the rates once. They apply automatically whenever a locker is assigned.",
     "standardPricePerRental": "Price per rental",
     "perRental": "per rental",
-    "setStandardPrice": "Set standard price",
-    "standardPriceUpdated": "Standard locker price updated",
+    "setStandardPrice": "Set prices",
+    "standardPriceUpdated": "Locker prices updated",
     "standardPriceLocked": "The pool’s standard price is applied automatically.",
     "existingRentalPrice": "This rental keeps its agreed price.",
     "standardPriceExistingHint": "This changes new rentals only; existing agreements keep their saved price.",
@@ -1005,7 +1005,15 @@
       "rental_identity_immutable": "The customer, locker, and start date cannot be changed after creation.",
       "invalid_payment_state": "Choose a valid payment option.",
       "payment_sale_required": "A paid rental must be linked to a completed sale."
-    }
+    },
+    "price_day": "Price per day",
+    "price_week": "Price per week (7 days)",
+    "price_month": "Price per month (30 days)",
+    "per_day": "per day",
+    "per_week": "per week",
+    "per_month": "per month",
+    "periodPriceRule": "Total = full months × monthly + full weeks × weekly + remaining days × daily.",
+    "periodPriceLocked": "Calculated automatically from the pool's daily, weekly and monthly prices."
   },
   "wallet": {
     "title": "Wallet & billing",
@@ -1592,5 +1600,10 @@
     "retry": "Try again",
     "showPassword": "Show password",
     "hidePassword": "Hide password"
+  },
+  "loader": {
+    "connecting": "Connecting securely…",
+    "preparing": "Preparing your workspace…",
+    "almost": "Almost there…"
   }
 }

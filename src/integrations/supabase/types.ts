@@ -2222,6 +2222,8 @@ export type Database = {
           customer_cap: number | null
           email: string | null
           id: string
+          locker_price_month: number
+          locker_price_week: number
           locker_rental_price: number
           logo_url: string | null
           member_code_digits: number
@@ -2255,6 +2257,8 @@ export type Database = {
           customer_cap?: number | null
           email?: string | null
           id?: string
+          locker_price_month?: number
+          locker_price_week?: number
           locker_rental_price?: number
           logo_url?: string | null
           member_code_digits?: number
@@ -2287,6 +2291,8 @@ export type Database = {
           customer_cap?: number | null
           email?: string | null
           id?: string
+          locker_price_month?: number
+          locker_price_week?: number
           locker_rental_price?: number
           logo_url?: string | null
           member_code_digits?: number
@@ -2979,6 +2985,10 @@ export type Database = {
           status: string
           user_id: string
         }[]
+      }
+      locker_rental_total: {
+        Args: { _ends_on: string; _starts_on: string; _tenant_id: string }
+        Returns: number
       }
       mark_support_read: { Args: { _thread_id: string }; Returns: undefined }
       monthly_pnl: { Args: { _month: number; _year: number }; Returns: Json }

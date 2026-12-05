@@ -24,3 +24,6 @@
 - [x] Reproduce missing chart data and inspect the Dashboard and Accounting data mappings.
 - [x] Fix chart colors and daily aggregation; improve empty, loading, error, and responsive presentation.
 - [x] Verify charts with realistic isolated sample data in English and Dari RTL layouts.
+
+- [x] Locker daily/weekly/monthly prices
+- [x] Redesign loader, localized

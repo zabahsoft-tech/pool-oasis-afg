@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTranslation } from "react-i18next";
 import { ShieldOff } from "lucide-react";
+import { BrandLoader } from "@/components/loaders/BrandLoader";
 
 interface Props {
   requireSuperAdmin?: boolean;
@@ -21,9 +22,7 @@ export function ProtectedRoute({ requireSuperAdmin, requireCustomer }: Props) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-muted-foreground">
-        Loading…
-      </div>
+      <BrandLoader />
     );
   }
   if (!session) {

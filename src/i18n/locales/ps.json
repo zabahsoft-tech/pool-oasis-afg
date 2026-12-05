@@ -908,13 +908,13 @@
     "customer": "پیرودونکی",
     "noCustomers": "فعال پیرودونکی ونه موندل شو.",
     "price": "د کرایې بیه",
-    "standardPrice": "د کمدونو معیاري بیه",
-    "standardPriceHint": "د هرې نوې کرایې لپاره یوه ټولېزه بیه، موده هر څومره وي.",
-    "standardPriceAdminHint": "بیه یو ځل وټاکئ؛ د هر کمد د ورکولو پر وخت به په خپلکار ډول پلی شي.",
+    "standardPrice": "د کمدونو بیې",
+    "standardPriceHint": "ورځنۍ، اونیزه او میاشتنۍ بیه؛ د هرې کرایې مجموعه له دوی جوړېږي.",
+    "standardPriceAdminHint": "بیې یو ځل وټاکئ؛ د هر کمد د ورکولو پر وخت په خپلکار ډول پلي کېږي.",
     "standardPricePerRental": "د هرې کرایې بیه",
     "perRental": "د هرې کرایې لپاره",
-    "setStandardPrice": "معیاري بیه وټاکئ",
-    "standardPriceUpdated": "د کمدونو معیاري بیه تازه شوه",
+    "setStandardPrice": "بیې وټاکئ",
+    "standardPriceUpdated": "د کمدونو بیې تازه شوې",
     "standardPriceLocked": "د مجموعې معیاري بیه په خپلکار ډول پلی کېږي.",
     "existingRentalPrice": "دا کرایه خپله تړل شوې بیه ساتي.",
     "standardPriceExistingHint": "دا بدلون یوازې نوو کرایو ته دی؛ اوسني تړونونه خپله ثبت شوې بیه ساتي.",
@@ -1005,7 +1005,15 @@
       "rental_identity_immutable": "پیرودونکی، کمد او د پیل نیټه له ثبت وروسته بدلېدی نشي.",
       "invalid_payment_state": "د تادیې سمه وټاکئ.",
       "payment_sale_required": "تادیه شوې کرایه باید بشپړ پلور ته تړلې وي."
-    }
+    },
+    "price_day": "ورځنۍ بیه",
+    "price_week": "اونیزه بیه (۷ ورځې)",
+    "price_month": "میاشتنۍ بیه (۳۰ ورځې)",
+    "per_day": "ورځنی",
+    "per_week": "اونیز",
+    "per_month": "میاشتنی",
+    "periodPriceRule": "مجموعه = بشپړې میاشتې × میاشتنۍ + بشپړې اونۍ × اونیزه + پاتې ورځې × ورځنۍ.",
+    "periodPriceLocked": "د ورځنۍ، اونیزې او میاشتنۍ بیې له مخې په خپلکار ډول محاسبه کېږي."
   },
   "wallet": {
     "title": "والیټ او بیلینګ",
@@ -1592,5 +1600,10 @@
     "retry": "بیا هڅه وکړئ",
     "showPassword": "پټنوم ښکاره کړئ",
     "hidePassword": "پټنوم پټ کړئ"
+  },
+  "loader": {
+    "connecting": "خوندي اړیکه نیول کېږي…",
+    "preparing": "ستاسو کاري ځای چمتو کېږي…",
+    "almost": "نږدې چمتو دی…"
   }
 }
