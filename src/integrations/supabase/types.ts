@@ -2222,6 +2222,7 @@ export type Database = {
           customer_cap: number | null
           email: string | null
           id: string
+          locker_rental_price: number
           logo_url: string | null
           member_code_digits: number
           member_code_prefix: string
@@ -2254,6 +2255,7 @@ export type Database = {
           customer_cap?: number | null
           email?: string | null
           id?: string
+          locker_rental_price?: number
           logo_url?: string | null
           member_code_digits?: number
           member_code_prefix?: string
@@ -2285,6 +2287,7 @@ export type Database = {
           customer_cap?: number | null
           email?: string | null
           id?: string
+          locker_rental_price?: number
           logo_url?: string | null
           member_code_digits?: number
           member_code_prefix?: string

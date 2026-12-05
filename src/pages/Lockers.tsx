@@ -29,6 +29,7 @@ import { LockerRentalDialog } from "@/components/lockers/LockerRentalDialog";
 import { LockerFormDialog } from "@/components/lockers/LockerFormDialog";
 import { LockerDetailsDialog } from "@/components/lockers/LockerDetailsDialog";
 import { LockerPaymentDialog } from "@/components/lockers/LockerPaymentDialog";
+import { LockerPriceDialog } from "@/components/lockers/LockerPriceDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -63,7 +64,7 @@ function MetricCard({ label, value, hint, icon: Icon }: { label: string; value: 
 
 export default function Lockers() {
   const { t, i18n } = useTranslation();
-  const { tenant, roles, canManageAccounting } = useAuth();
+  const { tenant, roles, canManageAccounting, refresh } = useAuth();
   const qc = useQueryClient();
   const canManageRentals = roles.includes("tenant_admin") || roles.includes("receptionist");
   const canEditLockers = roles.includes("tenant_admin");
@@ -80,6 +81,8 @@ export default function Lockers() {
   const [lockerFormOpen, setLockerFormOpen] = useState(false);
   const [editingLocker, setEditingLocker] = useState<Locker | null>(null);
   const [paymentRental, setPaymentRental] = useState<LockerRental | null>(null);
+  const [priceOpen, setPriceOpen] = useState(false);
+  const standardPrice = tenant?.locker_rental_price ?? 0;
 
   const { data: lockers = [], isLoading: lockersLoading, isError: lockersError, refetch: refetchLockers } = useQuery({
     queryKey: ["lockers", tenant?.id],
@@ -233,6 +236,25 @@ export default function Lockers() {
         </div>
       </div>
 
+      <Card className="border-primary/15 bg-primary/[0.03]">
+        <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><CircleDollarSign className="h-5 w-5" /></div>
+            <div>
+              <h2 className="text-sm font-semibold">{t("lockers.standardPrice")}</h2>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">{t("lockers.standardPriceHint")}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+            <div className="text-end">
+              <p className="text-xl font-bold"><bdi>{standardPrice.toLocaleString()} AFN</bdi></p>
+              <p className="text-xs text-muted-foreground">{t("lockers.perRental")}</p>
+            </div>
+            {canEditLockers && <Button variant="outline" size="sm" onClick={() => setPriceOpen(true)}>{t("lockers.setStandardPrice")}</Button>}
+          </div>
+        </CardContent>
+      </Card>
+
       {loading ? (
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-xl" />)}</div>
       ) : (
@@ -373,7 +395,7 @@ export default function Lockers() {
         </TabsContent>
       </Tabs>
 
-      <LockerRentalDialog open={rentalOpen} onOpenChange={setRentalOpen} lockers={lockers} rental={editingRental} preselectedLockerId={preselectedLockerId} />
+      <LockerRentalDialog open={rentalOpen} onOpenChange={setRentalOpen} lockers={lockers} rental={editingRental} preselectedLockerId={preselectedLockerId} standardPrice={standardPrice} />
       <LockerFormDialog open={lockerFormOpen} onOpenChange={setLockerFormOpen} locker={editingLocker} hasActiveRental={!!editingLocker && activeByLocker.has(editingLocker.id)} />
       <LockerDetailsDialog
         open={!!detailsLockerId}
@@ -389,6 +411,7 @@ export default function Lockers() {
         onPayment={openPayment}
       />
       <LockerPaymentDialog open={!!paymentRental} onOpenChange={(open) => { if (!open) setPaymentRental(null); }} rental={paymentRental} />
+      <LockerPriceDialog open={priceOpen} onOpenChange={setPriceOpen} value={standardPrice} onSaved={refresh} />
     </div>
   );
 }

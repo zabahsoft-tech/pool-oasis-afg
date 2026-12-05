@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { dateAfterDays, isRentalExpiring, rentalDurationDays, rentalPhase, validateRentalValues } from "../src/lib/lockers/rentals";
+import { dateAfterDays, isRentalExpiring, isValidLockerPrice, rentalDurationDays, rentalPhase, validateRentalValues } from "../src/lib/lockers/rentals";
 
 test("a seven-day locker rental includes both its start and end dates", () => {
   expect(dateAfterDays("2026-12-05", 7)).toBe("2026-12-11");
@@ -17,6 +17,13 @@ test("a new rental cannot start in the past", () => {
 test("a rental price must be a non-negative whole amount", () => {
   expect(validateRentalValues({ startsOn: "2026-12-05", endsOn: "2026-12-10", price: -1 }, { today: "2026-12-05" })).toBe("invalid_rental_price");
   expect(validateRentalValues({ startsOn: "2026-12-05", endsOn: "2026-12-10", price: 10.5 }, { today: "2026-12-05" })).toBe("invalid_rental_price");
+});
+
+test("the standard price is one non-negative whole amount per rental", () => {
+  expect(isValidLockerPrice(250)).toBe(true);
+  expect(isValidLockerPrice(0)).toBe(true);
+  expect(isValidLockerPrice(-1)).toBe(false);
+  expect(isValidLockerPrice(10.5)).toBe(false);
 });
 
 test("a current rental is flagged during its final seven days", () => {

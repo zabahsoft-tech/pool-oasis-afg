@@ -32,9 +32,10 @@ type Props = {
   lockers: Locker[];
   rental?: LockerRental | null;
   preselectedLockerId?: string | null;
+  standardPrice: number;
 };
 
-export function LockerRentalDialog({ open, onOpenChange, lockers, rental, preselectedLockerId }: Props) {
+export function LockerRentalDialog({ open, onOpenChange, lockers, rental, preselectedLockerId, standardPrice }: Props) {
   const { t } = useTranslation();
   const { tenant, canManageAccounting } = useAuth();
   const qc = useQueryClient();
@@ -45,7 +46,6 @@ export function LockerRentalDialog({ open, onOpenChange, lockers, rental, presel
   const [startsOn, setStartsOn] = useState(todayInputValue());
   const [endsOn, setEndsOn] = useState(dateAfterDays(todayInputValue(), 30));
   const [duration, setDuration] = useState("30");
-  const [price, setPrice] = useState("0");
   const [notes, setNotes] = useState("");
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("due");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
@@ -79,7 +79,6 @@ export function LockerRentalDialog({ open, onOpenChange, lockers, rental, presel
     setStartsOn(start);
     setEndsOn(rental?.ends_on ?? dateAfterDays(start, 30));
     setDuration(rental ? "custom" : "30");
-    setPrice(String(rental?.price ?? 0));
     setNotes(rental?.notes ?? "");
     setPaymentStatus("due");
     setPaymentMethod("cash");
@@ -95,7 +94,7 @@ export function LockerRentalDialog({ open, onOpenChange, lockers, rental, presel
 
   const selectedCustomer = customers.find((c) => c.id === customerId) ?? rental?.customers;
   const selectedLocker = lockers.find((l) => l.id === lockerId);
-  const numericPrice = Number(price);
+  const numericPrice = rental?.price ?? standardPrice;
   const validDays = startsOn && endsOn && endsOn >= startsOn ? rentalDurationDays(startsOn, endsOn) : 0;
 
   const changeStart = (value: string) => {
@@ -175,20 +174,18 @@ export function LockerRentalDialog({ open, onOpenChange, lockers, rental, presel
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>{t("lockers.price")}</Label>
+            <Label>{t(editing ? "lockers.price" : "lockers.standardPrice")}</Label>
             <div className="relative">
               <Input
                 type="number"
-                min="0"
-                step="1"
-                inputMode="numeric"
-                className="pe-14"
-                value={price}
-                disabled={rental?.payment_status === "paid"}
-                onChange={(e) => setPrice(e.target.value)}
+                className="cursor-not-allowed bg-muted/40 pe-14"
+                value={String(numericPrice)}
+                readOnly
+                aria-readonly="true"
               />
               <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">AFN</span>
             </div>
+            <p className="text-xs leading-5 text-muted-foreground">{t(editing ? "lockers.existingRentalPrice" : "lockers.standardPriceLocked")}</p>
           </div>
 
           {!editing && (
@@ -323,7 +320,7 @@ export function LockerRentalDialog({ open, onOpenChange, lockers, rental, presel
           <Button
             type="button"
             onClick={() => save.mutate()}
-            disabled={save.isPending || !lockerId || (!editing && !customerId) || validDays <= 0 || price === ""}
+            disabled={save.isPending || !lockerId || (!editing && !customerId) || validDays <= 0}
           >
             {save.isPending ? t("common.loading") : t(editing ? "common.save" : "lockers.confirmRental")}
           </Button>

@@ -80,6 +80,10 @@ export function daysRemaining(endsOn: string, today = todayInputValue()) {
   return differenceInCalendarDays(parseISO(endsOn), parseISO(today));
 }
 
+export function isValidLockerPrice(price: number) {
+  return Number.isInteger(price) && price >= 0;
+}
+
 export function validateRentalValues(
   values: { startsOn: string; endsOn: string; price: number },
   options: { today?: string; requireCurrentStart?: boolean } = {},
@@ -88,7 +92,7 @@ export function validateRentalValues(
   if (!values.startsOn || !values.endsOn) return "invalid_rental_dates";
   if ((options.requireCurrentStart ?? true) && values.startsOn < today) return "invalid_rental_dates";
   if (values.endsOn < values.startsOn || values.endsOn < today) return "invalid_rental_dates";
-  if (!Number.isInteger(values.price) || values.price < 0) return "invalid_rental_price";
+  if (!isValidLockerPrice(values.price)) return "invalid_rental_price";
   return null;
 }
 
