@@ -14,7 +14,7 @@
 - [ ] Verify signed-in creation and table readback; blocked because the external Supabase connection cannot provide a test session.
 
 # Locker rentals
-- [ ] Add customer-specific locker rentals with price, start/end dates, due tracking, renewal, and safe release.
+- [ ] Add customer-specific locker rentals with price, start/end dates, paid-now/pay-later choice, renewal, and safe release.
 - [ ] Rebuild the Lockers page with live availability, rental search/filtering, useful summaries, and responsive RTL/LTR layouts.
 - [ ] Localize the new rental workflow and validate its date, price, and availability rules.
 - [ ] Verify the locker assignment and release flow end to end.
