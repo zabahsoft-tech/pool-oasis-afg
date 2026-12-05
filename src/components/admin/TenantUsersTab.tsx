@@ -361,7 +361,7 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
   });
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(next) => { if (!create.isPending) setOpen(next); }}>
       <DialogTrigger asChild>
         <Button size="sm">
           <UserPlus className="h-4 w-4 me-1" />
@@ -372,7 +372,7 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
         <DialogHeader>
           <DialogTitle>{t("staffPage.add", "Add staff")}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-3">
+        <form onSubmit={(event) => { event.preventDefault(); if (!create.isPending && !issue) create.mutate(); }} className="space-y-3">
           <div className="space-y-1">
             <Label htmlFor="staff-email" className="text-xs">{t("common.email", "Email")}</Label>
             <Input id="staff-email" dir="ltr" required maxLength={255} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -388,6 +388,8 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
                 type={show ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                required
+                maxLength={200}
                 minLength={MIN_PASSWORD_LENGTH}
               />
               <Button
@@ -468,16 +470,16 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
           <p className="text-xs text-muted-foreground">
             {t("superAdmin.users.accountingHint", "View only allows financial reports. Full management also allows POS, payments, and expenses.")}
           </p>
-        </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>
+          <Button type="button" variant="outline" disabled={create.isPending} onClick={() => setOpen(false)}>
             {t("common.cancel", "Cancel")}
           </Button>
-          <Button onClick={() => create.mutate()} disabled={create.isPending || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !!issue}>
+          <Button type="submit" disabled={create.isPending || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !!issue}>
             <Plus className="h-4 w-4 me-1" />
             {t("common.create", "Create")}
           </Button>
         </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

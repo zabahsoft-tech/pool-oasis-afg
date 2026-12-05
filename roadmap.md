@@ -7,3 +7,8 @@
 - [x] Make inactive accounts unable to sign in and allow safe reactivation.
 - [x] Localize the new controls and verify permissions, account status, and the build.
 - [ ] Verify staff creation, role changes, and suspension while signed in; blocked because this external Supabase project provides no test session.
+
+# Admin staff table
+- [x] Display staff accounts in an RTL/LTR-aware table with the admin Add staff action.
+- [x] Submit the staff form with validation and refresh the table after creation.
+- [ ] Verify signed-in creation and table readback; blocked because the external Supabase connection cannot provide a test session.

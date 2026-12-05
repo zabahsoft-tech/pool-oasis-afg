@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -30,7 +31,7 @@ const STAFF_ROLES: UserRow["role"][] = ["tenant_admin", "receptionist", "shopkee
 const ACCOUNTING_ACCESS: AccountingAccess[] = ["none", "view", "manage"];
 
 export default function Staff() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { roles, user, tenant, refresh } = useAuth();
   const qc = useQueryClient();
   const isAdmin = roles.includes("tenant_admin") || roles.includes("super_admin");
@@ -129,12 +130,22 @@ export default function Staff() {
           ) : data.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">{t("superAdmin.users.empty", "No staff users yet.")}</p>
           ) : (
-            <ul className="divide-y">
+            <Table dir={i18n.dir()}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("profile.fullName", "Full name")}</TableHead>
+                  <TableHead>{t("superAdmin.users.roleLabel", "Role")}</TableHead>
+                  <TableHead>{t("common.status", "Status")}</TableHead>
+                  <TableHead>{t("superAdmin.users.accountingLabel", "Accounting access")}</TableHead>
+                  {isAdmin && <TableHead>{t("common.actions", "Actions")}</TableHead>}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
               {data.map((row) => {
                 const isSelf = row.user_id === user?.id;
                 return (
-                  <li key={row.user_id} className="space-y-4 py-4">
-                    <div className="flex items-start justify-between gap-3">
+                  <TableRow key={row.user_id}>
+                    <TableCell className="min-w-48">
                       <div className="flex min-w-0 items-center gap-3">
                         <StaffAvatar userId={row.user_id} path={row.avatar_url ?? null} name={row.full_name || row.email} />
                         <div className="min-w-0">
@@ -143,14 +154,24 @@ export default function Staff() {
                           {row.phone && <div className="text-xs text-muted-foreground"><bdi>{row.phone}</bdi></div>}
                         </div>
                       </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{t(`superAdmin.users.role.${row.role}`, row.role)}</Badge>
+                    </TableCell>
+                    <TableCell>
                       <Badge variant={row.active ? "secondary" : "outline"}>
                         {row.active ? t("common.active", "Active") : t("common.inactive", "Inactive")}
                       </Badge>
-                    </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary">{t(`superAdmin.users.accounting.${row.role === "tenant_admin" ? "manage" : row.accounting_access}`, row.accounting_access)}</Badge>
+                    </TableCell>
 
                     {isAdmin && (
+                      <TableCell className="min-w-80">
                       <div className="flex flex-wrap items-center gap-2">
                         <Select
+                          dir={i18n.dir()}
                           value={row.role}
                           disabled={isSelf || setRole.isPending}
                           onValueChange={(role: UserRow["role"]) => setRole.mutate({ row, role })}
@@ -166,6 +187,7 @@ export default function Staff() {
                         </Select>
 
                         <Select
+                          dir={i18n.dir()}
                           value={row.role === "tenant_admin" ? "manage" : row.accounting_access}
                           disabled={row.role === "tenant_admin" || setAccounting.isPending}
                           onValueChange={(access: AccountingAccess) => setAccounting.mutate({ row, access })}
@@ -219,11 +241,13 @@ export default function Staff() {
                           </AlertDialog>
                         )}
                       </div>
+                      </TableCell>
                     )}
-                  </li>
+                  </TableRow>
                 );
               })}
-            </ul>
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>
