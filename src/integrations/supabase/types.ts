@@ -2231,6 +2231,7 @@ export type Database = {
       }
       user_roles: {
         Row: {
+          accounting_access: string
           created_at: string
           id: string
           role: Database["public"]["Enums"]["app_role"]
@@ -2239,6 +2240,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          accounting_access?: string
           created_at?: string
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -2246,6 +2248,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          accounting_access?: string
           created_at?: string
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
@@ -2664,6 +2667,8 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      can_manage_accounting: { Args: { _tenant_id?: string }; Returns: boolean }
+      can_view_accounting: { Args: { _tenant_id?: string }; Returns: boolean }
       cancel_reservation: {
         Args: { _id: string }
         Returns: {
