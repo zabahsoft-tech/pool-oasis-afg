@@ -783,7 +783,11 @@ export type Database = {
           id: string
           locker_id: string
           notes: string | null
+          paid_at: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"] | null
+          payment_status: string
           price: number
+          settled_sale_id: string | null
           starts_on: string
           status: string
           tenant_id: string
@@ -798,7 +802,11 @@ export type Database = {
           id?: string
           locker_id: string
           notes?: string | null
+          paid_at?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          payment_status?: string
           price: number
+          settled_sale_id?: string | null
           starts_on: string
           status?: string
           tenant_id: string
@@ -812,7 +820,11 @@ export type Database = {
           id?: string
           locker_id?: string
           notes?: string | null
+          paid_at?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          payment_status?: string
           price?: number
+          settled_sale_id?: string | null
           starts_on?: string
           status?: string
           tenant_id?: string
@@ -831,6 +843,13 @@ export type Database = {
             columns: ["locker_id"]
             isOneToOne: false
             referencedRelation: "lockers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "locker_rentals_settled_sale_id_fkey"
+            columns: ["settled_sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
             referencedColumns: ["id"]
           },
           {
@@ -2719,7 +2738,9 @@ export type Database = {
           _customer_id: string
           _ends_on: string
           _locker_id: string
-          _notes?: string
+          _notes: string
+          _payment_method: Database["public"]["Enums"]["payment_method"]
+          _payment_status: string
           _price: number
           _starts_on: string
         }
@@ -2731,7 +2752,11 @@ export type Database = {
           id: string
           locker_id: string
           notes: string | null
+          paid_at: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"] | null
+          payment_status: string
           price: number
+          settled_sale_id: string | null
           starts_on: string
           status: string
           tenant_id: string
@@ -2883,7 +2908,11 @@ export type Database = {
           id: string
           locker_id: string
           notes: string | null
+          paid_at: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"] | null
+          payment_status: string
           price: number
+          settled_sale_id: string | null
           starts_on: string
           status: string
           tenant_id: string
@@ -3083,6 +3112,36 @@ export type Database = {
         }
         Returns: undefined
       }
+      settle_locker_rental: {
+        Args: {
+          _id: string
+          _payment_method: Database["public"]["Enums"]["payment_method"]
+        }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          ends_on: string
+          id: string
+          locker_id: string
+          notes: string | null
+          paid_at: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"] | null
+          payment_status: string
+          price: number
+          settled_sale_id: string | null
+          starts_on: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "locker_rentals"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       submit_topup: {
         Args: {
           _amount: number
@@ -3105,7 +3164,11 @@ export type Database = {
           id: string
           locker_id: string
           notes: string | null
+          paid_at: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"] | null
+          payment_status: string
           price: number
+          settled_sale_id: string | null
           starts_on: string
           status: string
           tenant_id: string
@@ -3166,7 +3229,7 @@ export type Database = {
       product_category: "drink" | "food" | "gear" | "service" | "other"
       reservation_source: "staff" | "customer_portal"
       reservation_status: "reserved" | "checked_in" | "no_show" | "cancelled"
-      sale_item_kind: "product" | "membership" | "entry"
+      sale_item_kind: "product" | "membership" | "entry" | "locker"
       sale_status: "completed" | "voided"
       session_gender: "any" | "male" | "female"
       session_slot_status: "scheduled" | "cancelled"
@@ -3370,7 +3433,7 @@ export const Constants = {
       product_category: ["drink", "food", "gear", "service", "other"],
       reservation_source: ["staff", "customer_portal"],
       reservation_status: ["reserved", "checked_in", "no_show", "cancelled"],
-      sale_item_kind: ["product", "membership", "entry"],
+      sale_item_kind: ["product", "membership", "entry", "locker"],
       sale_status: ["completed", "voided"],
       session_gender: ["any", "male", "female"],
       session_slot_status: ["scheduled", "cancelled"],
