@@ -93,11 +93,12 @@ export function LockerFormDialog({ open, onOpenChange, locker, hasActiveRental =
           </div>
           <div className="space-y-2 sm:col-span-2">
             <Label>{t("common.status")}</Label>
-            <Select value={status} onValueChange={(v) => setStatus(v as LockerStatus)} disabled={hasActiveRental}>
+            <Select value={status} onValueChange={(v) => setStatus(v as LockerStatus)} disabled={hasActiveRental || status === "assigned"}>
               <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{t(`lockers.status_${s}`)}</SelectItem>)}</SelectContent>
+              <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s} disabled={s === "assigned"}>{t(`lockers.status_${s}`)}</SelectItem>)}</SelectContent>
             </Select>
             {hasActiveRental && <p className="text-xs text-muted-foreground">{t("lockers.statusLockedHint")}</p>}
+            {!hasActiveRental && status === "assigned" && <p className="text-xs text-muted-foreground">{t("lockers.statusVisitLockedHint")}</p>}
           </div>
           <div className="space-y-2 sm:col-span-2">
             <Label>{t("lockers.notes")}</Label>

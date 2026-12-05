@@ -234,9 +234,9 @@ export default function Lockers() {
       </div>
 
       {loading ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-xl" />)}</div>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-xl" />)}</div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <MetricCard label={t("lockers.availableNow")} value={availableCount} hint={t("lockers.availableHint")} icon={Archive} />
           <MetricCard label={t("lockers.activeRentals")} value={activeRentals.length} hint={t("lockers.activeHint")} icon={KeyRound} />
           <MetricCard label={t("lockers.expiringSoon")} value={expiringCount} hint={t("lockers.expiringHint")} icon={CalendarClock} />
@@ -287,7 +287,7 @@ export default function Lockers() {
           ) : filteredLockers.length === 0 ? (
             <Card><CardContent className="p-10 text-center text-sm text-muted-foreground">{t("lockers.noMatches")}</CardContent></Card>
           ) : (
-            <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {filteredLockers.map((locker) => {
                 const rental = activeByLocker.get(locker.id) ?? null;
                 const phase = rental ? rentalPhase(rental) : null;

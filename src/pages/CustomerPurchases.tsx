@@ -43,7 +43,7 @@ export default function CustomerPurchases() {
             <ul className="text-xs text-muted-foreground space-y-1">
               {(s.sale_items ?? []).map((it: any, i: number) => (
                 <li key={i} className="flex justify-between">
-                  <span>{(it.kind === "product" ? it.products?.name : it.packages?.name) ?? "—"} ×{it.qty}</span>
+                  <span>{(it.kind === "product" ? it.products?.name : it.kind === "locker" ? t("lockers.title") : it.packages?.name) ?? "—"} ×{it.qty}</span>
                   <span>{it.line_total} ؋</span>
                 </li>
               ))}

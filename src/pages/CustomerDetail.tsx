@@ -115,7 +115,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
 <div class="kpis"><div class="k">${esc(t("customers.cx.totalVisits"))}<b>${stats.totalVisits}</b></div><div class="k">${esc(t("customers.cx.totalSpent"))}<b>${money(stats.spent)}</b></div>
 <div class="k">${esc(t("customers.cx.avgStay"))}<b>${stats.avgStay} min</b></div><div class="k">${esc(t("customers.cx.lastVisit"))}<b>${fmtD(stats.lastVisit)}</b></div></div>
 <h2>${esc(t("memberships.history"))}</h2><table>${rows(memberships, [(m) => m.packages?.name, (m) => fmtD(m.starts_at), (m) => fmtD(m.expires_at), (m) => m.entries_total != null ? `${m.entries_used}/${m.entries_total}` : "∞", (m) => money(m.price_paid), (m) => m.status])}</table>
-<h2>${esc(t("customers.cx.purchases"))}</h2><table>${rows(sales, [(s) => fmtDT(s.created_at), (s) => s.sale_items?.map((i: any) => `${i.products?.name ?? i.packages?.name ?? i.kind} ×${i.qty}`).join(", "), (s) => s.payment_method, (s) => money(s.total)])}</table>
+<h2>${esc(t("customers.cx.purchases"))}</h2><table>${rows(sales, [(s) => fmtDT(s.created_at), (s) => s.sale_items?.map((i: any) => `${i.products?.name ?? i.packages?.name ?? (i.kind === "locker" ? t("lockers.title") : i.kind)} ×${i.qty}`).join(", "), (s) => s.payment_method, (s) => money(s.total)])}</table>
 <h2>${esc(t("visits.title"))}</h2><table>${rows(visits.slice(0, 200), [(v) => fmtDT(v.entry_time), (v) => fmtDT(v.exit_time), (v) => v.duration_minutes != null ? `${v.duration_minutes} min` : "", (v) => v.pool_keys?.key_code])}</table>
 <p class="muted">${new Date().toLocaleString()}</p><script>window.onload=()=>window.print()</script></body></html>`;
     const w = window.open("", "_blank"); if (!w) return; w.document.write(html); w.document.close();
@@ -260,7 +260,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
         <TabsContent value="purchases" className="mt-4"><Card><CardContent className="p-0">
           <Table head={[t("customers.cx.date"), t("customers.cx.items"), t("customers.cx.payment"), t("customers.cx.total")]}
             rows={sales.map((s) => [fmtDT(s.created_at),
-              s.sale_items?.map((i: any) => `${i.products?.name ?? i.packages?.name ?? i.kind} ×${i.qty}`).join(", ") || "—",
+              s.sale_items?.map((i: any) => `${i.products?.name ?? i.packages?.name ?? (i.kind === "locker" ? t("lockers.title") : i.kind)} ×${i.qty}`).join(", ") || "—",
               s.payment_method, money(s.total)])} />
         </CardContent></Card></TabsContent>
 

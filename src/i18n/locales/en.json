@@ -930,6 +930,7 @@
     "lockerFormHint": "Set the locker identity, zone, and operational status.",
     "lockerNotesPlaceholder": "Optional maintenance or location notes",
     "statusLockedHint": "End the active rental before changing this locker’s status.",
+    "statusVisitLockedHint": "This locker is occupied by an open visit and will be released at check-out.",
     "deleteLocker": "Delete this locker?",
     "deleteLockerHint": "Only lockers without rental history can be deleted. This cannot be undone.",
     "lockerDeleted": "Locker deleted",

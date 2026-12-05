@@ -14,7 +14,12 @@
 - [ ] Verify signed-in creation and table readback; blocked because the external Supabase connection cannot provide a test session.
 
 # Locker rentals
-- [ ] Add customer-specific locker rentals with price, start/end dates, paid-now/pay-later choice, renewal, and safe release.
-- [ ] Rebuild the Lockers page with live availability, rental search/filtering, useful summaries, and responsive RTL/LTR layouts.
-- [ ] Localize the new rental workflow and validate its date, price, and availability rules.
-- [ ] Verify the locker assignment and release flow end to end.
+- [x] Add customer-specific locker rentals with price, start/end dates, paid-now/pay-later choice, renewal, and safe release.
+- [x] Rebuild the Lockers page with live availability, rental search/filtering, useful summaries, and responsive RTL/LTR layouts.
+- [x] Localize the new rental workflow and validate its date, price, availability, and anonymous-access rules.
+- [ ] Verify real signed-in assignment, payment, and release; blocked because this external Supabase project provides no test session. Mocked English/Dari/mobile UI checks passed.
+
+# Dashboard and accounting charts
+- [ ] Reproduce missing chart data and inspect the Dashboard and Accounting data mappings.
+- [ ] Fix chart data and improve empty, loading, error, and responsive presentation.
+- [ ] Verify charts with realistic data in English and RTL layouts.
