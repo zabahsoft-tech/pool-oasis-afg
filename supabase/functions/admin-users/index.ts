@@ -1,10 +1,15 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
+import {
+  ACCOUNTING_ACCESS,
+  STAFF_ROLES,
+  accountingAccessChangeError,
+  staffAccountChangeError,
+  type StaffRole,
+} from "./guards.ts";
 
-const STAFF_ROLES = ["tenant_admin", "receptionist", "shopkeeper"] as const;
 const MIN_PASSWORD_LENGTH = 12;
-
 const weakPasswordMessage =
   "Use a stronger password with at least 12 characters, uppercase and lowercase letters, a number, and a symbol. Avoid common words or leaked passwords.";
 
@@ -18,22 +23,17 @@ const validatePassword = (password: string) => {
     !/[A-Z]/.test(password) ||
     !/\d/.test(password) ||
     !/[^A-Za-z0-9]/.test(password)
-  ) {
-    return weakPasswordMessage;
-  }
+  ) return weakPasswordMessage;
   const normalized = password.toLowerCase();
   if (
-    ["password", "admin", "qwerty", "welcome", "letmein"].some((word) =>
-      normalized.includes(word),
-    ) ||
+    ["password", "admin", "qwerty", "welcome", "letmein"].some((word) => normalized.includes(word)) ||
     /(?:123456|654321|111111|000000)/.test(normalized) ||
     /(.)\1{3,}/.test(normalized)
-  ) {
-    return weakPasswordMessage;
-  }
+  ) return weakPasswordMessage;
   return null;
 };
 
+const tenantFields = { tenant_id: z.string().uuid(), user_id: z.string().uuid() };
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("list"), tenant_id: z.string().uuid() }),
   z.object({
@@ -44,35 +44,18 @@ const Body = z.discriminatedUnion("action", [
     full_name: z.string().trim().max(120).optional().default(""),
     phone: z.string().trim().max(30).optional().default(""),
     role: z.enum(STAFF_ROLES),
+    accounting_access: z.enum(ACCOUNTING_ACCESS).optional().default("none"),
   }),
+  z.object({ action: z.literal("set_role"), ...tenantFields, role: z.enum(STAFF_ROLES) }),
+  z.object({ action: z.literal("set_active"), ...tenantFields, active: z.boolean() }),
   z.object({
-    action: z.literal("set_role"),
-    tenant_id: z.string().uuid(),
-    user_id: z.string().uuid(),
-    role: z.enum(STAFF_ROLES),
+    action: z.literal("set_accounting"),
+    ...tenantFields,
+    accounting_access: z.enum(ACCOUNTING_ACCESS),
   }),
-  z.object({
-    action: z.literal("set_active"),
-    tenant_id: z.string().uuid(),
-    user_id: z.string().uuid(),
-    active: z.boolean(),
-  }),
-  z.object({
-    action: z.literal("remove"),
-    tenant_id: z.string().uuid(),
-    user_id: z.string().uuid(),
-  }),
-  z.object({
-    action: z.literal("reset_password_email"),
-    tenant_id: z.string().uuid(),
-    user_id: z.string().uuid(),
-  }),
-  z.object({
-    action: z.literal("set_password"),
-    tenant_id: z.string().uuid(),
-    user_id: z.string().uuid(),
-    password: z.string().min(1).max(200),
-  }),
+  z.object({ action: z.literal("remove"), ...tenantFields }),
+  z.object({ action: z.literal("reset_password_email"), ...tenantFields }),
+  z.object({ action: z.literal("set_password"), ...tenantFields, password: z.string().min(1).max(200) }),
 ]);
 
 const json = (body: unknown, status = 200) =>
@@ -104,153 +87,195 @@ Deno.serve(async (req) => {
     if (claimsErr || !claims?.claims?.sub) return json({ error: "unauthorized" }, 401);
     const callerId = claims.claims.sub as string;
 
-    const { data: isSuper } = await admin.rpc("has_role", {
-      _user_id: callerId,
-      _role: "super_admin",
-    });
-    if (!isSuper) return json({ error: "forbidden" }, 403);
-
     const parsed = Body.safeParse(await req.json());
     if (!parsed.success) return json({ error: parsed.error.flatten() }, 400);
     const body = parsed.data;
 
-    // Helper: verify target user is staff in tenant (skip for create/list).
+    const { data: isSuper } = await admin.rpc("has_role", {
+      _user_id: callerId,
+      _role: "super_admin",
+    });
+    if (!isSuper) {
+      const [{ data: ownerRole }, { data: callerProfile }] = await Promise.all([
+        admin.from("user_roles").select("id")
+          .eq("user_id", callerId).eq("tenant_id", body.tenant_id).eq("role", "tenant_admin").maybeSingle(),
+        admin.from("profiles").select("active").eq("id", callerId).maybeSingle(),
+      ]);
+      if (!ownerRole || callerProfile?.active === false) return json({ error: "forbidden" }, 403);
+    }
+
     const ensureMember = async (tenant_id: string, user_id: string) => {
-      const { data, error } = await admin
-        .from("user_roles")
-        .select("id, role")
-        .eq("tenant_id", tenant_id)
-        .eq("user_id", user_id)
-        .in("role", STAFF_ROLES);
+      const { data, error } = await admin.from("user_roles")
+        .select("id, role, accounting_access")
+        .eq("tenant_id", tenant_id).eq("user_id", user_id).in("role", STAFF_ROLES);
       if (error) throw error;
       if (!data || data.length === 0) throw new Error("staff_not_in_tenant");
-      return data;
+      return data as { id: string; role: StaffRole; accounting_access: string }[];
+    };
+
+    const getTargetState = async (tenant_id: string, user_id: string) => {
+      const roles = await ensureMember(tenant_id, user_id);
+      const [{ data: profile }, { data: adminRoles }] = await Promise.all([
+        admin.from("profiles").select("active").eq("id", user_id).maybeSingle(),
+        admin.from("user_roles").select("user_id").eq("tenant_id", tenant_id).eq("role", "tenant_admin"),
+      ]);
+      const adminIds = (adminRoles ?? []).map((row) => row.user_id);
+      const { data: activeAdmins } = adminIds.length
+        ? await admin.from("profiles").select("id").in("id", adminIds).eq("active", true)
+        : { data: [] as { id: string }[] };
+      return {
+        roles,
+        active: profile?.active !== false,
+        activeAdminCount: (activeAdmins ?? []).length,
+      };
     };
 
     if (body.action === "list") {
-      const { data: roles, error } = await admin
-        .from("user_roles")
-        .select("user_id, role, created_at")
-        .eq("tenant_id", body.tenant_id)
-        .in("role", STAFF_ROLES);
+      const { data: roles, error } = await admin.from("user_roles")
+        .select("user_id, role, accounting_access, created_at")
+        .eq("tenant_id", body.tenant_id).in("role", STAFF_ROLES);
       if (error) throw error;
-
       const userIds = [...new Set((roles ?? []).map((r) => r.user_id))];
       const { data: profiles } = userIds.length
-        ? await admin.from("profiles").select("id, full_name, phone, active").in("id", userIds)
+        ? await admin.from("profiles").select("id, full_name, phone, avatar_url, active").in("id", userIds)
         : { data: [] as any[] };
       const profileMap = new Map((profiles ?? []).map((p: any) => [p.id, p]));
-
       const emails = new Map<string, string>();
-      await Promise.all(
-        userIds.map(async (id) => {
-          const { data } = await admin.auth.admin.getUserById(id);
-          if (data?.user?.email) emails.set(id, data.user.email);
+      await Promise.all(userIds.map(async (id) => {
+        const { data } = await admin.auth.admin.getUserById(id);
+        if (data?.user?.email) emails.set(id, data.user.email);
+      }));
+      return json({
+        users: (roles ?? []).map((r: any) => {
+          const p: any = profileMap.get(r.user_id) ?? {};
+          return {
+            user_id: r.user_id,
+            email: emails.get(r.user_id) ?? null,
+            full_name: p.full_name ?? "",
+            phone: p.phone ?? "",
+            avatar_url: p.avatar_url ?? null,
+            active: p.active ?? true,
+            role: r.role,
+            accounting_access: r.role === "tenant_admin" ? "manage" : r.accounting_access,
+            created_at: r.created_at,
+          };
         }),
-      );
-
-      const rows = (roles ?? []).map((r: any) => {
-        const p: any = profileMap.get(r.user_id) ?? {};
-        return {
-          user_id: r.user_id,
-          email: emails.get(r.user_id) ?? null,
-          full_name: p.full_name ?? "",
-          phone: p.phone ?? "",
-          active: p.active ?? true,
-          role: r.role,
-          created_at: r.created_at,
-        };
       });
-      return json({ users: rows });
     }
 
     if (body.action === "create") {
       const passwordError = validatePassword(body.password);
       if (passwordError) return json({ error: passwordError, code: "weak_password" }, 200);
-
-      const { data: created, error: cErr } = await admin.auth.admin.createUser({
+      const { data: created, error: createError } = await admin.auth.admin.createUser({
         email: body.email,
         password: body.password,
         email_confirm: true,
         user_metadata: { full_name: body.full_name, phone: body.phone },
       });
-      if (cErr || !created.user) {
-        const message = isExpectedWeakPasswordError(cErr?.message)
-          ? weakPasswordMessage
-          : (cErr?.message ?? "create_failed");
-        return json(
-          {
-            error: message,
-            code: isExpectedWeakPasswordError(cErr?.message) ? "weak_password" : "create_failed",
-          },
-          isExpectedWeakPasswordError(cErr?.message) ? 200 : 400,
-        );
+      if (createError || !created.user) {
+        const weak = isExpectedWeakPasswordError(createError?.message);
+        return json({
+          error: weak ? weakPasswordMessage : (createError?.message ?? "create_failed"),
+          code: weak ? "weak_password" : "create_failed",
+        }, weak ? 200 : 400);
       }
-
       const userId = created.user.id;
-      // profile auto-created by handle_new_user trigger; patch full_name/phone if provided.
-      if (body.full_name || body.phone) {
-        await admin
-          .from("profiles")
-          .update({ full_name: body.full_name || null, phone: body.phone || null })
-          .eq("id", userId);
-      }
-      const { error: rErr } = await admin
-        .from("user_roles")
-        .insert({ user_id: userId, tenant_id: body.tenant_id, role: body.role });
-      if (rErr) {
-        // Roll back the created auth user if role assignment fails (e.g. staff cap).
+      const { error: profileError } = await admin.from("profiles").update({
+        full_name: body.full_name || null,
+        phone: body.phone || null,
+        tenant_id: body.tenant_id,
+        active: true,
+      }).eq("id", userId);
+      if (profileError) {
         await admin.auth.admin.deleteUser(userId);
-        return json({ error: rErr.message }, 400);
+        return json({ error: profileError.message }, 400);
+      }
+      const { error: roleError } = await admin.from("user_roles").insert({
+        user_id: userId,
+        tenant_id: body.tenant_id,
+        role: body.role,
+        accounting_access: body.role === "tenant_admin" ? "manage" : body.accounting_access,
+      });
+      if (roleError) {
+        await admin.auth.admin.deleteUser(userId);
+        return json({ error: roleError.message }, 400);
       }
       return json({ user_id: userId });
     }
 
     if (body.action === "set_role") {
-      await ensureMember(body.tenant_id, body.user_id);
-      const { error: dErr } = await admin
-        .from("user_roles")
-        .delete()
-        .eq("tenant_id", body.tenant_id)
-        .eq("user_id", body.user_id)
-        .in("role", STAFF_ROLES);
-      if (dErr) return json({ error: dErr.message }, 400);
-      const { error: iErr } = await admin
-        .from("user_roles")
-        .insert({ tenant_id: body.tenant_id, user_id: body.user_id, role: body.role });
-      if (iErr) return json({ error: iErr.message }, 400);
+      const target = await getTargetState(body.tenant_id, body.user_id);
+      const guard = staffAccountChangeError({
+        action: "set_role", callerId, targetUserId: body.user_id,
+        targetRoles: target.roles.map((r) => r.role), targetActive: target.active,
+        activeAdminCount: target.activeAdminCount, nextRole: body.role,
+      });
+      if (guard) return json({ error: guard }, 400);
+      const access = body.role === "tenant_admin"
+        ? "manage"
+        : (target.roles[0]?.accounting_access ?? "none");
+      const { error: deleteError } = await admin.from("user_roles").delete()
+        .eq("tenant_id", body.tenant_id).eq("user_id", body.user_id).in("role", STAFF_ROLES);
+      if (deleteError) return json({ error: deleteError.message }, 400);
+      const { error: insertError } = await admin.from("user_roles").insert({
+        tenant_id: body.tenant_id, user_id: body.user_id, role: body.role, accounting_access: access,
+      });
+      if (insertError) return json({ error: insertError.message }, 400);
       return json({ ok: true });
     }
 
-    if (body.action === "set_active") {
-      await ensureMember(body.tenant_id, body.user_id);
-      const { error } = await admin
-        .from("profiles")
-        .update({ active: body.active })
-        .eq("id", body.user_id);
+    if (body.action === "set_accounting") {
+      const target = await getTargetState(body.tenant_id, body.user_id);
+      const guard = accountingAccessChangeError(target.roles.map((r) => r.role), body.accounting_access);
+      if (guard) return json({ error: guard }, 400);
+      const { error } = await admin.from("user_roles").update({ accounting_access: body.accounting_access })
+        .eq("tenant_id", body.tenant_id).eq("user_id", body.user_id).in("role", STAFF_ROLES);
       if (error) return json({ error: error.message }, 400);
       return json({ ok: true });
     }
 
+    if (body.action === "set_active") {
+      const target = await getTargetState(body.tenant_id, body.user_id);
+      const guard = staffAccountChangeError({
+        action: "set_active", callerId, targetUserId: body.user_id,
+        targetRoles: target.roles.map((r) => r.role), targetActive: target.active,
+        activeAdminCount: target.activeAdminCount, nextActive: body.active,
+      });
+      if (guard) return json({ error: guard }, 400);
+      const { error: authError } = await admin.auth.admin.updateUserById(body.user_id, {
+        ban_duration: body.active ? "none" : "876000h",
+      });
+      if (authError) return json({ error: authError.message }, 400);
+      const { error } = await admin.from("profiles").update({ active: body.active }).eq("id", body.user_id);
+      if (error) {
+        await admin.auth.admin.updateUserById(body.user_id, {
+          ban_duration: target.active ? "none" : "876000h",
+        });
+        return json({ error: error.message }, 400);
+      }
+      return json({ ok: true });
+    }
+
     if (body.action === "remove") {
-      await ensureMember(body.tenant_id, body.user_id);
-      const { error } = await admin
-        .from("user_roles")
-        .delete()
-        .eq("tenant_id", body.tenant_id)
-        .eq("user_id", body.user_id)
-        .in("role", STAFF_ROLES);
+      const target = await getTargetState(body.tenant_id, body.user_id);
+      const guard = staffAccountChangeError({
+        action: "remove", callerId, targetUserId: body.user_id,
+        targetRoles: target.roles.map((r) => r.role), targetActive: target.active,
+        activeAdminCount: target.activeAdminCount,
+      });
+      if (guard) return json({ error: guard }, 400);
+      const { error } = await admin.from("user_roles").delete()
+        .eq("tenant_id", body.tenant_id).eq("user_id", body.user_id).in("role", STAFF_ROLES);
       if (error) return json({ error: error.message }, 400);
       return json({ ok: true });
     }
 
     if (body.action === "reset_password_email") {
       await ensureMember(body.tenant_id, body.user_id);
-      const { data: u } = await admin.auth.admin.getUserById(body.user_id);
-      const email = u?.user?.email;
+      const { data: target } = await admin.auth.admin.getUserById(body.user_id);
+      const email = target?.user?.email;
       if (!email) return json({ error: "no_email" }, 400);
-      const origin =
-        Deno.env.get("SITE_URL") || req.headers.get("origin") || req.headers.get("referer") || "";
+      const origin = Deno.env.get("SITE_URL") || req.headers.get("origin") || req.headers.get("referer") || "";
       const redirectTo = origin ? `${origin.replace(/\/$/, "")}/reset-password` : undefined;
       const { error } = await admin.auth.resetPasswordForEmail(email, { redirectTo });
       if (error) return json({ error: error.message }, 400);
@@ -261,23 +286,13 @@ Deno.serve(async (req) => {
       await ensureMember(body.tenant_id, body.user_id);
       const passwordError = validatePassword(body.password);
       if (passwordError) return json({ error: passwordError, code: "weak_password" }, 200);
-
-      const { error } = await admin.auth.admin.updateUserById(body.user_id, {
-        password: body.password,
-      });
+      const { error } = await admin.auth.admin.updateUserById(body.user_id, { password: body.password });
       if (error) {
-        const message = isExpectedWeakPasswordError(error.message)
-          ? weakPasswordMessage
-          : error.message;
-        return json(
-          {
-            error: message,
-            code: isExpectedWeakPasswordError(error.message)
-              ? "weak_password"
-              : "set_password_failed",
-          },
-          isExpectedWeakPasswordError(error.message) ? 200 : 400,
-        );
+        const weak = isExpectedWeakPasswordError(error.message);
+        return json({
+          error: weak ? weakPasswordMessage : error.message,
+          code: weak ? "weak_password" : "set_password_failed",
+        }, weak ? 200 : 400);
       }
       return json({ ok: true });
     }

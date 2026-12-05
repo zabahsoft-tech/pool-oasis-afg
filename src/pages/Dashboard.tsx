@@ -10,10 +10,10 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "rec
 
 export default function Dashboard() {
   const { t } = useTranslation();
-  const { tenant } = useAuth();
+  const { tenant, canViewAccounting } = useAuth();
 
   const { data } = useQuery({
-    queryKey: ["dashboard", tenant?.id],
+    queryKey: ["dashboard", tenant?.id, canViewAccounting],
     queryFn: async () => {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -41,11 +41,17 @@ export default function Dashboard() {
           .limit(10),
         supabase.from("memberships").select("id", { count: "exact", head: true }).eq("status", "active"),
         supabase.from("memberships").select("id", { count: "exact", head: true }).eq("status", "active").not("expires_at", "is", null).lte("expires_at", inAWeek),
-        (supabase.rpc as any)("today_revenue"),
-        supabase.from("sales").select("total").eq("status", "completed").gte("created_at", monthStart),
-        (supabase as any).from("expenses").select("amount").gte("paid_at", monthStart),
+        canViewAccounting ? (supabase.rpc as any)("today_revenue") : Promise.resolve({ data: 0 }),
+        canViewAccounting
+          ? supabase.from("sales").select("total").eq("status", "completed").gte("created_at", monthStart)
+          : Promise.resolve({ data: [] as any[] }),
+        canViewAccounting
+          ? (supabase as any).from("expenses").select("amount").gte("paid_at", monthStart)
+          : Promise.resolve({ data: [] as any[] }),
         supabase.from("products").select("id, name, stock_qty, low_stock_threshold").not("stock_qty", "is", null),
-        supabase.from("sales").select("total, created_at").eq("status", "completed").gte("created_at", since14.toISOString()),
+        canViewAccounting
+          ? supabase.from("sales").select("total, created_at").eq("status", "completed").gte("created_at", since14.toISOString())
+          : Promise.resolve({ data: [] as any[] }),
         (supabase as any).from("reservations").select("status").gte("created_at", today.toISOString()),
       ]);
 
@@ -98,14 +104,16 @@ export default function Dashboard() {
     { icon: UserCog, label: t("dashboard.staffCount"), value: data?.staff ?? "—", tone: "bg-rose-500/10 text-rose-600" },
     { icon: BadgeCheck, label: t("dashboard.activeMemberships"), value: data?.activeMem ?? "—", tone: "bg-indigo-500/10 text-indigo-600" },
     { icon: Clock, label: t("dashboard.expiringSoon"), value: data?.expiring ?? "—", tone: "bg-orange-500/10 text-orange-600" },
-    { icon: Wallet, label: t("dashboard.todayRevenue"), value: data ? `${data.revenue} ؋` : "—", tone: "bg-teal-500/10 text-teal-600" },
-    { icon: TrendingUp, label: t("dashboard.mtdRevenue"), value: data ? `${data.mtdRev} ؋` : "—", tone: "bg-emerald-500/10 text-emerald-600" },
-    { icon: Receipt, label: t("dashboard.mtdExpenses"), value: data ? `${data.mtdExp} ؋` : "—", tone: "bg-rose-500/10 text-rose-600" },
-    { icon: Wallet, label: t("dashboard.mtdNet"), value: data ? `${data.mtdNet} ؋` : "—", tone: "bg-primary/10 text-primary" },
+    { icon: Wallet, label: t("dashboard.todayRevenue"), value: data ? `${data.revenue} ؋` : "—", tone: "bg-teal-500/10 text-teal-600", finance: true },
+    { icon: TrendingUp, label: t("dashboard.mtdRevenue"), value: data ? `${data.mtdRev} ؋` : "—", tone: "bg-emerald-500/10 text-emerald-600", finance: true },
+    { icon: Receipt, label: t("dashboard.mtdExpenses"), value: data ? `${data.mtdExp} ؋` : "—", tone: "bg-rose-500/10 text-rose-600", finance: true },
+    { icon: Wallet, label: t("dashboard.mtdNet"), value: data ? `${data.mtdNet} ؋` : "—", tone: "bg-primary/10 text-primary", finance: true },
     { icon: Calendar, label: t("dashboard.reservationsToday"),
       value: data ? `${data.checkedIn}/${data.todayReservations}` : "—",
       tone: "bg-fuchsia-500/10 text-fuchsia-600" },
   ];
+
+  const visibleStats = stats.filter((stat) => !stat.finance || canViewAccounting);
 
   return (
     <div className="space-y-6">
@@ -117,7 +125,7 @@ export default function Dashboard() {
       <GettingStarted />
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {stats.map((s) => (
+        {visibleStats.map((s) => (
           <Card key={s.label}>
             <CardContent className="p-4">
               <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${s.tone}`}>
@@ -131,21 +139,23 @@ export default function Dashboard() {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-4">
-        <Card className="lg:col-span-2">
-          <CardHeader><CardTitle className="text-base">{t("dashboard.revenueTrend")}</CardTitle></CardHeader>
-          <CardContent style={{ height: 220 }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data?.trend ?? []}>
-                <XAxis dataKey="d" fontSize={11} />
-                <YAxis fontSize={11} />
-                <Tooltip />
-                <Line type="monotone" dataKey="v" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
+        {canViewAccounting && (
+          <Card className="lg:col-span-2">
+            <CardHeader><CardTitle className="text-base">{t("dashboard.revenueTrend")}</CardTitle></CardHeader>
+            <CardContent style={{ height: 220 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={data?.trend ?? []}>
+                  <XAxis dataKey="d" fontSize={11} />
+                  <YAxis fontSize={11} />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="v" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        )}
 
-        <Card>
+        <Card className={canViewAccounting ? undefined : "lg:col-span-3"}>
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-orange-500" /> {t("dashboard.attention")}

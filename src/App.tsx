@@ -8,6 +8,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { AccountingRoute } from "@/components/AccountingRoute";
 import { AppShell } from "@/components/AppShell";
 
 import { BrandingEffects } from "@/components/BrandingEffects";
@@ -163,14 +164,16 @@ export default function App() {
                   <Route path="/app/memberships" element={<Memberships />} />
                   <Route path="/app/products" element={<Products />} />
                   <Route path="/app/pos" element={<POS />} />
-                  <Route path="/app/reports" element={<Reports />} />
+                  <Route element={<AccountingRoute />}>
+                    <Route path="/app/reports" element={<Reports />} />
+                    <Route path="/app/expenses" element={<Expenses />} />
+                    <Route path="/app/accounting" element={<Accounting />} />
+                    <Route path="/app/insights" element={<Insights />} />
+                    <Route path="/app/wallet" element={<Wallet />} />
+                  </Route>
                   <Route path="/app/announcements" element={<Announcements />} />
                   <Route path="/app/audit" element={<Audit />} />
-                  <Route path="/app/expenses" element={<Expenses />} />
-                  <Route path="/app/accounting" element={<Accounting />} />
-                  <Route path="/app/insights" element={<Insights />} />
                   <Route path="/app/staff" element={<Staff />} />
-                  <Route path="/app/wallet" element={<Wallet />} />
                   <Route path="/app/locked" element={<LockedFeature />} />
                   <Route path="/app/support" element={<Support />} />
                   <Route path="/app/settings" element={<Settings />} />

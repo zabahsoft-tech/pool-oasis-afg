@@ -15,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export default function Auth() {
   const { t } = useTranslation();
-  const { signIn, session, loading, roles, tenant } = useAuth();
+  const { signIn, session, loading, roles, tenant, accountActive } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,21 +25,21 @@ export default function Auth() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!loading && session) {
+    if (!loading && session && accountActive) {
       const customerOnly = roles.length > 0 && roles.every((r) => r === "customer");
       if (customerOnly) navigate("/me", { replace: true });
       else if (roles.includes("super_admin") && !tenant) navigate("/admin", { replace: true });
       else if (tenant && tenant.status !== "active") navigate("/pending", { replace: true });
       else navigate("/app", { replace: true });
     }
-  }, [loading, session, roles, tenant, navigate]);
+  }, [loading, session, roles, tenant, accountActive, navigate]);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     const { error } = await signIn(email, password, rememberMe);
     setSubmitting(false);
-    if (error) toast.error(error);
+    if (error) toast.error(error === "account_inactive" ? t("auth.accountInactive") : error);
   };
 
   const onGoogle = async () => {

@@ -1,14 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -16,157 +20,220 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { ProfileForm } from "@/components/profile/ProfileForm";
-import { Pencil, KeyRound, UserMinus, ShieldOff, ShieldCheck } from "lucide-react";
+import {
+  AddUserDialog, callAdmin, type AccountingAccess, type UserRow,
+} from "@/components/admin/TenantUsersTab";
+import { Mail, Pencil, ShieldCheck, ShieldOff, UserMinus } from "lucide-react";
 import { toast } from "sonner";
-import { useEffect } from "react";
 
-const ROLE_TONE: Record<string, string> = {
-  tenant_admin: "bg-primary/10 text-primary",
-  receptionist: "bg-sky-500/10 text-sky-600",
-  shopkeeper: "bg-amber-500/10 text-amber-600",
-  super_admin: "bg-rose-500/10 text-rose-600",
-  customer: "bg-slate-500/10 text-slate-600",
-};
-
-interface StaffRow {
-  id: string;
-  user_id: string;
-  role: string;
-  profiles: {
-    full_name: string | null;
-    phone: string | null;
-    avatar_url: string | null;
-    active: boolean;
-  } | null;
-}
+const STAFF_ROLES: UserRow["role"][] = ["tenant_admin", "receptionist", "shopkeeper"];
+const ACCOUNTING_ACCESS: AccountingAccess[] = ["none", "view", "manage"];
 
 export default function Staff() {
   const { t } = useTranslation();
-  const { roles, user } = useAuth();
+  const { roles, user, tenant, refresh } = useAuth();
   const qc = useQueryClient();
   const isAdmin = roles.includes("tenant_admin");
-  const [editing, setEditing] = useState<StaffRow | null>(null);
+  const [editing, setEditing] = useState<UserRow | null>(null);
+  const tenantId = tenant?.id;
+  const queryKey = ["staff", tenantId];
 
-  const { data = [] } = useQuery({
-    queryKey: ["staff"],
+  const { data = [], isLoading } = useQuery({
+    queryKey,
+    enabled: !!tenantId,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select("id, role, user_id, profiles:user_id(full_name, phone, avatar_url, active)")
-        .neq("role", "customer");
-      if (error) throw error;
-      return (data ?? []) as unknown as StaffRow[];
+      const result = await callAdmin({ action: "list", tenant_id: tenantId });
+      return result.users ?? [];
     },
   });
 
+  const errorText = (error: unknown) => {
+    const message = error instanceof Error ? error.message : String(error);
+    return t(`superAdmin.users.errors.${message}`, message);
+  };
+  const invalidate = () => qc.invalidateQueries({ queryKey });
+  const mutationOptions = {
+    onSuccess: invalidate,
+    onError: (error: unknown) => toast.error(errorText(error)),
+  };
+
   const toggleActive = useMutation({
-    mutationFn: async (row: StaffRow) => {
-      const { error } = await (supabase.rpc as any)("admin_set_staff_active", {
-        _user_id: row.user_id, _active: !(row.profiles?.active ?? true),
-      });
-      if (error) throw error;
+    mutationFn: (row: UserRow) => callAdmin({
+      action: "set_active", tenant_id: tenantId, user_id: row.user_id, active: !row.active,
+    }),
+    ...mutationOptions,
+    onSuccess: () => {
+      toast.success(t("superAdmin.users.statusUpdated", "Account status updated"));
+      invalidate();
     },
-    onSuccess: () => { toast.success("Updated"); qc.invalidateQueries({ queryKey: ["staff"] }); },
-    onError: (e: any) => toast.error(e.message),
+  });
+
+  const setRole = useMutation({
+    mutationFn: ({ row, role }: { row: UserRow; role: UserRow["role"] }) => callAdmin({
+      action: "set_role", tenant_id: tenantId, user_id: row.user_id, role,
+    }),
+    ...mutationOptions,
+  });
+
+  const setAccounting = useMutation({
+    mutationFn: ({ row, access }: { row: UserRow; access: AccountingAccess }) => callAdmin({
+      action: "set_accounting", tenant_id: tenantId, user_id: row.user_id, accounting_access: access,
+    }),
+    ...mutationOptions,
+    onSuccess: (_result, variables) => {
+      toast.success(t("superAdmin.users.accountingUpdated", "Accounting access updated"));
+      invalidate();
+      if (variables.row.user_id === user?.id) refresh();
+    },
   });
 
   const remove = useMutation({
-    mutationFn: async (row: StaffRow) => {
-      const { error } = await (supabase.rpc as any)("admin_remove_staff", { _user_id: row.user_id });
-      if (error) throw error;
+    mutationFn: (row: UserRow) => callAdmin({
+      action: "remove", tenant_id: tenantId, user_id: row.user_id,
+    }),
+    ...mutationOptions,
+    onSuccess: () => {
+      toast.success(t("superAdmin.users.removed", "User removed"));
+      invalidate();
     },
-    onSuccess: () => { toast.success("Staff role removed"); qc.invalidateQueries({ queryKey: ["staff"] }); },
-    onError: (e: any) => toast.error(e.message),
   });
 
-  const resetPassword = async (row: StaffRow) => {
-    const email = window.prompt("Enter the staff member's email to send a password reset link:");
-    if (!email) return;
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/auth`,
-    });
-    if (error) toast.error(error.message);
-    else toast.success("Reset email sent");
-  };
+  const resetPassword = useMutation({
+    mutationFn: (row: UserRow) => callAdmin({
+      action: "reset_password_email", tenant_id: tenantId, user_id: row.user_id,
+    }),
+    onSuccess: () => toast.success(t("superAdmin.users.resetSent", "Reset email sent")),
+    onError: (error: unknown) => toast.error(errorText(error)),
+  });
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">{t("nav.staff")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">{t("nav.staff")}</h1>
+          <p className="text-sm text-muted-foreground">{t("staffPage.subtitle", "Manage staff access, accounting permissions, and account status.")}</p>
+        </div>
+        {isAdmin && tenantId && <AddUserDialog tenantId={tenantId} onCreated={invalidate} />}
+      </div>
+
       <Card>
-        <CardHeader><CardTitle className="text-base">{t("nav.staff")}</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">{t("staffPage.accounts", "Staff accounts")}</CardTitle></CardHeader>
         <CardContent>
-          {data.length === 0 ? (
-            <p className="text-sm text-muted-foreground">—</p>
+          {isLoading ? (
+            <div className="space-y-3">{[1, 2, 3].map((n) => <Skeleton key={n} className="h-24 w-full" />)}</div>
+          ) : data.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">{t("superAdmin.users.empty", "No staff users yet.")}</p>
           ) : (
             <ul className="divide-y">
-              {data.map((row) => (
-                <li key={row.id} className="flex items-center justify-between py-3 gap-3 flex-wrap">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <StaffAvatar userId={row.user_id} path={row.profiles?.avatar_url ?? null} name={row.profiles?.full_name ?? null} />
-                    <div className="min-w-0">
-                      <div className="font-medium truncate">{row.profiles?.full_name || "—"}</div>
-                      <div className="text-xs text-muted-foreground">{row.profiles?.phone || "—"}</div>
+              {data.map((row) => {
+                const isSelf = row.user_id === user?.id;
+                return (
+                  <li key={row.user_id} className="space-y-4 py-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <StaffAvatar userId={row.user_id} path={row.avatar_url ?? null} name={row.full_name || row.email} />
+                        <div className="min-w-0">
+                          <div className="truncate font-medium">{row.full_name || row.email || "—"}</div>
+                          <div className="truncate text-xs text-muted-foreground"><bdi>{row.email || row.phone || "—"}</bdi></div>
+                          {row.phone && <div className="text-xs text-muted-foreground"><bdi>{row.phone}</bdi></div>}
+                        </div>
+                      </div>
+                      <Badge variant={row.active ? "secondary" : "outline"}>
+                        {row.active ? t("common.active", "Active") : t("common.inactive", "Inactive")}
+                      </Badge>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Badge className={ROLE_TONE[row.role]} variant="secondary">{row.role}</Badge>
-                    {row.profiles?.active === false && <Badge variant="outline">Suspended</Badge>}
-                    {isAdmin && row.role !== "super_admin" && (
-                      <>
+
+                    {isAdmin && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Select
+                          value={row.role}
+                          disabled={isSelf || setRole.isPending}
+                          onValueChange={(role: UserRow["role"]) => setRole.mutate({ row, role })}
+                        >
+                          <SelectTrigger className="h-9 w-[160px]" aria-label={t("superAdmin.users.roleLabel", "Role")}>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {STAFF_ROLES.map((role) => (
+                              <SelectItem key={role} value={role}>{t(`superAdmin.users.role.${role}`, role)}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+
+                        <Select
+                          value={row.role === "tenant_admin" ? "manage" : row.accounting_access}
+                          disabled={row.role === "tenant_admin" || setAccounting.isPending}
+                          onValueChange={(access: AccountingAccess) => setAccounting.mutate({ row, access })}
+                        >
+                          <SelectTrigger className="h-9 w-[175px]" aria-label={t("superAdmin.users.accountingLabel", "Accounting access")}>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {ACCOUNTING_ACCESS.map((access) => (
+                              <SelectItem key={access} value={access}>{t(`superAdmin.users.accounting.${access}`, access)}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+
                         <Button size="sm" variant="outline" onClick={() => setEditing(row)}>
-                          <Pencil className="h-4 w-4 me-1" />Edit
+                          <Pencil className="me-1 h-4 w-4" />{t("common.edit", "Edit")}
                         </Button>
-                        <Button size="sm" variant="outline" onClick={() => toggleActive.mutate(row)}>
-                          {row.profiles?.active === false
-                            ? <><ShieldCheck className="h-4 w-4 me-1" />Activate</>
-                            : <><ShieldOff className="h-4 w-4 me-1" />Suspend</>}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={toggleActive.isPending || (isSelf && row.active)}
+                          title={isSelf && row.active ? t("superAdmin.users.errors.cannot_deactivate_self", "You cannot deactivate your own account.") : undefined}
+                          onClick={() => toggleActive.mutate(row)}
+                        >
+                          {row.active
+                            ? <><ShieldOff className="me-1 h-4 w-4" />{t("staffPage.deactivate", "Deactivate")}</>
+                            : <><ShieldCheck className="me-1 h-4 w-4" />{t("staffPage.activate", "Activate")}</>}
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => resetPassword(row)}>
-                          <KeyRound className="h-4 w-4 me-1" />Reset
+                        <Button size="sm" variant="outline" disabled={resetPassword.isPending} onClick={() => resetPassword.mutate(row)}>
+                          <Mail className="me-1 h-4 w-4" />{t("superAdmin.users.sendReset", "Send reset")}
                         </Button>
-                        {row.user_id !== user?.id && (
+                        {!isSelf && (
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
                               <Button size="sm" variant="ghost" className="text-destructive">
-                                <UserMinus className="h-4 w-4 me-1" />Remove
+                                <UserMinus className="me-1 h-4 w-4" />{t("common.remove", "Remove")}
                               </Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                               <AlertDialogHeader>
-                                <AlertDialogTitle>Remove staff?</AlertDialogTitle>
+                                <AlertDialogTitle>{t("superAdmin.users.removeTitle", "Remove user from tenant?")}</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  This revokes the {row.role} role from {row.profiles?.full_name}. Their account is not deleted.
+                                  {t("superAdmin.users.removeDesc", "{{name}} will lose access to this tenant. Their account is kept.", { name: row.full_name || row.email })}
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => remove.mutate(row)}>Remove</AlertDialogAction>
+                                <AlertDialogCancel>{t("common.cancel", "Cancel")}</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => remove.mutate(row)}>{t("common.remove", "Remove")}</AlertDialogAction>
                               </AlertDialogFooter>
                             </AlertDialogContent>
                           </AlertDialog>
                         )}
-                      </>
+                      </div>
                     )}
-                  </div>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </CardContent>
       </Card>
 
-      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>Edit staff profile</DialogTitle></DialogHeader>
+      <Dialog open={!!editing} onOpenChange={(open) => !open && setEditing(null)}>
+        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+          <DialogHeader><DialogTitle>{t("staffPage.editProfile", "Edit staff profile")}</DialogTitle></DialogHeader>
           {editing && (
             <ProfileForm
               userId={editing.user_id}
               ownerId={editing.user_id}
               isAdminView
-              onSaved={() => { setEditing(null); qc.invalidateQueries({ queryKey: ["staff"] }); }}
+              onSaved={() => { setEditing(null); invalidate(); }}
             />
           )}
-          <DialogFooter />
         </DialogContent>
       </Dialog>
     </div>

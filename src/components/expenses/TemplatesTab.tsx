@@ -12,10 +12,10 @@ import { TemplateFormDialog } from "./TemplateFormDialog";
 
 export function TemplatesTab() {
   const { t } = useTranslation();
-  const { tenant, roles } = useAuth();
+  const { tenant, canManageAccounting } = useAuth();
   const qc = useQueryClient();
-  const isAdmin = roles.includes("tenant_admin");
-  const canQuickAdd = isAdmin || roles.includes("shopkeeper");
+  const isAdmin = canManageAccounting;
+  const canQuickAdd = canManageAccounting;
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
 

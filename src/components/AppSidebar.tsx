@@ -38,7 +38,7 @@ interface Props { variant?: "tenant" | "admin" }
 
 export function AppSidebar({ variant = "tenant" }: Props) {
   const { t, i18n } = useTranslation();
-  const { signOut, tenant, user, roles } = useAuth();
+  const { signOut, tenant, user, roles, canViewAccounting } = useAuth();
   const { state } = useSidebar();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -47,7 +47,6 @@ export function AppSidebar({ variant = "tenant" }: Props) {
   const isRtl = i18n.language === "fa-AF" || i18n.language === "ps";
 
   const isAdmin = roles.includes("tenant_admin");
-  const isShopkeeper = roles.includes("shopkeeper");
   const { data: features } = useFeatures();
   const has = (k: FeatureKey) => !features || features[k] !== false;
   const supportUnread = useSupportUnread();
@@ -98,16 +97,16 @@ export function AppSidebar({ variant = "tenant" }: Props) {
         {
           label: t("sidebar.finance"),
           items: [
-            ...(isAdmin || isShopkeeper ? [{ to: "/app/expenses", icon: Receipt, label: t("nav.expenses") }] : []),
-            ...(isAdmin && has("accounting") ? [{ to: "/app/accounting", icon: Calculator, label: t("nav.accounting") }] : []),
-            ...(isAdmin ? [{ to: "/app/wallet", icon: WalletIcon, label: t("nav.wallet") }] : []),
+            ...(canViewAccounting ? [{ to: "/app/expenses", icon: Receipt, label: t("nav.expenses") }] : []),
+            ...(canViewAccounting && has("accounting") ? [{ to: "/app/accounting", icon: Calculator, label: t("nav.accounting") }] : []),
+            ...(canViewAccounting ? [{ to: "/app/wallet", icon: WalletIcon, label: t("nav.wallet") }] : []),
           ],
         },
         {
           label: t("sidebar.insights"),
           items: [
-            ...(isAdmin ? [{ to: "/app/reports", icon: BarChart3, label: t("nav.reports") }] : []),
-            ...(isAdmin && has("insights") ? [{ to: "/app/insights", icon: TrendingUp, label: t("nav.insights") }] : []),
+            ...(canViewAccounting ? [{ to: "/app/reports", icon: BarChart3, label: t("nav.reports") }] : []),
+            ...(canViewAccounting && has("insights") ? [{ to: "/app/insights", icon: TrendingUp, label: t("nav.insights") }] : []),
             ...(isAdmin && has("announcements") ? [{ to: "/app/announcements", icon: Megaphone, label: t("nav.announcements") }] : []),
             ...(isAdmin ? [{ to: "/app/audit", icon: ScrollText, label: t("nav.audit") }] : []),
           ],

@@ -11,10 +11,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 export function ExpenseList({ rows, onEdit }: { rows: any[]; onEdit: (e: any) => void }) {
   const { t } = useTranslation();
-  const { roles } = useAuth();
+  const { canManageAccounting } = useAuth();
   const qc = useQueryClient();
-  const canWrite = roles.includes("tenant_admin") || roles.includes("shopkeeper");
-  const canDelete = roles.includes("tenant_admin");
+  const canWrite = canManageAccounting;
+  const canDelete = canManageAccounting;
 
   const del = useMutation({
     mutationFn: async (row: any) => {

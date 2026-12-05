@@ -36,15 +36,19 @@ import { toast } from "sonner";
 import { Eye, EyeOff, KeyRound, Mail, Plus, Trash2, UserPlus } from "lucide-react";
 
 const STAFF_ROLES = ["tenant_admin", "receptionist", "shopkeeper"] as const;
+const ACCOUNTING_ACCESS = ["none", "view", "manage"] as const;
 type StaffRole = (typeof STAFF_ROLES)[number];
+export type AccountingAccess = (typeof ACCOUNTING_ACCESS)[number];
 
-type UserRow = {
+export type UserRow = {
   user_id: string;
   email: string | null;
   full_name: string;
   phone: string;
+  avatar_url?: string | null;
   active: boolean;
   role: StaffRole;
+  accounting_access: AccountingAccess;
   created_at: string;
 };
 
@@ -120,7 +124,7 @@ const generateSecurePassword = () => {
   return chars.sort(() => crypto.getRandomValues(new Uint32Array(1))[0] - 2 ** 31).join("");
 };
 
-async function callAdmin(body: Record<string, unknown>): Promise<AdminResponse> {
+export async function callAdmin(body: Record<string, unknown>): Promise<AdminResponse> {
   const { data, error } = await supabase.functions.invoke("admin-users", { body });
   if (error) {
     // Try to extract the actual error message from the response body
@@ -176,7 +180,20 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
   const setActive = useMutation({
     mutationFn: (v: { user_id: string; active: boolean }) =>
       callAdmin({ action: "set_active", tenant_id: tenantId, ...v }),
-    onSuccess: () => invalidate(),
+    onSuccess: () => {
+      toast.success(t("superAdmin.users.statusUpdated", "Account status updated"));
+      invalidate();
+    },
+    onError: (e: unknown) => toast.error(getErrorMessage(e)),
+  });
+
+  const setAccounting = useMutation({
+    mutationFn: (v: { user_id: string; accounting_access: AccountingAccess }) =>
+      callAdmin({ action: "set_accounting", tenant_id: tenantId, ...v }),
+    onSuccess: () => {
+      toast.success(t("superAdmin.users.accountingUpdated", "Accounting access updated"));
+      invalidate();
+    },
     onError: (e: unknown) => toast.error(getErrorMessage(e)),
   });
 
@@ -242,9 +259,29 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
                   </SelectContent>
                 </Select>
 
+                <Select
+                  value={u.role === "tenant_admin" ? "manage" : u.accounting_access}
+                  disabled={u.role === "tenant_admin" || setAccounting.isPending}
+                  onValueChange={(v) =>
+                    setAccounting.mutate({ user_id: u.user_id, accounting_access: v as AccountingAccess })
+                  }
+                >
+                  <SelectTrigger className="h-8 w-[170px]" aria-label={t("superAdmin.users.accountingLabel", "Accounting access")}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ACCOUNTING_ACCESS.map((access) => (
+                      <SelectItem key={access} value={access}>
+                        {t(`superAdmin.users.accounting.${access}`, access)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
                 <div className="flex items-center gap-1 text-xs">
                   <Switch
                     checked={u.active}
+                    disabled={setActive.isPending}
                     onCheckedChange={(v) => setActive.mutate({ user_id: u.user_id, active: v })}
                   />
                   <span className="text-muted-foreground">{t("common.active", "Active")}</span>
@@ -275,7 +312,7 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
   );
 }
 
-function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: () => void }) {
+export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: () => void }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -283,6 +320,7 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [role, setRole] = useState<StaffRole>("receptionist");
+  const [accountingAccess, setAccountingAccess] = useState<AccountingAccess>("none");
   const [show, setShow] = useState(false);
   const issue = passwordIssue(password);
 
@@ -296,6 +334,7 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
         full_name: fullName.trim(),
         phone: phone.trim(),
         role,
+        accounting_access: role === "tenant_admin" ? "manage" : accountingAccess,
       }),
     onSuccess: (res) => {
       if (res?.code === "weak_password") {
@@ -309,6 +348,7 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
       setFullName("");
       setPhone("");
       setRole("receptionist");
+      setAccountingAccess("none");
       onCreated();
     },
     onError: (e: unknown) => toast.error(getErrorMessage(e)),
@@ -377,21 +417,45 @@ function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: (
               <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
           </div>
-          <div className="space-y-1">
-            <Label className="text-xs">{t("superAdmin.users.roleLabel", "Role")}</Label>
-            <Select value={role} onValueChange={(v) => setRole(v as StaffRole)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {STAFF_ROLES.map((r) => (
-                  <SelectItem key={r} value={r}>
-                    {t(`superAdmin.users.role.${r}`, r)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label className="text-xs">{t("superAdmin.users.roleLabel", "Role")}</Label>
+              <Select value={role} onValueChange={(v) => setRole(v as StaffRole)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {STAFF_ROLES.map((r) => (
+                    <SelectItem key={r} value={r}>
+                      {t(`superAdmin.users.role.${r}`, r)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">{t("superAdmin.users.accountingLabel", "Accounting access")}</Label>
+              <Select
+                value={role === "tenant_admin" ? "manage" : accountingAccess}
+                disabled={role === "tenant_admin"}
+                onValueChange={(v) => setAccountingAccess(v as AccountingAccess)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ACCOUNTING_ACCESS.map((access) => (
+                    <SelectItem key={access} value={access}>
+                      {t(`superAdmin.users.accounting.${access}`, access)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
+          <p className="text-xs text-muted-foreground">
+            {t("superAdmin.users.accountingHint", "View only allows financial reports. Full management also allows expenses and other accounting changes.")}
+          </p>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>

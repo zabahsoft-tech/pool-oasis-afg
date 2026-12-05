@@ -10,9 +10,9 @@ import { toast } from "sonner";
 
 export function ScheduledTab() {
   const { t } = useTranslation();
-  const { tenant, roles } = useAuth();
+  const { tenant, canManageAccounting } = useAuth();
   const qc = useQueryClient();
-  const isAdmin = roles.includes("tenant_admin");
+  const isAdmin = canManageAccounting;
 
   const { data: rows = [] } = useQuery({
     queryKey: ["expense-templates-scheduled", tenant?.id],

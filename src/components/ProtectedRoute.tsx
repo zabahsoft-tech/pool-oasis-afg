@@ -2,6 +2,10 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { EmailVerifyGate } from "@/components/onboarding/EmailVerifyGate";
 import { useOnboardingStatus } from "@/lib/onboarding";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useTranslation } from "react-i18next";
+import { ShieldOff } from "lucide-react";
 
 interface Props {
   requireSuperAdmin?: boolean;
@@ -9,8 +13,9 @@ interface Props {
 }
 
 export function ProtectedRoute({ requireSuperAdmin, requireCustomer }: Props) {
-  const { session, loading, roles, tenant } = useAuth();
+  const { session, loading, roles, tenant, accountActive, signOut } = useAuth();
   const location = useLocation();
+  const { t } = useTranslation();
   const isOwner = roles.includes("tenant_admin") && !roles.includes("super_admin");
   const onboarding = useOnboardingStatus(tenant?.id, isOwner && !requireSuperAdmin && !requireCustomer);
 
@@ -23,6 +28,20 @@ export function ProtectedRoute({ requireSuperAdmin, requireCustomer }: Props) {
   }
   if (!session) {
     return <Navigate to="/auth" state={{ from: location.pathname }} replace />;
+  }
+  if (!accountActive) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
+        <Card className="w-full max-w-md text-center">
+          <CardHeader>
+            <ShieldOff className="mx-auto mb-2 h-10 w-10 text-muted-foreground" />
+            <CardTitle>{t("auth.accountInactiveTitle", "Account inactive")}</CardTitle>
+            <CardDescription>{t("auth.accountInactive", "Your account is inactive. Contact your pool owner to restore access.")}</CardDescription>
+          </CardHeader>
+          <CardContent><Button variant="outline" onClick={signOut}>{t("auth.signOut", "Sign out")}</Button></CardContent>
+        </Card>
+      </div>
+    );
   }
 
   const isCustomerOnly =

@@ -20,8 +20,8 @@ const CATEGORIES = ["salary", "utilities", "supplies", "maintenance", "rent", "m
 
 export default function Expenses() {
   const { t } = useTranslation();
-  const { tenant, roles } = useAuth();
-  const canWrite = roles.includes("tenant_admin") || roles.includes("shopkeeper");
+  const { tenant, canManageAccounting } = useAuth();
+  const canWrite = canManageAccounting;
 
   const now = new Date();
   const [ym, setYm] = useState(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`);

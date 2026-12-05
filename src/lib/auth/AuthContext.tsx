@@ -4,6 +4,7 @@ import type { Session, User } from "@supabase/supabase-js";
 
 export type AppRole = "super_admin" | "tenant_admin" | "receptionist" | "shopkeeper" | "customer";
 export type TenantStatus = "pending" | "active" | "suspended";
+export type AccountingAccess = "none" | "view" | "manage";
 
 export interface TenantInfo {
   id: string;
@@ -26,6 +27,10 @@ interface AuthContextValue {
   tenant: TenantInfo | null;
   loading: boolean;
   impersonating: TenantInfo | null;
+  accountActive: boolean;
+  accountingAccess: AccountingAccess;
+  canViewAccounting: boolean;
+  canManageAccounting: boolean;
   signIn: (email: string, password: string, rememberMe?: boolean) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -35,11 +40,15 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+const accessRank: Record<AccountingAccess, number> = { none: 0, view: 1, manage: 2 };
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [roles, setRoles] = useState<AppRole[]>([]);
   const [tenant, setTenant] = useState<TenantInfo | null>(null);
   const [impersonating, setImpersonating] = useState<TenantInfo | null>(null);
+  const [accountActive, setAccountActive] = useState(true);
+  const [accountingAccess, setAccountingAccess] = useState<AccountingAccess>("none");
   const [loading, setLoading] = useState(true);
 
   const loadContext = async (uid: string | undefined) => {
@@ -47,16 +56,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setRoles([]);
       setTenant(null);
       setImpersonating(null);
+      setAccountActive(true);
+      setAccountingAccess("none");
       return;
     }
-    const { data: roleRows } = await supabase
-      .from("user_roles")
-      .select("role, tenant_id")
-      .eq("user_id", uid);
+    const [{ data: roleRows }, { data: profile }] = await Promise.all([
+      supabase.from("user_roles").select("role, tenant_id, accounting_access").eq("user_id", uid),
+      supabase.from("profiles").select("active").eq("id", uid).maybeSingle(),
+    ]);
     const fetchedRoles = (roleRows ?? []).map((r) => r.role as AppRole);
     setRoles(fetchedRoles);
+    setAccountActive(profile?.active !== false);
+    const highestAccess = (roleRows ?? []).reduce<AccountingAccess>((highest, row) => {
+      const access = row.role === "tenant_admin" || row.role === "super_admin"
+        ? "manage"
+        : ((row.accounting_access ?? "none") as AccountingAccess);
+      return accessRank[access] > accessRank[highest] ? access : highest;
+    }, "none");
+    setAccountingAccess(highestAccess);
 
-    // Check for active impersonation (only super admins have a row).
     let impTenant: TenantInfo | null = null;
     if (fetchedRoles.includes("super_admin")) {
       const { data: imp } = await supabase
@@ -94,7 +112,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, sess) => {
       setSession(sess);
@@ -108,15 +125,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loadContext(sess?.user.id).finally(() => setLoading(false));
     });
 
-    // If user opted out of "Remember me", clear persisted auth tokens when the tab is closed.
     const clearIfNotRemembered = () => {
       try {
         if (localStorage.getItem("aquapool_remember_me") === "false") {
           for (let i = localStorage.length - 1; i >= 0; i--) {
             const k = localStorage.key(i);
-            if (k && k.startsWith("sb-") && k.endsWith("-auth-token")) {
-              localStorage.removeItem(k);
-            }
+            if (k && k.startsWith("sb-") && k.endsWith("-auth-token")) localStorage.removeItem(k);
           }
         }
       } catch {}
@@ -136,12 +150,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tenant,
     impersonating,
     loading,
+    accountActive,
+    accountingAccess,
+    canViewAccounting: roles.includes("super_admin") || accountingAccess !== "none",
+    canManageAccounting: roles.includes("super_admin") || accountingAccess === "manage",
     signIn: async (email, password, rememberMe = true) => {
       try {
         localStorage.setItem("aquapool_remember_me", rememberMe ? "true" : "false");
       } catch {}
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      return { error: error?.message ?? null };
+      if (error) return { error: error.message };
+      const { data: { user: signedInUser } } = await supabase.auth.getUser();
+      if (signedInUser) {
+        const { data: profile } = await supabase.from("profiles").select("active").eq("id", signedInUser.id).maybeSingle();
+        if (profile?.active === false) {
+          await supabase.auth.signOut();
+          return { error: "account_inactive" };
+        }
+      }
+      return { error: null };
     },
     signOut: async () => {
       await supabase.auth.signOut();
