@@ -54,7 +54,7 @@ export type UserRow = {
   created_at: string;
 };
 
-const MIN_PASSWORD_LENGTH = 12;
+const MIN_PASSWORD_LENGTH = 8;
 
 type AdminResponse = {
   users?: UserRow[];
@@ -82,35 +82,9 @@ const passwordIssue = (password: string) => {
   if (password.length < MIN_PASSWORD_LENGTH) {
     return {
       key: "superAdmin.users.passwordTooShort",
-      fallback: "Use at least 12 characters.",
+      fallback: "Use at least 8 characters.",
     };
   }
-  if (
-    !/[a-z]/.test(password) ||
-    !/[A-Z]/.test(password) ||
-    !/\d/.test(password) ||
-    !/[^A-Za-z0-9]/.test(password)
-  ) {
-    return {
-      key: "superAdmin.users.passwordComplexity",
-      fallback: "Use uppercase, lowercase, a number, and a symbol.",
-    };
-  }
-
-  const normalized = password.toLowerCase();
-  if (
-    ["password", "admin", "qwerty", "welcome", "letmein"].some((word) =>
-      normalized.includes(word),
-    ) ||
-    /(?:123456|654321|111111|000000)/.test(normalized) ||
-    /(.)\1{3,}/.test(normalized)
-  ) {
-    return {
-      key: "superAdmin.users.passwordCommon",
-      fallback: "Choose a less common password.",
-    };
-  }
-
   return null;
 };
 

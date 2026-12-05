@@ -9,29 +9,14 @@ import {
   type StaffRole,
 } from "./guards.ts";
 
-const MIN_PASSWORD_LENGTH = 12;
-const weakPasswordMessage =
-  "Use a stronger password with at least 12 characters, uppercase and lowercase letters, a number, and a symbol. Avoid common words or leaked passwords.";
+const MIN_PASSWORD_LENGTH = 8;
+const weakPasswordMessage = "Use a password with at least 8 characters.";
 
 const isExpectedWeakPasswordError = (message?: string) =>
   !!message && /weak|easy to guess|password/i.test(message);
 
-const validatePassword = (password: string) => {
-  if (password.length < MIN_PASSWORD_LENGTH) return weakPasswordMessage;
-  if (
-    !/[a-z]/.test(password) ||
-    !/[A-Z]/.test(password) ||
-    !/\d/.test(password) ||
-    !/[^A-Za-z0-9]/.test(password)
-  ) return weakPasswordMessage;
-  const normalized = password.toLowerCase();
-  if (
-    ["password", "admin", "qwerty", "welcome", "letmein"].some((word) => normalized.includes(word)) ||
-    /(?:123456|654321|111111|000000)/.test(normalized) ||
-    /(.)\1{3,}/.test(normalized)
-  ) return weakPasswordMessage;
-  return null;
-};
+const validatePassword = (password: string) =>
+  password.length < MIN_PASSWORD_LENGTH ? weakPasswordMessage : null;
 
 const tenantFields = { tenant_id: z.string().uuid(), user_id: z.string().uuid() };
 const Body = z.discriminatedUnion("action", [
