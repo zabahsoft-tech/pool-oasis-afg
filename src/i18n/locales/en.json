@@ -151,6 +151,17 @@
     "body": "Your pool has been registered and is awaiting Super Admin approval. We'll notify you once approved. You can sign out and check back later.",
     "suspended": "Your pool has been suspended. Please contact support."
   },
+  "charts": {
+    "loadError": "Chart data could not be loaded. Try again.",
+    "retry": "Reload chart",
+    "noData": "No activity has been recorded for this period yet.",
+    "amount": "Amount",
+    "revenue": "Revenue",
+    "expenses": "Expenses",
+    "netProfit": "Net profit",
+    "dailyRevenue": "Daily completed sales",
+    "sixMonthComparison": "Revenue, expenses, and profit by month"
+  },
   "dashboard": {
     "title": "Overview",
     "insidePool": "Currently inside pool",

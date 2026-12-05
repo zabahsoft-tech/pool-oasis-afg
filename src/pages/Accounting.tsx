@@ -9,16 +9,19 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import { toCsv, downloadCsv } from "@/lib/csv";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { ComposedChart, Area, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
+import { ChartState } from "@/components/charts/ChartStates";
+import { MoneyTooltip } from "@/components/charts/MoneyTooltip";
+import { hasChartValues } from "@/lib/charts/trend";
 
 export default function Accounting() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { tenant } = useAuth();
   const now = new Date();
   const [ym, setYm] = useState(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`);
   const [year, month] = ym.split("-").map(Number);
 
-  const { data } = useQuery({
+  const { data, isError, refetch } = useQuery({
     queryKey: ["pnl", tenant?.id, year, month],
     queryFn: async () => {
       const { data, error } = await (supabase.rpc as any)("monthly_pnl", { _year: year, _month: month });
@@ -28,24 +31,23 @@ export default function Accounting() {
     enabled: !!tenant,
   });
 
-  const { data: history = [] } = useQuery({
-    queryKey: ["pnl-history", tenant?.id, ym],
+  const { data: history = [], isLoading: historyLoading, isError: historyError, refetch: refetchHistory } = useQuery({
+    queryKey: ["pnl-history", tenant?.id, ym, i18n.language],
     queryFn: async () => {
-      const out: any[] = [];
-      for (let i = 5; i >= 0; i--) {
-        const d = new Date(year, month - 1 - i, 1);
-        const { data } = await (supabase.rpc as any)("monthly_pnl", {
-          _year: d.getFullYear(),
-          _month: d.getMonth() + 1,
-        });
-        out.push({
-          label: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+      const months = Array.from({ length: 6 }, (_, index) => new Date(year, month - 6 + index, 1));
+      const results = await Promise.all(months.map((date) =>
+        (supabase.rpc as any)("monthly_pnl", { _year: date.getFullYear(), _month: date.getMonth() + 1 }),
+      ));
+      return results.map(({ data, error }, index) => {
+        if (error) throw error;
+        const date = months[index];
+        return {
+          label: date.toLocaleDateString(i18n.language, { month: "short", year: "2-digit" }),
           revenue: data?.revenue?.total ?? 0,
           expenses: data?.total_expenses ?? 0,
           net: data?.net_profit ?? 0,
-        });
-      }
-      return out;
+        };
+      });
     },
     enabled: !!tenant,
   });
@@ -96,19 +98,45 @@ export default function Accounting() {
         <Stat label={t("accounting.salesCount")} value={rev.sales_count ?? 0} />
       </div>
 
+      {(isError || historyError) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm">
+          <span>{t("charts.loadError")}</span>
+          <Button variant="outline" size="sm" onClick={() => { if (isError) refetch(); if (historyError) refetchHistory(); }}>{t("charts.retry")}</Button>
+        </div>
+      )}
+
       <Card>
-        <CardHeader><CardTitle className="text-base">{t("accounting.trend")}</CardTitle></CardHeader>
-        <CardContent style={{ height: 220 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={history}>
-              <XAxis dataKey="label" fontSize={11} />
-              <YAxis fontSize={11} />
-              <Tooltip />
-              <Line type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="expenses" stroke="hsl(var(--destructive))" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="net" stroke="hsl(var(--muted-foreground))" strokeWidth={1} dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
+        <CardHeader className="flex flex-row items-center justify-between gap-3">
+          <div><CardTitle className="text-base">{t("accounting.trend")}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{t("charts.sixMonthComparison")}</p></div>
+          <bdi className="text-sm font-semibold">{history.reduce((sum, point) => sum + point.revenue, 0).toLocaleString(i18n.language)} AFN</bdi>
+        </CardHeader>
+        <CardContent>
+          <ChartState
+            loading={historyLoading}
+            error={historyError}
+            empty={!historyLoading && !historyError && !hasChartValues(history, ["revenue", "expenses", "net"])}
+            onRetry={() => refetchHistory()}
+            className="h-72"
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={history} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="accountingRevenueFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="var(--primary)" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                <YAxis tickLine={false} axisLine={false} width={52} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} tickFormatter={(value) => Number(value).toLocaleString(i18n.language, { notation: "compact" })} />
+                <Tooltip content={<MoneyTooltip />} cursor={{ stroke: "var(--border)" }} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Area name={t("charts.revenue")} type="monotone" dataKey="revenue" stroke="var(--primary)" strokeWidth={2.5} fill="url(#accountingRevenueFill)" dot={false} activeDot={{ r: 4 }} />
+                <Line name={t("charts.expenses")} type="monotone" dataKey="expenses" stroke="var(--destructive)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                <Line name={t("charts.netProfit")} type="monotone" dataKey="net" stroke="var(--chart-2)" strokeWidth={2} strokeDasharray="5 4" dot={false} activeDot={{ r: 4 }} />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </ChartState>
         </CardContent>
       </Card>
 

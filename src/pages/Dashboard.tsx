@@ -6,14 +6,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { GettingStarted } from "@/components/onboarding/GettingStarted";
 import { Users, KeyRound, LogIn, BarChart3, UserCog, Activity, BadgeCheck, Clock, Wallet, Receipt, TrendingUp, AlertTriangle, Calendar } from "lucide-react";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import { ChartState } from "@/components/charts/ChartStates";
+import { MoneyTooltip } from "@/components/charts/MoneyTooltip";
+import { buildRevenueTrend, hasChartValues } from "@/lib/charts/trend";
 
 export default function Dashboard() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { tenant, canViewAccounting } = useAuth();
 
-  const { data } = useQuery({
-    queryKey: ["dashboard", tenant?.id, canViewAccounting],
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["dashboard", tenant?.id, canViewAccounting, i18n.language],
     queryFn: async () => {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -66,16 +69,7 @@ export default function Dashboard() {
       const todayReservations = resRows.length;
       const checkedIn = resRows.filter((r: any) => r.status === "checked_in").length;
 
-      const trendMap: Record<string, number> = {};
-      for (let i = 13; i >= 0; i--) {
-        const d = new Date(since14.getTime() + i * 86400000);
-        trendMap[d.toISOString().slice(0, 10)] = 0;
-      }
-      (salesTrend.data ?? []).forEach((s: any) => {
-        const k = new Date(s.created_at).toISOString().slice(0, 10);
-        if (trendMap[k] !== undefined) trendMap[k] += s.total;
-      });
-      const trend = Object.entries(trendMap).map(([d, v]) => ({ d: d.slice(5), v }));
+      const trend = buildRevenueTrend((salesTrend.data ?? []) as any, since14, 14, i18n.language);
 
       return {
         inside: inside.count ?? 0,
@@ -90,6 +84,7 @@ export default function Dashboard() {
         mtdRev, mtdExp, mtdNet: mtdRev - mtdExp,
         lowStock,
         trend,
+        trendError: Boolean((salesTrend as any).error),
         todayReservations, checkedIn,
         recent: recent.data ?? [],
       };
@@ -143,16 +138,34 @@ export default function Dashboard() {
       <div className="grid lg:grid-cols-3 gap-4">
         {canViewAccounting && (
           <Card className="lg:col-span-2">
-            <CardHeader><CardTitle className="text-base">{t("dashboard.revenueTrend")}</CardTitle></CardHeader>
-            <CardContent style={{ height: 220 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={data?.trend ?? []}>
-                  <XAxis dataKey="d" fontSize={11} />
-                  <YAxis fontSize={11} />
-                  <Tooltip />
-                  <Line type="monotone" dataKey="v" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
-                </LineChart>
-              </ResponsiveContainer>
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
+              <div><CardTitle className="text-base">{t("dashboard.revenueTrend")}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{t("charts.dailyRevenue")}</p></div>
+              <bdi className="text-sm font-semibold">{(data?.trend ?? []).reduce((sum, point) => sum + point.v, 0).toLocaleString(i18n.language)} AFN</bdi>
+            </CardHeader>
+            <CardContent>
+              <ChartState
+                loading={isLoading}
+                error={isError || data?.trendError}
+                empty={!!data && !data.trendError && !hasChartValues(data.trend, ["v"])}
+                onRetry={() => refetch()}
+                className="h-64"
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={data?.trend ?? []} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="dashboardRevenueFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.32} />
+                        <stop offset="100%" stopColor="var(--primary)" stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" />
+                    <XAxis dataKey="d" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} minTickGap={24} />
+                    <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} tickFormatter={(value) => Number(value).toLocaleString(i18n.language, { notation: "compact" })} />
+                    <Tooltip content={<MoneyTooltip />} cursor={{ stroke: "var(--border)" }} />
+                    <Area name={t("charts.revenue")} type="monotone" dataKey="v" stroke="var(--primary)" strokeWidth={2.5} fill="url(#dashboardRevenueFill)" dot={false} activeDot={{ r: 4, fill: "var(--background)", stroke: "var(--primary)", strokeWidth: 2 }} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </ChartState>
             </CardContent>
           </Card>
         )}

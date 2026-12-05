@@ -20,6 +20,6 @@
 - [ ] Verify real signed-in assignment, payment, and release; blocked because this external Supabase project provides no test session. Mocked English/Dari/mobile UI checks passed.
 
 # Dashboard and accounting charts
-- [ ] Reproduce missing chart data and inspect the Dashboard and Accounting data mappings.
-- [ ] Fix chart data and improve empty, loading, error, and responsive presentation.
-- [ ] Verify charts with realistic data in English and RTL layouts.
+- [x] Reproduce missing chart data and inspect the Dashboard and Accounting data mappings.
+- [x] Fix chart colors and daily aggregation; improve empty, loading, error, and responsive presentation.
+- [x] Verify charts with realistic isolated sample data in English and Dari RTL layouts.
