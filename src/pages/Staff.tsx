@@ -33,12 +33,12 @@ export default function Staff() {
   const { t } = useTranslation();
   const { roles, user, tenant, refresh } = useAuth();
   const qc = useQueryClient();
-  const isAdmin = roles.includes("tenant_admin");
+  const isAdmin = roles.includes("tenant_admin") || roles.includes("super_admin");
   const [editing, setEditing] = useState<UserRow | null>(null);
   const tenantId = tenant?.id;
   const queryKey = ["staff", tenantId];
 
-  const { data = [], isLoading } = useQuery({
+  const { data = [], isLoading, error, refetch } = useQuery({
     queryKey,
     enabled: !!tenantId,
     queryFn: async () => {
@@ -111,7 +111,7 @@ export default function Staff() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{t("nav.staff")}</h1>
-          <p className="text-sm text-muted-foreground">{t("staffPage.subtitle", "Manage staff access, accounting permissions, and account status.")}</p>
+
         </div>
         {isAdmin && tenantId && <AddUserDialog tenantId={tenantId} onCreated={invalidate} />}
       </div>
@@ -121,6 +121,11 @@ export default function Staff() {
         <CardContent>
           {isLoading ? (
             <div className="space-y-3">{[1, 2, 3].map((n) => <Skeleton key={n} className="h-24 w-full" />)}</div>
+          ) : error ? (
+            <div className="space-y-3 py-8 text-center">
+              <p className="text-sm text-destructive">{errorText(error)}</p>
+              <Button variant="outline" onClick={() => refetch()}>{t("staffPage.retry")}</Button>
+            </div>
           ) : data.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">{t("superAdmin.users.empty", "No staff users yet.")}</p>
           ) : (

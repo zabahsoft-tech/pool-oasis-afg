@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -154,8 +156,9 @@ export async function callAdmin(body: Record<string, unknown>): Promise<AdminRes
 }
 
 export function TenantUsersTab({ tenantId }: { tenantId: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
+  const { user } = useAuth();
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-tenant-users", tenantId],
@@ -174,7 +177,7 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
       toast.success(t("common.saved"));
       invalidate();
     },
-    onError: (e: unknown) => toast.error(getErrorMessage(e)),
+    onError: (e: unknown) => toast.error(t(`superAdmin.users.errors.${getErrorMessage(e)}`, getErrorMessage(e))),
   });
 
   const setActive = useMutation({
@@ -184,7 +187,7 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
       toast.success(t("superAdmin.users.statusUpdated", "Account status updated"));
       invalidate();
     },
-    onError: (e: unknown) => toast.error(getErrorMessage(e)),
+    onError: (e: unknown) => toast.error(t(`superAdmin.users.errors.${getErrorMessage(e)}`, getErrorMessage(e))),
   });
 
   const setAccounting = useMutation({
@@ -194,7 +197,7 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
       toast.success(t("superAdmin.users.accountingUpdated", "Accounting access updated"));
       invalidate();
     },
-    onError: (e: unknown) => toast.error(getErrorMessage(e)),
+    onError: (e: unknown) => toast.error(t(`superAdmin.users.errors.${getErrorMessage(e)}`, getErrorMessage(e))),
   });
 
   const remove = useMutation({
@@ -203,14 +206,14 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
       toast.success(t("superAdmin.users.removed", "User removed"));
       invalidate();
     },
-    onError: (e: unknown) => toast.error(getErrorMessage(e)),
+    onError: (e: unknown) => toast.error(t(`superAdmin.users.errors.${getErrorMessage(e)}`, getErrorMessage(e))),
   });
 
   const sendReset = useMutation({
     mutationFn: (user_id: string) =>
       callAdmin({ action: "reset_password_email", tenant_id: tenantId, user_id }),
     onSuccess: () => toast.success(t("superAdmin.users.resetSent", "Reset email sent")),
-    onError: (e: unknown) => toast.error(getErrorMessage(e)),
+    onError: (e: unknown) => toast.error(t(`superAdmin.users.errors.${getErrorMessage(e)}`, getErrorMessage(e))),
   });
 
   return (
@@ -220,7 +223,7 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
       </div>
 
       {isLoading ? (
-        <div className="text-sm text-muted-foreground p-4">Loading…</div>
+        <div className="space-y-2">{[1, 2, 3].map((n) => <Skeleton key={n} className="h-24 w-full" />)}</div>
       ) : !data || data.length === 0 ? (
         <div className="text-sm text-muted-foreground p-4 border rounded-md text-center">
           {t("superAdmin.users.empty", "No staff users yet.")}
@@ -242,7 +245,9 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
 
               <div className="flex items-center gap-2 flex-wrap">
                 <Select
+                  dir={i18n.dir()}
                   value={u.role}
+                  disabled={setRole.isPending || u.user_id === user?.id}
                   onValueChange={(v) =>
                     setRole.mutate({ user_id: u.user_id, role: v as StaffRole })
                   }
@@ -260,6 +265,7 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
                 </Select>
 
                 <Select
+                  dir={i18n.dir()}
                   value={u.role === "tenant_admin" ? "manage" : u.accounting_access}
                   disabled={u.role === "tenant_admin" || setAccounting.isPending}
                   onValueChange={(v) =>
@@ -281,7 +287,7 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
                 <div className="flex items-center gap-1 text-xs">
                   <Switch
                     checked={u.active}
-                    disabled={setActive.isPending}
+                    disabled={setActive.isPending || u.user_id === user?.id}
                     onCheckedChange={(v) => setActive.mutate({ user_id: u.user_id, active: v })}
                   />
                   <span className="text-muted-foreground">{t("common.active", "Active")}</span>
@@ -298,10 +304,10 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
                     {t("superAdmin.users.sendReset", "Send reset")}
                   </Button>
                   <SetPasswordDialog tenantId={tenantId} userId={u.user_id} />
-                  <RemoveButton
+                  {u.user_id !== user?.id && <RemoveButton
                     onConfirm={() => remove.mutate(u.user_id)}
                     name={u.full_name || u.email || ""}
-                  />
+                  />}
                 </div>
               </div>
             </li>
@@ -313,7 +319,7 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
 }
 
 export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCreated: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -351,7 +357,7 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
       setAccountingAccess("none");
       onCreated();
     },
-    onError: (e: unknown) => toast.error(getErrorMessage(e)),
+    onError: (e: unknown) => toast.error(t(`superAdmin.users.errors.${getErrorMessage(e)}`, getErrorMessage(e))),
   });
 
   return (
@@ -359,34 +365,39 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
       <DialogTrigger asChild>
         <Button size="sm">
           <UserPlus className="h-4 w-4 me-1" />
-          {t("superAdmin.users.add", "Add user")}
+          {t("staffPage.add", "Add staff")}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent dir={i18n.dir()} className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{t("superAdmin.users.add", "Add user")}</DialogTitle>
+          <DialogTitle>{t("staffPage.add", "Add staff")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1">
-            <Label className="text-xs">{t("settings.email", "Email")}</Label>
-            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Label htmlFor="staff-email" className="text-xs">{t("common.email", "Email")}</Label>
+            <Input id="staff-email" dir="ltr" required maxLength={255} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs">{t("auth.password", "Password")}</Label>
+            <Label htmlFor="staff-password" className="text-xs">{t("common.password", "Password")}</Label>
             <div className="relative">
               <Input
+                id="staff-password"
+                dir="ltr"
+                className="pe-10"
+                autoComplete="new-password"
                 type={show ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 minLength={MIN_PASSWORD_LENGTH}
               />
-              <button
-                type="button"
+              <Button
+                type="button" variant="ghost" size="icon"
+                aria-label={t(show ? "staffPage.hidePassword" : "staffPage.showPassword")}
                 onClick={() => setShow((s) => !s)}
-                className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+                className="absolute end-1 top-1/2 h-8 w-8 -translate-y-1/2 text-muted-foreground"
               >
                 {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
+              </Button>
             </div>
             <div className="flex items-center justify-between gap-2">
               <p className={issue ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
@@ -407,21 +418,21 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
               </Button>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid gap-2 sm:grid-cols-2">
             <div className="space-y-1">
-              <Label className="text-xs">{t("profile.fullName", "Full name")}</Label>
-              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
+              <Label htmlFor="staff-name" className="text-xs">{t("profile.fullName", "Full name")}</Label>
+              <Input id="staff-name" dir="auto" maxLength={120} value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">{t("settings.phone", "Phone")}</Label>
-              <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <Label htmlFor="staff-phone" className="text-xs">{t("settings.phone", "Phone")}</Label>
+              <Input id="staff-phone" dir="ltr" type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label className="text-xs">{t("superAdmin.users.roleLabel", "Role")}</Label>
-              <Select value={role} onValueChange={(v) => setRole(v as StaffRole)}>
-                <SelectTrigger>
+              <Select dir={i18n.dir()} value={role} onValueChange={(v) => setRole(v as StaffRole)}>
+                <SelectTrigger aria-label={t("superAdmin.users.roleLabel", "Role")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -436,11 +447,12 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
             <div className="space-y-1">
               <Label className="text-xs">{t("superAdmin.users.accountingLabel", "Accounting access")}</Label>
               <Select
+                dir={i18n.dir()}
                 value={role === "tenant_admin" ? "manage" : accountingAccess}
                 disabled={role === "tenant_admin"}
                 onValueChange={(v) => setAccountingAccess(v as AccountingAccess)}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("superAdmin.users.accountingLabel", "Accounting access")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -454,14 +466,14 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            {t("superAdmin.users.accountingHint", "View only allows financial reports. Full management also allows expenses and other accounting changes.")}
+            {t("superAdmin.users.accountingHint", "View only allows financial reports. Full management also allows POS, payments, and expenses.")}
           </p>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
             {t("common.cancel", "Cancel")}
           </Button>
-          <Button onClick={() => create.mutate()} disabled={create.isPending || !email || !!issue}>
+          <Button onClick={() => create.mutate()} disabled={create.isPending || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !!issue}>
             <Plus className="h-4 w-4 me-1" />
             {t("common.create", "Create")}
           </Button>
@@ -472,7 +484,7 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
 }
 
 function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [pwd, setPwd] = useState("");
   const [show, setShow] = useState(false);
@@ -495,7 +507,7 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
       setOpen(false);
       setPwd("");
     },
-    onError: (e: unknown) => toast.error(getErrorMessage(e)),
+    onError: (e: unknown) => toast.error(t(`superAdmin.users.errors.${getErrorMessage(e)}`, getErrorMessage(e))),
   });
 
   return (
@@ -506,7 +518,7 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
           {t("superAdmin.users.setPassword", "Set password")}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent dir={i18n.dir()} className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("superAdmin.users.setPassword", "Set password")}</DialogTitle>
         </DialogHeader>
@@ -519,13 +531,14 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
               onChange={(e) => setPwd(e.target.value)}
               minLength={MIN_PASSWORD_LENGTH}
             />
-            <button
-              type="button"
+            <Button
+              type="button" variant="ghost" size="icon"
+              aria-label={t(show ? "staffPage.hidePassword" : "staffPage.showPassword")}
               onClick={() => setShow((s) => !s)}
-              className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+              className="absolute end-1 top-1/2 h-8 w-8 -translate-y-1/2 text-muted-foreground"
             >
               {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
+            </Button>
           </div>
           <p className={issue ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
             {issue
@@ -559,7 +572,7 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
 }
 
 function RemoveButton({ onConfirm, name }: { onConfirm: () => void; name: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>

@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
           .eq("user_id", callerId).eq("tenant_id", body.tenant_id).eq("role", "tenant_admin").maybeSingle(),
         admin.from("profiles").select("active").eq("id", callerId).maybeSingle(),
       ]);
-      if (!ownerRole || callerProfile?.active === false) return json({ error: "forbidden" }, 403);
+      if (!ownerRole || callerProfile?.active !== true) return json({ error: "forbidden" }, 403);
     }
 
     const ensureMember = async (tenant_id: string, user_id: string) => {
@@ -110,6 +110,14 @@ Deno.serve(async (req) => {
         .eq("tenant_id", tenant_id).eq("user_id", user_id).in("role", STAFF_ROLES);
       if (error) throw error;
       if (!data || data.length === 0) throw new Error("staff_not_in_tenant");
+      if (!isSuper) {
+        const { data: allRoles, error: scopeError } = await admin.from("user_roles")
+          .select("role, tenant_id").eq("user_id", user_id);
+        if (scopeError) throw scopeError;
+        if (allRoles?.some((row) => row.role === "super_admin" || (row.tenant_id && row.tenant_id !== tenant_id))) {
+          throw new Error("protected_account");
+        }
+      }
       return data as { id: string; role: StaffRole; accounting_access: string }[];
     };
 
@@ -211,16 +219,10 @@ Deno.serve(async (req) => {
         activeAdminCount: target.activeAdminCount, nextRole: body.role,
       });
       if (guard) return json({ error: guard }, 400);
-      const access = body.role === "tenant_admin"
-        ? "manage"
-        : (target.roles[0]?.accounting_access ?? "none");
-      const { error: deleteError } = await admin.from("user_roles").delete()
-        .eq("tenant_id", body.tenant_id).eq("user_id", body.user_id).in("role", STAFF_ROLES);
-      if (deleteError) return json({ error: deleteError.message }, 400);
-      const { error: insertError } = await admin.from("user_roles").insert({
-        tenant_id: body.tenant_id, user_id: body.user_id, role: body.role, accounting_access: access,
+      const { error: roleError } = await admin.rpc("set_staff_role_atomic", {
+        _tenant_id: body.tenant_id, _user_id: body.user_id, _role: body.role,
       });
-      if (insertError) return json({ error: insertError.message }, 400);
+      if (roleError) return json({ error: roleError.message }, 400);
       return json({ ok: true });
     }
 

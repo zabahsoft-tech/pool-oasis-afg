@@ -75,6 +75,26 @@ Deno.serve(async (req) => {
 
     if (userIds.length === 0) return new Response("ok");
 
+    const financialKinds = new Set(["sale_completed", "cashbox_closed", "shift_variance", "daily_summary"]);
+    if (financialKinds.has(n.kind)) {
+      const { data: financeRoles } = await supabase
+        .from("user_roles")
+        .select("user_id, role, accounting_access")
+        .eq("tenant_id", n.tenant_id)
+        .in("user_id", userIds);
+      const { data: activeProfiles } = await supabase
+        .from("profiles")
+        .select("id")
+        .in("id", userIds)
+        .eq("active", true);
+      const active = new Set((activeProfiles ?? []).map((profile: any) => profile.id));
+      const financeUsers = new Set((financeRoles ?? [])
+        .filter((row: any) => active.has(row.user_id) && (row.role === "tenant_admin" || ["view", "manage"].includes(row.accounting_access)))
+        .map((row: any) => row.user_id));
+      userIds = userIds.filter((id) => financeUsers.has(id));
+      if (userIds.length === 0) return new Response("ok");
+    }
+
     // Filter by telegram preference
     const { data: prefs } = await supabase
       .from("notification_preferences")

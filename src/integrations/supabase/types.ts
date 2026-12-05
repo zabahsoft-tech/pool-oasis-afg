@@ -2950,6 +2950,14 @@ export type Database = {
         }
         Returns: Json
       }
+      set_staff_role_atomic: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _tenant_id: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
       submit_topup: {
         Args: {
           _amount: number

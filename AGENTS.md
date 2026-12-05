@@ -4,3 +4,6 @@
 - Private branding storage reads must be tenant-scoped or super-admin-scoped; published landing images continue using existing signed links so public pages do not require storage enumeration.- Email-verification grace is enforced both in the app gate (`EmailVerifyGate`) and by restrictive insert policies using `email_verified_or_in_grace()`, so the block cannot be bypassed from the browser; keep the grace length in sync between `src/lib/auth/emailGrace.ts` and that SQL function.
 - New-pool onboarding state lives on `tenants.onboarding_completed_at`; owners are redirected to `/app/onboarding` until it is set.
 - Signed-in users with no roles and no tenant are routed to `/welcome`, where they either create a pool (`create_own_tenant`) or file a `tenant_join_requests` row that only super admins can approve or decline through RPCs.
+
+- Staff accounting capabilities are tenant-scoped role-assignment fields, mirrored in route/action guards and enforced by RLS and financial RPCs; never infer privileges from self-editable profiles or persisted caches.
+- Staff role changes use an atomic service-only RPC and tenant-row locks; profile and role triggers preserve the last active owner and block self-escalation.
