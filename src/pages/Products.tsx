@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,6 +64,7 @@ export default function Products() {
   const { t, i18n } = useTranslation();
   const dir = i18n.dir();
   const qc = useQueryClient();
+  const { canManageAccounting } = useAuth();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(empty);
   const [filter, setFilter] = useState<"all" | "low">("all");
@@ -108,6 +110,7 @@ export default function Products() {
 
   const save = useMutation({
     mutationFn: async () => {
+      if (!canManageAccounting) throw new Error(t("staffPage.paymentDenied"));
       const payload: any = {
         name: form.name,
         sku: form.sku || null,
@@ -162,7 +165,7 @@ export default function Products() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-2xl font-bold">{t("products.title")}</h1>
-        <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setForm(empty); }}>
+        {canManageAccounting && <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setForm(empty); }}>
           <DialogTrigger asChild>
             <Button><Plus className="h-4 w-4 me-2" />{t("products.new")}</Button>
           </DialogTrigger>
@@ -228,7 +231,7 @@ export default function Products() {
               </Button>
             </DialogFooter>
           </DialogContent>
-        </Dialog>
+        </Dialog>}
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -241,7 +244,7 @@ export default function Products() {
         <TabsList className="max-w-full overflow-x-auto">
           <TabsTrigger value="products">{t("products.tabs.products")}</TabsTrigger>
           <TabsTrigger value="movements">{t("products.tabs.movements")}</TabsTrigger>
-          <TabsTrigger value="suppliers">{t("products.tabs.suppliers")}</TabsTrigger>
+          {canManageAccounting && <TabsTrigger value="suppliers">{t("products.tabs.suppliers")}</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="products" className="space-y-3">
@@ -288,21 +291,21 @@ export default function Products() {
                           <Badge variant={p.active ? "default" : "secondary"}>
                             {p.active ? t("packages.active") : t("packages.archived")}
                           </Badge>
-                          <Button variant="ghost" size="sm" onClick={() => startEdit(p)}>
+                          {canManageAccounting && <Button variant="ghost" size="sm" onClick={() => startEdit(p)}>
                             <Pencil className="h-4 w-4" />
-                          </Button>
+                          </Button>}
                           <DropdownMenu dir={dir}>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="sm"><MoreHorizontal className="h-4 w-4" /></Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => setReceiveFor(p)}>
+                              <DropdownMenuItem disabled={!canManageAccounting} onClick={() => setReceiveFor(p)}>
                                 <PackagePlus className="h-4 w-4 me-2" /> {t("products.actions.receive")}
                               </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => setAdjustFor(p)}>
+                              <DropdownMenuItem disabled={!canManageAccounting} onClick={() => setAdjustFor(p)}>
                                 <SlidersHorizontal className="h-4 w-4 me-2" /> {t("products.actions.adjust")}
                               </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => setCountFor(p)}>
+                              <DropdownMenuItem disabled={!canManageAccounting} onClick={() => setCountFor(p)}>
                                 <ClipboardCheck className="h-4 w-4 me-2" /> {t("products.actions.count")}
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => setHistoryFor(p)}>
@@ -321,7 +324,7 @@ export default function Products() {
         </TabsContent>
 
         <TabsContent value="movements"><MovementsTab /></TabsContent>
-        <TabsContent value="suppliers"><SuppliersTab /></TabsContent>
+        {canManageAccounting && <TabsContent value="suppliers"><SuppliersTab /></TabsContent>}
       </Tabs>
 
       <ReceiveStockDialog product={receiveFor} open={!!receiveFor} onOpenChange={(o) => !o && setReceiveFor(null)} />

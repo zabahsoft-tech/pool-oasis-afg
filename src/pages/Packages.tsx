@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +34,7 @@ const emptyForm = {
 export default function Packages() {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  const { canManageAccounting } = useAuth();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
 
@@ -47,6 +49,7 @@ export default function Packages() {
 
   const save = useMutation({
     mutationFn: async () => {
+      if (!canManageAccounting) throw new Error(t("staffPage.paymentDenied"));
       const payload: any = {
         name: form.name,
         type: form.type,
@@ -97,7 +100,7 @@ export default function Packages() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-2xl font-bold">{t("packages.title")}</h1>
-        <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setForm(emptyForm); }}>
+        {canManageAccounting && <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setForm(emptyForm); }}>
           <DialogTrigger asChild>
             <Button><Plus className="h-4 w-4 me-2" />{t("packages.new")}</Button>
           </DialogTrigger>
@@ -135,7 +138,7 @@ export default function Packages() {
               <Button onClick={() => save.mutate()} disabled={!form.name || save.isPending}>{t("common.save")}</Button>
             </DialogFooter>
           </DialogContent>
-        </Dialog>
+        </Dialog>}
       </div>
 
       <Card>
@@ -165,9 +168,9 @@ export default function Packages() {
                     <Badge variant={p.active ? "default" : "secondary"}>
                       {p.active ? t("packages.active") : t("packages.archived")}
                     </Badge>
-                    <Button variant="ghost" size="sm" onClick={() => startEdit(p)}>
+                    {canManageAccounting && <Button variant="ghost" size="sm" onClick={() => startEdit(p)}>
                       <Pencil className="h-4 w-4" />
-                    </Button>
+                    </Button>}
                   </div>
                 </li>
               ))}
