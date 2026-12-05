@@ -55,7 +55,7 @@ export default function ProfilePage({ variant = "staff" }: Props) {
   const createdAt = (user as any).created_at ? new Date((user as any).created_at) : null;
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 w-full">
       {/* Hero header */}
       <Card className="relative overflow-hidden border-border/60">
         <div

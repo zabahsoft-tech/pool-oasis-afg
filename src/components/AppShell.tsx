@@ -97,7 +97,7 @@ export function AppShell({ variant = "tenant" }: Props) {
             </div>
           </header>
 
-          <main key={typeof window !== "undefined" ? window.location.pathname : ""} className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto pb-24 md:pb-10 animate-fade-in">
+          <main key={typeof window !== "undefined" ? window.location.pathname : ""} className="flex-1 w-full min-w-0 px-4 py-4 md:px-6 lg:px-8 md:py-6 pb-24 md:pb-10 animate-fade-in bg-gradient-to-b from-muted/30 to-background">
             <Outlet />
           </main>
         </div>

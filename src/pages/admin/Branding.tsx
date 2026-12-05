@@ -91,7 +91,7 @@ export default function Branding() {
   }
 
   return (
-    <div className="container max-w-4xl py-6 space-y-6">
+    <div className="w-full py-2 space-y-6">
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b -mx-6 px-6 py-3 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">{t("branding.title", "Branding")}</h1>

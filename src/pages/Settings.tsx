@@ -141,7 +141,7 @@ export default function Settings() {
   const formTab = ["branding", "contact", "receipts"].includes(tab);
 
   return (
-    <div className="space-y-4 max-w-3xl">
+    <div className="space-y-4 w-full">
       <div className="sticky top-0 z-10 -mx-2 px-2 py-2 bg-background/80 backdrop-blur flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t("settings.title")}</h1>
         {formTab && saveBar}

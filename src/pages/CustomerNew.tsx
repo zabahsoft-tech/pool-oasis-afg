@@ -71,7 +71,7 @@ export default function CustomerNew() {
   const canSave = form.full_name.trim().length > 0 && !!tenant && !create.isPending;
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto pb-24">
+    <div className="space-y-6 w-full pb-24">
       <div className="flex items-center gap-3 flex-wrap justify-between">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" asChild>

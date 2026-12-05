@@ -33,7 +33,7 @@ export function CustomerShell() {
     <div className="min-h-screen bg-muted/30 flex flex-col">
       <ImpersonationBanner />
       <header className="bg-card border-b">
-        <div className="max-w-4xl mx-auto flex items-center justify-between px-4 py-3 gap-3">
+        <div className="w-full flex items-center justify-between px-4 py-3 gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <TenantLogo logoUrl={tenant?.logo_url} name={tenant?.name} size={36} />
             <span className="font-semibold truncate">{tenant?.name || brand.shortName}</span>
@@ -45,7 +45,7 @@ export function CustomerShell() {
             <UserMenu customerHome />
           </div>
         </div>
-        <nav className="max-w-4xl mx-auto px-2 flex gap-1 overflow-x-auto">
+        <nav className="w-full px-2 flex gap-1 overflow-x-auto">
           {nav.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end}
               className={({ isActive }) =>
@@ -59,7 +59,7 @@ export function CustomerShell() {
           ))}
         </nav>
       </header>
-      <main className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6">
+      <main className="flex-1 w-full p-4 md:p-6 lg:px-8">
         <Outlet />
       </main>
       <div className="text-center text-xs text-muted-foreground py-4 truncate">{user?.email}</div>

@@ -44,7 +44,7 @@ export default function LandingEditor() {
   }, []);
 
   if (!content) return (
-    <div className="container max-w-5xl py-6 space-y-4">
+    <div className="w-full py-2 space-y-4">
       <Card><CardContent className="p-6 space-y-3">
         <div className="h-7 w-48 bg-muted animate-pulse rounded" />
         <div className="h-3 w-72 bg-muted animate-pulse rounded" />
@@ -86,7 +86,7 @@ export default function LandingEditor() {
   const uid = () => crypto.randomUUID();
 
   return (
-    <div className="container max-w-5xl py-6 space-y-6">
+    <div className="w-full py-2 space-y-6">
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b -mx-6 px-6 py-3 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">{t("landingEditor.title")}</h1>
