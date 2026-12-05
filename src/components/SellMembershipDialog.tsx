@@ -21,7 +21,7 @@ interface Props {
 
 export function SellMembershipDialog({ customerId, trigger }: Props) {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, canManageAccounting } = useAuth();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [packageId, setPackageId] = useState("");
@@ -49,6 +49,7 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
 
   const sell = useMutation({
     mutationFn: async () => {
+      if (!canManageAccounting) throw new Error(t("staffPage.paymentDenied"));
       if (!selected) throw new Error("Pick a package");
       const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
       if (!tenantId) throw new Error("No tenant");
@@ -80,6 +81,8 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
     },
     onError: (e: any) => toast.error(e.message),
   });
+
+  if (!canManageAccounting) return null;
 
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o && selected) setDiscount(selected.discount_percent ?? 0); }}>

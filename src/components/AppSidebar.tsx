@@ -38,7 +38,7 @@ interface Props { variant?: "tenant" | "admin" }
 
 export function AppSidebar({ variant = "tenant" }: Props) {
   const { t, i18n } = useTranslation();
-  const { signOut, tenant, user, roles, canViewAccounting } = useAuth();
+  const { signOut, tenant, user, roles, canViewAccounting, canManageAccounting } = useAuth();
   const { state } = useSidebar();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -81,17 +81,17 @@ export function AppSidebar({ variant = "tenant" }: Props) {
         {
           label: t("sidebar.sales"),
           items: [
-            ...(has("pos") ? [{ to: "/app/pos", icon: ShoppingCart, label: t("nav.pos") }] : []),
-            { to: "/app/packages", icon: Package, label: t("nav.packages") },
-            { to: "/app/memberships", icon: BadgeCheck, label: t("nav.memberships") },
-            ...(isAdmin ? [{ to: "/app/products", icon: Boxes, label: t("nav.products") }] : []),
+            ...(canManageAccounting && has("pos") ? [{ to: "/app/pos", icon: ShoppingCart, label: t("nav.pos") }] : []),
+            ...(canViewAccounting ? [{ to: "/app/packages", icon: Package, label: t("nav.packages") }] : []),
+            ...(canViewAccounting ? [{ to: "/app/memberships", icon: BadgeCheck, label: t("nav.memberships") }] : []),
+            ...(canViewAccounting ? [{ to: "/app/products", icon: Boxes, label: t("nav.products") }] : []),
           ],
         },
         {
           label: t("sidebar.people"),
           items: [
             { to: "/app/customers", icon: Users, label: t("nav.customers") },
-            { to: "/app/staff", icon: UserCog, label: t("nav.staff") },
+            ...(isAdmin || roles.includes("super_admin") ? [{ to: "/app/staff", icon: UserCog, label: t("nav.staff") }] : []),
           ],
         },
         {

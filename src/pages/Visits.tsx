@@ -69,7 +69,7 @@ function fmtDuration(min: number) {
 export default function Visits() {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const { user, tenant } = useAuth();
+  const { user, tenant, canViewAccounting, canManageAccounting } = useAuth();
   const live = useVisitsRealtime(tenant?.id);
   const now = useNow();
 
@@ -101,7 +101,7 @@ export default function Visits() {
       const { data: pkg } = await supabase.from("packages").select("name, color").eq("id", data.package_id).maybeSingle();
       return { ...data, package: pkg };
     },
-    enabled: !!primary,
+    enabled: !!primary && canManageAccounting,
   });
 
   const { data: feePreviews = [] } = useQuery({
@@ -113,7 +113,7 @@ export default function Visits() {
       ]);
       return { id: g.id, fee: fee as any, membershipId: (m as any)?.id ?? null };
     })),
-    enabled: group.length > 0,
+    enabled: group.length > 0 && canManageAccounting,
   });
 
   const { data: customers = [], isFetching: searching } = useQuery({
@@ -147,6 +147,7 @@ export default function Visits() {
   });
 
   const { data: members = [] } = useQuery({
+    enabled: canViewAccounting,
     queryKey: ["active-members-quick"],
     queryFn: async () => {
       const { data } = await supabase.from("memberships")
@@ -195,6 +196,7 @@ export default function Visits() {
   });
 
   const { data: openCharges = [] } = useQuery({
+    enabled: canViewAccounting,
     queryKey: ["open-tab-charges"],
     queryFn: async () => {
       const { data } = await (supabase as any).from("visit_charges").select("id, visit_id, line_total").is("settled_sale_id", null);
@@ -279,6 +281,7 @@ export default function Visits() {
 
   const checkIn = useMutation({
     mutationFn: async () => {
+      if (!canManageAccounting) throw new Error(t("staffPage.paymentDenied"));
       if (!group.length || !selectedKey) throw new Error(t("visits.selectCustomerAndKey"));
       const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
       if (!tenantId) throw new Error("No tenant");
@@ -329,6 +332,7 @@ export default function Visits() {
 
   const exitWithoutCharge = useMutation({
     mutationFn: async (ids: string[]) => {
+      if (!canManageAccounting) throw new Error(t("staffPage.paymentDenied"));
       for (const id of ids) {
         const { data: v } = await supabase.from("visits").select("payment_due").eq("id", id).maybeSingle();
         if ((v as any)?.payment_due) throw new Error(t("visits.cannotExitOwes"));
@@ -389,7 +393,7 @@ export default function Visits() {
     { icon: Users, label: t("visits.statInside"), value: open.length },
     { icon: KeyRound, label: t("visits.statFreeKeys"), value: keys.length },
     { icon: Lock, label: t("visits.statFreeLockers"), value: lockers.length },
-    { icon: Wallet, label: t("visits.statOpenTabs"), value: `${unpaidTabsTotal} ؋` },
+    { icon: Wallet, label: t("visits.statOpenTabs"), value: `${unpaidTabsTotal} ؋`, finance: true },
   ];
 
   return (
@@ -408,7 +412,7 @@ export default function Visits() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {stats.map((s) => (
+        {stats.filter((s) => !s.finance || canViewAccounting).map((s) => (
           <Card key={s.label}>
             <CardContent className="p-4 flex items-center gap-3">
               <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -425,7 +429,7 @@ export default function Visits() {
 
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-6 items-start">
         {/* ------------------------- Check-in ------------------------- */}
-        <Card className="xl:col-span-2 xl:sticky xl:top-20">
+        {canManageAccounting && <Card className="xl:col-span-2 xl:sticky xl:top-20">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <LogIn className="h-4 w-4" /> {t("visits.checkIn")}
@@ -675,8 +679,9 @@ export default function Visits() {
           </CardContent>
         </Card>
 
+        }
         {/* ------------------------- Inside now ------------------------- */}
-        <Card className="xl:col-span-3">
+        <Card className={canManageAccounting ? "xl:col-span-3" : "xl:col-span-5"}>
           <CardHeader className="pb-3 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <CardTitle className="text-base">{t("visits.currentInside")} ({open.length})</CardTitle>
@@ -715,7 +720,7 @@ export default function Visits() {
                       {shared && (
                         <div className="flex items-center justify-between gap-2 px-3 pt-2 text-xs">
                           <Badge variant="secondary" className="gap-1"><KeyRound className="h-3 w-3" />{t("visits.sharedKey")} · {g.keyCode} · {keyCounts.get(g.keyId)}</Badge>
-                          {!groupOwes && g.visits.length > 1 && (
+                          {canManageAccounting && !groupOwes && g.visits.length > 1 && (
                             <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={exitWithoutCharge.isPending}
                               onClick={() => exitWithoutCharge.mutate(g.visits.map((v: any) => v.id))}>
                               <LogOut className="h-3.5 w-3.5 me-1" />{t("visits.checkOutGroup")}
@@ -739,7 +744,7 @@ export default function Visits() {
                                     <span className="truncate">{v.customers?.full_name ?? "—"}</span>
                                     {v.membership_id && <Badge variant="outline" className="text-[10px]">{t("visits.filter_membership")}</Badge>}
                                     {v.payment_due && <Badge variant="outline" className="border-destructive/50 text-destructive">{t("visits.paymentDue")}</Badge>}
-                                    {tab && <Badge variant="secondary">{t("visits.tab")}: {tab.total} ؋</Badge>}
+                                    {canViewAccounting && tab && <Badge variant="secondary">{t("visits.tab")}: {tab.total} ؋</Badge>}
                                   </div>
                                   <div className="text-xs text-muted-foreground flex items-center gap-2 flex-wrap">
                                     <span className="inline-flex items-center gap-1"><KeyRound className="h-3 w-3" />{v.pool_keys?.key_code ?? "—"}</span>
@@ -750,7 +755,7 @@ export default function Visits() {
                                   </div>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-1.5">
+                              {canManageAccounting && <div className="flex items-center gap-1.5">
                                 <Button size="sm" variant="ghost" onClick={() => setTabFor(v)}>
                                   <Plus className="h-4 w-4 me-1" />{t("visits.addToTab")}
                                 </Button>
@@ -763,7 +768,7 @@ export default function Visits() {
                                     <LogOut className="h-4 w-4 me-2" />{t("visits.checkOut")}
                                   </Button>
                                 )}
-                              </div>
+                              </div>}
                             </li>
                           );
                         })}

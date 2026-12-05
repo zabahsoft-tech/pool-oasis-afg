@@ -19,7 +19,7 @@ interface Props { variant?: "tenant" | "admin" }
 
 export function MobileBottomNav({ variant = "tenant" }: Props) {
   const { t } = useTranslation();
-  const { roles, signOut, canViewAccounting } = useAuth();
+  const { roles, signOut, canViewAccounting, canManageAccounting } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { data: features } = useFeatures();
@@ -36,12 +36,12 @@ export function MobileBottomNav({ variant = "tenant" }: Props) {
         ...(has("sessions") ? [{ to: "/app/sessions", icon: Calendar, label: t("nav.sessions") }] : []),
         ...(has("keys_management") ? [{ to: "/app/keys", icon: KeyRound, label: t("nav.keys") }] : []),
         ...(isAdmin && has("lockers") ? [{ to: "/app/lockers", icon: LockKeyhole, label: t("nav.lockers") }] : []),
-        ...(has("pos") ? [{ to: "/app/pos", icon: ShoppingCart, label: t("nav.pos") }] : []),
-        { to: "/app/packages", icon: Package, label: t("nav.packages") },
-        { to: "/app/memberships", icon: BadgeCheck, label: t("nav.memberships") },
-        ...(isAdmin ? [{ to: "/app/products", icon: Boxes, label: t("nav.products") }] : []),
+        ...(canManageAccounting && has("pos") ? [{ to: "/app/pos", icon: ShoppingCart, label: t("nav.pos") }] : []),
+        ...(canViewAccounting ? [{ to: "/app/packages", icon: Package, label: t("nav.packages") }] : []),
+        ...(canViewAccounting ? [{ to: "/app/memberships", icon: BadgeCheck, label: t("nav.memberships") }] : []),
+        ...(canViewAccounting ? [{ to: "/app/products", icon: Boxes, label: t("nav.products") }] : []),
         { to: "/app/customers", icon: Users, label: t("nav.customers") },
-        { to: "/app/staff", icon: UserCog, label: t("nav.staff") },
+        ...(isAdmin || roles.includes("super_admin") ? [{ to: "/app/staff", icon: UserCog, label: t("nav.staff") }] : []),
         ...(canViewAccounting ? [{ to: "/app/expenses", icon: Receipt, label: t("nav.expenses") }] : []),
         ...(canViewAccounting && has("accounting") ? [{ to: "/app/accounting", icon: Calculator, label: t("nav.accounting") }] : []),
         ...(canViewAccounting ? [{ to: "/app/wallet", icon: WalletIcon, label: t("nav.wallet") }] : []),

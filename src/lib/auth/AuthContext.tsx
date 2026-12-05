@@ -1,6 +1,9 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session, User } from "@supabase/supabase-js";
+import { useQueryClient } from "@tanstack/react-query";
+import { clearAllPersistedCaches } from "@/lib/queryPersister";
+import { accountingCapabilities } from "./accounting";
 
 export type AppRole = "super_admin" | "tenant_admin" | "receptionist" | "shopkeeper" | "customer";
 export type TenantStatus = "pending" | "active" | "suspended";
@@ -40,8 +43,6 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-const accessRank: Record<AccountingAccess, number> = { none: 0, view: 1, manage: 2 };
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [roles, setRoles] = useState<AppRole[]>([]);
@@ -50,6 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accountActive, setAccountActive] = useState(true);
   const [accountingAccess, setAccountingAccess] = useState<AccountingAccess>("none");
   const [loading, setLoading] = useState(true);
+  const qc = useQueryClient();
+  const previousAccess = useRef<string | null>(null);
 
   const loadContext = async (uid: string | undefined) => {
     if (!uid) {
@@ -66,14 +69,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ]);
     const fetchedRoles = (roleRows ?? []).map((r) => r.role as AppRole);
     setRoles(fetchedRoles);
-    setAccountActive(profile?.active !== false);
-    const highestAccess = (roleRows ?? []).reduce<AccountingAccess>((highest, row) => {
-      const access = row.role === "tenant_admin" || row.role === "super_admin"
-        ? "manage"
-        : ((row.accounting_access ?? "none") as AccountingAccess);
-      return accessRank[access] > accessRank[highest] ? access : highest;
-    }, "none");
-    setAccountingAccess(highestAccess);
+    const active = profile?.active === true;
+    const resolvedTenantId = roleRows?.find((row) => row.tenant_id)?.tenant_id ?? null;
+    const capabilities = accountingCapabilities(roleRows ?? [], resolvedTenantId, active);
+    const signature = `${uid}:${resolvedTenantId}:${capabilities.access}:${active}`;
+    if (previousAccess.current && previousAccess.current !== signature) {
+      await qc.cancelQueries();
+      qc.clear();
+      await clearAllPersistedCaches();
+    }
+    previousAccess.current = signature;
+    setAccountActive(active);
+    setAccountingAccess(capabilities.access);
 
     let impTenant: TenantInfo | null = null;
     if (fetchedRoles.includes("super_admin")) {
@@ -143,6 +150,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    const uid = session?.user.id;
+    if (!uid) return;
+    const recheck = () => { void loadContext(uid); };
+    const timer = window.setInterval(recheck, 30_000);
+    window.addEventListener("focus", recheck);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", recheck); };
+  }, [session?.user.id]);
+
   const value: AuthContextValue = {
     session,
     user: session?.user ?? null,
@@ -152,8 +168,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     accountActive,
     accountingAccess,
-    canViewAccounting: roles.includes("super_admin") || accountingAccess !== "none",
-    canManageAccounting: roles.includes("super_admin") || accountingAccess === "manage",
+    canViewAccounting: accountActive && (roles.includes("super_admin") || accountingAccess !== "none"),
+    canManageAccounting: accountActive && (roles.includes("super_admin") || accountingAccess === "manage"),
     signIn: async (email, password, rememberMe = true) => {
       try {
         localStorage.setItem("aquapool_remember_me", rememberMe ? "true" : "false");

@@ -160,11 +160,14 @@ export default function App() {
                   <Route path="/app/visits/history" element={<VisitsHistory />} />
                   <Route path="/app/sessions" element={<Sessions />} />
                   <Route path="/app/lockers" element={<Lockers />} />
-                  <Route path="/app/packages" element={<Packages />} />
-                  <Route path="/app/memberships" element={<Memberships />} />
-                  <Route path="/app/products" element={<Products />} />
-                  <Route path="/app/pos" element={<POS />} />
+
+                  <Route element={<AccountingRoute manage />}>
+                    <Route path="/app/pos" element={<POS />} />
+                  </Route>
                   <Route element={<AccountingRoute />}>
+                    <Route path="/app/packages" element={<Packages />} />
+                    <Route path="/app/memberships" element={<Memberships />} />
+                    <Route path="/app/products" element={<Products />} />
                     <Route path="/app/reports" element={<Reports />} />
                     <Route path="/app/expenses" element={<Expenses />} />
                     <Route path="/app/accounting" element={<Accounting />} />

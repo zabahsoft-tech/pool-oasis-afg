@@ -41,7 +41,9 @@ export default function Dashboard() {
           .limit(10),
         supabase.from("memberships").select("id", { count: "exact", head: true }).eq("status", "active"),
         supabase.from("memberships").select("id", { count: "exact", head: true }).eq("status", "active").not("expires_at", "is", null).lte("expires_at", inAWeek),
-        canViewAccounting ? (supabase.rpc as any)("today_revenue") : Promise.resolve({ data: 0 }),
+        canViewAccounting
+          ? supabase.from("sales").select("total").eq("status", "completed").gte("created_at", today.toISOString())
+          : Promise.resolve({ data: [] as any[] }),
         canViewAccounting
           ? supabase.from("sales").select("total").eq("status", "completed").gte("created_at", monthStart)
           : Promise.resolve({ data: [] as any[] }),
@@ -84,7 +86,7 @@ export default function Dashboard() {
         staff: staff.count ?? 0,
         activeMem: activeMem.count ?? 0,
         expiring: expiring.count ?? 0,
-        revenue: (revenue?.data as number) ?? 0,
+        revenue: (revenue?.data ?? []).reduce((sum: number, sale: any) => sum + sale.total, 0),
         mtdRev, mtdExp, mtdNet: mtdRev - mtdExp,
         lowStock,
         trend,

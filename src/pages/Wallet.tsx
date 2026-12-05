@@ -23,7 +23,8 @@ const STATUS_TONE: Record<string, string> = {
 
 export default function WalletPage() {
   const { t } = useTranslation();
-  const { tenant } = useAuth();
+  const { tenant, roles } = useAuth();
+  const canFundWallet = roles.includes("tenant_admin") || roles.includes("super_admin");
   const qc = useQueryClient();
   const tenantId = tenant?.id;
 
@@ -137,7 +138,7 @@ export default function WalletPage() {
           </CardContent>
         </Card>
 
-        <Card className="md:col-span-2">
+        {canFundWallet && <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
               <BadgePercent className="h-4 w-4" /> {t("wallet.applyCoupon")}
@@ -152,10 +153,10 @@ export default function WalletPage() {
               </Button>
             </div>
           </CardContent>
-        </Card>
+        </Card>}
       </div>
 
-      <Card>
+      {canFundWallet && <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
             <Receipt className="h-4 w-4" /> {t("wallet.submitTopup")}
@@ -203,7 +204,7 @@ export default function WalletPage() {
             </Button>
           </div>
         </CardContent>
-      </Card>
+      </Card>}
 
       <Card>
         <CardHeader><CardTitle className="text-base">{t("wallet.topupHistory")}</CardTitle></CardHeader>

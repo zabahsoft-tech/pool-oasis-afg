@@ -27,13 +27,13 @@ export default function CustomerDetail() {
   const { id } = useParams();
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
-  const { tenant } = useAuth() as any;
+  const { tenant, canViewAccounting } = useAuth();
   const [editOpen, setEditOpen] = useState(false);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
 
   const { data, isLoading } = useQuery({
-    queryKey: ["customer-full", id],
+    queryKey: ["customer-full", id, canViewAccounting],
     enabled: !!id,
     queryFn: async () => {
       const [c, v, m, s, r] = await Promise.all([
@@ -103,6 +103,7 @@ export default function CustomerDetail() {
   const maxHour = Math.max(1, ...stats.hours);
 
   const printReport = () => {
+    if (!canViewAccounting) return;
     const dir = i18n.dir();
     const rows = (arr: any[], cols: ((x: any) => any)[]) => arr.map((x) => `<tr>${cols.map((f) => `<td>${esc(f(x))}</td>`).join("")}</tr>`).join("");
     const html = `<!doctype html><html dir="${dir}"><head><meta charset="utf-8"><title>${esc(c.full_name)} – ${esc(t("customers.cx.report"))}</title>
@@ -123,8 +124,8 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
   const kpis = [
     { icon: Activity, label: t("customers.cx.totalVisits"), value: stats.totalVisits },
     { icon: CalendarDays, label: t("customers.cx.monthVisits"), value: stats.monthVisits },
-    { icon: Wallet, label: t("customers.cx.totalSpent"), value: money(stats.spent) },
-    { icon: TrendingUp, label: t("customers.cx.avgSpend"), value: money(stats.avgSpend) },
+    { icon: Wallet, label: t("customers.cx.totalSpent"), value: money(stats.spent), finance: true },
+    { icon: TrendingUp, label: t("customers.cx.avgSpend"), value: money(stats.avgSpend), finance: true },
     { icon: LogIn, label: t("customers.cx.lastVisit"), value: fmtD(stats.lastVisit) },
     { icon: Clock, label: t("customers.cx.avgStay"), value: `${stats.avgStay} ${t("customers.cx.min")}` },
     { icon: Star, label: t("customers.cx.memberSince"), value: fmtD(c.created_at) },
@@ -169,12 +170,12 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
           <div className="space-y-1"><div className="text-xs text-muted-foreground">{t("visits.from")}</div><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
           <div className="space-y-1"><div className="text-xs text-muted-foreground">{t("visits.to")}</div><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
           {(from || to) && <Button variant="ghost" onClick={() => { setFrom(""); setTo(""); }}>{t("customers.cx.allTime")}</Button>}
-          <Button className="ms-auto" variant="secondary" onClick={printReport}><Printer className="h-4 w-4 me-2" />{t("customers.cx.printReport")}</Button>
+          {canViewAccounting && <Button className="ms-auto" variant="secondary" onClick={printReport}><Printer className="h-4 w-4 me-2" />{t("customers.cx.printReport")}</Button>}
         </CardContent>
       </Card>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {kpis.map((k) => (
+        {kpis.filter((k) => !k.finance || canViewAccounting).map((k) => (
           <Card key={k.label}><CardContent className="p-4">
             <div className="flex items-center gap-2 text-xs text-muted-foreground"><k.icon className="h-4 w-4 text-primary" />{k.label}</div>
             <div className="mt-1 text-xl font-bold">{k.value}</div>
@@ -187,7 +188,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
           <TabsTrigger value="overview">{t("customers.cx.overview")}</TabsTrigger>
           <TabsTrigger value="visits">{t("visits.title")} ({visits.length})</TabsTrigger>
           <TabsTrigger value="memberships">{t("memberships.history")} ({memberships.length})</TabsTrigger>
-          <TabsTrigger value="purchases">{t("customers.cx.purchases")} ({sales.length})</TabsTrigger>
+          {canViewAccounting && <TabsTrigger value="purchases">{t("customers.cx.purchases")} ({sales.length})</TabsTrigger>}
           <TabsTrigger value="reservations">{t("customers.cx.reservations")} ({data.reservations.length})</TabsTrigger>
           <TabsTrigger value="profile">{t("customers.cx.profile")}</TabsTrigger>
         </TabsList>
@@ -198,11 +199,11 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
               <CartesianGrid strokeDasharray="3 3" className="stroke-border" /><XAxis dataKey="label" fontSize={11} /><YAxis allowDecimals={false} fontSize={11} width={30} />
               <Tooltip /><Bar dataKey="visits" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
             </BarChart></ResponsiveContainer></CardContent></Card>
-          <Card><CardHeader><CardTitle className="text-base">{t("customers.cx.spendPerMonth")}</CardTitle></CardHeader>
+          {canViewAccounting && <Card><CardHeader><CardTitle className="text-base">{t("customers.cx.spendPerMonth")}</CardTitle></CardHeader>
             <CardContent className="h-64"><ResponsiveContainer><AreaChart data={stats.months}>
               <CartesianGrid strokeDasharray="3 3" className="stroke-border" /><XAxis dataKey="label" fontSize={11} /><YAxis fontSize={11} width={40} />
               <Tooltip formatter={(v: any) => money(v)} /><Area dataKey="spent" stroke="hsl(var(--primary))" fill="hsl(var(--primary) / 0.25)" />
-            </AreaChart></ResponsiveContainer></CardContent></Card>
+            </AreaChart></ResponsiveContainer></CardContent></Card>}
           <Card><CardHeader><CardTitle className="text-base">{t("customers.cx.habits")}</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-7 gap-1">
@@ -224,7 +225,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
             </CardContent></Card>
           <Card><CardHeader><CardTitle className="text-base">{t("customers.cx.summary")}</CardTitle></CardHeader>
             <CardContent className="space-y-2 text-sm">
-              <Row k={t("customers.cx.membershipSpend")} v={money(stats.membershipSpend)} />
+              {canViewAccounting && <Row k={t("customers.cx.membershipSpend")} v={money(stats.membershipSpend)} />}
               <Row k={t("customers.cx.attended")} v={`${stats.attended} / ${data.reservations.length}`} />
               <Row k={t("customers.cx.unpaid")} v={visits.filter((v) => v.payment_due).length} />
               <div className="pt-2 font-medium">{t("customers.cx.topItems")}</div>

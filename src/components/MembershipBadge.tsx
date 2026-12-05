@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "@/lib/auth/AuthContext";
 
 interface Props {
   customerId: string;
@@ -9,6 +10,8 @@ interface Props {
 
 export function MembershipBadge({ customerId, size = "sm" }: Props) {
   const { t } = useTranslation();
+  const { canViewAccounting, roles } = useAuth();
+  const allowed = canViewAccounting || roles.includes("customer");
   const { data } = useQuery({
     queryKey: ["active-membership", customerId, "badge"],
     queryFn: async () => {
@@ -24,7 +27,10 @@ export function MembershipBadge({ customerId, size = "sm" }: Props) {
       return { m, pkg };
     },
     staleTime: 30_000,
+    enabled: allowed,
   });
+
+  if (!allowed) return null;
 
   const padding = size === "md" ? "px-3 py-1 text-sm" : "px-2 py-0.5 text-xs";
 
