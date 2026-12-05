@@ -367,7 +367,11 @@
       "expired": "منقضي",
       "exhausted": "ختم شوی",
       "cancelled": "لغوه شوی"
-    }
+    },
+    "assignedToCustomer": "دې پېرودونکي ته مخکې ورکړل شوی",
+    "until": "تر",
+    "packageAlreadyActive": "دا پېرودونکی دا کڅوړه فعاله لري. له پای ته رسېدو وروسته یې بیا اخیستلی شي.",
+    "assignedToYou": "تاسو ته ورکړل شوی"
   },
   "customers": {
     "title": "پېرودونکي",

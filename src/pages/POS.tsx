@@ -1,3 +1,4 @@
+import { useActivePackages } from "@/hooks/useActivePackages";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -37,6 +38,7 @@ export default function POS() {
   const [lastSaleId, setLastSaleId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [customerId, setCustomerId] = useState<string>("");
+  const { data: ownedPackages } = useActivePackages(customerId || null);
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "other">("cash");
   const [discount, setDiscount] = useState(0);
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -159,7 +161,9 @@ export default function POS() {
     });
   };
   const addPackage = (p: any) => {
+    if (ownedPackages?.has(p.id)) { toast.error(t("memberships.packageAlreadyActive")); return; }
     setCart((c) => {
+      if (c.some((l) => l.kind === "membership" && l.refId === p.id)) return c;
       const k = `membership:${p.id}:${Date.now()}`;
       return [...c, { key: k, kind: "membership", refId: p.id, name: `${p.name} (${t("memberships.title").toLowerCase()})`, qty: 1, unit_price: p.price }];
     });
@@ -501,16 +505,25 @@ export default function POS() {
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
                 {packages.length === 0 ? (
                   <p className="text-sm text-muted-foreground col-span-full text-center py-8">—</p>
-                ) : packages.map((p: any) => (
-                  <button key={p.id} type="button" onClick={() => addPackage(p)}
-                    className="group text-start rounded-xl border bg-gradient-to-br from-primary/5 to-transparent p-3 hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                ) : packages.map((p: any) => {
+                  const isOwned = ownedPackages?.has(p.id);
+                  const until = ownedPackages?.get(p.id);
+                  return (
+                  <button key={p.id} type="button" disabled={isOwned} onClick={() => addPackage(p)}
+                    className="group text-start rounded-xl border bg-gradient-to-br from-primary/5 to-transparent p-3 hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:shadow-none">
                     <div className="flex items-center gap-2 mb-1">
                       <PackageIcon className="h-3.5 w-3.5 text-primary" />
                       <div className="text-sm font-medium truncate">{p.name}</div>
                     </div>
                     <div className="text-sm font-semibold text-primary mt-1">{p.price} ؋</div>
+                    {isOwned && (
+                      <Badge variant="secondary" className="mt-1.5 text-[10px]">
+                        {t("memberships.assignedToCustomer")}{until ? ` · ${t("memberships.until")} ${new Date(until).toLocaleDateString()}` : ""}
+                      </Badge>
+                    )}
                   </button>
-                ))}
+                  );
+                })}
               </div>
             </TabsContent>
           </Tabs>

@@ -367,7 +367,11 @@
       "expired": "Expired",
       "exhausted": "Exhausted",
       "cancelled": "Cancelled"
-    }
+    },
+    "assignedToCustomer": "Already assigned to this customer",
+    "until": "until",
+    "packageAlreadyActive": "This customer already has this package active. They can buy it again after it ends.",
+    "assignedToYou": "Assigned to you"
   },
   "customers": {
     "title": "Customers",

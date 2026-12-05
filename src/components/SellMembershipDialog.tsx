@@ -13,6 +13,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { useActivePackages } from "@/hooks/useActivePackages";
 
 interface Props {
   customerId: string;
@@ -41,6 +42,7 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
     enabled: open,
   });
 
+  const { data: owned } = useActivePackages(open ? customerId : null);
   const selected = useMemo(() => packages.find((p) => p.id === packageId), [packages, packageId]);
 
   const finalPrice = selected
@@ -51,6 +53,7 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
     mutationFn: async () => {
       if (!canManageAccounting) throw new Error(t("staffPage.paymentDenied"));
       if (!selected) throw new Error("Pick a package");
+      if (owned?.has(selected.id)) throw new Error("package_already_active");
       const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
       if (!tenantId) throw new Error("No tenant");
       const expires =
@@ -75,11 +78,12 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
       setOpen(false);
       setPackageId(""); setDiscount(0);
       qc.invalidateQueries({ queryKey: ["memberships"] });
+      qc.invalidateQueries({ queryKey: ["customer-active-packages", customerId] });
       qc.invalidateQueries({ queryKey: ["active-membership", customerId] });
       qc.invalidateQueries({ queryKey: ["customer-memberships", customerId] });
       qc.invalidateQueries({ queryKey: ["dashboard"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => toast.error(String(e.message).includes("package_already_active") ? t("memberships.packageAlreadyActive") : e.message),
   });
 
   if (!canManageAccounting) return null;
@@ -99,11 +103,16 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
             }}>
               <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
               <SelectContent>
-                {packages.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
+                {packages.map((p) => {
+                  const isOwned = owned?.has(p.id);
+                  const until = owned?.get(p.id);
+                  return (
+                  <SelectItem key={p.id} value={p.id} disabled={isOwned}>
                     {p.name} — {p.price} ؋
+                    {isOwned && <span className="ms-2 text-xs text-primary">· {t("memberships.assignedToCustomer")}{until ? ` (${t("memberships.until")} ${new Date(until).toLocaleDateString()})` : ""}</span>}
                   </SelectItem>
-                ))}
+                  );
+                })}
               </SelectContent>
             </Select>
           </div>

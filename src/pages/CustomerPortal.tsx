@@ -104,6 +104,7 @@ export default function CustomerPortal() {
               <div className="flex items-center gap-2">
                 <span className="h-4 w-4 rounded" style={{ backgroundColor: m.packages?.color }} />
                 <span className="font-medium">{m.packages?.name}</span>
+                <span className="ms-auto rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{t("memberships.assignedToYou")}</span>
               </div>
               <MembershipBadge customerId={c.id} size="md" />
               <div className="text-sm">

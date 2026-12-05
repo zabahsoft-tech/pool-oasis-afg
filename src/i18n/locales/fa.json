@@ -367,7 +367,11 @@
       "expired": "منقضی",
       "exhausted": "تمام شده",
       "cancelled": "لغو شده"
-    }
+    },
+    "assignedToCustomer": "قبلاً به این مشتری اختصاص یافته",
+    "until": "تا",
+    "packageAlreadyActive": "این مشتری این بسته را به‌صورت فعال دارد. پس از پایان آن می‌تواند دوباره بخرد.",
+    "assignedToYou": "به شما اختصاص یافته"
   },
   "customers": {
     "title": "مشتریان",
