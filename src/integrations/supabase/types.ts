@@ -774,6 +774,74 @@ export type Database = {
         }
         Relationships: []
       }
+      locker_rentals: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          ends_on: string
+          id: string
+          locker_id: string
+          notes: string | null
+          price: number
+          starts_on: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          ends_on: string
+          id?: string
+          locker_id: string
+          notes?: string | null
+          price: number
+          starts_on: string
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          ends_on?: string
+          id?: string
+          locker_id?: string
+          notes?: string | null
+          price?: number
+          starts_on?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "locker_rentals_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "locker_rentals_locker_id_fkey"
+            columns: ["locker_id"]
+            isOneToOne: false
+            referencedRelation: "lockers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "locker_rentals_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lockers: {
         Row: {
           code: string
@@ -2646,6 +2714,36 @@ export type Database = {
         Returns: undefined
       }
       approve_topup: { Args: { _id: string }; Returns: undefined }
+      assign_locker_rental: {
+        Args: {
+          _customer_id: string
+          _ends_on: string
+          _locker_id: string
+          _notes?: string
+          _price: number
+          _starts_on: string
+        }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          ends_on: string
+          id: string
+          locker_id: string
+          notes: string | null
+          price: number
+          starts_on: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "locker_rentals"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       book_slot: {
         Args: { _slot_id: string }
         Returns: {
@@ -2775,6 +2873,29 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      end_locker_rental: {
+        Args: { _id: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          ends_on: string
+          id: string
+          locker_id: string
+          notes: string | null
+          price: number
+          starts_on: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "locker_rentals"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       ensure_support_thread: { Args: { _tenant_id: string }; Returns: string }
       expire_stale_memberships: {
         Args: Record<PropertyKey, never>
@@ -2891,6 +3012,10 @@ export type Database = {
         }
       }
       redeem_coupon: { Args: { _code: string }; Returns: Json }
+      refresh_locker_rentals: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       reject_topup: {
         Args: { _id: string; _reason: string }
         Returns: undefined
@@ -2970,6 +3095,29 @@ export type Database = {
       }
       tenant_usage: { Args: { _tenant_id: string }; Returns: Json }
       today_revenue: { Args: Record<PropertyKey, never>; Returns: number }
+      update_locker_rental: {
+        Args: { _ends_on: string; _id: string; _notes?: string; _price: number }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          ends_on: string
+          id: string
+          locker_id: string
+          notes: string | null
+          price: number
+          starts_on: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "locker_rentals"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       wallet_adjust: {
         Args: { _amount: number; _note: string; _tenant_id: string }
         Returns: undefined
