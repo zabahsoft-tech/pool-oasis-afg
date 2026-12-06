@@ -34,6 +34,13 @@
 - [x] Complete English, Dari, and Pashto translations for all super-admin pages and shared admin navigation.
 - [x] Verify the updated pages visually in RTL and LTR, then run targeted tests and build checks.
 
+# Customer and payment flexibility
+- [ ] Add full-page customer editing and admin-only archive/restore with complete history preserved.
+- [ ] Add active/archived customer filters and clear archived states.
+- [ ] Bring payment details, editing, and voiding into customer history; cancel unused linked packages and restore stock.
+- [ ] Localize EN/FA/PS, add regression/security tests, and verify responsive RTL/LTR flows.
+- [ ] Verify a real signed-in archive/payment reversal only if a safe disposable tenant and open shift are available.
+
 # Packages, POS corrections, and RTL
 - [x] Make deletion of assigned packages safe for existing customer memberships.
 - [x] Add clear POS sale details with controlled product/package editing and voiding.
