@@ -12,6 +12,7 @@ import { useBranding } from "@/lib/branding/useBranding";
 import { LogOut, PanelLeft, PanelRight, HelpCircle } from "lucide-react";
 import { UserMenu } from "@/components/profile/UserMenu";
 import { useNotificationsRealtime } from "@/hooks/useNotificationsRealtime";
+import { PlanExpirationBanner } from "@/components/billing/PlanExpirationBanner";
 
 
 function AppSidebarTrigger() {
@@ -66,6 +67,7 @@ export function AppShell({ variant = "tenant" }: Props) {
 
         <div className="flex-1 flex flex-col min-w-0">
           <ImpersonationBanner />
+          {variant === "tenant" && <PlanExpirationBanner />}
           <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/60 surface-glass px-3 md:px-5">
             <div className="flex items-center gap-3 min-w-0">
               <div className="hidden md:block">

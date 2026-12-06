@@ -1,6 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { usePlanBilling } from "@/hooks/usePlanBilling";
 
 export type FeatureKey =
   | "pos" | "lockers" | "sessions" | "keys_management"
@@ -11,28 +9,18 @@ export type FeatureKey =
 type FeatureMap = Partial<Record<FeatureKey, boolean>>;
 
 export function useFeatures() {
-  const { tenant, roles } = useAuth();
-  const tenantId = tenant?.id;
-  const isSuper = roles.includes("super_admin");
-  return useQuery<FeatureMap>({
-    queryKey: ["plan-features", tenantId],
-    enabled: !!tenantId || isSuper,
-    queryFn: async () => {
-      if (!tenantId) return {};
-      const { data: t } = await supabase
-        .from("tenants").select("plan_id").eq("id", tenantId).maybeSingle();
-      if (!t?.plan_id) return {};
-      const { data: p } = await supabase
-        .from("plans").select("features").eq("id", t.plan_id).maybeSingle();
-      return ((p?.features as FeatureMap) ?? {});
-    },
-    staleTime: 60_000,
-  });
+  const query = usePlanBilling();
+  return {
+    ...query,
+    data: query.data?.features as FeatureMap | undefined,
+  };
 }
 
 export function useFeature(key: FeatureKey): { enabled: boolean; loading: boolean } {
   const { data, isLoading } = useFeatures();
-  // Default-true: if features map missing, don't block (graceful upgrade).
+  // During expiry the billing overview intentionally exposes the paid plan's
+  // features so existing data remains readable. Database read-only triggers
+  // still prevent every operational change until renewal.
   const enabled = data ? data[key] !== false : true;
   return { enabled, loading: isLoading };
 }

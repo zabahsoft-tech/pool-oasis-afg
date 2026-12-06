@@ -2655,6 +2655,15 @@ export type Database = {
         }
         Returns: string
       }
+      _purchase_plan_for: {
+        Args: {
+          _period: string
+          _plan_id: string
+          _tenant_id: string
+          _user_id: string
+        }
+        Returns: Json
+      }
       _wallet_write: {
         Args: {
           _amount: number
@@ -3093,10 +3102,6 @@ export type Database = {
         Returns: Json
       }
       publish_landing: { Args: Record<PropertyKey, never>; Returns: undefined }
-      purchase_plan: {
-        Args: { _period: string; _plan_id: string }
-        Returns: Json
-      }
       receive_stock: {
         Args: {
           _note?: string
@@ -3282,8 +3287,12 @@ export type Database = {
         }
         Returns: string
       }
-      tenant_billing_overview: {
-        Args: Record<PropertyKey, never>
+      subscription_allows_writes: {
+        Args: { _tenant_id: string }
+        Returns: boolean
+      }
+      tenant_billing_overview_for: {
+        Args: { _tenant_id: string }
         Returns: Json
       }
       tenant_usage: { Args: { _tenant_id: string }; Returns: Json }

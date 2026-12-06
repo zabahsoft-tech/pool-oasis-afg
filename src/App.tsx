@@ -9,6 +9,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AccountingRoute } from "@/components/AccountingRoute";
+import { FeatureRoute } from "@/components/FeatureRoute";
 import { AppShell } from "@/components/AppShell";
 
 import { BrandingEffects } from "@/components/BrandingEffects";
@@ -157,14 +158,22 @@ export default function App() {
                   <Route path="/app/customers/new" element={<CustomerNew />} />
                   <Route path="/app/customers/:id/edit" element={<CustomerEdit />} />
                   <Route path="/app/customers/:id" element={<CustomerDetail />} />
-                  <Route path="/app/keys" element={<Keys />} />
+                  <Route element={<FeatureRoute feature="keys_management" />}>
+                    <Route path="/app/keys" element={<Keys />} />
+                  </Route>
                   <Route path="/app/visits" element={<Visits />} />
                   <Route path="/app/visits/history" element={<VisitsHistory />} />
-                  <Route path="/app/sessions" element={<Sessions />} />
-                  <Route path="/app/lockers" element={<Lockers />} />
+                  <Route element={<FeatureRoute feature="sessions" />}>
+                    <Route path="/app/sessions" element={<Sessions />} />
+                  </Route>
+                  <Route element={<FeatureRoute feature="lockers" />}>
+                    <Route path="/app/lockers" element={<Lockers />} />
+                  </Route>
 
-                  <Route element={<AccountingRoute manage />}>
-                    <Route path="/app/pos" element={<POS />} />
+                  <Route element={<FeatureRoute feature="pos" />}>
+                    <Route element={<AccountingRoute manage />}>
+                      <Route path="/app/pos" element={<POS />} />
+                    </Route>
                   </Route>
                   <Route element={<AccountingRoute />}>
                     <Route path="/app/packages" element={<Packages />} />
@@ -172,11 +181,17 @@ export default function App() {
                     <Route path="/app/products" element={<Products />} />
                     <Route path="/app/reports" element={<Reports />} />
                     <Route path="/app/expenses" element={<Expenses />} />
-                    <Route path="/app/accounting" element={<Accounting />} />
-                    <Route path="/app/insights" element={<Insights />} />
+                    <Route element={<FeatureRoute feature="accounting" />}>
+                      <Route path="/app/accounting" element={<Accounting />} />
+                    </Route>
+                    <Route element={<FeatureRoute feature="insights" />}>
+                      <Route path="/app/insights" element={<Insights />} />
+                    </Route>
                     <Route path="/app/wallet" element={<Wallet />} />
                   </Route>
-                  <Route path="/app/announcements" element={<Announcements />} />
+                  <Route element={<FeatureRoute feature="announcements" />}>
+                    <Route path="/app/announcements" element={<Announcements />} />
+                  </Route>
                   <Route path="/app/audit" element={<Audit />} />
                   <Route path="/app/staff" element={<Staff />} />
                   <Route path="/app/locked" element={<LockedFeature />} />

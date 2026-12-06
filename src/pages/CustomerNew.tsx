@@ -12,6 +12,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { ArrowLeft, Hash, Save, UserPlus } from "lucide-react";
 import { formatMemberCode } from "@/lib/memberCode";
+import { PlanLimitNotice } from "@/components/billing/PlanLimitNotice";
+import { usePlanBilling } from "@/hooks/usePlanBilling";
+import { isLimitReached } from "@/lib/billing";
 
 const EMPTY = {
   full_name: "", father_name: "", phone: "", gender: "male", birth_date: "", national_id: "",
@@ -23,6 +26,10 @@ export default function CustomerNew() {
   const { t } = useTranslation();
   const nav = useNavigate();
   const qc = useQueryClient();
+  const { data: billing } = usePlanBilling();
+  const customerLimitReached = !!billing && (
+    billing.read_only || isLimitReached(billing.customers_used, billing.customer_cap)
+  );
   const [form, setForm] = useState({ ...EMPTY });
   const set = (k: keyof typeof EMPTY, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -59,7 +66,15 @@ export default function CustomerNew() {
       if (again) setForm({ ...EMPTY });
       else nav(`/app/customers/${row.id}`);
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => {
+      const code = String(e?.message ?? e);
+      const key = code.includes("customer_cap_reached")
+        ? "customer_cap_reached"
+        : code.includes("plan_expired_read_only")
+          ? "plan_expired_read_only"
+          : code;
+      toast.error(t(`billing.errors.${key}`, { defaultValue: key }));
+    },
   });
 
   const field = (k: keyof typeof EMPTY, label: string, props: any = {}) => (
@@ -68,7 +83,7 @@ export default function CustomerNew() {
       <Input value={form[k]} onChange={(e) => set(k, e.target.value)} {...props} />
     </div>
   );
-  const canSave = form.full_name.trim().length > 0 && !!tenant && !create.isPending;
+  const canSave = form.full_name.trim().length > 0 && !!tenant && !create.isPending && !customerLimitReached;
 
   return (
     <div className="space-y-6 w-full pb-24">
@@ -90,6 +105,13 @@ export default function CustomerNew() {
           </div>
         </div>
       </div>
+
+      <PlanLimitNotice resource="customers" />
+      {billing?.read_only && (
+        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          {t("billing.expiredReadOnly")}
+        </p>
+      )}
 
       <Card>
         <CardHeader><CardTitle className="text-base">{t("customers.cx.basic")}</CardTitle></CardHeader>

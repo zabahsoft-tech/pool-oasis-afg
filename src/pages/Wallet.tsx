@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { Wallet, Receipt, BadgePercent } from "lucide-react";
+import { PlanPurchase } from "@/components/billing/PlanPurchase";
 
 const STATUS_TONE: Record<string, string> = {
   pending: "bg-amber-500/10 text-amber-600",
@@ -24,13 +25,14 @@ const STATUS_TONE: Record<string, string> = {
 export default function WalletPage() {
   const { t } = useTranslation();
   const { tenant, roles } = useAuth();
-  const canFundWallet = roles.includes("tenant_admin") || roles.includes("super_admin");
+  const canFundWallet = roles.includes("tenant_admin");
   const qc = useQueryClient();
   const tenantId = tenant?.id;
 
   const { data: wallet } = useQuery({
     enabled: !!tenantId,
     queryKey: ["wallet", tenantId],
+    refetchInterval: 30_000,
     queryFn: async () => {
       const { data } = await supabase
         .from("tenant_wallets")
@@ -44,6 +46,7 @@ export default function WalletPage() {
   const { data: topups = [] } = useQuery({
     enabled: !!tenantId,
     queryKey: ["topups", tenantId],
+    refetchInterval: 30_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("wallet_topups")
@@ -156,7 +159,9 @@ export default function WalletPage() {
         </Card>}
       </div>
 
-      {canFundWallet && <Card>
+      {canFundWallet && <PlanPurchase />}
+
+      {canFundWallet && <Card id="topup">
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
             <Receipt className="h-4 w-4" /> {t("wallet.submitTopup")}

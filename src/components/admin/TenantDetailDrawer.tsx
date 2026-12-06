@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { Eye, Trash2, Save } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { TenantUsersTab } from "@/components/admin/TenantUsersTab";
+import { callTenantBilling, type Plan } from "@/lib/billing";
 
 type Tenant = {
   id: string;
@@ -31,6 +32,8 @@ type Tenant = {
   email: string | null;
   status: "pending" | "active" | "suspended";
   plan_tier: "free" | "pro" | "enterprise";
+  plan_id: string | null;
+  paid_until: string | null;
   customer_cap: number | null;
   staff_cap: number | null;
   monthly_fee: number;
@@ -69,7 +72,7 @@ export function TenantDetailDrawer({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tenants")
-        .select("id,name,slug,city,phone,email,status,plan_tier,customer_cap,staff_cap,monthly_fee,billing_notes,created_at")
+        .select("id,name,slug,city,phone,email,status,plan_tier,plan_id,paid_until,customer_cap,staff_cap,monthly_fee,billing_notes,created_at")
         .eq("id", tenantId!)
         .maybeSingle();
       if (error) throw error;
@@ -102,6 +105,16 @@ export function TenantDetailDrawer({
     },
   });
 
+  const { data: plans = [] } = useQuery<Plan[]>({
+    enabled: open,
+    queryKey: ["admin-tenant-plan-options"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("plans").select("*").order("monthly_fee");
+      if (error) throw error;
+      return (data ?? []) as Plan[];
+    },
+  });
+
   // Edit forms — kept local so they can be tweaked without firing per-keystroke saves.
   const [details, setDetails] = useState<Partial<Tenant>>({});
   const [plan, setPlan] = useState<Partial<Tenant>>({});
@@ -112,10 +125,8 @@ export function TenantDetailDrawer({
         phone: tenant.phone, email: tenant.email, status: tenant.status,
       });
       setPlan({
-        plan_tier: tenant.plan_tier,
-        customer_cap: tenant.customer_cap,
-        staff_cap: tenant.staff_cap,
-        monthly_fee: tenant.monthly_fee,
+        plan_id: tenant.plan_id,
+        paid_until: tenant.paid_until,
         billing_notes: tenant.billing_notes,
       });
     }
@@ -136,7 +147,16 @@ export function TenantDetailDrawer({
 
   const savePlan = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("tenants").update(plan).eq("id", tenantId!);
+      if (!plan.plan_id) throw new Error("plan_not_available");
+      await callTenantBilling({
+        action: "admin_set_plan",
+        tenant_id: tenantId!,
+        plan_id: plan.plan_id,
+        paid_until: plan.paid_until ?? null,
+      });
+      const { error } = await supabase.from("tenants")
+        .update({ billing_notes: plan.billing_notes ?? null })
+        .eq("id", tenantId!);
       if (error) throw error;
     },
     onSuccess: () => {

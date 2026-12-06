@@ -854,7 +854,8 @@
         "staff_cap_reached": "Your plan’s staff limit has been reached. Upgrade your plan to add more staff.",
         "protected_account": "This account is protected or belongs to multiple pools. Ask a super admin to manage it.",
         "forbidden": "Only a pool owner can manage staff in this pool.",
-        "staff_not_in_tenant": "This staff member no longer belongs to this pool."
+        "staff_not_in_tenant": "This staff member no longer belongs to this pool.",
+        "plan_expired_read_only": "The paid plan has expired. Renew it before making changes."
       }
     }
   },
@@ -1146,7 +1147,7 @@
   },
   "wallet": {
     "title": "Wallet & billing",
-    "subtitle": "Top up your wallet and review monthly charges.",
+    "subtitle": "Choose a plan, top up your approved wallet balance, and review billing activity.",
     "balance": "Current balance",
     "updated": "Last updated",
     "applyCoupon": "Apply coupon",
@@ -1179,7 +1180,8 @@
     "err_coupon_exhausted": "Coupon fully redeemed",
     "err_coupon_already_redeemed": "You already used this coupon",
     "err_coupon_not_applicable": "Coupon does not apply to your plan",
-    "err_coupon_zero_value": "Coupon value is zero"
+    "err_coupon_zero_value": "Coupon value is zero",
+    "kind_plan_purchase": "Plan purchase"
   },
   "health": {
     "title": "Platform health",
@@ -1257,7 +1259,9 @@
     "featuresOn": "features on",
     "features": "Features",
     "archive": "Archive",
-    "unarchive": "Restore"
+    "unarchive": "Restore",
+    "annualFreeMonths": "Free months on annual billing",
+    "annualDiscountHint": "Annual price = monthly fee × (12 − free months)."
   },
   "coupons": {
     "title": "Coupons",
@@ -1817,5 +1821,64 @@
     "connecting": "Connecting securely…",
     "preparing": "Preparing your workspace…",
     "almost": "Almost there…"
+  },
+  "billing": {
+    "chooseTitle": "Choose or renew your plan",
+    "chooseSubtitle": "Pay securely from your approved wallet balance. Renewing the same plan extends its current paid-through date.",
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "annualHint": "Annual includes 2 free months on standard plans",
+    "year": "year",
+    "month": "month",
+    "saveAmount": "Save {{amount}} {{currency}} per year",
+    "current": "Current",
+    "expiredBadge": "Expired",
+    "recommended": "Recommended",
+    "staffLimit": "{{count}} staff accounts",
+    "customerLimit": "{{count}} active customers",
+    "renewOrExtend": "Renew or extend",
+    "switchFree": "Switch to Free",
+    "choosePlan": "Choose plan",
+    "confirmTitle": "Confirm {{plan}} purchase",
+    "confirmDescription": "Your wallet will be charged once. Your {{period}} plan becomes active immediately after confirmation.",
+    "charge": "Charge",
+    "availableBalance": "Available balance",
+    "balanceAfter": "Balance after purchase",
+    "paidThrough": "Paid through",
+    "expiredOn": "Expired on",
+    "noExpiry": "No expiration date",
+    "insufficientTitle": "Your wallet balance is not enough",
+    "insufficientBody": "Submit a top-up for at least {{amount}} {{currency}}. You can buy the plan after a super admin approves it.",
+    "confirmPurchase": "Confirm and pay",
+    "processing": "Processing…",
+    "purchaseSuccess": "{{plan}} is now active.",
+    "securePurchaseHint": "The balance check, plan update, renewal date, wallet ledger, and audit record are completed together. Pending top-ups are never included.",
+    "loadError": "Plan and billing information could not be loaded.",
+    "staffUsage": "Staff usage",
+    "customerUsage": "Active customer usage",
+    "planUsage": "{{plan}} plan limits",
+    "ownerIncluded": "The pool owner counts toward this limit",
+    "staffLimitReached": "You have used all {{cap}} staff places. Upgrade to Pro for up to 15 or Enterprise for unlimited staff.",
+    "customerLimitReached": "Your active customer limit of {{cap}} is full. Upgrade your plan before adding or restoring another customer.",
+    "viewUpgrade": "View upgrade options",
+    "askOwnerUpgrade": "Ask the pool owner to upgrade the plan.",
+    "expiredTitle": "Your paid plan has expired.",
+    "expiredReadOnly": "The pool is read-only until renewal. Existing data remains visible, but sales, visits, and other changes are blocked.",
+    "renewNow": "Renew now",
+    "errors": {
+      "insufficient_wallet_balance": "Your approved wallet balance is not enough for this plan. Submit a top-up first.",
+      "invalid_billing_period": "Choose monthly or annual billing.",
+      "plan_not_available": "This plan is no longer available.",
+      "invalid_plan_pricing": "This plan has invalid pricing. Contact the platform administrator.",
+      "tenant_not_found": "The pool could not be found.",
+      "forbidden": "Only the pool owner can purchase a plan.",
+      "no_tenant": "No pool is assigned to this account.",
+      "unauthorized": "Please sign in again.",
+      "account_inactive": "Your account is inactive.",
+      "plan_expired_read_only": "The paid plan has expired. Renew it before making changes.",
+      "plan_change_not_authorized": "Only an authorized plan purchase or super admin can change subscription details.",
+      "staff_cap_reached": "Your staff limit is full. Upgrade to add more staff.",
+      "customer_cap_reached": "Your active customer limit is full. Upgrade to add more customers."
+    }
   }
 }

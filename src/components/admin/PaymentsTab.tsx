@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Check, X, Zap } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useState } from "react";
 
 const TONE: Record<string, string> = {
@@ -55,16 +55,6 @@ export function PaymentsTab() {
     onError: (e: any) => toast.error(e.message),
   });
 
-  const chargeAll = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await (supabase.rpc as any)("charge_all_monthly_fees");
-      if (error) throw error;
-      return data as number;
-    },
-    onSuccess: (n) => { toast.success(t("superAdmin.chargedN", { n })); qc.invalidateQueries(); },
-    onError: (e: any) => toast.error(e.message),
-  });
-
   const pending = topups.filter((r: any) => r.status === "pending");
   const others = topups.filter((r: any) => r.status !== "pending");
 
@@ -73,9 +63,6 @@ export function PaymentsTab() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-base">{t("superAdmin.pendingTopups")} ({pending.length})</CardTitle>
-          <Button size="sm" variant="outline" onClick={() => chargeAll.mutate()} disabled={chargeAll.isPending}>
-            <Zap className="h-4 w-4 me-1" /> {t("superAdmin.chargeAll")}
-          </Button>
         </CardHeader>
         <CardContent>
           <Table topups={pending} onApprove={(id: string) => approve.mutate(id)} onReject={setRejectId} t={t} locale={i18n.language} />

@@ -159,6 +159,16 @@ Deno.serve(async (req) => {
     if (body.action === "create") {
       const passwordError = validatePassword(body.password);
       if (passwordError) return json({ error: passwordError, code: "weak_password" }, 200);
+      const { data: billing, error: billingError } = await admin.rpc("tenant_billing_overview_for", {
+        _tenant_id: body.tenant_id,
+      });
+      if (billingError) return json({ error: billingError.message }, 400);
+      if (billing?.read_only) return json({ error: "plan_expired_read_only", code: "plan_expired_read_only" }, 400);
+      if (billing?.staff_cap !== null && billing?.staff_used >= billing?.staff_cap) {
+        return json({ error: "staff_cap_reached", code: "staff_cap_reached", usage: {
+          used: billing.staff_used, cap: billing.staff_cap, plan: billing.effective_plan_code,
+        } }, 400);
+      }
       const { data: created, error: createError } = await admin.auth.admin.createUser({
         email: body.email,
         password: body.password,
@@ -191,7 +201,12 @@ Deno.serve(async (req) => {
       });
       if (roleError) {
         await admin.auth.admin.deleteUser(userId);
-        return json({ error: roleError.message }, 400);
+        const code = roleError.message.includes("staff_cap_reached")
+          ? "staff_cap_reached"
+          : roleError.message.includes("plan_expired_read_only")
+            ? "plan_expired_read_only"
+            : roleError.message;
+        return json({ error: code, code }, 400);
       }
       return json({ user_id: userId });
     }

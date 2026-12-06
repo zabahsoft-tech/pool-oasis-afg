@@ -22,7 +22,7 @@ const FEATURE_KEYS = [
 type Plan = {
   id: string; code: string; name: string;
   customer_cap: number | null; staff_cap: number | null;
-  monthly_fee: number; features: Record<string, boolean>;
+  monthly_fee: number; annual_free_months: number; features: Record<string, boolean>;
   is_default: boolean; archived_at: string | null;
 };
 
@@ -47,7 +47,7 @@ export function PlansTab() {
       const code = "custom-" + Math.random().toString(36).slice(2, 6);
       const { data, error } = await supabase.from("plans").insert({
         code, name: t("plans.customPlan"), customer_cap: 200, staff_cap: 5,
-        monthly_fee: 2500, features: Object.fromEntries(FEATURE_KEYS.map(k => [k, true])),
+        monthly_fee: 2500, annual_free_months: 2, features: Object.fromEntries(FEATURE_KEYS.map(k => [k, true])),
       }).select().single();
       if (error) throw error;
       return data;
@@ -78,6 +78,7 @@ export function PlansTab() {
             </CardHeader>
             <CardContent className="text-sm space-y-1">
               <div><bdi dir="ltr">{p.monthly_fee.toLocaleString()}</bdi> <span className="text-muted-foreground">{t("plans.perMonth")}</span></div>
+              <div className="text-xs text-muted-foreground">{t("plans.annualFreeMonths")}: <bdi dir="ltr">{p.annual_free_months}</bdi></div>
               <div className="text-muted-foreground text-xs">
                 {t("plans.customers")}: {p.customer_cap ?? "∞"} · {t("plans.staff")}: {p.staff_cap ?? "∞"}
               </div>
@@ -108,6 +109,7 @@ function PlanDrawer({ plan, onClose }: { plan: Plan | null; onClose: () => void 
         customer_cap: form.customer_cap,
         staff_cap: form.staff_cap,
         monthly_fee: form.monthly_fee,
+        annual_free_months: form.annual_free_months,
         features: form.features,
       }).eq("id", form.id);
       if (error) throw error;
@@ -150,10 +152,17 @@ function PlanDrawer({ plan, onClose }: { plan: Plan | null; onClose: () => void 
                     onChange={(e) => setForm({ ...form, staff_cap: e.target.value === "" ? null : Number(e.target.value) })} />
                 </Field>
               </div>
-              <Field label={t("superAdmin.monthlyFee")}>
-                <Input type="number" value={form.monthly_fee}
-                  onChange={(e) => setForm({ ...form, monthly_fee: Number(e.target.value) })} />
-              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={t("superAdmin.monthlyFee")}>
+                  <Input type="number" min="0" value={form.monthly_fee}
+                    onChange={(e) => setForm({ ...form, monthly_fee: Number(e.target.value) })} />
+                </Field>
+                <Field label={t("plans.annualFreeMonths")}>
+                  <Input type="number" min="0" max="11" value={form.annual_free_months}
+                    onChange={(e) => setForm({ ...form, annual_free_months: Math.max(0, Math.min(11, Number(e.target.value))) })} />
+                </Field>
+              </div>
+              <p className="text-xs text-muted-foreground">{t("plans.annualDiscountHint")}</p>
 
               <div>
                 <Label className="text-xs">{t("plans.features")}</Label>

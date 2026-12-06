@@ -26,6 +26,7 @@ import {
 } from "@/components/admin/TenantUsersTab";
 import { Mail, Pencil, ShieldCheck, ShieldOff, UserMinus } from "lucide-react";
 import { toast } from "sonner";
+import { PlanLimitNotice } from "@/components/billing/PlanLimitNotice";
 
 const STAFF_ROLES: UserRow["role"][] = ["tenant_admin", "receptionist", "shopkeeper"];
 const ACCOUNTING_ACCESS: AccountingAccess[] = ["none", "view", "manage"];
@@ -116,6 +117,8 @@ export default function Staff() {
         </div>
         {isAdmin && tenantId && <AddUserDialog tenantId={tenantId} onCreated={invalidate} />}
       </div>
+
+      <PlanLimitNotice resource="staff" />
 
       <Card>
         <CardHeader><CardTitle className="text-base">{t("staffPage.accounts", "Staff accounts")}</CardTitle></CardHeader>

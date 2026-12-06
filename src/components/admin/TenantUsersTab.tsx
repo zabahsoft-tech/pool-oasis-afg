@@ -36,6 +36,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { Eye, EyeOff, KeyRound, Mail, Plus, Trash2, UserPlus } from "lucide-react";
+import { usePlanBilling } from "@/hooks/usePlanBilling";
+import { isLimitReached } from "@/lib/billing";
+import { PlanLimitNotice } from "@/components/billing/PlanLimitNotice";
 
 const STAFF_ROLES = ["tenant_admin", "receptionist", "shopkeeper"] as const;
 const ACCOUNTING_ACCESS = ["none", "view", "manage"] as const;
@@ -303,6 +306,10 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
   const [accountingAccess, setAccountingAccess] = useState<AccountingAccess>("none");
   const [show, setShow] = useState(false);
   const issue = passwordIssue(password);
+  const { data: billing } = usePlanBilling(tenantId);
+  const staffLimitReached = !!billing && (
+    billing.read_only || isLimitReached(billing.staff_used, billing.staff_cap)
+  );
 
   const create = useMutation({
     mutationFn: async () =>
@@ -346,6 +353,12 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
         <DialogHeader>
           <DialogTitle>{t("staffPage.add", "Add staff")}</DialogTitle>
         </DialogHeader>
+        <PlanLimitNotice resource="staff" tenantId={tenantId} />
+        {billing?.read_only && (
+          <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+            {t("billing.expiredReadOnly")}
+          </p>
+        )}
         <form onSubmit={(event) => { event.preventDefault(); if (!create.isPending && !issue) create.mutate(); }} className="space-y-3">
           <div className="space-y-1">
             <Label htmlFor="staff-email" className="text-xs">{t("common.email", "Email")}</Label>
@@ -448,7 +461,7 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
           <Button type="button" variant="outline" disabled={create.isPending} onClick={() => setOpen(false)}>
             {t("common.cancel", "Cancel")}
           </Button>
-          <Button type="submit" disabled={create.isPending || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !!issue}>
+          <Button type="submit" disabled={create.isPending || staffLimitReached || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !!issue}>
             <Plus className="h-4 w-4 me-1" />
             {t("common.create", "Create")}
           </Button>
