@@ -2922,6 +2922,10 @@ export type Database = {
         Returns: string
       }
       current_tenant_id: { Args: Record<PropertyKey, never>; Returns: string }
+      customer_deletion_preview: {
+        Args: { _customer_id: string }
+        Returns: Json
+      }
       customer_signup: {
         Args: { _full_name: string; _phone: string; _tenant_slug: string }
         Returns: string
@@ -2929,6 +2933,10 @@ export type Database = {
       decline_join_request: {
         Args: { _id: string; _reason: string }
         Returns: undefined
+      }
+      delete_customer_permanently: {
+        Args: { _customer_id: string; _member_code: string }
+        Returns: Json
       }
       delete_tenant_if_empty: {
         Args: { _tenant_id: string }
