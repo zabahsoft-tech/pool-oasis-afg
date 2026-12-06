@@ -4,6 +4,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 import { clearAllPersistedCaches } from "@/lib/queryPersister";
 import { accountingCapabilities } from "./accounting";
+import { resolveAuthContext } from "./contextRefresh";
 
 export type AppRole = "super_admin" | "tenant_admin" | "receptionist" | "shopkeeper" | "customer";
 export type TenantStatus = "pending" | "active" | "suspended";
@@ -66,15 +67,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAccountingAccess("none");
       return;
     }
-    const [{ data: roleRows }, { data: profile }] = await Promise.all([
+    const [roleResult, profileResult] = await Promise.all([
       supabase.from("user_roles").select("role, tenant_id, accounting_access").eq("user_id", uid),
       supabase.from("profiles").select("active").eq("id", uid).maybeSingle(),
     ]);
-    const fetchedRoles = (roleRows ?? []).map((r) => r.role as AppRole);
+    const resolved = resolveAuthContext(roleResult, profileResult);
+    // A timed recheck can fail on a weak or offline connection. Keep the last
+    // verified state rather than locking the user out and clearing their work.
+    if (!resolved) return;
+    const { roleRows, active, resolvedTenantId } = resolved;
+    const fetchedRoles = roleRows.map((r) => r.role as AppRole);
     setRoles(fetchedRoles);
-    const active = profile?.active === true;
-    const resolvedTenantId = roleRows?.find((row) => row.tenant_id)?.tenant_id ?? null;
-    const capabilities = accountingCapabilities(roleRows ?? [], resolvedTenantId, active);
+    const capabilities = accountingCapabilities(roleRows, resolvedTenantId, active);
     const signature = `${uid}:${resolvedTenantId}:${capabilities.access}:${active}`;
     if (previousAccess.current && previousAccess.current !== signature) {
       await qc.cancelQueries();
