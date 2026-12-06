@@ -25,7 +25,10 @@
     "lockers": "Lockers",
     "visitsHistory": "Visits history",
     "insights": "Insights",
-    "wallet": "Wallet & Billing"
+    "wallet": "Wallet & Billing",
+    "more": "More",
+    "superAdmin": "Super Admin",
+    "landingCms": "Landing page editor"
   },
   "sidebar": {
     "overview": "Overview",
@@ -106,7 +109,9 @@
     "reset": "Reset",
     "active": "Active",
     "inactive": "Inactive",
-    "remove": "Remove"
+    "remove": "Remove",
+    "refresh": "Refresh",
+    "city": "City"
   },
   "auth": {
     "signIn": "Sign in",
@@ -608,6 +613,12 @@
     "reactivate": "Reactivate",
     "overview": "Cross-tenant overview",
     "pool": "Pool",
+    "slug": "Slug",
+    "planName": {
+      "free": "Free",
+      "pro": "Pro",
+      "enterprise": "Enterprise"
+    },
     "revenue": "Revenue",
     "sales": "Sales",
     "customers": "Customers",
@@ -650,6 +661,7 @@
     "tabPayments": "Payments",
     "tabPlans": "Plans",
     "tabCoupons": "Coupons",
+    "tabHealth": "Health",
     "tabBroadcast": "Broadcast",
     "broadcast": {
       "compose": "Compose broadcast",
@@ -681,6 +693,11 @@
     "topupHistory": "History",
     "approved": "Approved",
     "rejected": "Rejected",
+    "paymentStatus": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
     "rejectTopup": "Reject top-up",
     "reject": "Reject",
     "reason": "Reason (optional)",
@@ -1056,8 +1073,75 @@
     "err_coupon_not_applicable": "Coupon does not apply to your plan",
     "err_coupon_zero_value": "Coupon value is zero"
   },
+  "health": {
+    "title": "Platform health",
+    "lastChecked": "Last checked",
+    "down": "Down",
+    "degraded": "Degraded",
+    "warn": "Needs attention",
+    "ok": "Healthy",
+    "error": "Could not reach the database",
+    "database": "Database",
+    "connections": "Connections",
+    "connectionSummary": "{{active}} active · {{idle}} idle · {{idleInTx}} idle-in-transaction · {{waiting}} waiting",
+    "dbSize": "Database size",
+    "dbSizeHint": "Total disk space used by this database.",
+    "walSize": "WAL size",
+    "walSizeHint": "Postgres write-ahead log. A large WAL usually means a long-running transaction or stalled replication.",
+    "cacheHit": "Cache hit ratio",
+    "cacheHitHint": "Share of reads served from memory. It should stay above 99%.",
+    "uptime": "Database uptime",
+    "uptimeHint": "Time since database statistics were last reset, usually when the server started.",
+    "longRunning": "Long-running queries",
+    "longRunningHint": "Active queries running for more than 30 seconds.",
+    "blockingLocks": "Blocking locks",
+    "blockingLocksHint": "Queries currently blocked by another query's lock.",
+    "deadlocks": "Deadlocks",
+    "deadlocksHint": "Total deadlocks since startup. A small number can be normal.",
+    "rollbacks": "Rolled-back transactions",
+    "rollbacksHint": "Total failed transactions rolled back since startup.",
+    "topLong": "Longest-running queries",
+    "authStorage": "Accounts & storage",
+    "authUsers": "User accounts",
+    "buckets": "Storage buckets",
+    "objects": "Stored files",
+    "rtt": "API response time",
+    "platform": "Platform (24 hours)",
+    "tenants": "Pools",
+    "tenantsHint": "Active / total. Suspended and pending pools are not counted as active.",
+    "suspended": "Suspended",
+    "visits24": "Visits in 24 hours",
+    "sales24": "Sales in 24 hours",
+    "revenue24": "Revenue in 24 hours",
+    "openShifts": "Open shifts",
+    "migrations": "Database updates",
+    "latestMigration": "Latest update",
+    "dayShort": "d",
+    "hourShort": "h",
+    "minuteShort": "m"
+  },
+  "maintenance": {
+    "cardTitle": "Maintenance mode",
+    "on": "On",
+    "enableLabel": "Block users now",
+    "enableHint": "Everyone except super admins will see your maintenance screen.",
+    "titleLabel": "Title",
+    "title": "We'll be right back",
+    "etaLabel": "Estimated end (optional)",
+    "messageLabel": "Message to users",
+    "message": "The platform is undergoing scheduled maintenance. Thanks for your patience.",
+    "allowCustomerLabel": "Keep customer portal accessible",
+    "allowCustomerHint": "Only staff and admin pages will be blocked. Customers can still book and view memberships.",
+    "turnOffBtn": "Turn off",
+    "disabled": "Maintenance turned off",
+    "saved": "Maintenance settings saved",
+    "bypassBar": "Maintenance mode is on — only super admins can use the app.",
+    "turnOff": "Turn off"
+  },
   "plans": {
     "title": "Plans",
+    "customPlan": "Custom plan",
+    "perMonth": "AFN / month",
     "new": "New plan",
     "default": "Default",
     "customers": "Customers",
@@ -1130,7 +1214,12 @@
     "clear": "Clear history",
     "cleared": "History cleared",
     "clearConfirmTitle": "Clear thread history?",
-    "clearConfirmBody": "All messages and attachments in this thread will be permanently deleted. This cannot be undone."
+    "clearConfirmBody": "All messages and attachments in this thread will be permanently deleted. This cannot be undone.",
+    "archivedStatus": "Archived",
+    "openStatus": "Open",
+    "sendFailed": "The message could not be sent.",
+    "uploadFailed": "The file could not be uploaded.",
+    "maxFileSize": "The file must be smaller than 25 MB."
   },
   "landingEditor": {
     "title": "Landing Page CMS",
@@ -1196,7 +1285,12 @@
     "urlPlaceholder": "URL",
     "phonePlaceholder": "+93 70 000 0000",
     "emailPlaceholder": "hello@example.com",
-    "mapUrlPlaceholder": "https://maps.google.com/..."
+    "mapUrlPlaceholder": "https://maps.google.com/...",
+    "upload": "Upload",
+    "uploadFailed": "The image could not be uploaded.",
+    "imageTooLarge": "The image must be smaller than 5 MB.",
+    "noImage": "No image",
+    "removeImage": "Remove image"
   },
   "branding": {
     "title": "Branding",
@@ -1361,6 +1455,7 @@
   },
   "documents": {
     "nav": "Documents",
+    "filterVariables": "Filter variables…",
     "title": "Document templates",
     "subtitle": "Branded HTML templates for receipts, invoices, passes, reports and letters.",
     "global": "Global library",
@@ -1378,7 +1473,7 @@
     "seedTitle": "Seed from global library",
     "seedHint": "Copy a global template into this tenant so you can customize it.",
     "noGlobals": "No global templates for this kind.",
-    "selectOne": "Select a template on the left or create a new one.",
+    "selectOne": "Select a template or create a new one.",
     "emptyHelp": "Tip: pick a category below and click \"Seed from global\" to start with a polished template.",
     "preview": "Live preview",
     "testPrint": "Test print",
@@ -1443,6 +1538,10 @@
       "creditsOut": "AI credits exhausted",
       "rateLimited": "Rate limited — try again shortly",
       "error": "AI request failed",
+      "roles": {
+        "user": "You",
+        "assistant": "Assistant"
+      },
       "quick": {
         "modern": "Make it more modern",
         "translateFa": "Translate text to Dari",
@@ -1460,7 +1559,8 @@
       "all": "All",
       "use": "Use this",
       "applied": "Template added — opened in the editor",
-      "empty": "No templates match your search."
+      "empty": "No templates match your search.",
+      "failed": "The template could not be added."
     }
   },
   "verify": {

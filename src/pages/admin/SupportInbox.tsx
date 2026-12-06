@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export default function SupportInbox() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [showArchived, setShowArchived] = useState(false);
   const [search, setSearch] = useState("");
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -47,20 +47,20 @@ export default function SupportInbox() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Inbox className="h-5 w-5 text-primary" />
         <h1 className="text-2xl font-semibold">{t("support.inboxTitle")}</h1>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-[320px_1fr] h-[calc(100vh-220px)] min-h-[480px]">
-        <Card className="flex flex-col overflow-hidden">
+      <div className="grid gap-4 md:grid-cols-[minmax(260px,320px)_minmax(0,1fr)] md:h-[calc(100vh-220px)] md:min-h-[480px]">
+        <Card className="flex max-h-[420px] flex-col overflow-hidden md:max-h-none">
           <div className="p-3 border-b space-y-2">
             <div className="relative">
-              <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute start-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input value={search} onChange={(e) => setSearch(e.target.value)}
                 placeholder={t("support.searchPools")} className="ps-8 h-9" />
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Switch id="archived" checked={showArchived} onCheckedChange={setShowArchived} />
               <Label htmlFor="archived" className="text-xs">{t("support.showArchived")}</Label>
             </div>
@@ -82,25 +82,25 @@ export default function SupportInbox() {
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs text-muted-foreground truncate">{th.last_message_preview ?? t("support.noMessages")}</span>
-                  {th.status === "archived" && <Badge variant="outline" className="text-[10px]">Archived</Badge>}
+                  {th.status === "archived" && <Badge variant="outline" className="text-[10px]">{t("support.archivedStatus")}</Badge>}
                 </div>
                 {th.last_message_at && (
-                  <span className="text-[10px] text-muted-foreground">{new Date(th.last_message_at).toLocaleString()}</span>
+                  <span className="text-[10px] text-muted-foreground"><bdi dir="ltr">{new Date(th.last_message_at).toLocaleString(i18n.language)}</bdi></span>
                 )}
               </button>
             ))}
           </div>
         </Card>
 
-        <Card className="flex flex-col overflow-hidden">
+        <Card className="flex min-h-[420px] flex-col overflow-hidden md:min-h-0">
           {!active ? (
             <div className="flex-1 flex items-center justify-center text-sm text-muted-foreground">{t("support.selectThread")}</div>
           ) : (
             <>
-              <div className="flex items-center justify-between gap-2 p-3 border-b">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3 border-b">
                 <div className="min-w-0">
                   <div className="font-semibold truncate">{active.tenant_name}</div>
-                  <div className="text-xs text-muted-foreground">{active.status}</div>
+                  <div className="text-xs text-muted-foreground">{active.status === "archived" ? t("support.archivedStatus") : t("support.openStatus")}</div>
                 </div>
                 <div className="flex items-center gap-1">
                   <Button size="sm" variant="ghost" onClick={() => archive(active.id, active.status !== "archived")}>

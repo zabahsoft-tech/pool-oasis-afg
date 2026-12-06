@@ -72,7 +72,7 @@ export function MaintenanceCard() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex items-center justify-between rounded-md border p-3">
+        <div className="flex items-center justify-between gap-4 rounded-md border p-3">
           <div>
             <div className="text-sm font-medium">{t("maintenance.enableLabel", "Block users now")}</div>
             <div className="text-xs text-muted-foreground">
@@ -89,7 +89,7 @@ export function MaintenanceCard() {
           </div>
           <div>
             <Label className="text-xs">{t("maintenance.etaLabel", "Estimated end (optional)")}</Label>
-            <Input type="datetime-local" value={eta} onChange={(e) => setEta(e.target.value)} />
+            <Input dir="ltr" className="text-start" type="datetime-local" value={eta} onChange={(e) => setEta(e.target.value)} />
           </div>
         </div>
 
@@ -100,11 +100,11 @@ export function MaintenanceCard() {
             onChange={(e) => setMessage(e.target.value)}
             rows={3}
             maxLength={500}
-            placeholder={t("maintenance.message", "AquaPool is undergoing scheduled maintenance. Thanks for your patience.")}
+            placeholder={t("maintenance.message")}
           />
         </div>
 
-        <div className="flex items-center justify-between rounded-md border p-3">
+        <div className="flex items-center justify-between gap-4 rounded-md border p-3">
           <div>
             <div className="text-sm font-medium">{t("maintenance.allowCustomerLabel", "Keep customer portal accessible")}</div>
             <div className="text-xs text-muted-foreground">

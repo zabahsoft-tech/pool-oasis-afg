@@ -65,7 +65,7 @@ export function UserMenu({ customerHome = false }: Props) {
             </Avatar>
             <div className="min-w-0">
               <div className="text-sm font-semibold truncate">{name || user.email}</div>
-              <div className="text-xs text-muted-foreground truncate">{user.email}</div>
+              <div className="text-xs text-muted-foreground truncate"><bdi dir="ltr">{user.email}</bdi></div>
             </div>
           </div>
           <RoleBadges roles={roles} size="sm" />
@@ -77,7 +77,7 @@ export function UserMenu({ customerHome = false }: Props) {
         {!customerHome && (
           <>
             <DropdownMenuItem asChild>
-              <Link to="/app/notifications"><Bell className="me-2 h-4 w-4" />{t("nav.notifications", { defaultValue: "Notifications" })}</Link>
+              <Link to="/app/notifications"><Bell className="me-2 h-4 w-4" />{t("notifications.title")}</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link to="/app/settings"><SettingsIcon className="me-2 h-4 w-4" />{t("nav.settings")}</Link>

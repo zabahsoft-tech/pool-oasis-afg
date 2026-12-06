@@ -16,7 +16,7 @@ const TONE: Record<string, string> = {
 };
 
 export function PaymentsTab() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
 
   const { data: topups = [] } = useQuery({
@@ -78,14 +78,14 @@ export function PaymentsTab() {
           </Button>
         </CardHeader>
         <CardContent>
-          <Table topups={pending} onApprove={(id: string) => approve.mutate(id)} onReject={setRejectId} t={t} />
+          <Table topups={pending} onApprove={(id: string) => approve.mutate(id)} onReject={setRejectId} t={t} locale={i18n.language} />
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader><CardTitle className="text-base">{t("superAdmin.topupHistory")}</CardTitle></CardHeader>
         <CardContent>
-          <Table topups={others} t={t} />
+          <Table topups={others} t={t} locale={i18n.language} />
         </CardContent>
       </Card>
 
@@ -107,10 +107,10 @@ export function PaymentsTab() {
   );
 }
 
-function Table({ topups, onApprove, onReject, t }: any) {
+function Table({ topups, onApprove, onReject, t, locale }: any) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="w-full min-w-[850px] text-sm">
         <thead>
           <tr className="text-muted-foreground border-b">
             <th className="text-start py-2 px-2">{t("wallet.date")}</th>
@@ -125,19 +125,21 @@ function Table({ topups, onApprove, onReject, t }: any) {
         <tbody>
           {topups.map((r: any) => (
             <tr key={r.id} className="border-b">
-              <td className="py-2 px-2 text-xs">{new Date(r.created_at).toLocaleString()}</td>
-              <td className="py-2 px-2 font-medium">{r.tenants?.name || "—"}</td>
-              <td className="py-2 px-2">{r.method}</td>
-              <td className="py-2 px-2">{r.reference || "—"}<div className="text-xs text-muted-foreground">{r.note}</div></td>
-              <td className="py-2 px-2 text-end">{r.amount.toLocaleString()}</td>
-              <td className="py-2 px-2">
-                <Badge className={TONE[r.status]} variant="secondary">{r.status}</Badge>
+              <td className="py-2 px-2 text-start text-xs whitespace-nowrap"><bdi dir="ltr">{new Date(r.created_at).toLocaleString(locale)}</bdi></td>
+              <td className="py-2 px-2 text-start font-medium">{r.tenants?.name || "—"}</td>
+              <td className="py-2 px-2 text-start"><bdi dir="auto">{t(`wallet.m_${r.method === "bank_transfer" ? "bank" : r.method}`, r.method)}</bdi></td>
+              <td className="py-2 px-2 text-start"><bdi dir="auto">{r.reference || "—"}</bdi><div className="text-xs text-muted-foreground">{r.note}</div></td>
+              <td className="py-2 px-2 text-end"><bdi dir="ltr">{r.amount.toLocaleString(locale)}</bdi></td>
+              <td className="py-2 px-2 text-start">
+                <Badge className={TONE[r.status]} variant="secondary">{t(`superAdmin.paymentStatus.${r.status}`, r.status)}</Badge>
                 {r.reject_reason && <div className="text-xs text-rose-600">{r.reject_reason}</div>}
               </td>
               {onApprove && (
-                <td className="py-2 px-2 text-end space-x-1">
-                  <Button size="sm" onClick={() => onApprove(r.id)}><Check className="h-3 w-3" /></Button>
-                  <Button size="sm" variant="outline" onClick={() => onReject(r.id)}><X className="h-3 w-3" /></Button>
+                <td className="py-2 px-2 text-end">
+                  <div className="flex justify-end gap-1">
+                    <Button size="sm" aria-label={t("superAdmin.approve")} onClick={() => onApprove(r.id)}><Check className="h-3 w-3" /></Button>
+                    <Button size="sm" variant="outline" aria-label={t("superAdmin.reject")} onClick={() => onReject(r.id)}><X className="h-3 w-3" /></Button>
+                  </div>
                 </td>
               )}
             </tr>

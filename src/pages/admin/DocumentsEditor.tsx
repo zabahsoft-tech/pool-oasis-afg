@@ -118,7 +118,7 @@ export default function DocumentsEditor({ mode }: Props) {
 
   return (
     <TooltipProvider>
-    <div className="container max-w-[1500px] py-6 space-y-4">
+    <div className="w-full max-w-[1800px] mx-auto py-2 space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
@@ -399,6 +399,7 @@ function IconBtn({ label, onClick, icon: Icon }: { label: string; onClick: () =>
 }
 
 function VariablePalette({ kind, onInsert }: { kind: DocKind; onInsert: (v: string) => void }) {
+  const { t } = useTranslation();
   const [q, setQ] = useState("");
   const vars = Object.entries(DOC_VARS[kind]).filter(
     ([path, def]) => !q.trim() || path.toLowerCase().includes(q.toLowerCase()) || def.doc.toLowerCase().includes(q.toLowerCase()),
@@ -408,7 +409,7 @@ function VariablePalette({ kind, onInsert }: { kind: DocKind; onInsert: (v: stri
       <Input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="filter…"
+        placeholder={t("documents.filterVariables")}
         className="h-7 text-xs"
       />
       <div className="max-h-[48vh] overflow-auto rounded border divide-y text-xs">
@@ -606,13 +607,13 @@ function AiPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (b: bool
         <div className="max-h-[40vh] overflow-auto space-y-3 border rounded p-3 bg-muted/30 text-sm">
           {history.map((m, i) => (
             <div key={i}>
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">{m.role}</div>
+              <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">{t(`documents.ai.roles.${m.role}`)}</div>
               <pre className="whitespace-pre-wrap font-sans">{m.content}</pre>
             </div>
           ))}
           {streaming && (
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">assistant</div>
+              <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">{t("documents.ai.roles.assistant")}</div>
               <pre className="whitespace-pre-wrap font-sans">{reply || t("documents.ai.thinking")}</pre>
             </div>
           )}

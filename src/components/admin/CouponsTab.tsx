@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { Plus, Power } from "lucide-react";
 
 export function CouponsTab() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
 
   const { data: coupons = [] } = useQuery({
@@ -61,9 +61,9 @@ export function CouponsTab() {
       <Card>
         <CardHeader><CardTitle className="text-base">{t("coupons.new")}</CardTitle></CardHeader>
         <CardContent>
-          <div className="grid md:grid-cols-5 gap-3">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
             <div><Label className="text-xs">{t("coupons.code")}</Label>
-              <Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="WELCOME10" />
+              <Input dir="ltr" className="text-start" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="WELCOME10" />
             </div>
             <div><Label className="text-xs">{t("coupons.percentOff")}</Label>
               <Input type="number" value={form.percent_off} onChange={(e) => setForm({ ...form, percent_off: e.target.value })} />
@@ -75,7 +75,7 @@ export function CouponsTab() {
               <Input type="number" value={form.max_redemptions} onChange={(e) => setForm({ ...form, max_redemptions: e.target.value })} />
             </div>
             <div><Label className="text-xs">{t("coupons.expiresAt")}</Label>
-              <Input type="date" value={form.expires_at} onChange={(e) => setForm({ ...form, expires_at: e.target.value })} />
+              <Input dir="ltr" className="text-start" type="date" value={form.expires_at} onChange={(e) => setForm({ ...form, expires_at: e.target.value })} />
             </div>
           </div>
           <div className="mt-3">
@@ -90,7 +90,7 @@ export function CouponsTab() {
         <CardHeader><CardTitle className="text-base">{t("coupons.title")}</CardTitle></CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[720px] text-sm">
               <thead>
                 <tr className="text-muted-foreground border-b">
                   <th className="text-start py-2 px-2">{t("coupons.code")}</th>
@@ -104,12 +104,12 @@ export function CouponsTab() {
               <tbody>
                 {coupons.map((c: any) => (
                   <tr key={c.id} className="border-b">
-                    <td className="py-2 px-2 font-mono">{c.code}</td>
+                    <td className="py-2 px-2 font-mono text-start"><bdi dir="ltr">{c.code}</bdi></td>
                     <td className="py-2 px-2 text-end">
-                      {c.percent_off ? `${c.percent_off}%` : c.amount_off ? c.amount_off.toLocaleString() : "—"}
+                      <bdi dir="ltr">{c.percent_off ? `${c.percent_off}%` : c.amount_off ? c.amount_off.toLocaleString(i18n.language) : "—"}</bdi>
                     </td>
-                    <td className="py-2 px-2 text-end">{c.redeemed_count} / {c.max_redemptions ?? "∞"}</td>
-                    <td className="py-2 px-2 text-xs">{c.expires_at ? new Date(c.expires_at).toLocaleDateString() : "—"}</td>
+                    <td className="py-2 px-2 text-end"><bdi dir="ltr">{c.redeemed_count} / {c.max_redemptions ?? "∞"}</bdi></td>
+                    <td className="py-2 px-2 text-start text-xs whitespace-nowrap"><bdi dir="ltr">{c.expires_at ? new Date(c.expires_at).toLocaleDateString(i18n.language) : "—"}</bdi></td>
                     <td className="py-2 px-2">
                       <Badge variant="secondary" className={c.active ? "bg-emerald-500/10 text-emerald-600" : "bg-muted text-muted-foreground"}>
                         {c.active ? t("coupons.active") : t("coupons.inactive")}

@@ -54,7 +54,7 @@ type OverviewRow = {
 type SortKey = "name" | "status" | "plan_tier" | "customers" | "revenue" | "visits" | "created_at";
 
 export default function SuperAdmin() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { viewAsTenant } = useAuth();
   const joinCount = useJoinRequests().data?.length ?? 0;
   const [start, setStart] = useState(todayMinus(30));
@@ -136,17 +136,17 @@ export default function SuperAdmin() {
 
   const exportCsv = () => {
     const csv = toCsv(rows, [
-      { key: "name", label: "Pool" },
-      { key: "slug", label: "Slug" },
-      { key: "city", label: "City" },
-      { key: "status", label: "Status" },
-      { key: "plan_tier", label: "Plan" },
-      { key: "monthly_fee", label: "Monthly fee" },
-      { key: "customers", label: "Customers" },
-      { key: "customer_cap", label: "Customer cap" },
-      { key: "revenue", label: "Revenue" },
-      { key: "visits", label: "Visits" },
-      { key: "created_at", label: "Created" },
+      { key: "name", label: t("superAdmin.pool") },
+      { key: "slug", label: t("superAdmin.slug") },
+      { key: "city", label: t("common.city") },
+      { key: "status", label: t("common.status") },
+      { key: "plan_tier", label: t("superAdmin.plan") },
+      { key: "monthly_fee", label: t("superAdmin.monthlyFee") },
+      { key: "customers", label: t("superAdmin.customers") },
+      { key: "customer_cap", label: t("superAdmin.customerCap") },
+      { key: "revenue", label: t("superAdmin.revenue") },
+      { key: "visits", label: t("superAdmin.visits") },
+      { key: "created_at", label: t("superAdmin.created") },
     ]);
     downloadCsv(`tenants-${start}-to-${end}.csv`, csv);
   };
@@ -168,7 +168,7 @@ export default function SuperAdmin() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 text-start">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <Building2 className="h-5 w-5" />
         </div>
@@ -180,23 +180,25 @@ export default function SuperAdmin() {
         </div>
       </div>
 
-      <Tabs defaultValue="tenants">
-        <TabsList>
-          <TabsTrigger value="tenants">{t("superAdmin.tabTenants")}</TabsTrigger>
-          <TabsTrigger value="payments">{t("superAdmin.tabPayments")}</TabsTrigger>
-          <TabsTrigger value="plans">{t("superAdmin.tabPlans")}</TabsTrigger>
-          <TabsTrigger value="coupons">{t("superAdmin.tabCoupons")}</TabsTrigger>
-          <TabsTrigger value="health">{t("superAdmin.tabHealth", "Health")}</TabsTrigger>
-          <TabsTrigger value="broadcast">{t("superAdmin.tabBroadcast", "Broadcast")}</TabsTrigger>
-          <TabsTrigger value="join" className="gap-1.5">{t("joinReq.tab")}{joinCount > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">{joinCount}</span>}</TabsTrigger>
-        </TabsList>
+      <Tabs defaultValue="tenants" dir={i18n.dir()}>
+        <div className="overflow-x-auto pb-1">
+          <TabsList className="w-max min-w-full justify-start">
+            <TabsTrigger value="tenants">{t("superAdmin.tabTenants")}</TabsTrigger>
+            <TabsTrigger value="payments">{t("superAdmin.tabPayments")}</TabsTrigger>
+            <TabsTrigger value="plans">{t("superAdmin.tabPlans")}</TabsTrigger>
+            <TabsTrigger value="coupons">{t("superAdmin.tabCoupons")}</TabsTrigger>
+            <TabsTrigger value="health">{t("superAdmin.tabHealth")}</TabsTrigger>
+            <TabsTrigger value="broadcast">{t("superAdmin.tabBroadcast")}</TabsTrigger>
+            <TabsTrigger value="join" className="gap-1.5">{t("joinReq.tab")}{joinCount > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">{joinCount}</span>}</TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="tenants" className="space-y-4 mt-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.totalRevenue")}</div><div className="text-xl font-semibold">{totals.revenue.toLocaleString()}</div></CardContent></Card>
-            <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.totalCustomers")}</div><div className="text-xl font-semibold">{totals.customers.toLocaleString()}</div></CardContent></Card>
-            <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.totalVisits")}</div><div className="text-xl font-semibold">{totals.visits.toLocaleString()}</div></CardContent></Card>
-            <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.mrr")}</div><div className="text-xl font-semibold">{totals.monthly_fee.toLocaleString()}</div></CardContent></Card>
+            <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.totalRevenue")}</div><div className="text-xl font-semibold"><bdi dir="ltr">{totals.revenue.toLocaleString(i18n.language)}</bdi></div></CardContent></Card>
+            <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.totalCustomers")}</div><div className="text-xl font-semibold"><bdi dir="ltr">{totals.customers.toLocaleString(i18n.language)}</bdi></div></CardContent></Card>
+            <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.totalVisits")}</div><div className="text-xl font-semibold"><bdi dir="ltr">{totals.visits.toLocaleString(i18n.language)}</bdi></div></CardContent></Card>
+            <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t("superAdmin.mrr")}</div><div className="text-xl font-semibold"><bdi dir="ltr">{totals.monthly_fee.toLocaleString(i18n.language)}</bdi></div></CardContent></Card>
           </div>
 
           <Card>
@@ -231,25 +233,25 @@ export default function SuperAdmin() {
                     <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">{t("common.all")}</SelectItem>
-                      <SelectItem value="free">Free</SelectItem>
-                      <SelectItem value="pro">Pro</SelectItem>
-                      <SelectItem value="enterprise">Enterprise</SelectItem>
+                      <SelectItem value="free">{t("superAdmin.planName.free")}</SelectItem>
+                      <SelectItem value="pro">{t("superAdmin.planName.pro")}</SelectItem>
+                      <SelectItem value="enterprise">{t("superAdmin.planName.enterprise")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
                   <Label className="text-xs">{t("common.from")}</Label>
-                  <Input type="date" value={start} onChange={(e) => setStart(e.target.value)} className="h-9" />
+                  <Input dir="ltr" type="date" value={start} onChange={(e) => setStart(e.target.value)} className="h-9 text-start" />
                 </div>
                 <div>
                   <Label className="text-xs">{t("common.to")}</Label>
-                  <Input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className="h-9" />
+                  <Input dir="ltr" type="date" value={end} onChange={(e) => setEnd(e.target.value)} className="h-9 text-start" />
                 </div>
               </div>
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full min-w-[960px] text-sm">
                   <thead>
                     <tr className="text-muted-foreground border-b">
                       <Th label={t("superAdmin.pool")} k="name" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
@@ -268,31 +270,31 @@ export default function SuperAdmin() {
                       return (
                         <tr key={r.id} className="border-b hover:bg-accent/40 cursor-pointer"
                           onClick={() => setOpenTenantId(r.id)}>
-                          <td className="py-2 px-2">
+                          <td className="py-3 px-3 text-start">
                             <div className="font-medium">{r.name}</div>
-                            <div className="text-xs text-muted-foreground">{r.slug || "—"} · {r.city || "—"}</div>
+                            <div className="text-xs text-muted-foreground"><bdi dir="ltr">{r.slug || "—"}</bdi> · {r.city || "—"}</div>
                           </td>
-                          <td className="py-2 px-2">
-                            <Badge className={TONE[r.status]} variant="secondary">{r.status}</Badge>
+                          <td className="py-3 px-3 text-start">
+                            <Badge className={TONE[r.status]} variant="secondary">{t(`superAdmin.${r.status}`)}</Badge>
                           </td>
-                          <td className="py-2 px-2">
-                            <Badge className={PLAN_TONE[r.plan_tier]} variant="secondary">{r.plan_tier}</Badge>
+                          <td className="py-3 px-3 text-start">
+                            <Badge className={PLAN_TONE[r.plan_tier]} variant="secondary">{t(`superAdmin.planName.${r.plan_tier}`)}</Badge>
                           </td>
-                          <td className="py-2 px-2 text-end">
-                            <span className={overCap ? "text-rose-600 font-medium" : ""}>
+                          <td className="py-3 px-3 text-end">
+                            <bdi dir="ltr" className={overCap ? "text-rose-600 font-medium" : ""}>
                               {r.customers}
                               {r.customer_cap !== null && (
                                 <span className="text-muted-foreground"> / {r.customer_cap}</span>
                               )}
-                            </span>
+                            </bdi>
                           </td>
-                          <td className="py-2 px-2 text-end">{r.revenue.toLocaleString()}</td>
-                          <td className="py-2 px-2 text-end">{r.visits.toLocaleString()}</td>
-                          <td className="py-2 px-2 text-xs text-muted-foreground">
-                            {new Date(r.created_at).toLocaleDateString()}
+                          <td className="py-3 px-3 text-end"><bdi dir="ltr">{r.revenue.toLocaleString(i18n.language)}</bdi></td>
+                          <td className="py-3 px-3 text-end"><bdi dir="ltr">{r.visits.toLocaleString(i18n.language)}</bdi></td>
+                          <td className="py-3 px-3 text-start text-xs text-muted-foreground whitespace-nowrap">
+                            <bdi dir="ltr">{new Date(r.created_at).toLocaleDateString(i18n.language)}</bdi>
                           </td>
-                          <td className="py-2 px-2 text-end">
-                            <Button size="sm" variant="ghost" onClick={(e) => handleViewAs(r.id, e)}>
+                          <td className="py-3 px-3 text-end">
+                            <Button size="sm" variant="ghost" aria-label={t("superAdmin.viewAs")} onClick={(e) => handleViewAs(r.id, e)}>
                               <Eye className="h-4 w-4" />
                             </Button>
                           </td>
@@ -332,7 +334,7 @@ function Th({
 }) {
   const active = sortKey === k;
   return (
-    <th className={`py-2 px-2 text-${align} font-medium`}>
+    <th className={`py-2 px-3 font-medium ${align === "end" ? "text-end" : "text-start"}`}>
       <button className={`inline-flex items-center gap-1 hover:text-foreground ${active ? "text-foreground" : ""}`}
         onClick={() => onSort(k)}>
         {label}

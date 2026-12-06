@@ -45,12 +45,12 @@ export function ChatComposer({ threadId, tenantId, senderRole, disabled }: Props
       await sendSupportMessage({ threadId, tenantId, senderRole, body });
       setText("");
     } catch (e: any) {
-      toast.error(e?.message ?? "Failed to send");
+      toast.error(e?.message ?? t("support.sendFailed"));
     } finally { setBusy(false); }
   };
 
   const handleFile = async (file: File, kind: "image" | "file") => {
-    if (file.size > 25 * 1024 * 1024) { toast.error("Max 25 MB"); return; }
+    if (file.size > 25 * 1024 * 1024) { toast.error(t("support.maxFileSize")); return; }
     setBusy(true);
     try {
       const up = await uploadSupportAttachment(tenantId, threadId, file, file.name);
@@ -59,7 +59,7 @@ export function ChatComposer({ threadId, tenantId, senderRole, disabled }: Props
         attachment: { url: up.path, type: kind, name: file.name, size: up.size },
       });
     } catch (e: any) {
-      toast.error(e?.message ?? "Upload failed");
+      toast.error(e?.message ?? t("support.uploadFailed"));
     } finally {
       setBusy(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -118,7 +118,7 @@ export function ChatComposer({ threadId, tenantId, senderRole, disabled }: Props
       setRecordedBlob(null);
       setRecordedDuration(0);
     } catch (e: any) {
-      toast.error(e?.message ?? "Failed to send");
+      toast.error(e?.message ?? t("support.sendFailed"));
     } finally { setBusy(false); }
   };
 

@@ -48,8 +48,8 @@ export function ChatWindow({ messages, mySide, emptyHint }: Props) {
               <div
                 className={cn(
                   "max-w-[80%] rounded-2xl px-3 py-2 shadow-sm space-y-2",
-                  isMe ? "bg-primary text-primary-foreground rounded-br-sm"
-                       : "bg-card border rounded-bl-sm",
+                  isMe ? "bg-primary text-primary-foreground rounded-ee-sm"
+                       : "bg-card border rounded-es-sm",
                 )}
               >
                 {m.attachment_url && m.attachment_type && (

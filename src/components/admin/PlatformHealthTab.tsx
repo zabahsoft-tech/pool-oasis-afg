@@ -54,12 +54,12 @@ function fmtBytes(b: number | null | undefined) {
   return `${v.toFixed(v < 10 && i > 0 ? 2 : 0)} ${u[i]}`;
 }
 
-function fmtUptime(s: number) {
+function fmtUptime(s: number, t: ReturnType<typeof useTranslation>["t"]) {
   const d = Math.floor(s / 86400);
   const h = Math.floor((s % 86400) / 3600);
-  if (d > 0) return `${d}d ${h}h`;
+  if (d > 0) return `${d}${t("health.dayShort")} ${h}${t("health.hourShort")}`;
   const m = Math.floor((s % 3600) / 60);
-  return `${h}h ${m}m`;
+  return `${h}${t("health.hourShort")} ${m}${t("health.minuteShort")}`;
 }
 
 function Metric({ label, value, hint, tone }: { label: string; value: React.ReactNode; hint?: string; tone?: "ok" | "warn" | "bad" }) {
@@ -80,7 +80,7 @@ function Metric({ label, value, hint, tone }: { label: string; value: React.Reac
 }
 
 export function PlatformHealthTab() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data, isFetching, refetch, error, dataUpdatedAt } = useQuery<{ snap: Snapshot; rttMs: number }>({
     queryKey: ["system-health"],
     queryFn: async () => {
@@ -123,7 +123,7 @@ export function PlatformHealthTab() {
             </div>
             <div className="text-xs text-muted-foreground">
               {dataUpdatedAt
-                ? `${t("health.lastChecked", "Last checked")}: ${new Date(dataUpdatedAt).toLocaleTimeString()} · ${data?.rttMs ?? 0} ms`
+                ? `${t("health.lastChecked")}: ${new Date(dataUpdatedAt).toLocaleTimeString(i18n.language)} · ${data?.rttMs ?? 0} ms`
                 : "—"}
             </div>
           </div>
@@ -157,7 +157,7 @@ export function PlatformHealthTab() {
                     {t("health.connections", "Connections")}: {db.connections_total} / {db.max_connections}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {db.connections_active} active · {db.connections_idle} idle · {db.connections_idle_in_tx} idle-in-tx · {db.connections_waiting} waiting
+                    {t("health.connectionSummary", { active: db.connections_active, idle: db.connections_idle, idleInTx: db.connections_idle_in_tx, waiting: db.connections_waiting })}
                   </div>
                 </div>
                 <Progress value={connPct} className={connPct > 80 ? "[&>div]:bg-rose-500" : connPct > 60 ? "[&>div]:bg-amber-500" : ""} />
@@ -166,33 +166,33 @@ export function PlatformHealthTab() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <Metric label={t("health.dbSize", "Database size")}
                   value={fmtBytes(db.db_size_bytes)}
-                  hint="Total bytes used on disk by this database." />
+                  hint={t("health.dbSizeHint")} />
                 <Metric label={t("health.walSize", "WAL size")}
                   value={fmtBytes(db.wal_size_bytes)}
                   tone={db.wal_size_bytes && db.wal_size_bytes > 2 * 1024 ** 3 ? "warn" : "ok"}
-                  hint="Postgres write-ahead log. Large WAL usually means a long-running transaction or stalled replication." />
+                  hint={t("health.walSizeHint")} />
                 <Metric label={t("health.cacheHit", "Cache hit ratio")}
                   value={db.cache_hit_ratio != null ? `${db.cache_hit_ratio}%` : "—"}
                   tone={(db.cache_hit_ratio ?? 100) < 95 ? "warn" : "ok"}
-                  hint="Share of reads served from memory. Should stay above 99%." />
+                  hint={t("health.cacheHitHint")} />
                 <Metric label={t("health.uptime", "DB uptime")}
-                  value={fmtUptime(db.uptime_seconds)}
-                  hint="Time since statistics were last reset (usually since boot)." />
+                  value={fmtUptime(db.uptime_seconds, t)}
+                  hint={t("health.uptimeHint")} />
                 <Metric label={t("health.longRunning", "Long-running queries")}
                   value={db.long_running_count}
                   tone={db.long_running_count > 0 ? "warn" : "ok"}
-                  hint="Active queries running for more than 30 seconds." />
+                  hint={t("health.longRunningHint")} />
                 <Metric label={t("health.blockingLocks", "Blocking locks")}
                   value={db.blocking_locks}
                   tone={db.blocking_locks > 0 ? "bad" : "ok"}
-                  hint="Queries currently blocked by another query's lock." />
+                  hint={t("health.blockingLocksHint")} />
                 <Metric label={t("health.deadlocks", "Deadlocks")}
                   value={db.deadlocks}
                   tone={db.deadlocks > 0 ? "warn" : "ok"}
-                  hint="Cumulative deadlocks since boot. A small non-zero number can be normal." />
+                  hint={t("health.deadlocksHint")} />
                 <Metric label={t("health.rollbacks", "Rolled-back tx")}
                   value={db.rolled_back_tx.toLocaleString()}
-                  hint="Cumulative transactions that failed and rolled back since boot." />
+                  hint={t("health.rollbacksHint")} />
               </div>
 
               {db.long_running_top.length > 0 && (
@@ -203,9 +203,9 @@ export function PlatformHealthTab() {
                   </div>
                   {db.long_running_top.map((q) => (
                     <div key={q.pid} className="text-xs font-mono break-all">
-                      <span className="text-amber-600">{q.duration_seconds}s</span>
-                      <span className="text-muted-foreground"> · pid {q.pid} · {q.state}{q.wait_event ? ` · ${q.wait_event}` : ""}</span>
-                      <div className="opacity-80">{q.query}</div>
+                      <bdi dir="ltr" className="text-amber-600">{q.duration_seconds}s</bdi>
+                      <bdi dir="ltr" className="text-muted-foreground"> · pid {q.pid} · {q.state}{q.wait_event ? ` · ${q.wait_event}` : ""}</bdi>
+                      <div className="opacity-80" dir="ltr">{q.query}</div>
                     </div>
                   ))}
                 </div>
@@ -229,7 +229,7 @@ export function PlatformHealthTab() {
               <CardContent className="grid grid-cols-2 gap-3">
                 <Metric label={t("health.tenants", "Tenants")}
                   value={`${snap.platform.tenants_active} / ${snap.platform.tenants_total}`}
-                  hint="Active / total. Suspended and pending are excluded from the numerator." />
+                  hint={t("health.tenantsHint")} />
                 <Metric label={t("health.suspended", "Suspended")} value={snap.platform.tenants_suspended} tone={snap.platform.tenants_suspended > 0 ? "warn" : "ok"} />
                 <Metric label={t("health.visits24", "Visits 24h")} value={snap.platform.visits_24h.toLocaleString()} />
                 <Metric label={t("health.sales24", "Sales 24h")} value={snap.platform.sales_24h.toLocaleString()} />
@@ -244,8 +244,8 @@ export function PlatformHealthTab() {
                 {snap.latest_migration ? (
                   <>
                     <div className="text-xs text-muted-foreground">{t("health.latestMigration", "Latest")}</div>
-                    <div className="font-mono text-xs break-all">{snap.latest_migration.name || snap.latest_migration.version}</div>
-                    <div className="text-xs text-muted-foreground">{snap.latest_migration.version}</div>
+                    <div className="font-mono text-xs break-all" dir="ltr">{snap.latest_migration.name || snap.latest_migration.version}</div>
+                    <div className="text-xs text-muted-foreground"><bdi dir="ltr">{snap.latest_migration.version}</bdi></div>
                   </>
                 ) : <div className="text-muted-foreground text-xs">—</div>}
               </CardContent>

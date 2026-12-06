@@ -27,3 +27,9 @@
 
 - [x] Locker daily/weekly/monthly prices
 - [x] Redesign loader, localized
+
+# Super-admin RTL and localization
+- [x] Audit every super-admin route, tab, drawer, dialog, table, and navigation item in RTL.
+- [x] Fix logical alignment, mixed-direction values, overflow, drawer placement, and responsive layouts.
+- [x] Complete English, Dari, and Pashto translations for all super-admin pages and shared admin navigation.
+- [x] Verify the updated pages visually in RTL and LTR, then run targeted tests and build checks.

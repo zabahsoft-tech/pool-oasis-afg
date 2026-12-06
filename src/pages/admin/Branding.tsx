@@ -92,7 +92,7 @@ export default function Branding() {
 
   return (
     <div className="w-full py-2 space-y-6">
-      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b -mx-6 px-6 py-3 flex items-center justify-between">
+      <div className="sticky top-0 z-10 surface-glass border-b -mx-4 px-4 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8 py-3 flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{t("branding.title", "Branding")}</h1>
           <p className="text-sm text-muted-foreground">
@@ -100,7 +100,7 @@ export default function Branding() {
           </p>
         </div>
         <Button onClick={handleSave} disabled={saving || isLoading} size="sm">
-          {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />}
+          {saving ? <Loader2 className="h-4 w-4 animate-spin me-1" /> : <Save className="h-4 w-4 me-1" />}
           {t("common.save", "Save")}
         </Button>
       </div>
@@ -127,11 +127,11 @@ export default function Branding() {
               </div>
               <div>
                 <Label className="text-xs">{t("branding.supportEmail", "Support email")}</Label>
-                <Input type="email" value={form.support_email} placeholder="support@example.com" onChange={(e) => update("support_email", e.target.value)} />
+                <Input dir="ltr" className="text-start" type="email" value={form.support_email} placeholder="support@example.com" onChange={(e) => update("support_email", e.target.value)} />
               </div>
               <div>
                 <Label className="text-xs">{t("branding.supportPhone", "Support phone")}</Label>
-                <Input value={form.support_phone} placeholder="+93 70 000 0000" onChange={(e) => update("support_phone", e.target.value)} />
+                <Input dir="ltr" className="text-start" value={form.support_phone} placeholder="+93 70 000 0000" onChange={(e) => update("support_phone", e.target.value)} />
               </div>
             </CardContent>
           </Card>
@@ -181,7 +181,8 @@ export default function Branding() {
                   value={form.primary_color}
                   placeholder="#0ea5e9"
                   onChange={(e) => update("primary_color", e.target.value)}
-                  className="max-w-[200px]"
+                  dir="ltr"
+                  className="max-w-[200px] text-start"
                 />
                 {form.primary_color && (
                   <Button variant="ghost" size="sm" onClick={() => update("primary_color", "")}>

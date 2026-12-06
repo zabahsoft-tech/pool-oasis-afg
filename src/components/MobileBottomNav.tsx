@@ -9,7 +9,7 @@ import {
   LayoutDashboard, Users, KeyRound, LogIn as LogInIcon, Settings as SettingsIcon,
   Building2, UserCog, LogOut, Package, BadgeCheck, ShoppingCart, Boxes,
   BarChart3, Megaphone, ScrollText, Receipt, Calculator, Calendar, LockKeyhole,
-  History, TrendingUp, Wallet as WalletIcon, MoreHorizontal,
+  History, TrendingUp, Wallet as WalletIcon, MoreHorizontal, Inbox, LayoutTemplate, Palette, FileText,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -28,7 +28,13 @@ export function MobileBottomNav({ variant = "tenant" }: Props) {
   const [moreOpen, setMoreOpen] = useState(false);
 
   const all: Item[] = variant === "admin"
-    ? [{ to: "/admin", icon: Building2, label: t("nav.tenants"), end: true }]
+    ? [
+        { to: "/admin", icon: Building2, label: t("nav.tenants"), end: true },
+        { to: "/admin/support", icon: Inbox, label: t("support.inboxNav") },
+        { to: "/admin/landing", icon: LayoutTemplate, label: t("nav.landingCms") },
+        { to: "/admin/branding", icon: Palette, label: t("branding.title") },
+        { to: "/admin/documents", icon: FileText, label: t("documents.nav") },
+      ]
     : [
         { to: "/app", icon: LayoutDashboard, label: t("nav.dashboard"), end: true },
         { to: "/app/visits", icon: LogInIcon, label: t("nav.visits") },
@@ -55,7 +61,7 @@ export function MobileBottomNav({ variant = "tenant" }: Props) {
 
   // Primary picks for the bar (max 4 + More)
   const primaryOrder = variant === "admin"
-    ? ["/admin"]
+    ? ["/admin", "/admin/support", "/admin/branding", "/admin/documents"]
     : ["/app", "/app/visits", "/app/pos", "/app/customers"];
   const primary = primaryOrder
     .map((to) => all.find((i) => i.to === to))

@@ -209,8 +209,8 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <div className="font-medium truncate">{u.full_name || u.email || "—"}</div>
-                  <div className="text-xs text-muted-foreground truncate">{u.email}</div>
-                  {u.phone && <div className="text-xs text-muted-foreground">{u.phone}</div>}
+                  <div className="text-xs text-muted-foreground truncate"><bdi dir="ltr">{u.email}</bdi></div>
+                  {u.phone && <div className="text-xs text-muted-foreground"><bdi dir="ltr">{u.phone}</bdi></div>}
                 </div>
                 <Badge variant={u.active ? "secondary" : "outline"}>
                   {u.active ? t("common.active", "Active") : t("common.inactive", "Inactive")}
@@ -267,7 +267,7 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
                   <span className="text-muted-foreground">{t("common.active", "Active")}</span>
                 </div>
 
-                <div className="ms-auto flex gap-1">
+                  <div className="ms-auto flex flex-wrap justify-end gap-1">
                   <Button
                     size="sm"
                     variant="outline"
@@ -396,11 +396,11 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="space-y-1">
-              <Label htmlFor="staff-name" className="text-xs">{t("profile.fullName", "Full name")}</Label>
+              <Label htmlFor="staff-name" className="text-xs">{t("profile.fields.fullName")}</Label>
               <Input id="staff-name" dir="auto" maxLength={120} value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="staff-phone" className="text-xs">{t("settings.phone", "Phone")}</Label>
+              <Label htmlFor="staff-phone" className="text-xs">{t("common.phone")}</Label>
               <Input id="staff-phone" dir="ltr" type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
           </div>

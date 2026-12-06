@@ -23,7 +23,7 @@ import { Send, Megaphone } from "lucide-react";
 type Audience = "all_tenants" | "active_only" | "specific_plan";
 
 export function BroadcastTab() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -96,7 +96,7 @@ export function BroadcastTab() {
             </div>
             <div className="space-y-2">
               <Label>{t("superAdmin.broadcast.audience")}</Label>
-              <Select value={audience} onValueChange={(v) => setAudience(v as Audience)}>
+              <Select dir={i18n.dir()} value={audience} onValueChange={(v) => setAudience(v as Audience)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all_tenants">{t("superAdmin.broadcast.audAll")}</SelectItem>
@@ -110,12 +110,12 @@ export function BroadcastTab() {
           {audience === "specific_plan" && (
             <div className="space-y-2">
               <Label>{t("superAdmin.plan")}</Label>
-              <Select value={planTier} onValueChange={setPlanTier}>
+              <Select dir={i18n.dir()} value={planTier} onValueChange={setPlanTier}>
                 <SelectTrigger className="w-[200px]"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="free">Free</SelectItem>
-                  <SelectItem value="pro">Pro</SelectItem>
-                  <SelectItem value="enterprise">Enterprise</SelectItem>
+                  <SelectItem value="free">{t("superAdmin.planName.free")}</SelectItem>
+                  <SelectItem value="pro">{t("superAdmin.planName.pro")}</SelectItem>
+                  <SelectItem value="enterprise">{t("superAdmin.planName.enterprise")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -129,7 +129,7 @@ export function BroadcastTab() {
 
           <div className="space-y-2">
             <Label>{t("superAdmin.broadcast.link")}</Label>
-            <Input value={link} onChange={(e) => setLink(e.target.value)}
+            <Input dir="ltr" className="text-start" value={link} onChange={(e) => setLink(e.target.value)}
               placeholder="https://..." />
           </div>
 
@@ -149,9 +149,9 @@ export function BroadcastTab() {
           </div>
 
           <div className="rounded-md border p-3 bg-muted/30">
-            <div className="text-xs text-muted-foreground mb-1">{t("superAdmin.broadcast.preview")}</div>
-            <div className="font-medium">📣 {title || t("superAdmin.broadcast.titlePlaceholder")}</div>
-            {body && <div className="text-sm mt-1 whitespace-pre-wrap">{body}</div>}
+            <div className="text-xs text-muted-foreground mb-1 text-start">{t("superAdmin.broadcast.preview")}</div>
+              <div className="font-medium flex items-start gap-2"><Megaphone className="h-4 w-4 mt-0.5 shrink-0 text-primary" /><span>{title || t("superAdmin.broadcast.titlePlaceholder")}</span></div>
+              {body && <div className="text-sm mt-1 whitespace-pre-wrap break-words">{body}</div>}
           </div>
 
           <div className="flex justify-end">
@@ -181,11 +181,11 @@ export function BroadcastTab() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("superAdmin.broadcast.history")}</CardTitle>
+          <CardTitle className="text-base text-start">{t("superAdmin.broadcast.history")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[760px] text-sm">
               <thead>
                 <tr className="text-muted-foreground border-b">
                   <th className="py-2 px-2 text-start">{t("superAdmin.broadcast.colWhen")}</th>
@@ -198,20 +198,22 @@ export function BroadcastTab() {
               <tbody>
                 {history.map((r: any) => (
                   <tr key={r.id} className="border-b">
-                    <td className="py-2 px-2 text-xs text-muted-foreground">
-                      {new Date(r.created_at).toLocaleString()}
+                    <td className="py-2 px-2 text-xs text-muted-foreground whitespace-nowrap">
+                      <bdi dir="ltr">{new Date(r.created_at).toLocaleString(i18n.language)}</bdi>
                     </td>
                     <td className="py-2 px-2">
                       <div className="font-medium">{r.title}</div>
                       {r.body && <div className="text-xs text-muted-foreground line-clamp-1">{r.body}</div>}
                     </td>
-                    <td className="py-2 px-2"><Badge variant="secondary">{r.audience}</Badge></td>
-                    <td className="py-2 px-2 space-x-1">
-                      {(r.channels ?? []).map((c: string) => (
-                        <Badge key={c} variant="outline">{c}</Badge>
-                      ))}
+                    <td className="py-2 px-2"><Badge variant="secondary">{r.audience === "active_only" ? t("superAdmin.broadcast.audActive") : r.audience === "specific_plan" ? t("superAdmin.broadcast.audPlan") : t("superAdmin.broadcast.audAll")}</Badge></td>
+                    <td className="py-2 px-2">
+                      <div className="flex flex-wrap gap-1">
+                        {(r.channels ?? []).map((c: string) => (
+                          <Badge key={c} variant="outline">{c === "telegram" ? t("superAdmin.broadcast.chTelegram") : t("superAdmin.broadcast.chInApp")}</Badge>
+                        ))}
+                      </div>
                     </td>
-                    <td className="py-2 px-2 text-end">{r.stats?.notifications ?? 0}</td>
+                    <td className="py-2 px-2 text-end"><bdi dir="ltr">{r.stats?.notifications ?? 0}</bdi></td>
                   </tr>
                 ))}
                 {history.length === 0 && (

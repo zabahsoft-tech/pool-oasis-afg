@@ -30,6 +30,7 @@ export function PlansTab() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [editing, setEditing] = useState<Plan | null>(null);
+  const planName = (code: string) => t(`superAdmin.planName.${code}`, code);
 
   const { data: plans = [] } = useQuery<Plan[]>({
     queryKey: ["admin-plans"],
@@ -45,7 +46,7 @@ export function PlansTab() {
     mutationFn: async () => {
       const code = "custom-" + Math.random().toString(36).slice(2, 6);
       const { data, error } = await supabase.from("plans").insert({
-        code, name: "Custom plan", customer_cap: 200, staff_cap: 5,
+        code, name: t("plans.customPlan"), customer_cap: 200, staff_cap: 5,
         monthly_fee: 2500, features: Object.fromEntries(FEATURE_KEYS.map(k => [k, true])),
       }).select().single();
       if (error) throw error;
@@ -57,26 +58,26 @@ export function PlansTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{t("plans.title")}</h2>
         <Button size="sm" onClick={() => newPlan.mutate()}>
           <Plus className="h-4 w-4 me-1" /> {t("plans.new")}
         </Button>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-3">
+      <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
         {plans.map((p) => (
           <Card key={p.id} className={p.archived_at ? "opacity-50" : "cursor-pointer hover:bg-accent/30"}
             onClick={() => setEditing(p)}>
             <CardHeader>
               <CardTitle className="text-base flex items-center justify-between">
-                {p.name}
+                <span>{["free", "pro", "enterprise"].includes(p.code) ? planName(p.code) : p.name}</span>
                 {p.is_default && <Badge variant="secondary">{t("plans.default")}</Badge>}
               </CardTitle>
-              <div className="text-xs text-muted-foreground">{p.code}</div>
+              <div className="text-xs text-muted-foreground"><bdi dir="ltr">{p.code}</bdi></div>
             </CardHeader>
             <CardContent className="text-sm space-y-1">
-              <div>{p.monthly_fee.toLocaleString()} <span className="text-muted-foreground">AFN/mo</span></div>
+              <div><bdi dir="ltr">{p.monthly_fee.toLocaleString()}</bdi> <span className="text-muted-foreground">{t("plans.perMonth")}</span></div>
               <div className="text-muted-foreground text-xs">
                 {t("plans.customers")}: {p.customer_cap ?? "∞"} · {t("plans.staff")}: {p.staff_cap ?? "∞"}
               </div>
@@ -88,7 +89,7 @@ export function PlansTab() {
         ))}
       </div>
 
-      <PlanDrawer plan={editing} onClose={() => setEditing(null)} />
+      {editing && <PlanDrawer plan={editing} onClose={() => setEditing(null)} />}
     </div>
   );
 }
@@ -132,8 +133,8 @@ function PlanDrawer({ plan, onClose }: { plan: Plan | null; onClose: () => void 
         {form && (
           <>
             <SheetHeader>
-              <SheetTitle>{form.name}</SheetTitle>
-              <div className="text-xs text-muted-foreground">{form.code}</div>
+              <SheetTitle>{["free", "pro", "enterprise"].includes(form.code) ? t(`superAdmin.planName.${form.code}`) : form.name}</SheetTitle>
+              <div className="text-xs text-muted-foreground"><bdi dir="ltr">{form.code}</bdi></div>
             </SheetHeader>
             <div className="space-y-3 mt-4">
               <Field label={t("common.name")}>
@@ -158,7 +159,7 @@ function PlanDrawer({ plan, onClose }: { plan: Plan | null; onClose: () => void 
                 <Label className="text-xs">{t("plans.features")}</Label>
                 <div className="grid grid-cols-2 gap-2 mt-1">
                   {FEATURE_KEYS.map((k) => (
-                    <label key={k} className="flex items-center gap-2 text-sm">
+                    <label key={k} className="flex items-center gap-2 text-sm text-start">
                       <Checkbox
                         checked={form.features?.[k] !== false}
                         onCheckedChange={(v) => setForm({

@@ -10,9 +10,9 @@ export function SuperAdminBypassBar() {
   return (
     <div className="sticky top-0 z-50 bg-amber-500/90 text-amber-950 text-xs px-3 py-1.5 flex items-center justify-center gap-2">
       <AlertTriangle className="h-3.5 w-3.5" />
-      <span>{t("maintenance.bypassBar", "Maintenance mode is ON — only you (super admin) can see the app.")}</span>
+      <span>{t("maintenance.bypassBar")}</span>
       <Link to="/admin" className="underline font-medium">
-        {t("maintenance.turnOff", "Turn off →")}
+        {t("maintenance.turnOff")}
       </Link>
     </div>
   );

@@ -87,21 +87,21 @@ export default function LandingEditor() {
 
   return (
     <div className="w-full py-2 space-y-6">
-      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b -mx-6 px-6 py-3 flex items-center justify-between">
+      <div className="sticky top-0 z-10 surface-glass border-b -mx-4 px-4 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold">{t("landingEditor.title")}</h1>
           <p className="text-sm text-muted-foreground">{t("landingEditor.description")}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" asChild>
-            <Link to="/?preview=draft" target="_blank"><ExternalLink className="h-4 w-4 mr-1" />{t("landingEditor.previewDraft")}</Link>
+            <Link to="/?preview=draft" target="_blank"><ExternalLink className="h-4 w-4 me-1" />{t("landingEditor.previewDraft")}</Link>
           </Button>
-          <Button variant="outline" size="sm" onClick={handleRevert}><Undo2 className="h-4 w-4 mr-1" />{t("landingEditor.revert")}</Button>
+          <Button variant="outline" size="sm" onClick={handleRevert}><Undo2 className="h-4 w-4 me-1" />{t("landingEditor.revert")}</Button>
           <Button variant="outline" size="sm" onClick={handleSave} disabled={saving}>
-            {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />}{t("landingEditor.saveDraft")}
+            {saving ? <Loader2 className="h-4 w-4 animate-spin me-1" /> : <Save className="h-4 w-4 me-1" />}{t("landingEditor.saveDraft")}
           </Button>
           <Button size="sm" onClick={handlePublish} disabled={publishing}>
-            {publishing ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Send className="h-4 w-4 mr-1" />}{t("landingEditor.publish")}
+            {publishing ? <Loader2 className="h-4 w-4 animate-spin me-1" /> : <Send className="h-4 w-4 me-1" />}{t("landingEditor.publish")}
           </Button>
         </div>
       </div>
@@ -166,7 +166,7 @@ export default function LandingEditor() {
               </div>
             ))}
             <Button variant="outline" size="sm" onClick={() => set((d) => { d.features.items.push({ id: uid(), icon: "Sparkles", title: empty(), description: empty() }); })}>
-              <Plus className="h-3 w-3 mr-1" />{t("landingEditor.addFeature")}
+              <Plus className="h-3 w-3 me-1" />{t("landingEditor.addFeature")}
             </Button>
           </div>
         </CardContent>
@@ -244,7 +244,7 @@ export default function LandingEditor() {
               </div>
             ))}
             <Button variant="outline" size="sm" onClick={() => set((d) => { d.testimonials.items.push({ id: uid(), quote: empty(), author: "", role: empty(), avatar: "" }); })}>
-              <Plus className="h-3 w-3 mr-1" />{t("landingEditor.addTestimonial")}
+              <Plus className="h-3 w-3 me-1" />{t("landingEditor.addTestimonial")}
             </Button>
           </div>
         </CardContent>
@@ -267,7 +267,7 @@ export default function LandingEditor() {
               </div>
             ))}
             <Button variant="outline" size="sm" onClick={() => set((d) => { d.logos.items.push({ id: uid(), image: "", alt: "" }); })}>
-              <Plus className="h-3 w-3 mr-1" />{t("landingEditor.addLogo")}
+              <Plus className="h-3 w-3 me-1" />{t("landingEditor.addLogo")}
             </Button>
           </div>
         </CardContent>
@@ -296,7 +296,7 @@ export default function LandingEditor() {
               </div>
             ))}
             <Button variant="outline" size="sm" onClick={() => set((d) => { d.faq.items.push({ id: uid(), q: empty(), a: empty() }); })}>
-              <Plus className="h-3 w-3 mr-1" />{t("landingEditor.addQuestion")}
+              <Plus className="h-3 w-3 me-1" />{t("landingEditor.addQuestion")}
             </Button>
           </div>
         </CardContent>
@@ -346,12 +346,12 @@ export default function LandingEditor() {
                   </div>
                 ))}
                 <Button variant="outline" size="sm" onClick={() => set((d) => { d.footer.columns[ci].links.push({ id: uid(), label: empty(), href: "" }); })}>
-                  <Plus className="h-3 w-3 mr-1" />{t("landingEditor.addLink")}
+                  <Plus className="h-3 w-3 me-1" />{t("landingEditor.addLink")}
                 </Button>
               </div>
             ))}
             <Button variant="outline" size="sm" onClick={() => set((d) => { d.footer.columns.push({ id: uid(), title: empty(), links: [] }); })}>
-              <Plus className="h-3 w-3 mr-1" />{t("landingEditor.addColumn")}
+              <Plus className="h-3 w-3 me-1" />{t("landingEditor.addColumn")}
             </Button>
           </div>
           <div className="space-y-2">
@@ -364,7 +364,7 @@ export default function LandingEditor() {
               </div>
             ))}
             <Button variant="outline" size="sm" onClick={() => set((d) => { d.footer.social.push({ id: uid(), platform: "", href: "" }); })}>
-              <Plus className="h-3 w-3 mr-1" />{t("landingEditor.addSocial")}
+              <Plus className="h-3 w-3 me-1" />{t("landingEditor.addSocial")}
             </Button>
           </div>
           <LocalizedField label={t("landingEditor.copyright")} value={c.footer.copyright} onChange={(v) => set((d) => { d.footer.copyright = v; })} />

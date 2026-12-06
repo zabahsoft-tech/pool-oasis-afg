@@ -22,7 +22,7 @@ export function useJoinRequests() {
 }
 
 export function JoinRequestsTab() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const { data, isLoading } = useJoinRequests();
   const { data: tenants = [] } = useQuery({
@@ -58,17 +58,17 @@ export function JoinRequestsTab() {
             <div className="flex flex-wrap justify-between gap-2">
               <div>
                 <div className="font-medium">{r.full_name || r.email}</div>
-                <div className="text-xs text-muted-foreground">{r.email} · {new Date(r.created_at).toLocaleString()}</div>
+                <div className="text-xs text-muted-foreground"><bdi dir="ltr">{r.email}</bdi> · <bdi dir="ltr">{new Date(r.created_at).toLocaleString(i18n.language)}</bdi></div>
               </div>
               <div className="text-sm">{t("joinReq.wants")}: <b>{r.requested_tenant_name ?? r.requested_name ?? "—"}</b></div>
             </div>
             {r.note && <p className="text-sm rounded-md bg-muted/50 p-2">{r.note}</p>}
             <div className="grid gap-2 md:grid-cols-[1fr_160px_auto]">
-              <Select value={c.tenant} onValueChange={(v) => upd(r.id, r, { tenant: v })}>
+              <Select dir={i18n.dir()} value={c.tenant} onValueChange={(v) => upd(r.id, r, { tenant: v })}>
                 <SelectTrigger><SelectValue placeholder={t("joinReq.pickPool")} /></SelectTrigger>
                 <SelectContent>{tenants.map((tn: any) => <SelectItem key={tn.id} value={tn.id}>{tn.name}</SelectItem>)}</SelectContent>
               </Select>
-              <Select value={c.role} onValueChange={(v) => upd(r.id, r, { role: v })}>
+              <Select dir={i18n.dir()} value={c.role} onValueChange={(v) => upd(r.id, r, { role: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {["tenant_admin", "receptionist", "shopkeeper"].map((ro) => <SelectItem key={ro} value={ro}>{t(`joinReq.roles.${ro}`)}</SelectItem>)}

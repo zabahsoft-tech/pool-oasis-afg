@@ -58,9 +58,9 @@ export function AppSidebar({ variant = "tenant" }: Props) {
         items: [
           { to: "/admin", icon: Building2, label: t("nav.tenants"), end: true },
           { to: "/admin/support", icon: Inbox, label: t("support.inboxNav"), badge: supportUnread },
-          { to: "/admin/landing", icon: LayoutTemplate, label: "Landing CMS" },
-          { to: "/admin/branding", icon: Palette, label: "Branding" },
-          { to: "/admin/documents", icon: FileText, label: "Documents" },
+          { to: "/admin/landing", icon: LayoutTemplate, label: t("nav.landingCms") },
+          { to: "/admin/branding", icon: Palette, label: t("branding.title") },
+          { to: "/admin/documents", icon: FileText, label: t("documents.nav") },
         ],
       }]
     : [
@@ -142,7 +142,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
                 {variant === "admin" ? brand.shortName : (tenant?.name || brand.shortName)}
               </span>
               <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground truncate">
-                {variant === "admin" ? "Super Admin" : (tenant?.city || tenant?.slug || "")}
+                {variant === "admin" ? t("nav.superAdmin") : (tenant?.city || tenant?.slug || "")}
               </span>
             </div>
           )}

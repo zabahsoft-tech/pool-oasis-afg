@@ -51,7 +51,7 @@ export default function TemplateGallery() {
         setOpen(false);
       }
     } catch (e: any) {
-      toast.error(e?.message ?? "Failed");
+      toast.error(e?.message ?? t("documents.gallery.failed"));
     }
   };
 

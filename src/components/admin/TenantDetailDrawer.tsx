@@ -58,7 +58,7 @@ export function TenantDetailDrawer({
   tenantId: string | null;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const { viewAsTenant } = useAuth();
   const open = !!tenantId;
@@ -205,24 +205,26 @@ export function TenantDetailDrawer({
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <SheetTitle className="flex items-center gap-2">
               {tenant?.name ?? "—"}
-              {tenant && <Badge className={TONE[tenant.status]} variant="secondary">{tenant.status}</Badge>}
+              {tenant && <Badge className={TONE[tenant.status]} variant="secondary">{t(`superAdmin.${tenant.status}`)}</Badge>}
             </SheetTitle>
             <Button size="sm" variant="default" onClick={handleViewAs} disabled={!tenant}>
               <Eye className="h-4 w-4 me-1" /> {t("superAdmin.viewAs")}
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">{tenant?.slug || "—"}</p>
+          <p className="text-xs text-muted-foreground"><bdi dir="ltr">{tenant?.slug || "—"}</bdi></p>
         </SheetHeader>
 
-        <Tabs defaultValue="overview" className="mt-4">
-          <TabsList className="grid grid-cols-6">
-            <TabsTrigger value="overview">{t("superAdmin.tabOverview")}</TabsTrigger>
-            <TabsTrigger value="details">{t("superAdmin.tabDetails")}</TabsTrigger>
-            <TabsTrigger value="plan">{t("superAdmin.tabPlan")}</TabsTrigger>
-            <TabsTrigger value="users">{t("superAdmin.tabUsers", "Users")}</TabsTrigger>
-            <TabsTrigger value="activity">{t("superAdmin.tabActivity")}</TabsTrigger>
-            <TabsTrigger value="danger">{t("superAdmin.tabDanger")}</TabsTrigger>
-          </TabsList>
+        <Tabs defaultValue="overview" className="mt-4" dir={i18n.dir()}>
+          <div className="overflow-x-auto pb-1">
+            <TabsList className="w-max min-w-full justify-start">
+              <TabsTrigger value="overview">{t("superAdmin.tabOverview")}</TabsTrigger>
+              <TabsTrigger value="details">{t("superAdmin.tabDetails")}</TabsTrigger>
+              <TabsTrigger value="plan">{t("superAdmin.tabPlan")}</TabsTrigger>
+              <TabsTrigger value="users">{t("superAdmin.tabUsers")}</TabsTrigger>
+              <TabsTrigger value="activity">{t("superAdmin.tabActivity")}</TabsTrigger>
+              <TabsTrigger value="danger">{t("superAdmin.tabDanger")}</TabsTrigger>
+            </TabsList>
+          </div>
 
           <TabsContent value="overview" className="space-y-3 pt-4">
             <div className="grid grid-cols-2 gap-3">
@@ -231,12 +233,12 @@ export function TenantDetailDrawer({
               <Kpi label={t("superAdmin.revenue30d")} value={(usage?.revenue_30d ?? 0).toLocaleString()} />
               <Kpi label={t("superAdmin.visits30d")} value={usage?.visits_30d ?? 0} />
               <Kpi label={t("superAdmin.openShifts")} value={usage?.open_shifts ?? 0} />
-              <Kpi label={t("superAdmin.created")} value={tenant ? new Date(tenant.created_at).toLocaleDateString() : "—"} />
+              <Kpi label={t("superAdmin.created")} value={tenant ? new Date(tenant.created_at).toLocaleDateString(i18n.language) : "—"} />
             </div>
             <div className="rounded-lg border p-3 text-sm space-y-1">
-              <div><span className="text-muted-foreground">{t("settings.phone")}:</span> {tenant?.phone || "—"}</div>
-              <div><span className="text-muted-foreground">{t("settings.email")}:</span> {tenant?.email || "—"}</div>
-              <div><span className="text-muted-foreground">{t("settings.city")}:</span> {tenant?.city || "—"}</div>
+              <div><span className="text-muted-foreground">{t("common.phone")}:</span> <bdi dir="ltr">{tenant?.phone || "—"}</bdi></div>
+              <div><span className="text-muted-foreground">{t("common.email")}:</span> <bdi dir="ltr">{tenant?.email || "—"}</bdi></div>
+              <div><span className="text-muted-foreground">{t("common.city")}:</span> {tenant?.city || "—"}</div>
             </div>
           </TabsContent>
 
@@ -244,20 +246,20 @@ export function TenantDetailDrawer({
             <Field label={t("superAdmin.pool")}>
               <Input value={details.name ?? ""} onChange={(e) => setDetails({ ...details, name: e.target.value })} />
             </Field>
-            <Field label="Slug">
-              <Input value={details.slug ?? ""} onChange={(e) => setDetails({ ...details, slug: e.target.value })} />
+            <Field label={t("superAdmin.slug")}>
+              <Input dir="ltr" className="text-start" value={details.slug ?? ""} onChange={(e) => setDetails({ ...details, slug: e.target.value })} />
             </Field>
-            <Field label={t("settings.city")}>
+            <Field label={t("common.city")}>
               <Input value={details.city ?? ""} onChange={(e) => setDetails({ ...details, city: e.target.value })} />
             </Field>
-            <Field label={t("settings.phone")}>
-              <Input value={details.phone ?? ""} onChange={(e) => setDetails({ ...details, phone: e.target.value })} />
+            <Field label={t("common.phone")}>
+              <Input dir="ltr" className="text-start" value={details.phone ?? ""} onChange={(e) => setDetails({ ...details, phone: e.target.value })} />
             </Field>
-            <Field label={t("settings.email")}>
-              <Input value={details.email ?? ""} onChange={(e) => setDetails({ ...details, email: e.target.value })} />
+            <Field label={t("common.email")}>
+              <Input dir="ltr" className="text-start" type="email" value={details.email ?? ""} onChange={(e) => setDetails({ ...details, email: e.target.value })} />
             </Field>
             <Field label={t("common.status")}>
-              <Select value={details.status ?? "pending"} onValueChange={(v) => setDetails({ ...details, status: v as any })}>
+              <Select dir={i18n.dir()} value={details.status ?? "pending"} onValueChange={(v) => setDetails({ ...details, status: v as any })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="pending">{t("superAdmin.pending")}</SelectItem>
@@ -273,7 +275,7 @@ export function TenantDetailDrawer({
 
           <TabsContent value="plan" className="space-y-3 pt-4">
             <Field label={t("superAdmin.planTier")}>
-              <Select value={plan.plan_tier ?? "free"} onValueChange={(v) => {
+              <Select dir={i18n.dir()} value={plan.plan_tier ?? "free"} onValueChange={(v) => {
                 const tier = v as "free" | "pro" | "enterprise";
                 const defaults =
                   tier === "free" ? { customer_cap: 100, staff_cap: 3 } :
@@ -283,9 +285,9 @@ export function TenantDetailDrawer({
               }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="free">Free</SelectItem>
-                  <SelectItem value="pro">Pro</SelectItem>
-                  <SelectItem value="enterprise">Enterprise</SelectItem>
+                  <SelectItem value="free">{t("superAdmin.planName.free")}</SelectItem>
+                  <SelectItem value="pro">{t("superAdmin.planName.pro")}</SelectItem>
+                  <SelectItem value="enterprise">{t("superAdmin.planName.enterprise")}</SelectItem>
                 </SelectContent>
               </Select>
             </Field>
@@ -338,8 +340,8 @@ export function TenantDetailDrawer({
                 {activity.map((a: any) => (
                   <li key={a.id} className="py-2">
                     <div className="flex justify-between gap-2">
-                      <span className="font-medium">{a.module} · {a.action}</span>
-                      <span className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString()}</span>
+                      <span className="font-medium"><bdi dir="auto">{a.module}</bdi> · <bdi dir="auto">{a.action}</bdi></span>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap"><bdi dir="ltr">{new Date(a.created_at).toLocaleString(i18n.language)}</bdi></span>
                     </div>
                   </li>
                 ))}
