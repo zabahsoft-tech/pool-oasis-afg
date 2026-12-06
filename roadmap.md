@@ -1,4 +1,11 @@
 # Staff and accounting access
+# Customer cleanup and locker discovery
+- [ ] Audit every customer-deletion blocker and provide reachable, safe related-record resolution controls.
+- [ ] Keep Lockers discoverable without bypassing plan or staff permissions.
+- [ ] Test customer creation, related payments/packages/visits/rentals, cleanup, and final deletion with disposable data.
+- [ ] Verify localized UI and regression/security tests; record any remaining external blockers.
+
+# Staff and accounting access
 - [x] Protect staff status changes against self-suspension and removing the last active pool owner.
 - [x] Let pool owners add staff and manage them from the Staff page.
 - [x] Add per-staff accounting access: none, view only, or full management.
