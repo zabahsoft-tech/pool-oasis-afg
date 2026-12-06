@@ -50,3 +50,10 @@
 - [x] Fix Expenses RTL layout and audit related sales, package, and financial pages.
 - [x] Add regression tests and verify English/Dari desktop and mobile layouts.
 - [ ] Save and read back a real corrected sale on a disposable tenant; blocked because the available signed-in tenant view is read-only and has no safe test sale/open shift.
+
+# Plan limits and wallet purchases
+- [ ] Enforce Free (3 staff), Pro (15 staff), customer caps, and paid features from the effective plan, including expiry.
+- [ ] Add clear localized upgrade warnings and usage indicators before restricted additions.
+- [ ] Complete wallet-funded monthly/annual plan purchases with atomic balance checks and renewal dates.
+- [ ] Keep existing records usable after expiry while blocking new over-limit additions.
+- [ ] Add regression/security tests and verify staff creation, expiration, top-up approval, and purchases.
