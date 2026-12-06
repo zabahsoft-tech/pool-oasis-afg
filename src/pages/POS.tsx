@@ -22,6 +22,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { printSaleReceipt } from "@/lib/receipt";
 import { ShiftSalesCard } from "@/components/pos/ShiftSalesCard";
+import { CloseShiftReview } from "@/components/pos/CloseShiftReview";
+import { Link } from "react-router-dom";
 
 type CartLine = {
   key: string;
@@ -46,7 +48,6 @@ export default function POS() {
   const [openShiftDlg, setOpenShiftDlg] = useState(false);
   const [closeShiftDlg, setCloseShiftDlg] = useState(false);
   const [floatAmt, setFloatAmt] = useState(0);
-  const [closingAmt, setClosingAmt] = useState(0);
   const [keyCode, setKeyCode] = useState("");
   const [keyHint, setKeyHint] = useState<{ code: string; source: "open" | "last" } | null>(null);
   const [openVisit, setOpenVisit] = useState<{ id: string; payment_due: boolean } | null>(null);
@@ -58,7 +59,7 @@ export default function POS() {
       const { data } = await supabase
         .from("cashbox_sessions")
         .select("*")
-        .eq("operator_id", user!.id)
+        .eq("operator_id", user?.id ?? "")
         .eq("status", "open")
         .maybeSingle();
       return data;
@@ -282,26 +283,6 @@ export default function POS() {
     onError: (e: any) => toast.error(e.message),
   });
 
-  const closeShift = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await (supabase.rpc as any)("close_shift", {
-        _session_id: shift!.id,
-        _closing_amount: closingAmt || 0,
-      });
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: (data: any) => {
-      const v = data?.variance ?? 0;
-      toast.success(`${t("pos.shiftClosed")} · ${t("pos.variance")}: ${v} ؋`);
-      setCloseShiftDlg(false);
-      setClosingAmt(0);
-      qc.invalidateQueries({ queryKey: ["my-shift"] });
-      qc.invalidateQueries({ queryKey: ["shift-sales"] });
-    },
-    onError: (e: any) => toast.error(e.message),
-  });
-
   const checkout = useMutation({
     mutationFn: async () => {
       if (!shift) throw new Error(t("pos.noShift"));
@@ -375,6 +356,8 @@ export default function POS() {
             </p>
           </div>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <Button asChild size="sm" variant="outline"><Link to="/app/shifts">{t("shifts.title")}</Link></Button>
         {shift ? (
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 gap-1">
@@ -390,6 +373,7 @@ export default function POS() {
             <Unlock className="h-4 w-4 me-2" />{t("pos.openShift")}
           </Button>
         )}
+        </div>
       </div>
 
       {(pendingPayLater as any[]).length > 0 && (
@@ -632,7 +616,7 @@ export default function POS() {
               {lastSaleId && (
                 <div className="grid grid-cols-2 gap-2">
                   {(["thermal", "a4"] as const).map((fmt) => (
-                    <Button key={fmt} variant="outline" onClick={() => printSaleReceipt(lastSaleId!, fmt)}>
+                    <Button key={fmt} variant="outline" onClick={() => { if (lastSaleId) printSaleReceipt(lastSaleId, fmt); }}>
                       <Printer className="h-4 w-4 me-2" />
                       {fmt === "thermal" ? (t("pos.printThermal") || "Thermal") : (t("pos.printA4") || "A4")}
                     </Button>
@@ -661,20 +645,7 @@ export default function POS() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={closeShiftDlg} onOpenChange={setCloseShiftDlg}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>{t("pos.closeShift")}</DialogTitle></DialogHeader>
-          <div className="space-y-2">
-            <Label>{t("pos.closingAmount")} (؋)</Label>
-            <Input type="number" value={closingAmt} onChange={(e) => setClosingAmt(Number(e.target.value) || 0)} />
-            <p className="text-xs text-muted-foreground">{t("pos.closingHint")}</p>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setCloseShiftDlg(false)}>{t("common.cancel")}</Button>
-            <Button onClick={() => closeShift.mutate()} disabled={closeShift.isPending}>{t("common.save")}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {closeShiftDlg && shift && <CloseShiftReview id={shift.id} onClose={() => setCloseShiftDlg(false)} />}
     </div>
   );
 }

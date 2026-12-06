@@ -1,3 +1,8 @@
+# POS shift review and history
+- [ ] Add pre-close sales, items, payment-method and cash reconciliation review.
+- [ ] Add paged shift history and per-shift details with localized RTL/LTR layouts.
+- [ ] Test totals, history navigation and pre-close review; live signed-in checks depend on an authorized session.
+
 # RTL pages and payment clarity
 - [x] Correct shared direction defaults, customer detail tabs, alerts, menus, and remaining page alignment.
 - [x] Explain payment action restrictions without removing audited voiding safeguards; current data has 3 already voided, 3 closed-shift, and 6 unsupported sales (including 3 missing item history).
