@@ -59,11 +59,13 @@ export function CustomerDeleteDialog({
   onClose,
   onDeleted,
   onManagePayments,
+  onManageRecords,
 }: {
   customer: DeletableCustomer | null;
   onClose: () => void;
   onDeleted: () => void;
   onManagePayments?: () => void;
+  onManageRecords?: () => void;
 }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -74,7 +76,8 @@ export function CustomerDeleteDialog({
     queryKey: ["customer-deletion-preview", customer?.id],
     enabled: Boolean(customer),
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("customer_deletion_preview", { _customer_id: customer!.id });
+      if (!customer) throw new Error("customer_not_found");
+      const { data, error } = await supabase.rpc("customer_deletion_preview", { _customer_id: customer.id });
       if (error) throw error;
       return data as unknown as DeletionPreview;
     },
@@ -154,6 +157,7 @@ export function CustomerDeleteDialog({
                       {t("customers.delete.managePayments")}
                     </Button>
                   )}
+                  {onManageRecords && <Button variant="outline" size="sm" className="mt-3 ms-2" onClick={onManageRecords}>{t("customers.related.title")}</Button>}
                 </AlertDescription>
               </Alert>
             ) : (

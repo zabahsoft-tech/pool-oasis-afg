@@ -11,6 +11,9 @@ const membership: CorrectionLine = {
 };
 
 describe("POS sale corrections", () => {
+  it("allows legacy product payments without a shift but not closed-shift payments", () => {
+    expect(correctionBlockReason({ status: "completed", cashbox_sessions: null, sale_items: [{ kind: "product" }] })).toBeNull();
+  });
   it("recalculates the replacement subtotal and total from the edited lines", () => {
     expect(correctionTotals([product, membership], 200)).toEqual({ subtotal: 1500, total: 1300 });
   });

@@ -470,6 +470,22 @@
         "archive_reason_too_long": "The reason must be 500 characters or fewer."
       }
     },
+    "related": {
+      "title": "Related records",
+      "protected": "Closed-shift payments, used packages, visit charges and locker payments stay protected. Archive the customer when these cannot be safely resolved. Voided payments remain in financial history.",
+      "updated": "Related record updated",
+      "manageVisits": "Manage visits and checkout",
+      "cancelPackage": "Cancel unused package",
+      "cancelDescription": "Cancel this standalone package without deleting its history. No payment is refunded. Enter a reason for the audit record.",
+      "endDescription": "End this rental and release the locker if it is not still in use. Its price and payment history remain unchanged.",
+      "membership_has_payment": "Resolve the linked payment in payment history first.",
+      "membership_already_used": "This package has been used and remains protected. Archive the customer to preserve history.",
+      "membership_not_found": "This package could not be found.",
+      "alreadyCancelled": "Already cancelled",
+      "permission_denied": "You do not have permission to change this record.",
+      "openShift": "Open a shift in POS before collecting this package payment.",
+      "goToPos": "Open POS"
+    },
     "delete": {
       "action": "Delete permanently",
       "title": "Delete {{name}} permanently?",

@@ -6,6 +6,7 @@ if (!url || !key) throw new Error("The configured app connection is required");
 const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
 
 const cases = [
+  ["cancel_standalone_membership", { _membership_id: crypto.randomUUID(), _reason: "Anonymous cancellation" }],
   ["archive_package", { _package_id: crypto.randomUUID() }],
   ["correct_pos_sale", { _sale_id: crypto.randomUUID(), _reason: "Anonymous correction", _items: null, _payment_method: null, _discount: 0 }],
   ["create_pos_sale", { _customer_id: null, _payment_method: "cash", _discount: 0, _items: [{ kind: "entry", qty: 1, unit_price: 100 }], _tab_charge_ids: [], _entry_visit_id: null }],

@@ -1,4 +1,6 @@
 # Architecture rules
+- Customer cleanup uses the existing detail page's Related records tab; standalone unused packages use an audited cancellation RPC, while linked payments retain POS reversal safeguards.
+- Locker navigation stays discoverable for staff regardless of plan; route gates and database entitlements still enforce availability and writes.
 - Shared and native table cells use logical alignment and spacing; isolate codes and signed numeric values with `bdi` so RTL languages do not reorder them.
 - Shared switches mirror thumb movement with inherited direction; toggle groups default to the active language direction so arrow-key navigation matches their visual order.
 - Public branding must use an explicit visual-field projection, while full platform settings remain super-admin-only, to avoid leaking operational and contact details.

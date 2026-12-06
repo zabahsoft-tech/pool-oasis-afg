@@ -18,6 +18,7 @@ import { StatsSkeleton, ListSkeleton } from "@/components/skeletons/Skeletons";
 import { ShiftSalesCard } from "@/components/pos/ShiftSalesCard";
 import { CustomerArchiveDialog } from "@/components/customers/CustomerArchiveDialog";
 import { CustomerDeleteDialog } from "@/components/customers/CustomerDeleteDialog";
+import { CustomerRelatedRecords } from "@/components/customers/CustomerRelatedRecords";
 import { useAuth } from "@/lib/auth/AuthContext";
 
 const money = (n: number) => `${Math.round(n).toLocaleString()} ؋`;
@@ -37,22 +38,26 @@ export default function CustomerDetail() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["customer-full", id, canViewAccounting],
     enabled: !!id,
     queryFn: async () => {
       const [c, v, m, s, r] = await Promise.all([
-        supabase.from("customers").select("*").eq("id", id!).maybeSingle(),
+        supabase.from("customers").select("*").eq("id", id ?? "").maybeSingle(),
         (supabase.from("visits") as any).select("id, entry_time, exit_time, duration_minutes, payment_due, pool_keys(key_code), lockers(code)")
           .eq("customer_id", id!).order("entry_time", { ascending: false }).limit(1000),
         (supabase.from("memberships") as any).select("id, starts_at, expires_at, entries_total, entries_used, price_paid, status, created_at, packages(name, color)")
           .eq("customer_id", id!).order("created_at", { ascending: false }),
-        (supabase.from("sales") as any).select("id, created_at, total, discount, payment_method, status, customers(full_name), cashbox_sessions(status), sale_items(id, kind, qty, unit_price, line_total, products(name), packages(name), memberships(entries_used))")
+        (supabase.from("sales") as any).select("id, created_at, total, discount, payment_method, status, customers(full_name), cashbox_sessions(status), sale_items(id, membership_id, kind, qty, unit_price, line_total, products(name), packages(name), memberships(entries_used))")
           .eq("customer_id", id!).order("created_at", { ascending: false }).limit(1000),
         (supabase.from("reservations") as any).select("id, status, source, created_at, session_slots(name, starts_at, ends_at)")
           .eq("customer_id", id!).order("created_at", { ascending: false }).limit(500),
       ]);
       if (c.error) throw c.error;
+      if (v.error) throw v.error;
+      if (r.error) throw r.error;
+      if (canViewAccounting && m.error) throw m.error;
+      if (canViewAccounting && s.error) throw s.error;
       return { customer: c.data as any, visits: (v.data ?? []) as any[], memberships: (m.data ?? []) as any[], sales: (s.data ?? []) as any[], reservations: (r.data ?? []) as any[] };
     },
   });
@@ -100,6 +105,7 @@ export default function CustomerDetail() {
     };
   }, [visits, sales, memberships, data, i18n.language]);
 
+  if (isError) return <Alert variant="destructive"><AlertTitle>{t("customers.loadError")}</AlertTitle><AlertDescription><Button variant="outline" onClick={() => refetch()}>{t("errors.tryAgain")}</Button></AlertDescription></Alert>;
   if (isLoading || !data) {
     return <div className="space-y-6"><StatsSkeleton /><ListSkeleton rows={6} /></div>;
   }
@@ -204,6 +210,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
           {canViewAccounting && <TabsTrigger value="purchases">{t("customers.cx.purchases")} ({allSales.length})</TabsTrigger>}
           <TabsTrigger value="reservations">{t("customers.cx.reservations")} ({data.reservations.length})</TabsTrigger>
           <TabsTrigger value="profile">{t("customers.cx.profile")}</TabsTrigger>
+          {canManageCustomers && <TabsTrigger value="related">{t("customers.related.title")}</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="overview" className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -288,6 +295,8 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
             rows={data.reservations.map((r) => [r.session_slots?.name ?? "—", fmtDT(r.session_slots?.starts_at), <Badge key="s" variant="secondary">{r.status}</Badge>])} />
         </CardContent></Card></TabsContent>
 
+        {canManageCustomers && <TabsContent value="related" className="mt-4"><CustomerRelatedRecords customerId={c.id} memberships={memberships} sales={data.sales} canManage={canManageAccounting} onPayments={() => setActiveTab("purchases")} /></TabsContent>}
+
         <TabsContent value="profile" className="mt-4"><Card><CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm p-6">
           <Info label={t("customers.fatherName")} value={c.father_name} />
           <Info label={t("customers.gender")} value={c.gender} />
@@ -309,6 +318,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
         onClose={() => setDeleteOpen(false)}
         onDeleted={() => nav("/app/customers")}
         onManagePayments={() => { setDeleteOpen(false); setActiveTab("purchases"); }}
+        onManageRecords={() => { setDeleteOpen(false); setActiveTab("related"); }}
       />
     </div>
   );

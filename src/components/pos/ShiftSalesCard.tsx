@@ -66,10 +66,11 @@ export function ShiftSalesCard({
     queryKey: ["pos-sale-detail", selected?.id],
     enabled: !!selected,
     queryFn: async () => {
+      if (!selected) throw new Error("sale_not_found");
       const { data, error } = await supabase
         .from("sales")
         .select("id, customer_id, subtotal, discount, total, payment_method, status, notes, created_at, customers(full_name, member_code), cashbox_sessions(status), sale_items(id, kind, qty, unit_price, line_total, product_id, package_id, membership_id, products(name), packages(name), memberships(entries_used, status))")
-        .eq("id", selected!.id)
+        .eq("id", selected.id)
         .single();
       if (error) throw error;
       return data;
@@ -108,9 +109,10 @@ export function ShiftSalesCard({
 
   const correct = useMutation({
     mutationFn: async () => {
+      if (!selected || !sale || correctionBlockReason(sale as SaleSummary)) throw new Error("unsupported_sale_correction");
       const editing = mode === "edit";
       const { data, error } = await (supabase.rpc as any)("correct_pos_sale", {
-        _sale_id: selected!.id,
+        _sale_id: selected.id,
         _reason: reason.trim(),
         _items: editing ? correctionPayload(lines) : null,
         _payment_method: editing ? paymentMethod : null,
@@ -149,14 +151,15 @@ export function ShiftSalesCard({
             <ul className="divide-y">
               {sales.map((row) => (
                 <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                  <button type="button" className="min-w-0 flex-1 text-start" onClick={() => open(row, "view")}>
+                  <Button type="button" variant="ghost" className="h-auto min-w-0 flex-1 justify-start whitespace-normal text-start" onClick={() => open(row, "view")}><div>
                     <div className="truncate font-medium">{row.customers?.full_name ?? t("memberships.walkIn")}</div>
                     <div className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
                       <bdi dir="ltr">{new Date(row.created_at).toLocaleTimeString(i18n.language)}</bdi>
                       <span>· {t(`pos.${row.payment_method === "cash" ? "cash" : row.payment_method === "card" ? "card" : "otherPay"}`)}</span>
                       <span>· {(row.sale_items ?? []).length} {t("pos.correction.items")}</span>
                     </div>
-                  </button>
+                    {row.status === "completed" && correctionBlockReason(row) && <p className="mt-1 text-xs text-muted-foreground">{t(`pos.correction.errors.${correctionBlockReason(row)}`)}</p>}
+                  </div></Button>
                   <div className="flex items-center gap-1.5">
                     <bdi dir="ltr" className={row.status === "voided" ? "text-muted-foreground line-through" : "font-semibold"}>{row.total.toLocaleString()} ؋</bdi>
                     {row.status === "voided" && <Badge variant="secondary">{t("pos.voided")}</Badge>}

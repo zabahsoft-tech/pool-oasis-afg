@@ -41,7 +41,7 @@ export function MobileBottomNav({ variant = "tenant" }: Props) {
         { to: "/app/visits/history", icon: History, label: t("nav.visitsHistory") },
         ...(has("sessions") ? [{ to: "/app/sessions", icon: Calendar, label: t("nav.sessions") }] : []),
         ...(has("keys_management") ? [{ to: "/app/keys", icon: KeyRound, label: t("nav.keys") }] : []),
-        ...(isAdmin && has("lockers") ? [{ to: "/app/lockers", icon: LockKeyhole, label: t("nav.lockers") }] : []),
+        { to: "/app/lockers", icon: LockKeyhole, label: t("nav.lockers") },
         ...(canManageAccounting && has("pos") ? [{ to: "/app/pos", icon: ShoppingCart, label: t("nav.pos") }] : []),
         ...(canViewAccounting ? [{ to: "/app/packages", icon: Package, label: t("nav.packages") }] : []),
         ...(canViewAccounting ? [{ to: "/app/memberships", icon: BadgeCheck, label: t("nav.memberships") }] : []),

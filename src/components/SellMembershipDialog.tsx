@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -27,6 +29,17 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
   const [open, setOpen] = useState(false);
   const [packageId, setPackageId] = useState("");
   const [discount, setDiscount] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "other">("cash");
+  const shift = useQuery({
+    queryKey: ["membership-sale-shift", user?.id],
+    enabled: open && Boolean(user),
+    queryFn: async () => {
+      if (!user) return null;
+      const { data, error } = await supabase.from("cashbox_sessions").select("id").eq("operator_id", user.id).eq("status", "open").limit(1).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
 
   const { data: packages = [] } = useQuery({
     queryKey: ["packages-active"],
@@ -54,22 +67,11 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
       if (!canManageAccounting) throw new Error(t("staffPage.paymentDenied"));
       if (!selected) throw new Error("Pick a package");
       if (owned?.has(selected.id)) throw new Error("package_already_active");
-      const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
-      if (!tenantId) throw new Error("No tenant");
-      const expires =
-        selected.duration_days != null
-          ? new Date(Date.now() + selected.duration_days * 86400000).toISOString()
-          : null;
-      const { error } = await supabase.from("memberships").insert({
-        tenant_id: tenantId,
-        customer_id: customerId,
-        package_id: selected.id,
-        starts_at: new Date().toISOString(),
-        expires_at: expires,
-        entries_total: selected.entries_included,
-        price_paid: finalPrice,
-        discount_percent_snapshot: discount,
-        sold_by: user?.id,
+      const { error } = await supabase.rpc("create_pos_sale", {
+        _customer_id: customerId,
+        _payment_method: paymentMethod,
+        _discount: 0,
+        _items: [{ kind: "membership", package_id: selected.id, qty: 1, unit_price: finalPrice }],
       });
       if (error) throw error;
     },
@@ -82,8 +84,10 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
       qc.invalidateQueries({ queryKey: ["active-membership", customerId] });
       qc.invalidateQueries({ queryKey: ["customer-memberships", customerId] });
       qc.invalidateQueries({ queryKey: ["dashboard"] });
+      for (const key of ["customer-full", "customer-deletion-preview", "pos-sales", "sales", "cashbox"]) qc.invalidateQueries({ queryKey: [key] });
     },
-    onError: (e: any) => toast.error(String(e.message).includes("package_already_active") ? t("memberships.packageAlreadyActive") : e.message),
+    retry: false,
+    onError: (e: any) => toast.error(String(e.message).includes("package_already_active") ? t("memberships.packageAlreadyActive") : String(e.message).includes("no_open_shift") ? t("customers.related.openShift") : e.message),
   });
 
   if (!canManageAccounting) return null;
@@ -94,6 +98,7 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
       <DialogContent>
         <DialogHeader><DialogTitle>{t("memberships.sell")}</DialogTitle></DialogHeader>
         <div className="space-y-3">
+          {!shift.isLoading && !shift.data && <Alert><AlertDescription>{t("customers.related.openShift")} <Button size="sm" variant="outline" asChild><Link to="/app/pos">{t("customers.related.goToPos")}</Link></Button></AlertDescription></Alert>}
           <div className="space-y-1">
             <Label>{t("packages.title")}</Label>
             <Select value={packageId} onValueChange={(v) => {
@@ -139,10 +144,11 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
               </div>
             </>
           )}
+          <div className="space-y-1"><Label>{t("pos.payment")}</Label><Select value={paymentMethod} onValueChange={(value) => setPaymentMethod(value as "cash" | "card" | "other")}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="cash">{t("pos.cash")}</SelectItem><SelectItem value="card">{t("pos.card")}</SelectItem><SelectItem value="other">{t("pos.otherPay")}</SelectItem></SelectContent></Select></div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
-          <Button onClick={() => sell.mutate()} disabled={!selected || sell.isPending}>
+          <Button onClick={() => sell.mutate()} disabled={!selected || !shift.data || sell.isPending}>
             {t("memberships.confirmSale")}
           </Button>
         </DialogFooter>

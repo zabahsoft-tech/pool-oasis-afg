@@ -1,9 +1,10 @@
-# Staff and accounting access
 # Customer cleanup and locker discovery
-- [ ] Audit every customer-deletion blocker and provide reachable, safe related-record resolution controls.
-- [ ] Keep Lockers discoverable without bypassing plan or staff permissions.
-- [ ] Test customer creation, related payments/packages/visits/rentals, cleanup, and final deletion with disposable data.
-- [ ] Verify localized UI and regression/security tests; record any remaining external blockers.
+- [x] Audit deletion blockers; add Related records with standalone package cancellation, rental ending, checkout links, and clear protected-payment explanations.
+- [x] Keep Lockers visible in desktop and mobile navigation without bypassing route/plan permissions.
+- [x] Route new package sales through atomic checkout so payment and entitlement history remain linked; fix checkout's ambiguous tenant reference.
+- [x] Test fictional package cancellation, rental ending, linked-payment voiding, and final deletion through the UI; verify English desktop and Dari mobile with no browser errors or horizontal overflow.
+- [x] Run cleanup/accounting/plan/security regressions: 38 tests passed; preview build passed. Existing 138 unrelated security warnings remain untouched.
+- [ ] Verify real customer creation, linked operational/financial records, cleanup, and final deletion against Supabase; blocked because this externally managed project cannot supply an authorized test session. No live customer records were changed.
 
 # Staff and accounting access
 - [x] Protect staff status changes against self-suspension and removing the last active pool owner.
