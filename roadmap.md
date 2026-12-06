@@ -52,8 +52,9 @@
 - [ ] Save and read back a real corrected sale on a disposable tenant; blocked because the available signed-in tenant view is read-only and has no safe test sale/open shift.
 
 # Plan limits and wallet purchases
-- [ ] Enforce Free (3 staff), Pro (15 staff), customer caps, and paid features from the effective plan, including expiry.
-- [ ] Add clear localized upgrade warnings and usage indicators before restricted additions.
-- [ ] Complete wallet-funded monthly/annual plan purchases with atomic balance checks and renewal dates.
-- [ ] After paid-plan expiry, keep every existing record readable but block operational additions and changes until renewal; keep wallet, support, and purchases available.
-- [ ] Add regression/security tests and verify staff creation, expiration, top-up approval, and purchases.
+- [x] Enforce Free (3 staff), Pro (15 staff), customer caps, and paid features from the effective plan, including expiry.
+- [x] Add clear localized upgrade warnings and usage indicators before restricted additions.
+- [x] Complete wallet-funded monthly/annual plan purchases with atomic balance checks and renewal dates.
+- [x] After paid-plan expiry, keep every existing record readable but block operational additions and changes until renewal; keep wallet, support, and purchases available.
+- [x] Add regression/security tests and verify limit warnings, annual prices, insufficient funds, expiry, and English/Dari/mobile layouts with isolated sample data.
+- [ ] Exercise a real signed-in staff creation, top-up approval, and plan purchase on a disposable pool; blocked because this external Supabase project provides no authorized test session. No live wallet or subscription was changed.

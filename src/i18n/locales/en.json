@@ -857,7 +857,8 @@
         "staff_not_in_tenant": "This staff member no longer belongs to this pool.",
         "plan_expired_read_only": "The paid plan has expired. Renew it before making changes."
       }
-    }
+    },
+    "paidUntilHint": "Leave empty for a complimentary plan without an expiry date. Selecting Free clears this date."
   },
   "insights": {
     "title": "Insights",
@@ -1879,6 +1880,8 @@
       "plan_change_not_authorized": "Only an authorized plan purchase or super admin can change subscription details.",
       "staff_cap_reached": "Your staff limit is full. Upgrade to add more staff.",
       "customer_cap_reached": "Your active customer limit is full. Upgrade to add more customers."
-    }
+    },
+    "staffLimitReachedPro": "You have used all {{cap}} Pro staff places. Upgrade to Enterprise for unlimited staff.",
+    "customerLimitReachedPro": "Your Pro limit of {{cap}} active customers is full. Upgrade to Enterprise for unlimited customers."
   }
 }

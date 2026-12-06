@@ -109,9 +109,10 @@ Deno.serve(async (req) => {
     if (!tenantId) return json({ error: "no_tenant" }, 400);
 
     if (body.action === "overview") {
-      if (!isSuper && !memberships?.some((row) => row.tenant_id === tenantId)) {
-        return json({ error: "forbidden" }, 403);
-      }
+      const staffMembership = memberships?.some((row) =>
+        row.tenant_id === tenantId && ["tenant_admin", "receptionist", "shopkeeper"].includes(row.role)
+      );
+      if (!isSuper && !staffMembership) return json({ error: "forbidden" }, 403);
       const { data, error } = await admin.rpc("tenant_billing_overview_for", {
         _tenant_id: tenantId,
       });

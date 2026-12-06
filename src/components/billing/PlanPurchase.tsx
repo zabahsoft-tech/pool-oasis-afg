@@ -162,7 +162,7 @@ export function PlanPurchase() {
                   <div className="space-y-2 rounded-lg border bg-muted/40 p-3 text-sm">
                     <div className="flex justify-between gap-3"><span>{t("billing.charge")}</span><bdi dir="ltr" className="font-semibold">{quote.amount.toLocaleString(i18n.language)} {currency}</bdi></div>
                     <div className="flex justify-between gap-3"><span>{t("billing.availableBalance")}</span><bdi dir="ltr">{balance.toLocaleString(i18n.language)} {currency}</bdi></div>
-                    <div className="flex justify-between gap-3"><span>{t("billing.balanceAfter")}</span><bdi dir="ltr">{(balance - quote.amount).toLocaleString(i18n.language)} {currency}</bdi></div>
+                    <div className="flex justify-between gap-3"><span>{t("billing.balanceAfter")}</span><bdi dir="ltr">{quote.amount <= balance ? `${(balance - quote.amount).toLocaleString(i18n.language)} ${currency}` : "—"}</bdi></div>
                     {quote.paidUntil && <div className="flex justify-between gap-3"><span>{t("billing.paidThrough")}</span><bdi dir="ltr">{new Date(quote.paidUntil).toLocaleDateString(i18n.language)}</bdi></div>}
                   </div>
                 )}

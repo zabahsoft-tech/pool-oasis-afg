@@ -17,7 +17,7 @@ export default function LockedFeature() {
           </div>
           <h1 className="text-xl font-semibold">{t("locked.title")}</h1>
           <p className="text-sm text-muted-foreground">
-            {t("locked.body", { feature: key })}
+            {t("locked.body", { feature: t(`features.${key}`, { defaultValue: key }) })}
           </p>
           <Button asChild>
             <Link to="/app/wallet">{t("locked.cta")}</Link>

@@ -218,6 +218,8 @@ export function TenantDetailDrawer({
     );
   };
 
+  const selectedPlan = plans.find((item) => item.id === plan.plan_id) ?? null;
+
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
       <SheetContent className="w-full sm:max-w-2xl overflow-y-auto">
@@ -295,41 +297,42 @@ export function TenantDetailDrawer({
 
           <TabsContent value="plan" className="space-y-3 pt-4">
             <Field label={t("superAdmin.planTier")}>
-              <Select dir={i18n.dir()} value={plan.plan_tier ?? "free"} onValueChange={(v) => {
-                const tier = v as "free" | "pro" | "enterprise";
-                const defaults =
-                  tier === "free" ? { customer_cap: 100, staff_cap: 3 } :
-                  tier === "pro" ? { customer_cap: 1000, staff_cap: 15 } :
-                  { customer_cap: null, staff_cap: null };
-                setPlan({ ...plan, plan_tier: tier, ...defaults });
-              }}>
+              <Select dir={i18n.dir()} value={plan.plan_id ?? ""} onValueChange={(plan_id) => setPlan({ ...plan, plan_id })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="free">{t("superAdmin.planName.free")}</SelectItem>
-                  <SelectItem value="pro">{t("superAdmin.planName.pro")}</SelectItem>
-                  <SelectItem value="enterprise">{t("superAdmin.planName.enterprise")}</SelectItem>
+                  {plans.map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {["free", "pro", "enterprise"].includes(item.code) ? t(`superAdmin.planName.${item.code}`) : item.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label={t("superAdmin.customerCap")}>
-                <Input type="number" value={plan.customer_cap ?? ""} placeholder="∞"
-                  onChange={(e) => setPlan({ ...plan, customer_cap: e.target.value === "" ? null : Number(e.target.value) })} />
-              </Field>
-              <Field label={t("superAdmin.staffCap")}>
-                <Input type="number" value={plan.staff_cap ?? ""} placeholder="∞"
-                  onChange={(e) => setPlan({ ...plan, staff_cap: e.target.value === "" ? null : Number(e.target.value) })} />
-              </Field>
-            </div>
-            <Field label={t("superAdmin.monthlyFee")}>
-              <Input type="number" value={plan.monthly_fee ?? 0}
-                onChange={(e) => setPlan({ ...plan, monthly_fee: Number(e.target.value) })} />
+            {selectedPlan && (
+              <div className="grid grid-cols-3 gap-2 rounded-lg border bg-muted/30 p-3 text-center text-sm">
+                <div><div className="text-xs text-muted-foreground">{t("superAdmin.customerCap")}</div><bdi dir="ltr" className="font-semibold">{selectedPlan.customer_cap ?? "∞"}</bdi></div>
+                <div><div className="text-xs text-muted-foreground">{t("superAdmin.staffCap")}</div><bdi dir="ltr" className="font-semibold">{selectedPlan.staff_cap ?? "∞"}</bdi></div>
+                <div><div className="text-xs text-muted-foreground">{t("superAdmin.monthlyFee")}</div><bdi dir="ltr" className="font-semibold">{selectedPlan.monthly_fee.toLocaleString(i18n.language)}</bdi></div>
+              </div>
+            )}
+            <Field label={t("billing.paidThrough")}>
+              <Input
+                type="date"
+                dir="ltr"
+                value={plan.paid_until ? plan.paid_until.slice(0, 10) : ""}
+                disabled={!selectedPlan || selectedPlan.monthly_fee === 0}
+                onChange={(e) => setPlan({
+                  ...plan,
+                  paid_until: e.target.value ? new Date(`${e.target.value}T23:59:59.000Z`).toISOString() : null,
+                })}
+              />
+              <p className="text-xs text-muted-foreground">{t("superAdmin.paidUntilHint")}</p>
             </Field>
             <Field label={t("superAdmin.billingNotes")}>
               <Textarea rows={3} value={plan.billing_notes ?? ""}
                 onChange={(e) => setPlan({ ...plan, billing_notes: e.target.value })} />
             </Field>
-            <Button onClick={() => savePlan.mutate()} disabled={savePlan.isPending}>
+            <Button onClick={() => savePlan.mutate()} disabled={savePlan.isPending || !selectedPlan}>
               <Save className="h-4 w-4 me-1" /> {t("common.save")}
             </Button>
 
@@ -337,11 +340,11 @@ export function TenantDetailDrawer({
               <div className="text-sm font-medium">{t("superAdmin.currentUsage")}</div>
               <div>
                 <div className="text-xs text-muted-foreground mb-1">{t("superAdmin.customers")}</div>
-                {capBar(usage?.customers ?? 0, plan.customer_cap ?? null)}
+                {capBar(usage?.customers ?? 0, selectedPlan?.customer_cap ?? null)}
               </div>
               <div>
                 <div className="text-xs text-muted-foreground mb-1">{t("superAdmin.staff")}</div>
-                {capBar(usage?.staff ?? 0, plan.staff_cap ?? null)}
+                {capBar(usage?.staff ?? 0, selectedPlan?.staff_cap ?? null)}
               </div>
             </div>
           </TabsContent>

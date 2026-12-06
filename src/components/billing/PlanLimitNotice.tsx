@@ -52,7 +52,12 @@ export function PlanLimitNotice({
       {reached && (
         <div className="mt-3 space-y-2">
           <p className="text-sm text-destructive">
-            {t(staff ? "billing.staffLimitReached" : "billing.customerLimitReached", { cap })}
+            {t(
+              data.effective_plan_code === "pro"
+                ? staff ? "billing.staffLimitReachedPro" : "billing.customerLimitReachedPro"
+                : staff ? "billing.staffLimitReached" : "billing.customerLimitReached",
+              { cap },
+            )}
           </p>
           {isOwner ? (
             <Link to="/app/wallet?upgrade=1" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">

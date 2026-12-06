@@ -164,7 +164,7 @@ Deno.serve(async (req) => {
       });
       if (billingError) return json({ error: billingError.message }, 400);
       if (billing?.read_only) return json({ error: "plan_expired_read_only", code: "plan_expired_read_only" }, 400);
-      if (billing?.staff_cap !== null && billing?.staff_used >= billing?.staff_cap) {
+      if (billing && billing.staff_cap !== null && billing.staff_used >= billing.staff_cap) {
         return json({ error: "staff_cap_reached", code: "staff_cap_reached", usage: {
           used: billing.staff_used, cap: billing.staff_cap, plan: billing.effective_plan_code,
         } }, 400);
