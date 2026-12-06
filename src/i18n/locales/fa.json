@@ -82,6 +82,7 @@
   "common": {
     "save": "ذخیره",
     "cancel": "لغو",
+    "clear": "پاک کردن",
     "delete": "حذف",
     "edit": "ویرایش",
     "create": "ایجاد",

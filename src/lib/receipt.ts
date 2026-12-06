@@ -1,3 +1,5 @@
+import i18n from "@/i18n";
+
 export type ReceiptFormat = "thermal" | "a4";
 
 interface ReceiptTenant {
@@ -27,6 +29,9 @@ interface ReceiptData {
   discountPercent?: number;
   total: number;
   format?: ReceiptFormat;
+  status?: "completed" | "voided";
+  direction?: "ltr" | "rtl";
+  voidedLabel?: string;
 }
 
 export function printReceipt(r: ReceiptData) {
@@ -78,8 +83,12 @@ export function printReceipt(r: ReceiptData) {
   const discountRow = r.discount
     ? `<div class="row"><span>Discount${r.discountPercent ? ` (${r.discountPercent}%)` : ""}</span><span>-${r.discount} ؋</span></div>`
     : "";
+  const voidedBanner = r.status === "voided"
+    ? `<div style="margin:12px 0;padding:8px;border:2px solid #b91c1c;color:#b91c1c;text-align:center;font-weight:bold">${escapeHtml(r.voidedLabel ?? "Voided")}</div>`
+    : "";
 
   const thermalBody = `
+    ${voidedBanner}
     ${r.tenant.logo_url ? `<img class="logo" src="${escapeAttr(r.tenant.logo_url)}" alt="logo" />` : ""}
     <h1>${escapeHtml(r.tenant.name)}</h1>
     ${contactLine ? `<div class="muted">${contactLine}</div>` : ""}
@@ -107,6 +116,7 @@ export function printReceipt(r: ReceiptData) {
   `;
 
   const a4Body = `
+    ${voidedBanner}
     <div class="head">
       <div>
         <h1>${escapeHtml(r.tenant.name)}</h1>
@@ -143,7 +153,7 @@ export function printReceipt(r: ReceiptData) {
   `;
 
   w.document.write(`<!doctype html>
-<html><head><meta charset="utf-8"><title>Receipt ${r.saleId.slice(0, 8)}</title>
+<html lang="${escapeAttr(i18n.language)}" dir="${r.direction ?? "ltr"}"><head><meta charset="utf-8"><title>Receipt ${r.saleId.slice(0, 8)}</title>
 <style>${format === "a4" ? a4Css : thermalCss}</style></head>
 <body>
 ${format === "a4" ? a4Body : thermalBody}
@@ -189,7 +199,7 @@ export async function printSaleReceipt(saleId: string, format?: ReceiptFormat) {
   const disc = (sale as any).discount || 0;
   const pct = subt > 0 && disc > 0 ? Math.round((disc * 100) / subt) : undefined;
   const fmt: ReceiptFormat = format ?? (((tenantRow as any)?.receipt_format as ReceiptFormat) || "thermal");
-  const paymentLabels: Record<string, string> = { cash: "Cash", card: "Card", other: "Other" };
+  const paymentLabels: Record<string, string> = { cash: i18n.t("pos.cash"), card: i18n.t("pos.card"), other: i18n.t("pos.otherPay") };
   printReceipt({
     format: fmt,
     tenant: {
@@ -211,7 +221,7 @@ export async function printSaleReceipt(saleId: string, format?: ReceiptFormat) {
     memberCode: (sale as any).customers?.member_code ?? null,
     payment: paymentLabels[(sale as any).payment_method] ?? (sale as any).payment_method,
     items: (items ?? []).map((i: any) => ({
-      name: i.products?.name ?? i.packages?.name ?? (i.kind === "entry" ? "Entry" : "—"),
+      name: i.products?.name ?? i.packages?.name ?? (i.kind === "entry" ? i18n.t("pos.entryLine") : i.kind === "locker" ? i18n.t("lockers.title") : "—"),
       qty: i.qty,
       unit_price: i.unit_price,
       line_total: i.line_total,
@@ -220,5 +230,8 @@ export async function printSaleReceipt(saleId: string, format?: ReceiptFormat) {
     discount: disc,
     discountPercent: pct,
     total: (sale as any).total,
+    status: (sale as any).status,
+    direction: i18n.dir(),
+    voidedLabel: i18n.t("pos.voided"),
   });
 }

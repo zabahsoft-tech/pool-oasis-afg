@@ -35,8 +35,9 @@
 - [x] Verify the updated pages visually in RTL and LTR, then run targeted tests and build checks.
 
 # Packages, POS corrections, and RTL
-- [ ] Make deletion of assigned packages safe for existing customer memberships.
-- [ ] Add clear POS sale details with controlled product/package editing and voiding.
-- [ ] Keep stock, memberships, payments, totals, and audit history consistent after corrections.
-- [ ] Fix Expenses RTL layout and audit related sales, package, and financial pages.
-- [ ] Add regression tests and verify English/Dari desktop and mobile layouts.
+- [x] Make deletion of assigned packages safe for existing customer memberships.
+- [x] Add clear POS sale details with controlled product/package editing and voiding.
+- [x] Keep stock, memberships, payments, totals, and audit history consistent after corrections.
+- [x] Fix Expenses RTL layout and audit related sales, package, and financial pages.
+- [x] Add regression tests and verify English/Dari desktop and mobile layouts.
+- [ ] Save and read back a real corrected sale on a disposable tenant; blocked because the available signed-in tenant view is read-only and has no safe test sale/open shift.
