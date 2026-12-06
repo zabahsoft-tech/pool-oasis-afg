@@ -3075,6 +3075,16 @@ export type Database = {
         Args: { _ends_on: string; _starts_on: string; _tenant_id: string }
         Returns: number
       }
+      manage_unpaid_visit_charge: {
+        Args: {
+          _charge_id: string
+          _delete?: boolean
+          _qty?: number
+          _reason: string
+          _unit_price?: number
+        }
+        Returns: Json
+      }
       mark_support_read: { Args: { _thread_id: string }; Returns: undefined }
       monthly_pnl: { Args: { _month: number; _year: number }; Returns: Json }
       open_shift: {

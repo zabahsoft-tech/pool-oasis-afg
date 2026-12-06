@@ -1,4 +1,6 @@
 # Architecture rules
+- The tenant Payments page combines paged sales with unsettled visit charges, unpriced entry dues and unpaid locker rentals; never double-count settled debts, and reuse audited sale corrections and accounting guards.
+- Unpaid visit-charge changes go through an atomic invoker RPC with accounting authorization, row locks, settled-state validation and audit history so payment collection cannot race an edit or removal.
 - Customer cleanup uses the existing detail page's Related records tab; standalone unused packages use an audited cancellation RPC, while linked payments retain POS reversal safeguards.
 - Locker navigation stays discoverable for staff regardless of plan; route gates and database entitlements still enforce availability and writes.
 - Shared and native table cells use logical alignment and spacing; isolate codes and signed numeric values with `bdi` so RTL languages do not reorder them.

@@ -11,6 +11,11 @@ const membership: CorrectionLine = {
 };
 
 describe("POS sale corrections", () => {
+  it("protects sales linked to settled visit charges or locker rentals", () => {
+    const sale = { status: "completed", sale_items: [{ kind: "product" }] };
+    expect(correctionBlockReason({ ...sale, visit_charges: [{ id: "charge-1" }] })).toBe("sale_has_settled_dependencies");
+    expect(correctionBlockReason({ ...sale, locker_rentals: [{ id: "rental-1" }] })).toBe("sale_has_settled_dependencies");
+  });
   it("allows legacy product payments without a shift but not closed-shift payments", () => {
     expect(correctionBlockReason({ status: "completed", cashbox_sessions: null, sale_items: [{ kind: "product" }] })).toBeNull();
   });

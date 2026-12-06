@@ -17,7 +17,7 @@ import { Separator } from "@/components/ui/separator";
 import { ListSkeleton } from "@/components/skeletons/Skeletons";
 import { canSubmitCorrection, correctionBlockReason, correctionPayload, correctionTotals, type CorrectionLine } from "@/lib/pos/saleCorrection";
 
-type SaleSummary = {
+export type SaleSummary = {
   id: string;
   total: number;
   payment_method: "cash" | "card" | "other";
@@ -26,9 +26,12 @@ type SaleSummary = {
   customers?: { full_name: string | null } | null;
   cashbox_sessions?: { status: string } | null;
   sale_items?: { kind: string; memberships?: { entries_used: number } | null }[];
+  visit_charges?: { id: string }[];
+  locker_rentals?: { id: string }[];
 };
 
 type Mode = "view" | "edit" | "void";
+export type SaleAction = { sale: SaleSummary; mode: Mode; key: number };
 type DraftLine = CorrectionLine & {
   name: string;
   line_total: number;
@@ -47,11 +50,15 @@ export function ShiftSalesCard({
   onChanged,
   title,
   canManage = true,
+  action,
+  hideList = false,
 }: {
   sales: SaleSummary[];
   onChanged: (replacementSaleId: string | null) => void;
   title?: string;
   canManage?: boolean;
+  action?: SaleAction | null;
+  hideList?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
@@ -61,6 +68,12 @@ export function ShiftSalesCard({
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "other">("cash");
   const [lines, setLines] = useState<DraftLine[]>([]);
+  useEffect(() => {
+    if (!action) return;
+    setSelected(action.sale);
+    setMode(action.mode);
+    setReason("");
+  }, [action]);
 
   const { data: sale, isLoading, isError, refetch } = useQuery({
     queryKey: ["pos-sale-detail", selected?.id],
@@ -69,7 +82,7 @@ export function ShiftSalesCard({
       if (!selected) throw new Error("sale_not_found");
       const { data, error } = await supabase
         .from("sales")
-        .select("id, customer_id, subtotal, discount, total, payment_method, status, notes, created_at, customers(full_name, member_code), cashbox_sessions(status), sale_items(id, kind, qty, unit_price, line_total, product_id, package_id, membership_id, products(name), packages(name), memberships(entries_used, status))")
+        .select("id, customer_id, subtotal, discount, total, payment_method, status, notes, created_at, customers(full_name, member_code), cashbox_sessions(status), visit_charges(id), locker_rentals(id), sale_items(id, kind, qty, unit_price, line_total, product_id, package_id, membership_id, products(name), packages(name), memberships(entries_used, status))")
         .eq("id", selected.id)
         .single();
       if (error) throw error;
@@ -108,6 +121,7 @@ export function ShiftSalesCard({
   };
 
   const correct = useMutation({
+    retry: false,
     mutationFn: async () => {
       if (!selected || !sale || correctionBlockReason(sale as SaleSummary)) throw new Error("unsupported_sale_correction");
       const editing = mode === "edit";
@@ -126,6 +140,7 @@ export function ShiftSalesCard({
       toast.success(mode === "edit" ? t("pos.correction.replaced") : t("pos.voided"));
       setSelected(null);
       qc.invalidateQueries({ queryKey: ["pos-sale-detail"] });
+      for (const key of ["payments", "customer-full", "customer-deletion-preview", "memberships", "products", "pos-products", "customer-active-packages", "active-membership", "dashboard", "reports", "accounting", "cashbox"]) qc.invalidateQueries({ queryKey: [key] });
       onChanged(replacementId);
     },
     onError: (error: any) => {
@@ -139,7 +154,7 @@ export function ShiftSalesCard({
 
   return (
     <>
-      <Card>
+      {!hideList && <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-3">
           <CardTitle className="flex items-center gap-2 text-base"><Receipt className="h-4 w-4 text-primary" />{title ?? t("pos.shiftSales")}</CardTitle>
           <Badge variant="secondary">{sales.filter((row) => row.status === "completed").length}</Badge>
@@ -176,7 +191,7 @@ export function ShiftSalesCard({
             </ul>
           )}
         </CardContent>
-      </Card>
+      </Card>}
 
       <Dialog open={!!selected} onOpenChange={(openState) => { if (!openState && !correct.isPending) setSelected(null); }}>
         <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
@@ -265,7 +280,7 @@ export function ShiftSalesCard({
 
           <DialogFooter>
             <Button variant="outline" disabled={correct.isPending} onClick={() => setSelected(null)}>{t("common.cancel")}</Button>
-            {mode === "view" && selected && canCorrect(selected) && <Button onClick={() => setMode("edit")}><Pencil className="h-4 w-4 me-2" />{t("pos.correction.edit")}</Button>}
+            {mode === "view" && sale && canCorrect(sale as SaleSummary) && <><Button variant="destructive" onClick={() => setMode("void")}><Trash2 className="h-4 w-4 me-2" />{t("pos.void")}</Button><Button onClick={() => setMode("edit")}><Pencil className="h-4 w-4 me-2" />{t("pos.correction.edit")}</Button></>}
             {mode === "void" && <Button variant="destructive" disabled={reason.trim().length < 3 || correct.isPending} onClick={() => correct.mutate()}>{correct.isPending ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Trash2 className="h-4 w-4 me-2" />}{t("pos.correction.confirmVoid")}</Button>}
             {mode === "edit" && <Button disabled={!valid || hasUsedMembership || correct.isPending} onClick={() => correct.mutate()}>{correct.isPending ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Pencil className="h-4 w-4 me-2" />}{t("pos.correction.saveReplacement")}</Button>}
           </DialogFooter>

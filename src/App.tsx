@@ -34,6 +34,7 @@ import Packages from "@/pages/Packages";
 import Memberships from "@/pages/Memberships";
 import Products from "@/pages/Products";
 import POS from "@/pages/POS";
+import Payments from "@/pages/Payments";
 import Reports from "@/pages/Reports";
 import Announcements from "@/pages/Announcements";
 import Audit from "@/pages/Audit";
@@ -176,6 +177,7 @@ export default function App() {
                     </Route>
                   </Route>
                   <Route element={<AccountingRoute />}>
+                    <Route path="/app/payments" element={<Payments />} />
                     <Route path="/app/packages" element={<Packages />} />
                     <Route path="/app/memberships" element={<Memberships />} />
                     <Route path="/app/products" element={<Products />} />

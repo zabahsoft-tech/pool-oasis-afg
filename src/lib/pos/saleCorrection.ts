@@ -2,11 +2,14 @@ export type CorrectionSale = {
   status: string;
   cashbox_sessions?: { status: string } | null;
   sale_items?: { kind: string; memberships?: { entries_used: number } | null }[];
+  visit_charges?: { id: string }[];
+  locker_rentals?: { id: string }[];
 };
 
 export function correctionBlockReason(sale: CorrectionSale) {
   if (sale.status !== "completed") return "sale_already_voided";
   if (sale.cashbox_sessions && sale.cashbox_sessions.status !== "open") return "closed_shift_correction";
+  if (sale.visit_charges?.length || sale.locker_rentals?.length) return "sale_has_settled_dependencies";
   const items = sale.sale_items ?? [];
   if (items.length === 0 || items.some((item) => !["product", "membership"].includes(item.kind))) {
     return "unsupported_sale_correction";

@@ -97,6 +97,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
         {
           label: t("sidebar.finance"),
           items: [
+            ...(canViewAccounting ? [{ to: "/app/payments", icon: Receipt, label: t("paymentsPage.title") }] : []),
             ...(canViewAccounting ? [{ to: "/app/expenses", icon: Receipt, label: t("nav.expenses") }] : []),
             ...(canViewAccounting && has("accounting") ? [{ to: "/app/accounting", icon: Calculator, label: t("nav.accounting") }] : []),
             ...(canViewAccounting ? [{ to: "/app/wallet", icon: WalletIcon, label: t("nav.wallet") }] : []),
