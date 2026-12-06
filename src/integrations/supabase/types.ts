@@ -245,6 +245,9 @@ export type Database = {
         Row: {
           address: string | null
           admin_notes: string | null
+          archive_reason: string | null
+          archived_at: string | null
+          archived_by: string | null
           auth_user_id: string | null
           birth_date: string | null
           city: string | null
@@ -275,6 +278,9 @@ export type Database = {
         Insert: {
           address?: string | null
           admin_notes?: string | null
+          archive_reason?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
           auth_user_id?: string | null
           birth_date?: string | null
           city?: string | null
@@ -304,6 +310,9 @@ export type Database = {
         Update: {
           address?: string | null
           admin_notes?: string | null
+          archive_reason?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
           auth_user_id?: string | null
           birth_date?: string | null
           city?: string | null
@@ -3122,6 +3131,47 @@ export type Database = {
           _support_phone: string
         }
         Returns: undefined
+      }
+      set_customer_archived: {
+        Args: { _archived: boolean; _customer_id: string; _reason?: string }
+        Returns: {
+          address: string | null
+          admin_notes: string | null
+          archive_reason: string | null
+          archived_at: string | null
+          archived_by: string | null
+          auth_user_id: string | null
+          birth_date: string | null
+          city: string | null
+          created_at: string
+          emergency_contact: string | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
+          entry_category: string | null
+          father_name: string | null
+          full_name: string
+          gender: string | null
+          id: string
+          medical_notes: string | null
+          member_code: string
+          national_id: string | null
+          notes: string | null
+          phone: string | null
+          photo_url: string | null
+          postal_code: string | null
+          preferred_language: string | null
+          status: Database["public"]["Enums"]["customer_status"]
+          swim_level: string | null
+          tenant_id: string
+          updated_at: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "customers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       set_default_document_template: {
         Args: { _id: string }
