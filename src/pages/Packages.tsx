@@ -16,7 +16,8 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Plus, Pencil } from "lucide-react";
+import { Plus, Pencil, Trash2 } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { ListSkeleton } from "@/components/skeletons/Skeletons";
 
 const emptyForm = {
@@ -37,6 +38,7 @@ export default function Packages() {
   const { canManageAccounting } = useAuth();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
+  const [archiveTarget, setArchiveTarget] = useState<any>(null);
 
   const { data: packages = [], isLoading } = useQuery({
     queryKey: ["packages"],
@@ -79,6 +81,22 @@ export default function Packages() {
       qc.invalidateQueries({ queryKey: ["packages-active"] });
     },
     onError: (e: any) => toast.error(e.message),
+  });
+
+  const archive = useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await (supabase.rpc as any)("archive_package", { _package_id: id });
+      if (error) throw error;
+      return data as { memberships: number };
+    },
+    onSuccess: (result) => {
+      toast.success(t("packages.retired", { count: result?.memberships ?? 0 }));
+      setArchiveTarget(null);
+      for (const key of ["packages", "packages-active", "pos-packages", "tab-packages", "customer-active-packages"]) {
+        qc.invalidateQueries({ queryKey: [key] });
+      }
+    },
+    onError: (e: any) => toast.error(t(`packages.errors.${e.message}`, { defaultValue: e.message })),
   });
 
   const startEdit = (p: any) => {
@@ -150,7 +168,7 @@ export default function Packages() {
           ) : (
             <ul className="divide-y">
               {packages.map((p: any) => (
-                <li key={p.id} className="flex items-center justify-between p-4 gap-3">
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="h-8 w-8 rounded-lg" style={{ backgroundColor: p.color }} />
                     <div className="min-w-0">
@@ -164,12 +182,15 @@ export default function Packages() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="font-semibold">{p.price} ؋</span>
+                    <bdi dir="ltr" className="font-semibold">{p.price.toLocaleString()} ؋</bdi>
                     <Badge variant={p.active ? "default" : "secondary"}>
                       {p.active ? t("packages.active") : t("packages.archived")}
                     </Badge>
-                    {canManageAccounting && <Button variant="ghost" size="sm" onClick={() => startEdit(p)}>
+                    {canManageAccounting && <Button variant="ghost" size="icon" aria-label={t("common.edit")} onClick={() => startEdit(p)}>
                       <Pencil className="h-4 w-4" />
+                    </Button>}
+                    {canManageAccounting && p.active && <Button variant="ghost" size="icon" className="text-destructive" aria-label={t("packages.delete")} onClick={() => setArchiveTarget(p)}>
+                      <Trash2 className="h-4 w-4" />
                     </Button>}
                   </div>
                 </li>
@@ -178,6 +199,21 @@ export default function Packages() {
           )}
         </CardContent>
       </Card>
+
+      <AlertDialog open={!!archiveTarget} onOpenChange={(value) => { if (!value && !archive.isPending) setArchiveTarget(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("packages.deleteTitle", { name: archiveTarget?.name })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("packages.deleteAssignedHint")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={archive.isPending}>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={archive.isPending} onClick={(event) => { event.preventDefault(); archive.mutate(archiveTarget.id); }}>
+              <Trash2 className="h-4 w-4 me-2" />{t("packages.confirmRetire")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

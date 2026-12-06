@@ -2901,6 +2901,17 @@ export type Database = {
         Args: { _city: string; _name: string; _phone: string }
         Returns: string
       }
+      create_pos_sale: {
+        Args: {
+          _customer_id: string
+          _discount: number
+          _entry_visit_id?: string
+          _items: Json
+          _payment_method: Database["public"]["Enums"]["payment_method"]
+          _tab_charge_ids?: string[]
+        }
+        Returns: string
+      }
       current_tenant_id: { Args: Record<PropertyKey, never>; Returns: string }
       customer_signup: {
         Args: { _full_name: string; _phone: string; _tenant_slug: string }

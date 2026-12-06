@@ -21,6 +21,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { printSaleReceipt } from "@/lib/receipt";
+import { ShiftSalesCard } from "@/components/pos/ShiftSalesCard";
 
 type CartLine = {
   key: string;
@@ -116,7 +117,7 @@ export default function POS() {
       if (!shift) return [];
       const { data } = await supabase
         .from("sales")
-        .select("id, total, payment_method, status, created_at, customers(full_name)")
+        .select("id, total, payment_method, status, created_at, customers(full_name), sale_items(kind, memberships(entries_used))")
         .eq("cashbox_session_id", shift.id)
         .order("created_at", { ascending: false });
       return data ?? [];
@@ -307,47 +308,23 @@ export default function POS() {
       if (cart.length === 0) throw new Error("Empty cart");
       if (hasMembershipLine && !customerId) throw new Error(t("pos.membershipNeedsCustomer"));
 
-      const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
-      const { data: sale, error: se } = await supabase
-        .from("sales")
-        .insert({
-          tenant_id: tenantId,
-          customer_id: customerId || null,
-          cashbox_session_id: shift.id,
-          operator_id: user!.id,
-          subtotal,
-          discount: discount || 0,
-          total,
-          payment_method: paymentMethod,
-        })
-        .select()
-        .single();
-      if (se) throw se;
-
-      const items = cart.map((l) => ({
-        sale_id: sale.id,
-        tenant_id: tenantId,
-        kind: l.kind,
-        product_id: l.kind === "product" ? l.refId : null,
-        package_id: l.kind === "membership" ? l.refId : null,
-        qty: l.qty,
-        unit_price: l.unit_price,
-        line_total: l.qty * l.unit_price,
+      const items = cart.map((line) => ({
+        kind: line.kind,
+        product_id: line.kind === "product" ? line.refId : null,
+        package_id: line.kind === "membership" ? line.refId : null,
+        qty: line.qty,
+        unit_price: line.unit_price,
       }));
-      const { error: ie } = await supabase.from("sale_items").insert(items);
-      if (ie) throw ie;
-
-      // Settle any tab charges that were rolled into this sale
-      if (tabChargeIds.length) {
-        await supabase.from("visit_charges" as any)
-          .update({ settled_sale_id: sale.id })
-          .in("id", tabChargeIds);
-      }
-      // Clear payment_due flag if entry was paid
-      if (openVisit?.payment_due && cart.some((l) => l.kind === "entry")) {
-        await supabase.from("visits").update({ payment_due: false }).eq("id", openVisit.id);
-      }
-      return sale.id as string;
+      const { data, error } = await (supabase.rpc as any)("create_pos_sale", {
+        _customer_id: customerId || null,
+        _payment_method: paymentMethod,
+        _discount: discount || 0,
+        _items: items,
+        _tab_charge_ids: tabChargeIds,
+        _entry_visit_id: openVisit?.payment_due && cart.some((line) => line.kind === "entry") ? openVisit.id : null,
+      });
+      if (error) throw error;
+      return data as string;
     },
     onSuccess: async (saleId) => {
       toast.success(t("pos.saleComplete"));
@@ -363,22 +340,21 @@ export default function POS() {
       qc.invalidateQueries({ queryKey: ["pos-products"] });
       qc.invalidateQueries({ queryKey: ["open-visits"] });
       qc.invalidateQueries({ queryKey: ["pending-pay-later"] });
+      qc.invalidateQueries({ queryKey: ["memberships"] });
+      qc.invalidateQueries({ queryKey: ["customer-active-packages"] });
+      qc.invalidateQueries({ queryKey: ["my-purchases"] });
+      qc.invalidateQueries({ queryKey: ["reports"] });
+      qc.invalidateQueries({ queryKey: ["pnl"] });
     },
     onError: (e: any) => toast.error(e.message),
   });
 
-  const voidSale = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("sales").update({ status: "voided" }).eq("id", id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast.success(t("pos.voided"));
-      qc.invalidateQueries({ queryKey: ["shift-sales"] });
-      qc.invalidateQueries({ queryKey: ["pos-products"] });
-    },
-    onError: (e: any) => toast.error(e.message),
-  });
+  const handleSaleChanged = (replacementSaleId: string | null) => {
+    if (replacementSaleId) setLastSaleId(replacementSaleId);
+    for (const key of ["shift-sales", "pos-products", "memberships", "customer-active-packages", "my-purchases", "my-memberships", "reports", "pnl", "dashboard"]) {
+      qc.invalidateQueries({ queryKey: [key] });
+    }
+  };
 
   const filteredProducts = products.filter((p: any) =>
     !search ? true : p.name.toLowerCase().includes(search.toLowerCase())
@@ -667,41 +643,7 @@ export default function POS() {
             </CardContent>
           </Card>
 
-          {shift && (
-            <Card>
-              <CardHeader><CardTitle className="text-base">{t("pos.shiftSales")}</CardTitle></CardHeader>
-              <CardContent>
-                {shiftSales.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">—</p>
-                ) : (
-                  <ul className="divide-y">
-                    {shiftSales.map((s: any) => (
-                      <li key={s.id} className="py-2 flex items-center justify-between text-sm">
-                        <div>
-                          <div>{s.customers?.full_name ?? t("memberships.walkIn")}</div>
-                          <div className="text-xs text-muted-foreground">
-                            {new Date(s.created_at).toLocaleTimeString()} · {t(`pos.${s.payment_method === "cash" ? "cash" : s.payment_method === "card" ? "card" : "otherPay"}`)}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className={s.status === "voided" ? "line-through text-muted-foreground" : "font-medium"}>
-                            {s.total} ؋
-                          </span>
-                          {s.status === "voided" ? (
-                            <Badge variant="secondary">{t("pos.voided")}</Badge>
-                          ) : (
-                            <Button size="sm" variant="ghost" onClick={() => voidSale.mutate(s.id)}>
-                              {t("pos.void")}
-                            </Button>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
-          )}
+          {shift && <ShiftSalesCard sales={shiftSales} onChanged={handleSaleChanged} />}
         </div>
       </div>
 

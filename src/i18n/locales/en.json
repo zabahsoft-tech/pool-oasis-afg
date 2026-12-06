@@ -315,7 +315,44 @@
     "payLaterAlertHint": "These customers chose to pay at POS. They must settle before exit.",
     "payLaterScanned": "This customer owes the entry fee — collect payment before they exit.",
     "payLaterCount_one": "{{count}} customer owes payment",
-    "payLaterCount_other": "{{count}} customers owe payment"
+    "payLaterCount_other": "{{count}} customers owe payment",
+    "correction": {
+      "items": "items",
+      "details": "Sale details",
+      "detailsDescription": "Review the customer, payment, and items in this sale.",
+      "edit": "Edit sale",
+      "editTitle": "Correct this sale",
+      "editDescription": "Saving voids the original and creates a corrected replacement. The original remains in history.",
+      "voidTitle": "Void this sale",
+      "voidDescription": "The sale remains visible as voided. Stock and unused packages are restored.",
+      "completed": "Completed",
+      "reason": "Correction reason",
+      "reasonPlaceholder": "e.g. Wrong product quantity",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price",
+      "restore": "Restore",
+      "useVoid": "To remove every item, cancel this edit and use Void sale instead.",
+      "saveReplacement": "Save corrected sale",
+      "confirmVoid": "Void sale",
+      "replaced": "Corrected sale created; the original is now voided.",
+      "errors": {
+        "correction_reason_required": "Enter a reason with at least 3 characters.",
+        "sale_not_found": "The sale could not be found.",
+        "permission_denied": "You need full accounting access to correct sales.",
+        "sale_already_voided": "This sale has already been voided.",
+        "closed_shift_correction": "Sales from a closed shift cannot be corrected here.",
+        "sale_has_settled_dependencies": "This sale includes settled visit or locker payments and cannot be corrected here.",
+        "unsupported_sale_correction": "Only product and package sales can be corrected here.",
+        "membership_already_used": "A package in this sale has already been used, so the sale cannot be changed.",
+        "replacement_empty": "Keep at least one item, or void the whole sale instead.",
+        "invalid_sale_item": "Check quantities and prices. Product quantities must be positive whole numbers and packages must have quantity 1.",
+        "invalid_discount": "The discount must be between zero and the corrected subtotal.",
+        "package_not_available": "A package has been retired or is unavailable. Remove it from the corrected sale.",
+        "insufficient_stock": "There is not enough stock for the corrected product quantity.",
+        "package_already_active": "The customer already has this package active.",
+        "authentication_required": "Please sign in again."
+      }
+    }
   },
   "reports": {
     "title": "Reports",
@@ -350,7 +387,16 @@
     "discount": "Discount",
     "color": "Color",
     "active": "Active",
-    "archived": "Archived"
+    "archived": "Archived",
+    "delete": "Delete package",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteAssignedHint": "It will be removed from new sales. Customers who already have it keep their active package until it expires or is used up.",
+    "confirmRetire": "Delete package",
+    "retired": "Package removed from new sales. {{count}} existing customer package(s) remain valid.",
+    "errors": {
+      "permission_denied": "You need full accounting access to delete packages.",
+      "package_not_found": "The package could not be found."
+    }
   },
   "memberships": {
     "title": "Memberships",
