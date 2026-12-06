@@ -2851,6 +2851,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      cancel_standalone_membership: {
+        Args: { _membership_id: string; _reason: string }
+        Returns: Json
+      }
       charge_all_monthly_fees: {
         Args: Record<PropertyKey, never>
         Returns: number
