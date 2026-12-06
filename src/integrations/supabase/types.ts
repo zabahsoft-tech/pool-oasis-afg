@@ -1119,6 +1119,7 @@ export type Database = {
       }
       plans: {
         Row: {
+          annual_free_months: number
           archived_at: string | null
           code: string
           created_at: string
@@ -1133,6 +1134,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          annual_free_months?: number
           archived_at?: string | null
           code: string
           created_at?: string
@@ -1146,6 +1148,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          annual_free_months?: number
           archived_at?: string | null
           code?: string
           created_at?: string
@@ -2242,6 +2245,7 @@ export type Database = {
           name: string
           onboarding_completed_at: string | null
           onboarding_step: number
+          paid_until: string | null
           phone: string | null
           plan_id: string | null
           plan_tier: Database["public"]["Enums"]["plan_tier"]
@@ -2277,6 +2281,7 @@ export type Database = {
           name: string
           onboarding_completed_at?: string | null
           onboarding_step?: number
+          paid_until?: string | null
           phone?: string | null
           plan_id?: string | null
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
@@ -2311,6 +2316,7 @@ export type Database = {
           name?: string
           onboarding_completed_at?: string | null
           onboarding_step?: number
+          paid_until?: string | null
           phone?: string | null
           plan_id?: string | null
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
@@ -2722,6 +2728,10 @@ export type Database = {
         Args: { _active: boolean; _user_id: string }
         Returns: undefined
       }
+      admin_set_tenant_plan: {
+        Args: { _paid_until?: string; _plan_id: string; _tenant_id: string }
+        Returns: Json
+      }
       analytics_attendance_forecast: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -2942,6 +2952,29 @@ export type Database = {
         Args: { _tenant_id: string }
         Returns: undefined
       }
+      effective_plan: {
+        Args: { _tenant_id: string }
+        Returns: {
+          annual_free_months: number
+          archived_at: string | null
+          code: string
+          created_at: string
+          customer_cap: number | null
+          features: NonNullable<Json>
+          id: string
+          is_default: boolean
+          monthly_fee: number
+          name: string
+          staff_cap: number | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "plans"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       email_verified_or_in_grace: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -3060,6 +3093,10 @@ export type Database = {
         Returns: Json
       }
       publish_landing: { Args: Record<PropertyKey, never>; Returns: undefined }
+      purchase_plan: {
+        Args: { _period: string; _plan_id: string }
+        Returns: Json
+      }
       receive_stock: {
         Args: {
           _note?: string
@@ -3244,6 +3281,10 @@ export type Database = {
           _reference: string
         }
         Returns: string
+      }
+      tenant_billing_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       tenant_usage: { Args: { _tenant_id: string }; Returns: Json }
       today_revenue: { Args: Record<PropertyKey, never>; Returns: number }

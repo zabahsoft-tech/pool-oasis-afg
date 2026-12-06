@@ -55,5 +55,5 @@
 - [ ] Enforce Free (3 staff), Pro (15 staff), customer caps, and paid features from the effective plan, including expiry.
 - [ ] Add clear localized upgrade warnings and usage indicators before restricted additions.
 - [ ] Complete wallet-funded monthly/annual plan purchases with atomic balance checks and renewal dates.
-- [ ] Keep existing records usable after expiry while blocking new over-limit additions.
+- [ ] After paid-plan expiry, keep every existing record readable but block operational additions and changes until renewal; keep wallet, support, and purchases available.
 - [ ] Add regression/security tests and verify staff creation, expiration, top-up approval, and purchases.
