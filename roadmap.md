@@ -38,8 +38,10 @@
 - [ ] Add full-page customer editing and admin-only archive/restore with complete history preserved.
 - [ ] Add active/archived customer filters and clear archived states.
 - [ ] Bring payment details, editing, and voiding into customer history; cancel unused linked packages and restore stock.
+- [ ] Warn staff about related records before permanent customer deletion; require completed payments and usable packages to be voided first.
+- [ ] After confirmation, permanently delete a clearable customer, erase remaining operational history, and detach voided sales without erasing financial audit records.
 - [ ] Localize EN/FA/PS, add regression/security tests, and verify responsive RTL/LTR flows.
-- [ ] Verify a real signed-in archive/payment reversal only if a safe disposable tenant and open shift are available.
+- [ ] Verify real signed-in deletion/payment reversal only on a safe disposable customer and open shift; never test on live customer data.
 
 # Packages, POS corrections, and RTL
 - [x] Make deletion of assigned packages safe for existing customer memberships.
