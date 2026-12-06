@@ -11,6 +11,15 @@ const membership: CorrectionLine = {
 };
 
 describe("POS sale corrections", () => {
+  it("keeps payments with missing item history protected", () => {
+    expect(correctionBlockReason({ status: "completed", sale_items: [] })).toBe("unsupported_sale_correction");
+  });
+  it("keeps entry payments protected rather than erasing financial history", () => {
+    expect(correctionBlockReason({ status: "completed", sale_items: [{ kind: "entry" }] })).toBe("unsupported_sale_correction");
+  });
+  it("keeps locker payments protected rather than erasing rental settlement", () => {
+    expect(correctionBlockReason({ status: "completed", sale_items: [{ kind: "locker" }] })).toBe("unsupported_sale_correction");
+  });
   it("protects sales linked to settled visit charges or locker rentals", () => {
     const sale = { status: "completed", sale_items: [{ kind: "product" }] };
     expect(correctionBlockReason({ ...sale, visit_charges: [{ id: "charge-1" }] })).toBe("sale_has_settled_dependencies");

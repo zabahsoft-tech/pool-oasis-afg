@@ -13,3 +13,5 @@
 - Staff accounting capabilities are tenant-scoped role-assignment fields, mirrored in route/action guards and enforced by RLS and financial RPCs; never infer privileges from self-editable profiles or persisted caches.
 - Staff role changes use an atomic service-only RPC and tenant-row locks; profile and role triggers preserve the last active owner and block self-escalation.
 - Tenant entitlements, expiry read-only locks, and wallet purchases must remain database-enforced; browser billing calls go through the authenticated `tenant-billing` Edge Function so plan fields and wallet balances are never trusted from client state.
+
+- Shared tabs, selection menus, context menus, dropdowns, calendars, and scroll areas default to the active language direction while allowing explicit overrides; Radix defaults must not override RTL pages.

@@ -17,7 +17,7 @@ export function FAQ({ data, lang }: { data: LandingContent["faq"]; lang: string 
       <Accordion type="single" collapsible className="relative mt-8">
         {data.items.map((item) => (
           <AccordionItem key={item.id} value={item.id}>
-            <AccordionTrigger className="text-left">{pickText(item.q, lang)}</AccordionTrigger>
+            <AccordionTrigger className="text-start">{pickText(item.q, lang)}</AccordionTrigger>
             <AccordionContent>{pickText(item.a, lang)}</AccordionContent>
           </AccordionItem>
         ))}

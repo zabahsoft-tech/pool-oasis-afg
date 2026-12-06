@@ -1,3 +1,9 @@
+# RTL pages and payment clarity
+- [x] Correct shared direction defaults, customer detail tabs, alerts, menus, and remaining page alignment.
+- [x] Explain payment action restrictions without removing audited voiding safeguards; current data has 3 already voided, 3 closed-shift, and 6 unsupported sales (including 3 missing item history).
+- [x] Verify all seven customer tabs and tenant/admin routes with English, Dari, and Pashto desktop/mobile sample responses; payment edit, void, unpaid removal, and protected-sale checks passed. All 93 app tests passed; the separate Deno edge-function test is not compatible with Bun.
+- [ ] Verify real signed-in RTL screens and payment mutations; blocked because the external Supabase project cannot provide an authorized preview session. No live payment data changed.
+
 # All-time customer Payments page
 - [x] Add an accounting-guarded Payments page and desktop/mobile navigation.
 - [x] Show paged all-time sales and outstanding visit charges, entry fees, and locker rentals with customer, date/time, status, method, and category filters; keep unpriced entry dues separate from totals.

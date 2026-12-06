@@ -1,5 +1,7 @@
 {
   "paymentsPage": {
+    "viewOnly": "Payment changes are unavailable",
+    "manageUnavailable": "Full accounting access and an active plan are required to edit or void payments.",
     "title": "Payments",
     "subtitle": "Customer payments and outstanding balances, across all dates.",
     "all": "All",
@@ -411,7 +413,7 @@
         "sale_already_voided": "This sale has already been voided.",
         "closed_shift_correction": "Sales from a closed shift cannot be corrected here.",
         "sale_has_settled_dependencies": "This sale includes settled visit or locker payments and cannot be corrected here.",
-        "unsupported_sale_correction": "Only product and package sales can be corrected here.",
+        "unsupported_sale_correction": "Entry and locker payments cannot be voided here. Sales with missing item history also remain protected.",
         "membership_already_used": "A package in this sale has already been used, so the sale cannot be changed.",
         "replacement_empty": "Keep at least one item, or void the whole sale instead.",
         "invalid_sale_item": "Check quantities and prices. Product quantities must be positive whole numbers and packages must have quantity 1.",

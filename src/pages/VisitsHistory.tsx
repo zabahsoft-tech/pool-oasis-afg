@@ -11,7 +11,7 @@ import { Download } from "lucide-react";
 import { toCsv, downloadCsv } from "@/lib/csv";
 
 export default function VisitsHistory() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const today = new Date().toISOString().slice(0, 10);
   const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
   const [from, setFrom] = useState(weekAgo);
@@ -52,10 +52,10 @@ export default function VisitsHistory() {
   };
 
   return (
-    <div className="space-y-6">
+    <div dir={i18n.dir()} className="min-w-0 space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-2xl font-bold">{t("visits.history")}</h1>
-        <div className="flex items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           <div className="space-y-1"><Label>{t("visits.from")}</Label>
             <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
           <div className="space-y-1"><Label>{t("visits.to")}</Label>
@@ -78,15 +78,15 @@ export default function VisitsHistory() {
                   ? Math.round((new Date(v.exit_time).getTime() - new Date(v.entry_time).getTime()) / 60000)
                   : null;
                 return (
-                  <li key={v.id} className="py-2 flex items-center justify-between text-sm gap-3">
+                  <li key={v.id} className="py-2 flex flex-wrap items-center justify-between text-sm gap-3">
                     <div className="min-w-0">
                       <div className="font-medium truncate">{v.customers?.full_name ?? "—"}</div>
                       <div className="text-xs text-muted-foreground">
-                        {v.customers?.member_code} · {t("keys.code")}: {v.pool_keys?.key_code ?? "—"}
+                        <bdi>{v.customers?.member_code}</bdi> · {t("keys.code")}: <bdi>{v.pool_keys?.key_code ?? "—"}</bdi>
                       </div>
                     </div>
                     <div className="text-xs text-end">
-                      <div>{new Date(v.entry_time).toLocaleString()}</div>
+                      <div><bdi>{new Date(v.entry_time).toLocaleString(i18n.language)}</bdi></div>
                       {v.exit_time ? (
                         <Badge variant="outline">{dur} {t("common.minutes")}</Badge>
                       ) : (

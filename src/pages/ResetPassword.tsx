@@ -116,7 +116,7 @@ export default function ResetPassword() {
             )}
             <p className="mt-4 text-sm text-muted-foreground text-center">
               <Link to="/auth" className="text-primary underline-offset-4 hover:underline inline-flex items-center">
-                <ArrowLeft className="mr-1 h-3 w-3" />
+                <ArrowLeft className="me-1 h-3 w-3 rtl:rotate-180" />
                 {t("auth.backToSignIn")}
               </Link>
             </p>

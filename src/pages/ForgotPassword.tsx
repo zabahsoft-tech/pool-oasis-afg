@@ -57,7 +57,7 @@ export default function ForgotPassword() {
               <div className="space-y-4 text-center">
                 <p className="text-muted-foreground">{t("auth.resetEmailSent")}</p>
                 <Button variant="outline" className="w-full" onClick={() => navigate("/auth")}>
-                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  <ArrowLeft className="me-2 h-4 w-4 rtl:rotate-180" />
                   {t("auth.backToSignIn")}
                 </Button>
               </div>
@@ -81,7 +81,7 @@ export default function ForgotPassword() {
             )}
             <p className="mt-4 text-sm text-muted-foreground text-center">
               <Link to="/auth" className="text-primary underline-offset-4 hover:underline inline-flex items-center">
-                <ArrowLeft className="mr-1 h-3 w-3" />
+                <ArrowLeft className="me-1 h-3 w-3 rtl:rotate-180" />
                 {t("auth.backToSignIn")}
               </Link>
             </p>

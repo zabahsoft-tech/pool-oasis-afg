@@ -24,7 +24,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 const money = (n: number) => `${Math.round(n).toLocaleString()} ؋`;
 const fmtD = (s?: string | null) => (s ? new Date(s).toLocaleDateString() : "—");
 const fmtDT = (s?: string | null) => (s ? new Date(s).toLocaleString() : "—");
-const esc = (s: any) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+const esc = (s: any) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] ?? c));
 
 export default function CustomerDetail() {
   const { id } = useParams();
@@ -45,13 +45,13 @@ export default function CustomerDetail() {
       const [c, v, m, s, r] = await Promise.all([
         supabase.from("customers").select("*").eq("id", id ?? "").maybeSingle(),
         (supabase.from("visits") as any).select("id, entry_time, exit_time, duration_minutes, payment_due, pool_keys(key_code), lockers(code)")
-          .eq("customer_id", id!).order("entry_time", { ascending: false }).limit(1000),
+          .eq("customer_id", id ?? "").order("entry_time", { ascending: false }).limit(1000),
         (supabase.from("memberships") as any).select("id, starts_at, expires_at, entries_total, entries_used, price_paid, status, created_at, packages(name, color)")
-          .eq("customer_id", id!).order("created_at", { ascending: false }),
-        (supabase.from("sales") as any).select("id, created_at, total, discount, payment_method, status, customers(full_name), cashbox_sessions(status), sale_items(id, membership_id, kind, qty, unit_price, line_total, products(name), packages(name), memberships(entries_used))")
-          .eq("customer_id", id!).order("created_at", { ascending: false }).limit(1000),
+          .eq("customer_id", id ?? "").order("created_at", { ascending: false }),
+        (supabase.from("sales") as any).select("id, created_at, total, discount, payment_method, status, customers(full_name), cashbox_sessions(status), visit_charges(id), locker_rentals(id), sale_items(id, membership_id, kind, qty, unit_price, line_total, products(name), packages(name), memberships(entries_used))")
+          .eq("customer_id", id ?? "").order("created_at", { ascending: false }).limit(1000),
         (supabase.from("reservations") as any).select("id, status, source, created_at, session_slots(name, starts_at, ends_at)")
-          .eq("customer_id", id!).order("created_at", { ascending: false }).limit(500),
+          .eq("customer_id", id ?? "").order("created_at", { ascending: false }).limit(500),
       ]);
       if (c.error) throw c.error;
       if (v.error) throw v.error;
@@ -107,7 +107,7 @@ export default function CustomerDetail() {
 
   if (isError) return <Alert variant="destructive"><AlertTitle>{t("customers.loadError")}</AlertTitle><AlertDescription><Button variant="outline" onClick={() => refetch()}>{t("errors.tryAgain")}</Button></AlertDescription></Alert>;
   if (isLoading || !data) {
-    return <div className="space-y-6"><StatsSkeleton /><ListSkeleton rows={6} /></div>;
+    return <div dir={i18n.dir()} className="min-w-0 space-y-6"><StatsSkeleton /><ListSkeleton rows={6} /></div>;
   }
   if (!data.customer) return <div className="text-muted-foreground p-8 text-center">404</div>;
   const c = data.customer;
@@ -156,12 +156,12 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
       <Card className="overflow-hidden">
         <div className="h-20 bg-gradient-to-r from-primary/30 via-primary/10 to-transparent" />
         <CardContent className="-mt-10 flex flex-wrap items-end justify-between gap-4">
-          <div className="flex items-end gap-4">
-            <div className="h-20 w-20 rounded-2xl border-4 border-background bg-muted grid place-items-center text-2xl font-bold overflow-hidden">
+          <div className="flex min-w-0 items-end gap-4">
+            <div className="h-20 w-20 shrink-0 rounded-2xl border-4 border-background bg-muted grid place-items-center text-2xl font-bold overflow-hidden">
               {c.photo_url ? <img src={c.photo_url} alt="" className="h-full w-full object-cover" /> : c.full_name?.[0]}
             </div>
-            <div className="pb-1">
-              <h1 className="text-2xl font-bold">{c.full_name}</h1>
+            <div className="min-w-0 pb-1">
+              <h1 className="break-words text-2xl font-bold">{c.full_name}</h1>
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 <span className="font-mono" dir="ltr">{c.member_code}</span>
                 {c.phone && <span dir="ltr">· {c.phone}</span>}
@@ -197,13 +197,13 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
         {kpis.filter((k) => !k.finance || canViewAccounting).map((k) => (
           <Card key={k.label}><CardContent className="p-4">
             <div className="flex items-center gap-2 text-xs text-muted-foreground"><k.icon className="h-4 w-4 text-primary" />{k.label}</div>
-            <div className="mt-1 text-xl font-bold">{k.value}</div>
+            <div className="mt-1 break-words text-xl font-bold"><bdi>{k.value}</bdi></div>
           </CardContent></Card>
         ))}
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="w-full justify-start overflow-x-auto">
+        <TabsList className="w-full justify-start overflow-x-auto h-auto min-h-9">
           <TabsTrigger value="overview">{t("customers.cx.overview")}</TabsTrigger>
           <TabsTrigger value="visits">{t("visits.title")} ({visits.length})</TabsTrigger>
           <TabsTrigger value="memberships">{t("memberships.history")} ({memberships.length})</TabsTrigger>
@@ -215,14 +215,14 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
 
         <TabsContent value="overview" className="mt-4 grid gap-4 lg:grid-cols-2">
           <Card><CardHeader><CardTitle className="text-base">{t("customers.cx.visitsPerMonth")}</CardTitle></CardHeader>
-            <CardContent className="h-64"><ResponsiveContainer><BarChart data={stats.months}>
-              <CartesianGrid strokeDasharray="3 3" className="stroke-border" /><XAxis dataKey="label" fontSize={11} /><YAxis allowDecimals={false} fontSize={11} width={30} />
-              <Tooltip /><Bar dataKey="visits" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+            <CardContent dir="ltr" className="h-64"><ResponsiveContainer><BarChart data={stats.months}>
+              <CartesianGrid strokeDasharray="3 3" className="stroke-border" /><XAxis dataKey="label" fontSize={11} /><YAxis allowDecimals={false} fontSize={11} width={30} orientation={i18n.dir() === "rtl" ? "right" : "left"} />
+              <Tooltip /><Bar dataKey="visits" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
             </BarChart></ResponsiveContainer></CardContent></Card>
           {canViewAccounting && <Card><CardHeader><CardTitle className="text-base">{t("customers.cx.spendPerMonth")}</CardTitle></CardHeader>
-            <CardContent className="h-64"><ResponsiveContainer><AreaChart data={stats.months}>
-              <CartesianGrid strokeDasharray="3 3" className="stroke-border" /><XAxis dataKey="label" fontSize={11} /><YAxis fontSize={11} width={40} />
-              <Tooltip formatter={(v: any) => money(v)} /><Area dataKey="spent" stroke="hsl(var(--primary))" fill="hsl(var(--primary) / 0.25)" />
+            <CardContent dir="ltr" className="h-64"><ResponsiveContainer><AreaChart data={stats.months}>
+              <CartesianGrid strokeDasharray="3 3" className="stroke-border" /><XAxis dataKey="label" fontSize={11} /><YAxis fontSize={11} width={40} orientation={i18n.dir() === "rtl" ? "right" : "left"} />
+              <Tooltip formatter={(v: any) => money(v)} /><Area dataKey="spent" stroke="var(--chart-1)" fill="var(--chart-1)" />
             </AreaChart></ResponsiveContainer></CardContent></Card>}
           <Card><CardHeader><CardTitle className="text-base">{t("customers.cx.habits")}</CardTitle></CardHeader>
             <CardContent className="space-y-4">
@@ -265,12 +265,12 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
             const pct = m.entries_total ? (m.entries_used / m.entries_total) * 100 : null;
             return (
               <Card key={m.id}><CardContent className="p-4 space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-medium"><span className="h-3 w-3 rounded-full" style={{ backgroundColor: m.packages?.color ?? "hsl(var(--primary))" }} />{m.packages?.name}</div>
-                  <div className="flex items-center gap-2"><span className="text-sm">{money(m.price_paid)}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-medium"><span className="h-3 w-3 rounded-full" style={{ backgroundColor: m.packages?.color ?? "var(--chart-1)" }} />{m.packages?.name}</div>
+                  <div className="flex items-center gap-2"><bdi className="text-sm">{money(m.price_paid)}</bdi>
                     <Badge variant={m.status === "active" ? "default" : "secondary"}>{t(`memberships.status.${m.status}`)}</Badge></div>
                 </div>
-                <div className="text-xs text-muted-foreground">{fmtD(m.starts_at)} → {fmtD(m.expires_at)}{m.entries_total != null && ` · ${m.entries_used}/${m.entries_total}`}</div>
+                <div className="text-xs text-muted-foreground"><bdi>{fmtD(m.starts_at)}</bdi> <span aria-hidden>{i18n.dir() === "rtl" ? "←" : "→"}</span> <bdi>{fmtD(m.expires_at)}</bdi>{m.entries_total != null && <bdi> · {m.entries_used}/{m.entries_total}</bdi>}</div>
                 {pct != null && <Progress value={pct} />}
               </CardContent></Card>
             );
@@ -325,17 +325,17 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
 }
 
 function Row({ k, v }: { k: string; v: any }) {
-  return <div className="flex justify-between gap-3"><span className="text-muted-foreground truncate">{k}</span><span className="font-medium">{v}</span></div>;
+  return <div className="flex justify-between gap-3"><span className="text-muted-foreground truncate">{k}</span><bdi className="shrink-0 font-medium">{v}</bdi></div>;
 }
 function Table({ head, rows }: { head: string[]; rows: any[][] }) {
   if (rows.length === 0) return <div className="p-8 text-center text-muted-foreground">—</div>;
   return (
     <div className="overflow-x-auto"><table className="w-full text-sm">
       <thead className="bg-muted/50"><tr>{head.map((h) => <th key={h} className="p-3 text-start font-medium text-muted-foreground">{h}</th>)}</tr></thead>
-      <tbody className="divide-y">{rows.map((r, i) => <tr key={i}>{r.map((cell, j) => <td key={j} className="p-3">{cell}</td>)}</tr>)}</tbody>
+      <tbody className="divide-y">{rows.map((r, i) => <tr key={i}>{r.map((cell, j) => <td key={j} className="p-3 text-start">{typeof cell === "string" || typeof cell === "number" ? <bdi>{cell}</bdi> : cell}</td>)}</tr>)}</tbody>
     </table></div>
   );
 }
 function Info({ label, value, className }: { label: string; value?: string | null; className?: string }) {
-  return <div className={className}><div className="text-xs text-muted-foreground">{label}</div><div className="font-medium">{value || "—"}</div></div>;
+  return <div className={className}><div className="text-xs text-muted-foreground">{label}</div><div className="break-words font-medium"><bdi>{value || "—"}</bdi></div></div>;
 }

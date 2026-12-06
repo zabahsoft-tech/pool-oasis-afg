@@ -123,6 +123,7 @@ export function ShiftSalesCard({
   const correct = useMutation({
     retry: false,
     mutationFn: async () => {
+      if (!canManage) throw new Error("permission_denied");
       if (!selected || !sale || correctionBlockReason(sale as SaleSummary)) throw new Error("unsupported_sale_correction");
       const editing = mode === "edit";
       const { data, error } = await (supabase.rpc as any)("correct_pos_sale", {
@@ -194,7 +195,7 @@ export function ShiftSalesCard({
       </Card>}
 
       <Dialog open={!!selected} onOpenChange={(openState) => { if (!openState && !correct.isPending) setSelected(null); }}>
-        <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+        <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto text-start">
           <DialogHeader>
             <DialogTitle>{mode === "edit" ? t("pos.correction.editTitle") : mode === "void" ? t("pos.correction.voidTitle") : t("pos.correction.details")}</DialogTitle>
             <DialogDescription>
@@ -227,7 +228,9 @@ export function ShiftSalesCard({
                 </ul>
               )}
 
-              {mode === "view" && canManage && selectedBlockReason && sale.status === "completed" && (
+              {mode === "view" && !canManage && <Alert><AlertTitle>{t("paymentsPage.viewOnly")}</AlertTitle><AlertDescription>{t("paymentsPage.manageUnavailable")}</AlertDescription></Alert>}
+
+              {mode === "view" && selectedBlockReason && sale.status === "completed" && (
                 <Alert><AlertTitle>{t("pos.correction.unavailable")}</AlertTitle><AlertDescription>{t(`pos.correction.errors.${selectedBlockReason}`)}</AlertDescription></Alert>
               )}
 
@@ -281,8 +284,8 @@ export function ShiftSalesCard({
           <DialogFooter>
             <Button variant="outline" disabled={correct.isPending} onClick={() => setSelected(null)}>{t("common.cancel")}</Button>
             {mode === "view" && sale && canCorrect(sale as SaleSummary) && <><Button variant="destructive" onClick={() => setMode("void")}><Trash2 className="h-4 w-4 me-2" />{t("pos.void")}</Button><Button onClick={() => setMode("edit")}><Pencil className="h-4 w-4 me-2" />{t("pos.correction.edit")}</Button></>}
-            {mode === "void" && <Button variant="destructive" disabled={reason.trim().length < 3 || correct.isPending} onClick={() => correct.mutate()}>{correct.isPending ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Trash2 className="h-4 w-4 me-2" />}{t("pos.correction.confirmVoid")}</Button>}
-            {mode === "edit" && <Button disabled={!valid || hasUsedMembership || correct.isPending} onClick={() => correct.mutate()}>{correct.isPending ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Pencil className="h-4 w-4 me-2" />}{t("pos.correction.saveReplacement")}</Button>}
+            {mode === "void" && <Button variant="destructive" disabled={!canManage || !sale || Boolean(selectedBlockReason) || reason.trim().length < 3 || correct.isPending} onClick={() => correct.mutate()}>{correct.isPending ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Trash2 className="h-4 w-4 me-2" />}{t("pos.correction.confirmVoid")}</Button>}
+            {mode === "edit" && <Button disabled={!canManage || !sale || Boolean(selectedBlockReason) || !valid || hasUsedMembership || correct.isPending} onClick={() => correct.mutate()}>{correct.isPending ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Pencil className="h-4 w-4 me-2" />}{t("pos.correction.saveReplacement")}</Button>}
           </DialogFooter>
         </DialogContent>
       </Dialog>
