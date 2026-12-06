@@ -1,7 +1,9 @@
 # POS shift review and history
-- [ ] Add pre-close sales, items, payment-method and cash reconciliation review.
-- [ ] Add paged shift history and per-shift details with localized RTL/LTR layouts.
-- [ ] Test totals, history navigation and pre-close review; live signed-in checks depend on an authorized session.
+- [x] Add pre-close sales, items, payment-method and cash reconciliation review.
+- [x] Add paged shift history and per-shift details with localized RTL/LTR layouts.
+- [x] Test shift totals, void exclusions, cash expenses, item quantities and closing amount validation; 24 related tests passed and preview build passed.
+- [ ] Verify history navigation and pre-close review visually; paused at the user’s request to conserve credits.
+- [ ] Verify live signed-in shift closure and history readback; the external Supabase project cannot provide an authorized preview session.
 
 # RTL pages and payment clarity
 - [x] Correct shared direction defaults, customer detail tabs, alerts, menus, and remaining page alignment.
