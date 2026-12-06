@@ -2742,6 +2742,7 @@ export type Database = {
         Returns: undefined
       }
       approve_topup: { Args: { _id: string }; Returns: undefined }
+      archive_package: { Args: { _package_id: string }; Returns: Json }
       assign_locker_rental: {
         Args: {
           _customer_id: string
@@ -2857,6 +2858,16 @@ export type Database = {
         }
       }
       compute_entry_fee: { Args: { _customer_id: string }; Returns: Json }
+      correct_pos_sale: {
+        Args: {
+          _discount?: number
+          _items?: Json
+          _payment_method?: Database["public"]["Enums"]["payment_method"]
+          _reason: string
+          _sale_id: string
+        }
+        Returns: Json
+      }
       count_stock: {
         Args: { _counted_qty: number; _note?: string; _product_id: string }
         Returns: {
