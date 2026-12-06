@@ -127,9 +127,9 @@ export default function WalletPage() {
         <Card className="md:col-span-1">
           <CardHeader><CardTitle className="text-base">{t("wallet.balance")}</CardTitle></CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">
+            <bdi dir="ltr" className="block text-3xl font-bold">
               {(wallet?.balance ?? 0).toLocaleString()} <span className="text-base text-muted-foreground">{wallet?.currency ?? "AFN"}</span>
-            </div>
+            </bdi>
             {wallet?.updated_at && (
               <div className="text-xs text-muted-foreground mt-2">
                 {t("wallet.updated")}: {new Date(wallet.updated_at).toLocaleString()}
@@ -223,10 +223,10 @@ export default function WalletPage() {
               <tbody>
                 {topups.map((r: any) => (
                   <tr key={r.id} className="border-b">
-                    <td className="py-1 px-2 text-xs">{new Date(r.created_at).toLocaleString()}</td>
-                    <td className="py-1 px-2">{r.method}</td>
-                    <td className="py-1 px-2">{r.reference || "—"}</td>
-                    <td className="py-1 px-2 text-end">{r.amount.toLocaleString()}</td>
+                    <td className="py-1 px-2 text-xs"><bdi dir="ltr">{new Date(r.created_at).toLocaleString()}</bdi></td>
+                    <td className="py-1 px-2">{t(`wallet.m_${r.method === "bank_transfer" ? "bank" : r.method === "cash_deposit" ? "cash" : r.method === "mobile_money" ? "mobile" : "other"}`)}</td>
+                    <td className="py-1 px-2"><bdi dir="auto">{r.reference || "—"}</bdi></td>
+                    <td className="py-1 px-2 text-end"><bdi dir="ltr">{r.amount.toLocaleString()}</bdi></td>
                     <td className="py-1 px-2">
                       <Badge className={STATUS_TONE[r.status]} variant="secondary">{r.status}</Badge>
                       {r.status === "rejected" && r.reject_reason && (
@@ -255,10 +255,10 @@ export default function WalletPage() {
                   <div className="text-xs text-muted-foreground truncate">{l.note || "—"}</div>
                 </div>
                 <div className="text-end">
-                  <div className={l.amount >= 0 ? "text-emerald-600 font-medium" : "text-rose-600 font-medium"}>
+                  <bdi dir="ltr" className={l.amount >= 0 ? "block text-emerald-600 font-medium" : "block text-rose-600 font-medium"}>
                     {l.amount >= 0 ? "+" : ""}{l.amount.toLocaleString()}
-                  </div>
-                  <div className="text-xs text-muted-foreground">{new Date(l.created_at).toLocaleString()}</div>
+                  </bdi>
+                  <bdi dir="ltr" className="block text-xs text-muted-foreground">{new Date(l.created_at).toLocaleString()}</bdi>
                 </div>
               </li>
             ))}

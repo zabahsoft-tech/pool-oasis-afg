@@ -57,7 +57,7 @@ export function ScheduledTab() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="text-sm text-muted-foreground flex items-center gap-2">
           <CalendarClock className="h-4 w-4" />
           {dueCount > 0 ? <Badge variant="destructive">{dueCount} {t("expenses.template.due")}</Badge> : <span>{t("expenses.template.allCaughtUp")}</span>}
@@ -80,7 +80,7 @@ export function ScheduledTab() {
               {rows.map((r: any) => {
                 const due = r.active && r.next_run_at && r.next_run_at <= today;
                 return (
-                  <li key={r.id} className="px-4 py-3 flex items-center justify-between gap-3 text-sm">
+                  <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <span className="font-medium truncate">{r.name}</span>
@@ -88,9 +88,10 @@ export function ScheduledTab() {
                         {!r.active && <Badge variant="secondary" className="text-xs">{t("expenses.template.inactive")}</Badge>}
                         {due && <Badge variant="destructive" className="text-xs">{t("expenses.template.due")}</Badge>}
                       </div>
-                      <div className="text-xs text-muted-foreground mt-0.5">
-                        {r.default_amount} ؋ · {t("expenses.template.nextRun")}: {r.next_run_at ?? "—"}
-                        {r.last_run_at && <> · {t("expenses.template.lastRun")}: {r.last_run_at}</>}
+                      <div className="mt-0.5 flex flex-wrap gap-x-1 gap-y-1 text-xs text-muted-foreground">
+                        <bdi dir="ltr">{r.default_amount.toLocaleString()} ؋</bdi>
+                        <span>· {t("expenses.template.nextRun")}: <bdi dir="ltr">{r.next_run_at ?? "—"}</bdi></span>
+                        {r.last_run_at && <span>· {t("expenses.template.lastRun")}: <bdi dir="ltr">{r.last_run_at}</bdi></span>}
                       </div>
                     </div>
                     {isAdmin && (

@@ -74,7 +74,7 @@ export default function Expenses() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-2xl font-bold">{t("expenses.title")}</h1>
-        <div className="flex items-end gap-2 flex-wrap">
+        <div className="flex flex-wrap items-end gap-2">
           <div className="space-y-1">
             <Label className="text-xs">{t("expenses.filter.month")}</Label>
             <Input type="month" value={ym} onChange={(e) => setYm(e.target.value)} className="w-40" />
@@ -98,23 +98,23 @@ export default function Expenses() {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Card><CardContent className="p-4">
-          <div className="text-2xl font-bold text-rose-600">{total} ؋</div>
+          <bdi dir="ltr" className="block text-2xl font-bold text-rose-600">{total.toLocaleString()} ؋</bdi>
           <div className="text-xs text-muted-foreground mt-1">{t("expenses.total")}</div>
         </CardContent></Card>
         <Card><CardContent className="p-4">
-          <div className="text-2xl font-bold">{rows.length}</div>
+          <bdi dir="ltr" className="block text-2xl font-bold">{rows.length}</bdi>
           <div className="text-xs text-muted-foreground mt-1">{t("expenses.count")}</div>
         </CardContent></Card>
         <Card><CardContent className="p-4">
-          <div className="text-2xl font-bold">{topCategory ? t(`expenses.cat.${topCategory}`) : "—"}</div>
+          <div className="truncate text-2xl font-bold" title={topCategory ? t(`expenses.cat.${topCategory}`) : undefined}>{topCategory ? t(`expenses.cat.${topCategory}`) : "—"}</div>
           <div className="text-xs text-muted-foreground mt-1">{t("expenses.topCategory")}</div>
         </CardContent></Card>
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
+        <TabsList className="grid h-auto w-full grid-cols-3 sm:inline-flex sm:w-auto">
           <TabsTrigger value="all">{t("expenses.tabs.all")}</TabsTrigger>
           <TabsTrigger value="templates">{t("expenses.tabs.templates")}</TabsTrigger>
           <TabsTrigger value="scheduled">{t("expenses.tabs.scheduled")}</TabsTrigger>

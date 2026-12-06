@@ -33,3 +33,10 @@
 - [x] Fix logical alignment, mixed-direction values, overflow, drawer placement, and responsive layouts.
 - [x] Complete English, Dari, and Pashto translations for all super-admin pages and shared admin navigation.
 - [x] Verify the updated pages visually in RTL and LTR, then run targeted tests and build checks.
+
+# Packages, POS corrections, and RTL
+- [ ] Make deletion of assigned packages safe for existing customer memberships.
+- [ ] Add clear POS sale details with controlled product/package editing and voiding.
+- [ ] Keep stock, memberships, payments, totals, and audit history consistent after corrections.
+- [ ] Fix Expenses RTL layout and audit related sales, package, and financial pages.
+- [ ] Add regression tests and verify English/Dari desktop and mobile layouts.

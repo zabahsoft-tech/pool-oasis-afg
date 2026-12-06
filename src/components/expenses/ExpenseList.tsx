@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export function ExpenseList({ rows, onEdit }: { rows: any[]; onEdit: (e: any) => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { canManageAccounting } = useAuth();
   const qc = useQueryClient();
   const canWrite = canManageAccounting;
@@ -34,7 +34,7 @@ export function ExpenseList({ rows, onEdit }: { rows: any[]; onEdit: (e: any) =>
   return (
     <Card>
       <CardContent className="p-0">
-        <Table>
+        <Table dir={i18n.dir()} className="min-w-[540px]">
           <TableHeader>
             <TableRow>
               <TableHead>{t("expenses.category", "Category")}</TableHead>
@@ -52,7 +52,7 @@ export function ExpenseList({ rows, onEdit }: { rows: any[]; onEdit: (e: any) =>
                 <TableRow key={r.id}>
                   <TableCell><Badge variant="outline">{t(`expenses.cat.${r.category}`)}</Badge></TableCell>
                   <TableCell className="font-medium whitespace-nowrap">
-                    <bdi>{r.amount}</bdi> ؋
+                    <bdi dir="ltr">{r.amount.toLocaleString()} ؋</bdi>
                     {attCount > 0 && (
                       <span className="ms-2 inline-flex items-center gap-1 text-xs text-muted-foreground">
                         <Paperclip className="h-3 w-3" /><bdi>{attCount}</bdi>
@@ -61,9 +61,9 @@ export function ExpenseList({ rows, onEdit }: { rows: any[]; onEdit: (e: any) =>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell text-muted-foreground">{t(`expenses.method_${r.payment_method}`)}</TableCell>
                   <TableCell className="hidden md:table-cell text-muted-foreground max-w-[260px] truncate">
-                    {r.vendor}{r.vendor && r.note ? " — " : ""}{r.note}
+                    <bdi dir="auto">{r.vendor}{r.vendor && r.note ? " — " : ""}{r.note}</bdi>
                   </TableCell>
-                  <TableCell className="text-muted-foreground whitespace-nowrap"><bdi>{new Date(r.paid_at).toLocaleDateString()}</bdi></TableCell>
+                  <TableCell className="text-muted-foreground whitespace-nowrap"><bdi dir="ltr">{new Date(r.paid_at).toLocaleDateString(i18n.language)}</bdi></TableCell>
                   {(canWrite || canDelete) && (
                     <TableCell className="text-end whitespace-nowrap">
                       {canWrite && (

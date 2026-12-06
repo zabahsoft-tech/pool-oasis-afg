@@ -175,7 +175,7 @@ function Stat({ label, value, tone }: { label: string; value: any; tone?: string
   return (
     <Card>
       <CardContent className="p-4">
-        <div className={`text-2xl font-bold ${tone ?? ""}`}>{value}</div>
+        <bdi dir="ltr" className={`block text-2xl font-bold ${tone ?? ""}`}>{value}</bdi>
         <div className="text-xs text-muted-foreground mt-1">{label}</div>
       </CardContent>
     </Card>
@@ -186,7 +186,7 @@ function Row({ label, value, suffix = " ؋" }: { label: string; value: any; suff
   return (
     <div className="flex items-center justify-between py-1 text-sm">
       <span className="text-muted-foreground">{label}</span>
-      <span className="font-medium">{value ?? 0}{suffix}</span>
+      <bdi dir="ltr" className="font-medium">{value ?? 0}{suffix}</bdi>
     </div>
   );
 }

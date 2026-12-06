@@ -234,7 +234,7 @@ export default function Reports() {
           {!data?.shifts.length ? <p className="text-sm text-muted-foreground">—</p> : (
             <ul className="divide-y">
               {data.shifts.map((s: any) => (
-                <li key={s.id} className="py-2 flex items-center justify-between text-sm">
+                <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
                   <div>
                     <div>{new Date(s.opened_at).toLocaleTimeString()} {s.closed_at ? `→ ${new Date(s.closed_at).toLocaleTimeString()}` : ""}</div>
                     <div className="text-xs text-muted-foreground">
@@ -264,14 +264,14 @@ export default function Reports() {
           {!data?.sales.length ? <p className="text-sm text-muted-foreground">—</p> : (
             <ul className="divide-y max-h-96 overflow-auto">
               {data.sales.map((s: any) => (
-                <li key={s.id} className="py-2 flex items-center justify-between text-sm">
+                <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
                   <div>
                     <div>{s.customers?.full_name ?? t("memberships.walkIn")}</div>
                     <div className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleTimeString()} · {s.payment_method}</div>
                   </div>
-                  <span className={s.status === "voided" ? "line-through text-muted-foreground" : "font-medium"}>
+                  <bdi dir="ltr" className={s.status === "voided" ? "line-through text-muted-foreground" : "font-medium"}>
                     {s.total} ؋
-                  </span>
+                  </bdi>
                 </li>
               ))}
             </ul>
@@ -293,7 +293,7 @@ function Stat({ label, value, delta }: { label: string; value: any; delta?: numb
   return (
     <Card>
       <CardContent className="p-4">
-        <div className="text-2xl font-bold">{value}</div>
+        <bdi dir="ltr" className="block text-2xl font-bold">{value}</bdi>
         <div className="flex items-center justify-between mt-1">
           <div className="text-xs text-muted-foreground">{label}</div>
           {delta != null && (

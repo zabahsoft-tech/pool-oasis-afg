@@ -52,7 +52,7 @@ export function TemplatesTab() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">{t("expenses.template.subtitle")}</p>
         {isAdmin && (
           <Button size="sm" onClick={() => { setEditing(null); setOpen(true); }}>
@@ -81,7 +81,7 @@ export function TemplatesTab() {
                     </div>
                   </div>
                   <div className="text-end shrink-0">
-                    <div className="font-bold">{tpl.default_amount} ؋</div>
+                    <bdi dir="ltr" className="block font-bold">{tpl.default_amount.toLocaleString()} ؋</bdi>
                     <div className="text-xs text-muted-foreground">{t(`expenses.method_${tpl.payment_method}`)}</div>
                   </div>
                 </div>

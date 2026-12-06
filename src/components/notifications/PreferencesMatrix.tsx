@@ -67,7 +67,7 @@ export function PreferencesMatrix() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-muted-foreground">
+              <tr className="text-start text-muted-foreground">
                 <th className="py-2">{t("notifications.prefs.event", "Event")}</th>
                 <th className="py-2 text-center w-24">{t("notifications.prefs.inapp", "In-app")}</th>
                 <th className="py-2 text-center w-24">{t("notifications.prefs.telegram", "Telegram")}</th>

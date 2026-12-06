@@ -34,7 +34,7 @@ export default function Memberships() {
       <h1 className="text-2xl font-bold">{t("memberships.title")}</h1>
 
       <Tabs value={status} onValueChange={(v) => setStatus(v as any)}>
-        <TabsList>
+        <TabsList className="grid h-auto w-full grid-cols-2 sm:inline-flex sm:w-auto">
           {statuses.map((s) => (
             <TabsTrigger key={s} value={s}>{t(`memberships.status.${s}`)}</TabsTrigger>
           ))}
@@ -54,7 +54,7 @@ export default function Memberships() {
                   ? `${m.entries_total - m.entries_used}/${m.entries_total}`
                   : "—";
                 return (
-                  <li key={m.id} className="flex items-center justify-between p-4 gap-3">
+                  <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                     <div className="min-w-0">
                       <Link to={`/app/customers/${m.customer_id}`} className="font-medium hover:underline">
                         {m.customers?.full_name ?? "—"}
@@ -64,10 +64,10 @@ export default function Memberships() {
                       </div>
                     </div>
                     <div className="text-end text-sm">
-                      <div className="font-medium">{m.price_paid} ؋</div>
+                      <bdi dir="ltr" className="block font-medium">{m.price_paid} ؋</bdi>
                       <div className="text-xs text-muted-foreground">
-                        {t("memberships.entries")}: {remaining}
-                        {m.expires_at && ` · ${new Date(m.expires_at).toLocaleDateString()}`}
+                        {t("memberships.entries")}: <bdi dir="ltr">{remaining}</bdi>
+                        {m.expires_at && <> · <bdi dir="ltr">{new Date(m.expires_at).toLocaleDateString()}</bdi></>}
                       </div>
                     </div>
                     <Badge
