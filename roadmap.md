@@ -1,4 +1,11 @@
 # Customer cleanup and locker discovery
+# All-time customer Payments page
+- [ ] Add an accounting-guarded Payments page and desktop/mobile navigation.
+- [ ] Show all-time sales and outstanding visit charges, entry fees, and locker rentals with customer, date/time, status, method, and category filters.
+- [ ] Reuse audited sale editing/voiding and authorized outstanding-payment actions without weakening existing protections.
+- [ ] Localize EN/FA/PS and test filters, totals, pagination, and desktop/mobile RTL flows with isolated records.
+
+# Customer cleanup and locker discovery
 - [x] Audit deletion blockers; add Related records with standalone package cancellation, rental ending, checkout links, and clear protected-payment explanations.
 - [x] Keep Lockers visible in desktop and mobile navigation without bypassing route/plan permissions.
 - [x] Route new package sales through atomic checkout so payment and entitlement history remain linked; fix checkout's ambiguous tenant reference.
