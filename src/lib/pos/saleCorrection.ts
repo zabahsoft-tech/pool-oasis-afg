@@ -1,3 +1,20 @@
+export type CorrectionSale = {
+  status: string;
+  cashbox_sessions?: { status: string } | null;
+  sale_items?: { kind: string; memberships?: { entries_used: number } | null }[];
+};
+
+export function correctionBlockReason(sale: CorrectionSale) {
+  if (sale.status !== "completed") return "sale_already_voided";
+  if (sale.cashbox_sessions && sale.cashbox_sessions.status !== "open") return "closed_shift_correction";
+  const items = sale.sale_items ?? [];
+  if (items.length === 0 || items.some((item) => !["product", "membership"].includes(item.kind))) {
+    return "unsupported_sale_correction";
+  }
+  if (items.some((item) => (item.memberships?.entries_used ?? 0) > 0)) return "membership_already_used";
+  return null;
+}
+
 export type CorrectionLine = {
   id: string;
   kind: "product" | "membership";

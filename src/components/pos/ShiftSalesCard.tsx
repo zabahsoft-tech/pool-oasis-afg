@@ -15,7 +15,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { ListSkeleton } from "@/components/skeletons/Skeletons";
-import { canSubmitCorrection, correctionPayload, correctionTotals, type CorrectionLine } from "@/lib/pos/saleCorrection";
+import { canSubmitCorrection, correctionBlockReason, correctionPayload, correctionTotals, type CorrectionLine } from "@/lib/pos/saleCorrection";
 
 type SaleSummary = {
   id: string;
@@ -24,6 +24,7 @@ type SaleSummary = {
   status: "completed" | "voided";
   created_at: string;
   customers?: { full_name: string | null } | null;
+  cashbox_sessions?: { status: string } | null;
   sale_items?: { kind: string; memberships?: { entries_used: number } | null }[];
 };
 
@@ -44,9 +45,13 @@ const ERROR_CODES = [
 export function ShiftSalesCard({
   sales,
   onChanged,
+  title,
+  canManage = true,
 }: {
   sales: SaleSummary[];
   onChanged: (replacementSaleId: string | null) => void;
+  title?: string;
+  canManage?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
@@ -63,7 +68,7 @@ export function ShiftSalesCard({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("sales")
-        .select("id, customer_id, subtotal, discount, total, payment_method, status, notes, created_at, customers(full_name, member_code), sale_items(id, kind, qty, unit_price, line_total, product_id, package_id, membership_id, products(name), packages(name), memberships(entries_used, status))")
+        .select("id, customer_id, subtotal, discount, total, payment_method, status, notes, created_at, customers(full_name, member_code), cashbox_sessions(status), sale_items(id, kind, qty, unit_price, line_total, product_id, package_id, membership_id, products(name), packages(name), memberships(entries_used, status))")
         .eq("id", selected!.id)
         .single();
       if (error) throw error;
@@ -127,15 +132,14 @@ export function ShiftSalesCard({
     },
   });
 
-  const canCorrect = (row: SaleSummary) => row.status === "completed"
-    && (row.sale_items ?? []).length > 0
-    && (row.sale_items ?? []).every((item) => ["product", "membership"].includes(item.kind) && (item.memberships?.entries_used ?? 0) <= 0);
+  const canCorrect = (row: SaleSummary) => canManage && !correctionBlockReason(row);
+  const selectedBlockReason = sale ? correctionBlockReason(sale as SaleSummary) : null;
 
   return (
     <>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-3">
-          <CardTitle className="flex items-center gap-2 text-base"><Receipt className="h-4 w-4 text-primary" />{t("pos.shiftSales")}</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base"><Receipt className="h-4 w-4 text-primary" />{title ?? t("pos.shiftSales")}</CardTitle>
           <Badge variant="secondary">{sales.filter((row) => row.status === "completed").length}</Badge>
         </CardHeader>
         <CardContent>
@@ -203,6 +207,10 @@ export function ShiftSalesCard({
                     </li>
                   ))}
                 </ul>
+              )}
+
+              {mode === "view" && canManage && selectedBlockReason && sale.status === "completed" && (
+                <Alert><AlertTitle>{t("pos.correction.unavailable")}</AlertTitle><AlertDescription>{t(`pos.correction.errors.${selectedBlockReason}`)}</AlertDescription></Alert>
               )}
 
               {(mode === "edit" || mode === "void") && (

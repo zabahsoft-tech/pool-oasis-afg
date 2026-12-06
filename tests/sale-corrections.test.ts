@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canSubmitCorrection, correctionPayload, correctionTotals, type CorrectionLine } from "../src/lib/pos/saleCorrection";
+import { canSubmitCorrection, correctionBlockReason, correctionPayload, correctionTotals, type CorrectionLine } from "../src/lib/pos/saleCorrection";
 
 const product: CorrectionLine = {
   id: "line-product", kind: "product", product_id: "product-1", package_id: null,
@@ -31,5 +31,16 @@ describe("POS sale corrections", () => {
     expect(canSubmitCorrection([{ ...membership, qty: 2 }], "Wrong package", 0)).toBe(false);
     expect(canSubmitCorrection([{ ...product, qty: 1.5 }], "Wrong quantity", 0)).toBe(false);
     expect(canSubmitCorrection([product], "Wrong discount", 501)).toBe(false);
+  });
+
+  it("blocks corrections for used packages and closed shifts", () => {
+    const completed = { status: "completed", cashbox_sessions: { status: "open" }, sale_items: [{ kind: "membership", memberships: { entries_used: 0 } }] };
+    expect(correctionBlockReason(completed)).toBeNull();
+    expect(correctionBlockReason({ ...completed, sale_items: [{ kind: "membership", memberships: { entries_used: 1 } }] })).toBe("membership_already_used");
+    expect(correctionBlockReason({ ...completed, cashbox_sessions: { status: "closed" } })).toBe("closed_shift_correction");
+  });
+
+  it("keeps voided payments visible but does not offer another correction", () => {
+    expect(correctionBlockReason({ status: "voided", sale_items: [{ kind: "product", memberships: null }] })).toBe("sale_already_voided");
   });
 });

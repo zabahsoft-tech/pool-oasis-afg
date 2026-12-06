@@ -82,7 +82,7 @@ export function CustomerProfileForm({ customerId, isAdminView, onSaved }: Props)
 
   const save = async () => {
     const parsed = schema.safeParse(form);
-    if (!parsed.success) { toast.error(parsed.error.errors[0]?.message ?? t("profile.invalid")); return; }
+    if (!parsed.success) { toast.error(t("profile.invalid")); return; }
     setSaving(true);
     const payload: any = { ...parsed.data };
     if (!payload.birth_date) payload.birth_date = null;

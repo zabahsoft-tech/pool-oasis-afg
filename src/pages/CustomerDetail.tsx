@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,13 +9,15 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Pencil, Printer, Activity, Wallet, Clock, CalendarDays, Ticket, TrendingUp, LogIn, Star } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ArrowLeft, Plus, Pencil, Printer, Activity, Wallet, Clock, CalendarDays, Ticket, TrendingUp, LogIn, Star, Archive, RotateCcw, Trash2 } from "lucide-react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, AreaChart, Area } from "recharts";
 import { MembershipBadge } from "@/components/MembershipBadge";
 import { SellMembershipDialog } from "@/components/SellMembershipDialog";
-import { CustomerProfileForm } from "@/components/profile/CustomerProfileForm";
 import { StatsSkeleton, ListSkeleton } from "@/components/skeletons/Skeletons";
+import { ShiftSalesCard } from "@/components/pos/ShiftSalesCard";
+import { CustomerArchiveDialog } from "@/components/customers/CustomerArchiveDialog";
+import { CustomerDeleteDialog } from "@/components/customers/CustomerDeleteDialog";
 import { useAuth } from "@/lib/auth/AuthContext";
 
 const money = (n: number) => `${Math.round(n).toLocaleString()} ؋`;
@@ -27,8 +29,11 @@ export default function CustomerDetail() {
   const { id } = useParams();
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
-  const { tenant, canViewAccounting } = useAuth();
-  const [editOpen, setEditOpen] = useState(false);
+  const nav = useNavigate();
+  const { tenant, roles, canViewAccounting, canManageAccounting } = useAuth();
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("overview");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
 
@@ -42,7 +47,7 @@ export default function CustomerDetail() {
           .eq("customer_id", id!).order("entry_time", { ascending: false }).limit(1000),
         (supabase.from("memberships") as any).select("id, starts_at, expires_at, entries_total, entries_used, price_paid, status, created_at, packages(name, color)")
           .eq("customer_id", id!).order("created_at", { ascending: false }),
-        (supabase.from("sales") as any).select("id, created_at, total, discount, payment_method, status, sale_items(id, kind, qty, unit_price, line_total, products(name), packages(name))")
+        (supabase.from("sales") as any).select("id, created_at, total, discount, payment_method, status, customers(full_name), cashbox_sessions(status), sale_items(id, kind, qty, unit_price, line_total, products(name), packages(name), memberships(entries_used))")
           .eq("customer_id", id!).order("created_at", { ascending: false }).limit(1000),
         (supabase.from("reservations") as any).select("id, status, source, created_at, session_slots(name, starts_at, ends_at)")
           .eq("customer_id", id!).order("created_at", { ascending: false }).limit(500),
@@ -54,7 +59,8 @@ export default function CustomerDetail() {
 
   const inRange = (d: string) => (!from || d >= from) && (!to || d.slice(0, 10) <= to);
   const visits = useMemo(() => (data?.visits ?? []).filter((v) => inRange(v.entry_time)), [data, from, to]);
-  const sales = useMemo(() => (data?.sales ?? []).filter((s) => s.status !== "voided" && inRange(s.created_at)), [data, from, to]);
+  const allSales = useMemo(() => (data?.sales ?? []).filter((s) => inRange(s.created_at)), [data, from, to]);
+  const sales = useMemo(() => allSales.filter((s) => s.status === "completed"), [allSales]);
   const memberships = data?.memberships ?? [];
 
   const stats = useMemo(() => {
@@ -89,7 +95,7 @@ export default function CustomerDetail() {
       top: Object.entries(topProducts).sort((a, b) => b[1] - a[1]).slice(0, 5),
       bestDay: dow.indexOf(Math.max(...dow)),
       bestHour: hours.indexOf(Math.max(...hours)),
-      membershipSpend: memberships.reduce((a, m) => a + (m.price_paid ?? 0), 0),
+      membershipSpend: memberships.filter((m) => m.status !== "cancelled").reduce((a, m) => a + (m.price_paid ?? 0), 0),
       attended: (data?.reservations ?? []).filter((r) => r.status === "checked_in").length,
     };
   }, [visits, sales, memberships, data, i18n.language]);
@@ -99,6 +105,7 @@ export default function CustomerDetail() {
   }
   if (!data.customer) return <div className="text-muted-foreground p-8 text-center">404</div>;
   const c = data.customer;
+  const canManageCustomers = roles.includes("tenant_admin") || roles.includes("super_admin");
   const dayName = (i: number) => new Date(2024, 0, 7 + i).toLocaleDateString(i18n.language, { weekday: "short" });
   const maxHour = Math.max(1, ...stats.hours);
 
@@ -115,7 +122,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
 <div class="kpis"><div class="k">${esc(t("customers.cx.totalVisits"))}<b>${stats.totalVisits}</b></div><div class="k">${esc(t("customers.cx.totalSpent"))}<b>${money(stats.spent)}</b></div>
 <div class="k">${esc(t("customers.cx.avgStay"))}<b>${stats.avgStay} min</b></div><div class="k">${esc(t("customers.cx.lastVisit"))}<b>${fmtD(stats.lastVisit)}</b></div></div>
 <h2>${esc(t("memberships.history"))}</h2><table>${rows(memberships, [(m) => m.packages?.name, (m) => fmtD(m.starts_at), (m) => fmtD(m.expires_at), (m) => m.entries_total != null ? `${m.entries_used}/${m.entries_total}` : "∞", (m) => money(m.price_paid), (m) => m.status])}</table>
-<h2>${esc(t("customers.cx.purchases"))}</h2><table>${rows(sales, [(s) => fmtDT(s.created_at), (s) => s.sale_items?.map((i: any) => `${i.products?.name ?? i.packages?.name ?? (i.kind === "locker" ? t("lockers.title") : i.kind)} ×${i.qty}`).join(", "), (s) => s.payment_method, (s) => money(s.total)])}</table>
+<h2>${esc(t("customers.cx.purchases"))}</h2><table>${rows(allSales, [(s) => fmtDT(s.created_at), (s) => s.sale_items?.map((i: any) => `${i.products?.name ?? i.packages?.name ?? (i.kind === "locker" ? t("lockers.title") : i.kind)} ×${i.qty}`).join(", "), (s) => s.payment_method, (s) => money(s.total), (s) => s.status === "voided" ? t("pos.voided") : t("pos.correction.completed")])}</table>
 <h2>${esc(t("visits.title"))}</h2><table>${rows(visits.slice(0, 200), [(v) => fmtDT(v.entry_time), (v) => fmtDT(v.exit_time), (v) => v.duration_minutes != null ? `${v.duration_minutes} min` : "", (v) => v.pool_keys?.key_code])}</table>
 <p class="muted">${new Date().toLocaleString()}</p><script>window.onload=()=>window.print()</script></body></html>`;
     const w = window.open("", "_blank"); if (!w) return; w.document.write(html); w.document.close();
@@ -152,18 +159,24 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 <span className="font-mono" dir="ltr">{c.member_code}</span>
                 {c.phone && <span dir="ltr">· {c.phone}</span>}
-                <Badge variant={c.status === "active" ? "default" : "secondary"}>{c.status === "active" ? t("customers.active") : t("customers.inactive")}</Badge>
+                <Badge variant={c.archived_at ? "outline" : c.status === "active" ? "default" : "secondary"}>{c.archived_at ? t("customers.archived") : c.status === "active" ? t("customers.active") : t("customers.inactive")}</Badge>
                 <MembershipBadge customerId={c.id} size="md" />
               </div>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <SellMembershipDialog customerId={c.id} trigger={<Button size="sm"><Plus className="h-4 w-4 me-2" />{t("memberships.sell")}</Button>} />
-            <Button size="sm" variant="outline" asChild><Link to="/app/visits"><LogIn className="h-4 w-4 me-2" />{t("visits.checkIn")}</Link></Button>
-            <Button size="sm" variant="outline" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4 me-2" />{t("customers.cx.edit")}</Button>
+            {!c.archived_at && <SellMembershipDialog customerId={c.id} trigger={<Button size="sm"><Plus className="h-4 w-4 me-2" />{t("memberships.sell")}</Button>} />}
+            {!c.archived_at && <Button size="sm" variant="outline" asChild><Link to="/app/visits"><LogIn className="h-4 w-4 me-2" />{t("visits.checkIn")}</Link></Button>}
+            <Button size="sm" variant="outline" asChild><Link to={`/app/customers/${c.id}/edit`}><Pencil className="h-4 w-4 me-2" />{t("customers.cx.edit")}</Link></Button>
+            {canManageCustomers && <Button size="sm" variant="outline" onClick={() => setArchiveOpen(true)}>{c.archived_at ? <RotateCcw className="h-4 w-4 me-2" /> : <Archive className="h-4 w-4 me-2" />}{c.archived_at ? t("customers.archive.restore") : t("customers.archive.action")}</Button>}
+            {canManageCustomers && <Button size="sm" variant="destructive" onClick={() => setDeleteOpen(true)}><Trash2 className="h-4 w-4 me-2" />{t("customers.delete.action")}</Button>}
           </div>
         </CardContent>
       </Card>
+
+      {c.archived_at && (
+        <Alert><Archive className="h-4 w-4" /><AlertTitle>{t("customers.archived")}</AlertTitle><AlertDescription>{t("customers.archive.archivedNotice")} {c.archive_reason && <bdi>{c.archive_reason}</bdi>}</AlertDescription></Alert>
+      )}
 
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 p-4">
@@ -183,12 +196,12 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
         ))}
       </div>
 
-      <Tabs defaultValue="overview">
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="w-full justify-start overflow-x-auto">
           <TabsTrigger value="overview">{t("customers.cx.overview")}</TabsTrigger>
           <TabsTrigger value="visits">{t("visits.title")} ({visits.length})</TabsTrigger>
           <TabsTrigger value="memberships">{t("memberships.history")} ({memberships.length})</TabsTrigger>
-          {canViewAccounting && <TabsTrigger value="purchases">{t("customers.cx.purchases")} ({sales.length})</TabsTrigger>}
+          {canViewAccounting && <TabsTrigger value="purchases">{t("customers.cx.purchases")} ({allSales.length})</TabsTrigger>}
           <TabsTrigger value="reservations">{t("customers.cx.reservations")} ({data.reservations.length})</TabsTrigger>
           <TabsTrigger value="profile">{t("customers.cx.profile")}</TabsTrigger>
         </TabsList>
@@ -257,12 +270,18 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
           })}
         </TabsContent>
 
-        <TabsContent value="purchases" className="mt-4"><Card><CardContent className="p-0">
-          <Table head={[t("customers.cx.date"), t("customers.cx.items"), t("customers.cx.payment"), t("customers.cx.total")]}
-            rows={sales.map((s) => [fmtDT(s.created_at),
-              s.sale_items?.map((i: any) => `${i.products?.name ?? i.packages?.name ?? (i.kind === "locker" ? t("lockers.title") : i.kind)} ×${i.qty}`).join(", ") || "—",
-              s.payment_method, money(s.total)])} />
-        </CardContent></Card></TabsContent>
+        <TabsContent value="purchases" className="mt-4">
+          <ShiftSalesCard
+            title={t("customers.cx.purchases")}
+            sales={allSales}
+            canManage={canManageAccounting}
+            onChanged={() => {
+              qc.invalidateQueries({ queryKey: ["customer-full", id] });
+              qc.invalidateQueries({ queryKey: ["customer-deletion-preview", id] });
+              qc.invalidateQueries({ queryKey: ["memberships"] });
+            }}
+          />
+        </TabsContent>
 
         <TabsContent value="reservations" className="mt-4"><Card><CardContent className="p-0">
           <Table head={[t("customers.cx.session"), t("customers.cx.date"), t("customers.cx.status")]}
@@ -284,13 +303,13 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
         </CardContent></Card></TabsContent>
       </Tabs>
 
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>{t("customers.cx.edit")}</DialogTitle></DialogHeader>
-          <CustomerProfileForm customerId={c.id} isAdminView
-            onSaved={() => { setEditOpen(false); qc.invalidateQueries({ queryKey: ["customer-full", id] }); }} />
-        </DialogContent>
-      </Dialog>
+      <CustomerArchiveDialog customer={archiveOpen ? c : null} onClose={() => setArchiveOpen(false)} />
+      <CustomerDeleteDialog
+        customer={deleteOpen ? c : null}
+        onClose={() => setDeleteOpen(false)}
+        onDeleted={() => nav("/app/customers")}
+        onManagePayments={() => { setDeleteOpen(false); setActiveTab("purchases"); }}
+      />
     </div>
   );
 }

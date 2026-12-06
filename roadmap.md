@@ -35,13 +35,13 @@
 - [x] Verify the updated pages visually in RTL and LTR, then run targeted tests and build checks.
 
 # Customer and payment flexibility
-- [ ] Add full-page customer editing and admin-only archive/restore with complete history preserved.
-- [ ] Add active/archived customer filters and clear archived states.
-- [ ] Bring payment details, editing, and voiding into customer history; cancel unused linked packages and restore stock.
-- [ ] Warn staff about related records before permanent customer deletion; require completed payments and usable packages to be voided first.
-- [ ] After confirmation, permanently delete a clearable customer, erase remaining operational history, and detach voided sales without erasing financial audit records.
-- [ ] Localize EN/FA/PS, add regression/security tests, and verify responsive RTL/LTR flows.
-- [ ] Verify real signed-in deletion/payment reversal only on a safe disposable customer and open shift; never test on live customer data.
+- [x] Add full-page customer editing and admin-only archive/restore with complete history preserved.
+- [x] Add active/archived customer filters and clear archived states.
+- [x] Bring payment details, editing, and voiding into customer history; cancel unused linked packages and restore stock.
+- [x] Warn staff about related records before permanent customer deletion; require completed payments and usable packages to be voided first.
+- [x] After confirmation, permanently delete a clearable customer, erase remaining operational history, and detach voided sales without erasing financial audit records.
+- [x] Localize EN/FA/PS, add regression/security tests, and verify responsive RTL/LTR flows with fictional data.
+- [ ] Verify real signed-in deletion/payment reversal only on a safe disposable customer and open shift; blocked because this external Supabase project provides no test session. No live customer data was changed.
 
 # Packages, POS corrections, and RTL
 - [x] Make deletion of assigned packages safe for existing customer memberships.
