@@ -144,3 +144,10 @@
 - [x] Pass 16 unit/live-anonymous tests and database rollback checks for 50/50 allocation, reserves, changed reviews, overlap/gap rejection, overdrafts, idempotency, reversals, tiny-amount rounding, expiry and authorization; no disposable data remains.
 - [x] Verify the complete sample-data setup → review → declaration → payout → reversal → balance readback journey, CSV export, print voucher, and Dari/Pashto mobile dialogs with no browser errors or overflow; build passed.
 - [ ] Verify a real signed-in partner declaration and cash-out; blocked because this user-managed Supabase project cannot provide an authorized preview session. No real partner or financial record was changed.
+
+# Entrance, exit and account clearance
+- [ ] Simplify multi-person entrance with suggested keys, individual/shared assignment and safe all-or-nothing registration.
+- [ ] Review itemized key accounts, settle dues before exit and support shared-key checkout.
+- [ ] Print localized payment bills and verified exit-clearance slips, with reprint controls.
+- [ ] Test key selection, debt protection, printing and RTL/mobile workflows.
+- [ ] Verify a real signed-in entrance/payment/exit on disposable records if an authorized session is available.
