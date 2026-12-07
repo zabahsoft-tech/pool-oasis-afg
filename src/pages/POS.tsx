@@ -23,6 +23,7 @@ import { Separator } from "@/components/ui/separator";
 import { printSaleReceipt } from "@/lib/receipt";
 import { ShiftSalesCard } from "@/components/pos/ShiftSalesCard";
 import { CloseShiftReview } from "@/components/pos/CloseShiftReview";
+import { posCustomerRuleError } from "@/lib/pos/customerCheckout";
 import { Link } from "react-router-dom";
 
 type CartLine = {
@@ -283,11 +284,24 @@ export default function POS() {
     onError: (e: any) => toast.error(e.message),
   });
 
+  const selectCustomer = (value: string) => {
+    const nextId = value === "walkin" ? "" : value;
+    if (nextId === customerId) return;
+    setCustomerId(nextId);
+    setKeyHint(null);
+    setOpenVisit(null);
+    setTabChargeIds([]);
+    // Key-derived charges, entry fees, and memberships belong to the previous customer.
+    setCart((current) => current.filter((line) => line.kind === "product" && !line.key.startsWith("tab:")));
+    if (!nextId) setPaymentMethod("cash");
+  };
+
   const checkout = useMutation({
     mutationFn: async () => {
       if (!shift) throw new Error(t("pos.noShift"));
       if (cart.length === 0) throw new Error("Empty cart");
-      if (hasMembershipLine && !customerId) throw new Error(t("pos.membershipNeedsCustomer"));
+      const customerError = posCustomerRuleError({ customerId, paymentMethod, hasMembershipLine });
+      if (customerError) throw new Error(t(`pos.${customerError}`));
 
       const items = cart.map((line) => ({
         kind: line.kind,
@@ -313,6 +327,7 @@ export default function POS() {
       setCart([]);
       setDiscount(0);
       setCustomerId("");
+      setPaymentMethod("cash");
       setKeyHint(null);
       setOpenVisit(null);
       setTabChargeIds([]);
@@ -405,20 +420,29 @@ export default function POS() {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         <div className="lg:col-span-3 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div className="relative">
-              <KeyRound className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-              <Input
-                className="ps-9 h-11 border-primary/30 focus-visible:ring-primary/40 bg-primary/[0.03]"
-                placeholder={t("pos.searchKey")}
-                value={keyCode}
-                onChange={(e) => setKeyCode(e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); lookupKey(keyCode); } }}
-                autoFocus
-              />
+            <div className="space-y-1.5">
+              <Label htmlFor="pos-pool-key" className="flex items-center gap-1.5 text-xs font-medium"><KeyRound className="h-3.5 w-3.5 text-primary" />{t("pos.poolCustomerKey")}</Label>
+              <div className="relative">
+                <KeyRound className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                <Input
+                  id="pos-pool-key"
+                  aria-label={t("pos.poolCustomerKey")}
+                  className="ps-9 h-11 border-primary/30 focus-visible:ring-primary/40 bg-primary/[0.03]"
+                  placeholder={t("pos.searchKey")}
+                  value={keyCode}
+                  onChange={(e) => setKeyCode(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); lookupKey(keyCode); } }}
+                  autoFocus
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">{t("pos.poolCustomerKeyHint")}</p>
             </div>
-            <div className="relative">
-              <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input className="ps-9 h-11" placeholder={t("common.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
+            <div className="space-y-1.5 self-start sm:pt-6">
+              <Label htmlFor="pos-product-search" className="sr-only">{t("common.search")}</Label>
+              <div className="relative">
+                <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input id="pos-product-search" className="ps-9 h-11" placeholder={t("common.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
+              </div>
             </div>
           </div>
 
@@ -469,7 +493,7 @@ export default function POS() {
                   const isOwned = ownedPackages?.has(p.id);
                   const until = ownedPackages?.get(p.id);
                   return (
-                  <button key={p.id} type="button" disabled={isOwned} onClick={() => addPackage(p)}
+                  <button key={p.id} type="button" disabled={isOwned || !customerId} title={!customerId ? t("pos.membershipNeedsCustomer") : undefined} onClick={() => addPackage(p)}
                     className="group text-start rounded-xl border bg-gradient-to-br from-primary/5 to-transparent p-3 hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:shadow-none">
                     <div className="flex items-center gap-2 mb-1">
                       <PackageIcon className="h-3.5 w-3.5 text-primary" />
@@ -501,11 +525,11 @@ export default function POS() {
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="space-y-1">
-                <Label>{t("pos.customer")}</Label>
-                <Select value={customerId || "walkin"} onValueChange={(v) => { setCustomerId(v === "walkin" ? "" : v); if (v === "walkin") setKeyHint(null); }}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                <Label>{t("pos.customerType")}</Label>
+                <Select value={customerId || "walkin"} onValueChange={selectCustomer}>
+                  <SelectTrigger aria-label={t("pos.customerType")}><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="walkin">{t("memberships.walkIn")}</SelectItem>
+                    <SelectItem value="walkin">{t("pos.walkInCustomer")}</SelectItem>
                     {selectedCustomer && !customers.find((c: any) => c.id === selectedCustomer.id) && (
                       <SelectItem value={selectedCustomer.id}>
                         {selectedCustomer.full_name} {selectedCustomer.phone ? `· ${selectedCustomer.phone}` : ""}
@@ -516,6 +540,7 @@ export default function POS() {
                     ))}
                   </SelectContent>
                 </Select>
+                <p className="text-xs text-muted-foreground">{t(customerId ? "pos.poolCustomerHint" : "pos.walkInCashHint")}</p>
                 {keyHint && (
                   <div className="flex items-center gap-2 text-xs">
                     <Badge variant="secondary" className="gap-1"><KeyRound className="h-3 w-3" />{keyHint.code}</Badge>
@@ -580,12 +605,11 @@ export default function POS() {
               </div>
               <div className="space-y-1">
                 <Label>{t("pos.payment")}</Label>
-                <Select value={paymentMethod} onValueChange={(v: any) => setPaymentMethod(v)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                <Select value={customerId ? paymentMethod : "cash"} onValueChange={(v: any) => setPaymentMethod(v)} disabled={!customerId}>
+                  <SelectTrigger aria-label={t("pos.payment")}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="cash">{t("pos.cash")}</SelectItem>
-                    <SelectItem value="card">{t("pos.card")}</SelectItem>
-                    <SelectItem value="other">{t("pos.otherPay")}</SelectItem>
+                    {customerId && <><SelectItem value="card">{t("pos.card")}</SelectItem><SelectItem value="other">{t("pos.otherPay")}</SelectItem></>}
                   </SelectContent>
                 </Select>
               </div>

@@ -1,18 +1,19 @@
 # POS pool-key and walk-in customer types
-- [ ] Make pool-customer purchases clearly start from the customer’s pool key number while preserving customer search and open-tab charging.
-- [ ] Make walk-in/non-pool sales explicitly cash-only in both the POS interface and the authorized checkout RPC.
-- [ ] Localize EN/FA/PS and test key lookup, walk-in cash enforcement, checkout validation, and RTL/LTR layouts.
+- [x] Make pool-customer purchases clearly start from the customer’s pool key number while preserving customer search and open-tab charging.
+- [x] Make walk-in/non-pool sales explicitly cash-only in both the POS interface and the authorized checkout RPC; membership packages require a registered customer.
+- [x] Localize EN/FA/PS; test key lookup, cash/card checkout payloads, walk-in package blocking, and English/Dari RTL/LTR layouts with isolated sample data.
+- [ ] Verify a real signed-in key-based sale and cash-only walk-in sale on disposable records; blocked because this external Supabase project cannot provide an authorized preview session. No live sale was created.
 
 # Locker rental ending failure
-- [ ] Reproduce the failed End rental action and identify the exact UI, RPC, permission, or data-state cause.
-- [ ] Fix rental ending without weakening customer, payment, or active-visit safeguards.
-- [ ] Run rental regressions and verify the end-rental flow and readback in the browser; report any live signed-in limitation.
+- [x] Reproduce the failed End rental action: the validation trigger re-checked accounting permission and a completed original sale on every update, blocking paid rentals after sale voiding and receptionist closure.
+- [x] Validate completed payments only when first recorded; keep paid financial fields immutable and allow operational closure for archived customers without weakening open-visit safeguards.
+- [x] Add anonymous-access coverage, verify the deployed function, and pass the receptionist end-rental/readback flow in English and Dari mobile with no overflow or browser errors. No live rental was changed.
 
 # POS shift review and history
 - [x] Add pre-close sales, items, payment-method and cash reconciliation review.
 - [x] Add paged shift history and per-shift details with localized RTL/LTR layouts.
 - [x] Test shift totals, void exclusions, cash expenses, item quantities and closing amount validation; 24 related tests passed and preview build passed.
-- [ ] Verify history navigation and pre-close review visually; paused at the user’s request to conserve credits.
+- [x] Verify history navigation, receipt details, review-required closing, successful close RPC, and Dari mobile layout with sample data and no browser errors.
 - [ ] Verify live signed-in shift closure and history readback; the external Supabase project cannot provide an authorized preview session.
 
 # RTL pages and payment clarity
