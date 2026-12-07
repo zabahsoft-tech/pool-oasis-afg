@@ -9,7 +9,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { toast } from "sonner";
-import { Waves } from "lucide-react";
+import { Activity, ShieldCheck, Languages } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { SEO } from "@/components/SEO";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -51,22 +52,46 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">
+    <div className="min-h-screen grid lg:grid-cols-2 bg-background">
       <SEO title="Sign in — AquaPool" description="Sign in to your AquaPool account to manage your pool, memberships, visits, and point-of-sale." path="/auth" />
       <h1 className="sr-only">{t("auth.signInTitle")}</h1>
+      <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground">
+        <div aria-hidden className="pointer-events-none absolute -top-24 -end-24 h-96 w-96 rounded-full bg-primary-foreground/10 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute bottom-24 -start-20 h-72 w-72 rounded-full bg-primary-foreground/10 blur-3xl" />
+        <svg aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 w-full text-primary-foreground/10" viewBox="0 0 1440 320" preserveAspectRatio="none" height="220">
+          <path fill="currentColor" d="M0,224L60,208C120,192,240,160,360,165.3C480,171,600,213,720,218.7C840,224,960,192,1080,170.7C1200,149,1320,139,1380,133.3L1440,128L1440,320L0,320Z" />
+          <path fill="currentColor" d="M0,288L80,272C160,256,320,224,480,229.3C640,235,800,277,960,282.7C1120,288,1280,256,1360,240L1440,224L1440,320L0,320Z" />
+        </svg>
+        <Link to="/" className="relative flex items-center gap-3">
+          <BrandLogo size={40} className="ring-2 ring-primary-foreground/30" />
+          <span className="text-lg font-semibold">{t("app.name")}</span>
+        </Link>
+        <div className="relative max-w-md space-y-6">
+          <h2 className="text-4xl font-bold leading-tight">{t("auth.heroTitle")}</h2>
+          <p className="text-primary-foreground/80 text-lg">{t("auth.heroDesc")}</p>
+          <ul className="space-y-3">
+            {[{ i: Activity, k: "auth.feat1" }, { i: ShieldCheck, k: "auth.feat2" }, { i: Languages, k: "auth.feat3" }].map(({ i: Icon, k }) => (
+              <li key={k} className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-foreground/15 backdrop-blur"><Icon className="h-4 w-4" /></span>
+                <span className="font-medium">{t(k)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="relative text-sm text-primary-foreground/60">© {new Date().getFullYear()} {t("app.name")}</p>
+      </aside>
+      <main className="relative flex items-center justify-center px-4 py-10 bg-muted/30">
       <div className="w-full max-w-md">
-        <div className="flex justify-between items-center mb-6">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Waves className="h-5 w-5" />
-            </div>
+        <div className="flex justify-between items-center mb-8">
+          <Link to="/" className="flex items-center gap-2 lg:invisible">
+            <BrandLogo size={36} />
             <span className="font-semibold">{t("app.name")}</span>
           </Link>
           <div className="w-32"><LanguageSwitcher /></div>
         </div>
-        <Card>
+        <Card className="border-border/60 shadow-xl backdrop-blur">
           <CardHeader>
-            <CardTitle>{t("auth.signInTitle")}</CardTitle>
+            <CardTitle className="text-2xl">{t("auth.signInTitle")}</CardTitle>
             <CardDescription>{t("auth.signInDesc")}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -86,7 +111,7 @@ export default function Auth() {
             <form onSubmit={onSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">{t("common.email")}</Label>
-                <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Input className="h-11" id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -95,7 +120,7 @@ export default function Auth() {
                     {t("auth.forgotPassword")}
                   </Link>
                 </div>
-                <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Input className="h-11" id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
               <div className="flex items-center gap-2">
                 <Checkbox
@@ -107,7 +132,7 @@ export default function Auth() {
                   {t("auth.rememberMe")}
                 </Label>
               </div>
-              <Button type="submit" className="w-full" disabled={submitting}>
+              <Button type="submit" className="w-full h-11 text-base" disabled={submitting}>
                 {t("auth.signInWithEmail")}
               </Button>
             </form>
@@ -120,6 +145,7 @@ export default function Auth() {
           </CardContent>
         </Card>
       </div>
+      </main>
     </div>
   );
 }

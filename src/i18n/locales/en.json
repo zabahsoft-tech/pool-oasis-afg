@@ -219,7 +219,12 @@
     "or": "or",
     "accountInactive": "Your account is inactive. Contact your pool owner to restore access.",
     "accountInactiveTitle": "Account inactive",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "heroTitle": "Run your pool with confidence",
+    "heroDesc": "Check-ins, memberships, POS and reports — all in one calm, real-time workspace.",
+    "feat1": "Live visits & lockers",
+    "feat2": "Secure payments & shifts",
+    "feat3": "Insights in every language"
   },
   "pending": {
     "title": "Pool registration pending approval",
