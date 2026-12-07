@@ -123,3 +123,9 @@
 - [x] After paid-plan expiry, keep every existing record readable but block operational additions and changes until renewal; keep wallet, support, and purchases available.
 - [x] Add regression/security tests and verify limit warnings, annual prices, insufficient funds, expiry, and English/Dari/mobile layouts with isolated sample data.
 - [ ] Exercise a real signed-in staff creation, top-up approval, and plan purchase on a disposable pool; blocked because this external Supabase project provides no authorized test session. No live wallet or subscription was changed.
+
+# Pool public websites
+- [ ] @username, public site pages, website builder with ready-made sections, branding from logo/color.
+
+# Visit history details
+- [ ] Show total payment per visit and a full visit details view.
