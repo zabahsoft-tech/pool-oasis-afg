@@ -9,6 +9,7 @@ import { feedbackTranslations } from "./feedbackTranslations";
 import { siteTranslations } from "./siteTranslations";
 import { analyticsTranslations } from "./analyticsTranslations";
 import { visitHistoryTranslations } from "./visitHistoryTranslations";
+import { partnerTranslations } from "./partnerTranslations";
 
 export const SUPPORTED_LANGUAGES = [
   { code: "fa-AF", label: "دری", dir: "rtl" },
@@ -21,9 +22,9 @@ i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { translation: { ...en, shifts: shiftTranslations.en, site: siteTranslations.en, analytics: analyticsTranslations.en, visitHistory: visitHistoryTranslations.en, feedback: feedbackTranslations.en.feedback } },
-      "fa-AF": { translation: { ...fa, shifts: shiftTranslations.fa, site: siteTranslations.fa, analytics: analyticsTranslations.fa, visitHistory: visitHistoryTranslations.fa, feedback: feedbackTranslations.fa.feedback } },
-      ps: { translation: { ...ps, shifts: shiftTranslations.ps, site: siteTranslations.ps, analytics: analyticsTranslations.ps, visitHistory: visitHistoryTranslations.ps, feedback: feedbackTranslations.ps.feedback } },
+      en: { translation: { ...en, partners: partnerTranslations.en, shifts: shiftTranslations.en, site: siteTranslations.en, analytics: analyticsTranslations.en, visitHistory: visitHistoryTranslations.en, feedback: feedbackTranslations.en.feedback } },
+      "fa-AF": { translation: { ...fa, partners: partnerTranslations.fa, shifts: shiftTranslations.fa, site: siteTranslations.fa, analytics: analyticsTranslations.fa, visitHistory: visitHistoryTranslations.fa, feedback: feedbackTranslations.fa.feedback } },
+      ps: { translation: { ...ps, partners: partnerTranslations.ps, shifts: shiftTranslations.ps, site: siteTranslations.ps, analytics: analyticsTranslations.ps, visitHistory: visitHistoryTranslations.ps, feedback: feedbackTranslations.ps.feedback } },
     },
     fallbackLng: "fa-AF",
     supportedLngs: ["fa-AF", "ps", "en"],

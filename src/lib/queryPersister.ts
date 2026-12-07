@@ -14,6 +14,7 @@ const DENY_KEY_FRAGMENTS = [
   "staff",
   "admin-tenant-users",
   "accounting",
+  "partners",
   "pnl",
   "reports",
   "expense",

@@ -52,6 +52,7 @@ export function MobileBottomNav({ variant = "tenant" }: Props) {
         ...(isAdmin || roles.includes("super_admin") ? [{ to: "/app/staff", icon: UserCog, label: t("nav.staff") }] : []),
         ...(canViewAccounting ? [{ to: "/app/expenses", icon: Receipt, label: t("nav.expenses") }] : []),
         ...(canViewAccounting && has("accounting") ? [{ to: "/app/accounting", icon: Calculator, label: t("nav.accounting") }] : []),
+        ...(canManageAccounting && has("accounting") ? [{ to: "/app/partners", icon: Users, label: t("partners.title") }] : []),
         ...(canViewAccounting ? [{ to: "/app/wallet", icon: WalletIcon, label: t("nav.wallet") }] : []),
         ...(canViewAccounting ? [{ to: "/app/reports", icon: BarChart3, label: t("nav.reports") }] : []),
         ...(canViewAccounting && has("insights") ? [{ to: "/app/insights", icon: TrendingUp, label: t("nav.insights") }] : []),

@@ -21,3 +21,5 @@
 - Visit payment totals combine settled tab-charge sales with the customer's completed sales inside the visit window (±5 min), because entry-fee sales carry no visit link.
 - Sidebar and mobile nav highlight only the most specific matching link.
 - Report/insight charts use theme tokens directly (`var(--chart-n)`, `color-mix`), never `hsl(var(--x))`, because theme colors are oklch.
+- Partner finance uses public invoker entry points into private manager-authorized functions; tenant-row locks, idempotency keys, immutable period/share snapshots, and payout reversals preserve audit history without treating dividends or recorded capital as operating expenses or POS-drawer movements.
+- Dividend periods use UTC completed days and consecutive non-overlapping ranges; retained earnings/losses carry forward, provisions reduce profit, and largest-remainder cents allocation preserves exact totals.

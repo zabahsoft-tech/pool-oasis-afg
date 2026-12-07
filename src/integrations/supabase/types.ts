@@ -3553,7 +3553,6 @@ export type Database = {
         }
       }
       partner_overview: { Args: Record<PropertyKey, never>; Returns: Json }
-      partner_require_manager: { Args: { _write?: boolean }; Returns: string }
       platform_health_snapshot: {
         Args: Record<PropertyKey, never>
         Returns: Json

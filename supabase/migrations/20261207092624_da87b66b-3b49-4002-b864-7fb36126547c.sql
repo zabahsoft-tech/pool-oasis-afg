@@ -1,0 +1,17 @@
+CREATE SCHEMA IF NOT EXISTS partner_private;
+REVOKE ALL ON SCHEMA partner_private FROM PUBLIC,anon;
+GRANT USAGE ON SCHEMA partner_private TO authenticated,service_role;
+DO $$ DECLARE f record; BEGIN FOR f IN SELECT oid::regprocedure AS signature FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname IN ('partner_require_manager','save_tenant_partners','preview_partner_distribution','declare_partner_distribution','record_partner_payout','reverse_partner_payout','partner_overview') LOOP EXECUTE format('ALTER FUNCTION %s SET SCHEMA partner_private',f.signature); END LOOP; END $$;
+DO $$ DECLARE f record; BEGIN FOR f IN SELECT oid FROM pg_proc WHERE pronamespace='partner_private'::regnamespace LOOP EXECUTE replace(replace(pg_get_functiondef(f.oid),'public.partner_require_manager','partner_private.partner_require_manager'),'public.preview_partner_distribution','partner_private.preview_partner_distribution'); END LOOP; END $$;
+REVOKE ALL ON FUNCTION partner_private.partner_require_manager(boolean) FROM PUBLIC,anon,authenticated;
+CREATE FUNCTION public.save_tenant_partners(_partners jsonb) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT partner_private.save_tenant_partners(_partners) $$;
+CREATE FUNCTION public.preview_partner_distribution(_start date,_end date,_provision numeric DEFAULT 0,_reserve numeric DEFAULT 0) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT partner_private.preview_partner_distribution(_start,_end,_provision,_reserve) $$;
+CREATE FUNCTION public.declare_partner_distribution(_start date,_end date,_provision numeric,_reserve numeric,_expected jsonb,_request_id uuid,_notes text DEFAULT '') RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT partner_private.declare_partner_distribution(_start,_end,_provision,_reserve,_expected,_request_id,_notes) $$;
+CREATE FUNCTION public.record_partner_payout(_partner_id uuid,_amount numeric,_method text,_reference text,_notes text,_request_id uuid) RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT partner_private.record_partner_payout(_partner_id,_amount,_method,_reference,_notes,_request_id) $$;
+CREATE FUNCTION public.reverse_partner_payout(_id uuid,_reason text) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT partner_private.reverse_partner_payout(_id,_reason) $$;
+CREATE FUNCTION public.partner_overview() RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT partner_private.partner_overview() $$;
+REVOKE ALL ON FUNCTION public.save_tenant_partners(jsonb),public.preview_partner_distribution(date,date,numeric,numeric),public.declare_partner_distribution(date,date,numeric,numeric,jsonb,uuid,text),public.record_partner_payout(uuid,numeric,text,text,text,uuid),public.reverse_partner_payout(uuid,text),public.partner_overview() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.save_tenant_partners(jsonb),public.preview_partner_distribution(date,date,numeric,numeric),public.declare_partner_distribution(date,date,numeric,numeric,jsonb,uuid,text),public.record_partner_payout(uuid,numeric,text,text,text,uuid),public.reverse_partner_payout(uuid,text),public.partner_overview() TO authenticated,service_role;
+CREATE INDEX ON public.partner_distribution_shares(partner_id);
+CREATE INDEX ON public.partner_distribution_shares(distribution_id);
+CREATE INDEX ON public.partner_payouts(partner_id);
