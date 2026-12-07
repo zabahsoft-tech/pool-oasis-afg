@@ -124,8 +124,12 @@ export function AppSidebar({ variant = "tenant" }: Props) {
         },
       ];
 
-  const isActive = (it: Item) =>
+  const matches = (it: Item) =>
     it.end ? pathname === it.to : pathname === it.to || pathname.startsWith(it.to + "/");
+  // Only the most specific matching link is active (e.g. Visit history, not Visits too).
+  const activeTo = groups.flatMap((g) => g.items).filter(matches)
+    .reduce<string | null>((best, it) => (!best || it.to.length > best.length ? it.to : best), null);
+  const isActive = (it: Item) => it.to === activeTo;
 
   const handleSignOut = async () => { await signOut(); navigate("/auth", { replace: true }); };
 
@@ -174,7 +178,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
                           tooltip={item.label}
                           className={`group relative rounded-lg transition-all data-[active=true]:bg-[image:var(--gradient-primary)] data-[active=true]:text-primary-foreground data-[active=true]:shadow-glow data-[active=true]:font-medium hover:bg-sidebar-accent/70`}
                         >
-                          <NavLink to={item.to} end={item.end} className="flex w-full items-center justify-start gap-2.5">
+                          <NavLink to={item.to} end className="flex w-full items-center justify-start gap-2.5">
                             <item.icon className={`h-4 w-4 shrink-0 transition-colors ${active ? "text-primary-foreground" : "text-muted-foreground group-hover:text-primary"}`} />
                             <span className="flex-1 text-start text-sm">{item.label}</span>
                             {!!item.badge && item.badge > 0 && (
