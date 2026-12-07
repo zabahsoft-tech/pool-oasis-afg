@@ -24,6 +24,7 @@ import {
   Building2, UserCog, LogOut, Waves, Package, BadgeCheck, ShoppingCart, Boxes,
   BarChart3, Megaphone, ScrollText, Receipt, Calculator, Calendar, LockKeyhole,
   History, TrendingUp, Wallet as WalletIcon, Headphones, Inbox, LayoutTemplate, Palette, FileText, Globe,
+  CalendarClock,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useBranding } from "@/lib/branding/useBranding";
@@ -92,6 +93,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
           items: [
             { to: "/app/customers", icon: Users, label: t("nav.customers") },
             ...(isAdmin || roles.includes("super_admin") ? [{ to: "/app/staff", icon: UserCog, label: t("nav.staff") }] : []),
+            ...(roles.some((r) => r === "tenant_admin" || r === "receptionist" || r === "shopkeeper") ? [{ to: "/app/hr", icon: CalendarClock, label: t("hr.title") }] : []),
           ],
         },
         {

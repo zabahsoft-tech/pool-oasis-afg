@@ -151,3 +151,5 @@
 - [x] Print localized payment bills and verified exit-clearance slips, with reprint controls.
 - [x] Test key selection, debt protection, printing and RTL/mobile workflows; 176 tests passed and sample group entrance → settlement → clearance → reprint succeeded with no browser errors.
 - [ ] Verify a real signed-in entrance/payment/exit on disposable records; blocked because the user-managed Supabase project cannot provide an authorized preview session. No real financial records changed; 139 pre-existing security warnings remain unchanged.
+
+- [x] Fix "Add staff" step on onboarding/welcome: reloads page and loses typed data

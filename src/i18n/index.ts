@@ -5,6 +5,7 @@ import en from "./locales/en.json";
 import fa from "./locales/fa.json";
 import ps from "./locales/ps.json";
 import { shiftTranslations } from "./shiftTranslations";
+import { hrTranslations } from "./hrTranslations";
 import { feedbackTranslations } from "./feedbackTranslations";
 import { siteTranslations } from "./siteTranslations";
 import { analyticsTranslations } from "./analyticsTranslations";
@@ -23,9 +24,9 @@ i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { translation: { ...en, entranceFlow: entranceTranslations.en, partners: partnerTranslations.en, shifts: shiftTranslations.en, site: siteTranslations.en, analytics: analyticsTranslations.en, visitHistory: visitHistoryTranslations.en, feedback: feedbackTranslations.en.feedback } },
-      "fa-AF": { translation: { ...fa, entranceFlow: entranceTranslations.fa, partners: partnerTranslations.fa, shifts: shiftTranslations.fa, site: siteTranslations.fa, analytics: analyticsTranslations.fa, visitHistory: visitHistoryTranslations.fa, feedback: feedbackTranslations.fa.feedback } },
-      ps: { translation: { ...ps, entranceFlow: entranceTranslations.ps, partners: partnerTranslations.ps, shifts: shiftTranslations.ps, site: siteTranslations.ps, analytics: analyticsTranslations.ps, visitHistory: visitHistoryTranslations.ps, feedback: feedbackTranslations.ps.feedback } },
+      en: { translation: { ...en, entranceFlow: entranceTranslations.en, partners: partnerTranslations.en, shifts: shiftTranslations.en, hr: hrTranslations.en, site: siteTranslations.en, analytics: analyticsTranslations.en, visitHistory: visitHistoryTranslations.en, feedback: feedbackTranslations.en.feedback } },
+      "fa-AF": { translation: { ...fa, entranceFlow: entranceTranslations.fa, partners: partnerTranslations.fa, shifts: shiftTranslations.fa, hr: hrTranslations.fa, site: siteTranslations.fa, analytics: analyticsTranslations.fa, visitHistory: visitHistoryTranslations.fa, feedback: feedbackTranslations.fa.feedback } },
+      ps: { translation: { ...ps, entranceFlow: entranceTranslations.ps, partners: partnerTranslations.ps, shifts: shiftTranslations.ps, hr: hrTranslations.ps, site: siteTranslations.ps, analytics: analyticsTranslations.ps, visitHistory: visitHistoryTranslations.ps, feedback: feedbackTranslations.ps.feedback } },
     },
     fallbackLng: "fa-AF",
     supportedLngs: ["fa-AF", "ps", "en"],

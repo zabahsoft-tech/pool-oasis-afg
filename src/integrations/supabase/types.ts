@@ -92,6 +92,80 @@ export type Database = {
           },
         ]
       }
+      attendance_records: {
+        Row: {
+          assignment_id: string | null
+          clock_in: string
+          clock_out: string | null
+          corrected_by: string | null
+          correction_reason: string | null
+          created_at: string
+          early_minutes: number
+          id: string
+          late_minutes: number
+          overtime_minutes: number
+          tenant_id: string
+          updated_at: string
+          user_id: string
+          work_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignment_id?: string | null
+          clock_in: string
+          clock_out?: string | null
+          corrected_by?: string | null
+          correction_reason?: string | null
+          created_at?: string
+          early_minutes?: number
+          id?: string
+          late_minutes?: number
+          overtime_minutes?: number
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+          work_date: string
+        }
+        Update: {
+          assignment_id?: string | null
+          clock_in?: string
+          clock_out?: string | null
+          corrected_by?: string | null
+          correction_reason?: string | null
+          created_at?: string
+          early_minutes?: number
+          id?: string
+          late_minutes?: number
+          overtime_minutes?: number
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+          work_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_records_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "shift_assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_records_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -765,6 +839,66 @@ export type Database = {
           },
         ]
       }
+      hr_settings: {
+        Row: {
+          absence_fixed: number
+          absence_mode: string
+          annual_leave_days: number
+          created_at: string
+          early_per_minute: number
+          grace_minutes: number
+          late_per_minute: number
+          opening_hours: NonNullable<Json>
+          overtime_per_hour: number
+          sick_leave_days: number
+          tenant_id: string
+          timezone: string
+          updated_at: string
+          working_days_per_month: number
+        }
+        ComputedFields: never
+        Insert: {
+          absence_fixed?: number
+          absence_mode?: string
+          annual_leave_days?: number
+          created_at?: string
+          early_per_minute?: number
+          grace_minutes?: number
+          late_per_minute?: number
+          opening_hours?: NonNullable<Json>
+          overtime_per_hour?: number
+          sick_leave_days?: number
+          tenant_id: string
+          timezone?: string
+          updated_at?: string
+          working_days_per_month?: number
+        }
+        Update: {
+          absence_fixed?: number
+          absence_mode?: string
+          annual_leave_days?: number
+          created_at?: string
+          early_per_minute?: number
+          grace_minutes?: number
+          late_per_minute?: number
+          opening_hours?: NonNullable<Json>
+          overtime_per_hour?: number
+          sick_leave_days?: number
+          tenant_id?: string
+          timezone?: string
+          updated_at?: string
+          working_days_per_month?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_settings_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       key_assignments: {
         Row: {
           assigned_at: string
@@ -851,6 +985,70 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      leave_requests: {
+        Row: {
+          created_at: string
+          ends_on: string
+          id: string
+          leave_type: string
+          reason: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          starts_on: string
+          status: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ends_on: string
+          id?: string
+          leave_type?: string
+          reason?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          starts_on: string
+          status?: string
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ends_on?: string
+          id?: string
+          leave_type?: string
+          reason?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          starts_on?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leave_requests_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leave_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       locker_rentals: {
         Row: {
@@ -1331,6 +1529,104 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payslips: {
+        Row: {
+          absence_deduction: number
+          adjustment: number
+          adjustment_note: string | null
+          allowances: number
+          base_salary: number
+          created_at: string
+          details: NonNullable<Json>
+          early_deduction: number
+          expense_id: string | null
+          finalized_by: string | null
+          id: string
+          late_deduction: number
+          month: number
+          net_pay: number
+          overtime_pay: number
+          paid_at: string | null
+          status: string
+          tenant_id: string
+          unpaid_leave_deduction: number
+          updated_at: string
+          user_id: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          absence_deduction?: number
+          adjustment?: number
+          adjustment_note?: string | null
+          allowances?: number
+          base_salary?: number
+          created_at?: string
+          details?: NonNullable<Json>
+          early_deduction?: number
+          expense_id?: string | null
+          finalized_by?: string | null
+          id?: string
+          late_deduction?: number
+          month: number
+          net_pay?: number
+          overtime_pay?: number
+          paid_at?: string | null
+          status?: string
+          tenant_id: string
+          unpaid_leave_deduction?: number
+          updated_at?: string
+          user_id: string
+          year: number
+        }
+        Update: {
+          absence_deduction?: number
+          adjustment?: number
+          adjustment_note?: string | null
+          allowances?: number
+          base_salary?: number
+          created_at?: string
+          details?: NonNullable<Json>
+          early_deduction?: number
+          expense_id?: string | null
+          finalized_by?: string | null
+          id?: string
+          late_deduction?: number
+          month?: number
+          net_pay?: number
+          overtime_pay?: number
+          paid_at?: string | null
+          status?: string
+          tenant_id?: string
+          unpaid_leave_deduction?: number
+          updated_at?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payslips_expense_id_fkey"
+            columns: ["expense_id"]
+            isOneToOne: false
+            referencedRelation: "expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payslips_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payslips_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1980,6 +2276,150 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shift_assignments: {
+        Row: {
+          created_at: string
+          id: string
+          template_id: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+          work_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          template_id: string
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+          work_date: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          template_id?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+          work_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_assignments_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "shift_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_assignments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_assignments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shift_templates: {
+        Row: {
+          active: boolean
+          break_minutes: number
+          color: string
+          created_at: string
+          end_time: string
+          id: string
+          name: string
+          start_time: string
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          break_minutes?: number
+          color?: string
+          created_at?: string
+          end_time: string
+          id?: string
+          name: string
+          start_time: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          break_minutes?: number
+          color?: string
+          created_at?: string
+          end_time?: string
+          id?: string
+          name?: string
+          start_time?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_templates_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_salaries: {
+        Row: {
+          allowances: number
+          base_salary: number
+          created_at: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          allowances?: number
+          base_salary?: number
+          created_at?: string
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          allowances?: number
+          base_salary?: number
+          created_at?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_salaries_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_salaries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -3105,6 +3545,7 @@ export type Database = {
         }
         Returns: string
       }
+      _hr_recompute: { Args: { _id: string }; Returns: undefined }
       _purchase_plan_for: {
         Args: {
           _period: string
@@ -3352,6 +3793,56 @@ export type Database = {
         Returns: undefined
       }
       clear_support_thread: { Args: { _thread_id: string }; Returns: undefined }
+      clock_in: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          assignment_id: string | null
+          clock_in: string
+          clock_out: string | null
+          corrected_by: string | null
+          correction_reason: string | null
+          created_at: string
+          early_minutes: number
+          id: string
+          late_minutes: number
+          overtime_minutes: number
+          tenant_id: string
+          updated_at: string
+          user_id: string
+          work_date: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "attendance_records"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      clock_out: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          assignment_id: string | null
+          clock_in: string
+          clock_out: string | null
+          corrected_by: string | null
+          correction_reason: string | null
+          created_at: string
+          early_minutes: number
+          id: string
+          late_minutes: number
+          overtime_minutes: number
+          tenant_id: string
+          updated_at: string
+          user_id: string
+          work_date: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "attendance_records"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       close_shift: {
         Args: { _closing_amount: number; _session_id: string }
         Returns: {
@@ -3377,6 +3868,21 @@ export type Database = {
         }
       }
       compute_entry_fee: { Args: { _customer_id: string }; Returns: Json }
+      compute_payroll: {
+        Args: { _month: number; _year: number }
+        Returns: Json
+      }
+      correct_attendance: {
+        Args: {
+          _clock_in: string
+          _clock_out: string
+          _delete?: boolean
+          _reason: string
+          _user_id: string
+          _work_date: string
+        }
+        Returns: undefined
+      }
       correct_pos_sale: {
         Args: {
           _discount?: number
@@ -3523,6 +4029,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      finalize_payroll: {
+        Args: { _adjustments?: Json; _month: number; _year: number }
+        Returns: number
+      }
       get_landing_published: { Args: Record<PropertyKey, never>; Returns: Json }
       get_maintenance_status: {
         Args: Record<PropertyKey, never>
@@ -3557,6 +4067,42 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
       }
+      hr_is_manager: { Args: { _t?: string }; Returns: boolean }
+      hr_leave_used: {
+        Args: {
+          _exclude?: string
+          _t: string
+          _type: string
+          _u: string
+          _year: number
+        }
+        Returns: number
+      }
+      hr_settings_for: {
+        Args: { _t: string }
+        Returns: {
+          absence_fixed: number
+          absence_mode: string
+          annual_leave_days: number
+          created_at: string
+          early_per_minute: number
+          grace_minutes: number
+          late_per_minute: number
+          opening_hours: NonNullable<Json>
+          overtime_per_hour: number
+          sick_leave_days: number
+          tenant_id: string
+          timezone: string
+          updated_at: string
+          working_days_per_month: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "hr_settings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       is_my_customer: { Args: { _customer_id: string }; Returns: boolean }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       list_join_requests: {
@@ -3587,6 +4133,13 @@ export type Database = {
           _unit_price?: number
         }
         Returns: Json
+      }
+      mark_payslip_paid: {
+        Args: {
+          _id: string
+          _method?: Database["public"]["Enums"]["expense_payment_method"]
+        }
+        Returns: string
       }
       mark_support_read: { Args: { _thread_id: string }; Returns: undefined }
       monthly_pnl: { Args: { _month: number; _year: number }; Returns: Json }
@@ -3687,6 +4240,10 @@ export type Database = {
       }
       revert_landing_draft: {
         Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      review_leave: {
+        Args: { _approve: boolean; _id: string; _note?: string }
         Returns: undefined
       }
       run_due_expense_templates: {

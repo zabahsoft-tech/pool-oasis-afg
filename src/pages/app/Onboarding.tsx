@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { AddUserDialog } from "@/components/admin/TenantUsersTab";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -33,6 +34,7 @@ export default function Onboarding() {
   const [busy, setBusy] = useState(false);
   const [pool, setPool] = useState({ name: "", city: "", phone: "", address: "" });
   const [logoDone, setLogoDone] = useState(false);
+  const [staffAdded, setStaffAdded] = useState(0);
   const [pkg, setPkg] = useState({ name: "", type: "single" as "single" | "multi_entry" | "time_based", price: "", entries: "", days: "" });
 
   useEffect(() => {
@@ -179,8 +181,8 @@ export default function Onboarding() {
 
             {current.key === "staff" && (
               <div className="rounded-lg border p-4 flex items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">{t("onboarding.staff.hint")}</p>
-                <Button asChild variant="outline"><Link to="/app/staff" onClick={() => saveStep(2, true)}>{t("onboarding.staff.open")}</Link></Button>
+                <p className="text-sm text-muted-foreground">{t("onboarding.staff.hint")}{staffAdded > 0 && <span className="ms-2 inline-flex items-center gap-1 text-primary"><Check className="h-4 w-4" />{staffAdded}</span>}</p>
+                {tenant && <AddUserDialog tenantId={tenant.id} onCreated={() => { setStaffAdded((n) => n + 1); qc.invalidateQueries({ queryKey: ["hr"] }); }} />}
               </div>
             )}
 

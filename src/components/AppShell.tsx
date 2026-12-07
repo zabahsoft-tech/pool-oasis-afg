@@ -11,6 +11,7 @@ import { TenantLogo } from "@/components/TenantLogo";
 import { useBranding } from "@/lib/branding/useBranding";
 import { LogOut, PanelLeft, PanelRight, HelpCircle } from "lucide-react";
 import { UserMenu } from "@/components/profile/UserMenu";
+import { ClockButton } from "@/components/hr/ClockButton";
 import { useNotificationsRealtime } from "@/hooks/useNotificationsRealtime";
 import { PlanExpirationBanner } from "@/components/billing/PlanExpirationBanner";
 
@@ -89,6 +90,7 @@ export function AppShell({ variant = "tenant" }: Props) {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              {variant === "tenant" && <ClockButton />}
               <div className="flex items-center gap-1 rounded-full border border-border/60 bg-muted/40 px-1 py-1">
                 <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-full" title={t("nav.help", { defaultValue: "Help" })}>
                   <a href="/docs"><HelpCircle className="h-4 w-4" /></a>
