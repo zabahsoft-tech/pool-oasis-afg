@@ -30,7 +30,7 @@ export default function CustomerSignup() {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!slug) { toast.error("Missing tenant"); return; }
+    if (!slug) { toast.error(t("feedback.toast.missingTenant")); return; }
     setBusy(true);
     try {
       const { error: signErr } = await supabase.auth.signUp({

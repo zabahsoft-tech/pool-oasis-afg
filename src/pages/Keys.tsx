@@ -56,7 +56,7 @@ export default function Keys() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Key created");
+      toast.success(t("feedback.toast.keyCreated"));
       setOpen(false); setCode(""); setNotes("");
       qc.invalidateQueries({ queryKey: ["pool_keys"] });
     },
@@ -96,7 +96,7 @@ export default function Keys() {
       return { inserted: rows.length };
     },
     onSuccess: (r: any) => {
-      toast.success(`Created ${r.inserted} keys`);
+      toast.success(t("feedback.toast.keysCreated", { count: r.inserted }));
       setBulkOpen(false);
       qc.invalidateQueries({ queryKey: ["pool_keys"] });
     },

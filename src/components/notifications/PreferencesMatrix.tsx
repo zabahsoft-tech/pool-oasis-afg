@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { toast } from "sonner";
 
 const KINDS = [
   "low_stock",
@@ -54,6 +55,7 @@ export function PreferencesMatrix() {
       );
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["notification-prefs"] }),
+    onError: () => toast.error(t("feedback.notifications.preferenceError")),
   });
 
   return (

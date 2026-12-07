@@ -5,6 +5,7 @@ import en from "./locales/en.json";
 import fa from "./locales/fa.json";
 import ps from "./locales/ps.json";
 import { shiftTranslations } from "./shiftTranslations";
+import { feedbackTranslations } from "./feedbackTranslations";
 
 export const SUPPORTED_LANGUAGES = [
   { code: "fa-AF", label: "دری", dir: "rtl" },
@@ -17,9 +18,9 @@ i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { translation: { ...en, shifts: shiftTranslations.en } },
-      "fa-AF": { translation: { ...fa, shifts: shiftTranslations.fa } },
-      ps: { translation: { ...ps, shifts: shiftTranslations.ps } },
+      en: { translation: { ...en, shifts: shiftTranslations.en, feedback: feedbackTranslations.en.feedback } },
+      "fa-AF": { translation: { ...fa, shifts: shiftTranslations.fa, feedback: feedbackTranslations.fa.feedback } },
+      ps: { translation: { ...ps, shifts: shiftTranslations.ps, feedback: feedbackTranslations.ps.feedback } },
     },
     fallbackLng: "fa-AF",
     supportedLngs: ["fa-AF", "ps", "en"],
@@ -31,6 +32,7 @@ i18n
   });
 
 function applyDir(lang: string) {
+  if (typeof document === "undefined") return;
   const entry = SUPPORTED_LANGUAGES.find((l) => l.code === lang) ?? SUPPORTED_LANGUAGES[0];
   document.documentElement.setAttribute("lang", entry.code);
   document.documentElement.setAttribute("dir", entry.dir);

@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { localizeTelegramNotification, normalizeLanguage } from "./localization.ts";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/telegram";
 
@@ -113,12 +114,25 @@ Deno.serve(async (req) => {
       .in("user_id", allowed);
     if (!links?.length) return new Response("ok");
 
-    const emoji = KIND_EMOJI[n.kind] ?? "🔔";
-    const link = n.link ? `\n\n<a href="${esc(n.link)}">Open</a>` : "";
-    const body = n.body ? `\n${esc(n.body)}` : "";
-    const html = `${emoji} <b>${esc(n.title)}</b>${body}${link}`;
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id,preferred_language")
+      .in("id", links.map((link: any) => link.user_id));
+    const languageByUser = new Map(
+      (profiles ?? []).map((profile: any) => [profile.id, normalizeLanguage(profile.preferred_language)]),
+    );
 
-    await Promise.all(links.map((l: any) => sendTelegram(Number(l.chat_id), html)));
+    const emoji = KIND_EMOJI[n.kind] ?? "🔔";
+    await Promise.all(links.map((l: any) => {
+      const language = languageByUser.get(l.user_id) ?? "en";
+      const text = localizeTelegramNotification(n, language);
+      const link = n.link
+        ? `\n\n<a href="${esc(n.link)}">${language === "fa" ? "باز کردن" : language === "ps" ? "پرانیستل" : "Open"}</a>`
+        : "";
+      const body = text.body ? `\n${esc(text.body)}` : "";
+      const html = `${emoji} <b>${esc(text.title)}</b>${body}${link}`;
+      return sendTelegram(Number(l.chat_id), html);
+    }));
 
     return new Response(JSON.stringify({ sent: links.length }), {
       headers: { "Content-Type": "application/json" },

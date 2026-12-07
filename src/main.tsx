@@ -12,6 +12,9 @@ import "@fontsource/figtree/600.css";
 import "@fontsource/figtree/700.css";
 import "./styles.css";
 import "./i18n";
+import { installToastLocalization } from "./lib/feedback";
+
+installToastLocalization();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

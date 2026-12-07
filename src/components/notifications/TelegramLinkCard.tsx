@@ -41,7 +41,7 @@ export function TelegramLinkCard() {
       setCode(data.code);
       setDeepLink(data.deep_link);
     } catch (e: any) {
-      toast.error(e?.message ?? String(e));
+      toast.error(t("feedback.notifications.telegramLinkError"));
     } finally {
       setLoading(false);
     }
@@ -57,6 +57,7 @@ export function TelegramLinkCard() {
       setCode(null);
       setDeepLink(null);
     },
+    onError: () => toast.error(t("feedback.notifications.telegramUnlinkError")),
   });
 
   return (

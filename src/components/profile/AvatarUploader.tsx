@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Upload, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   userId: string;            // owner of the avatar (must match auth.uid())
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export function AvatarUploader({ userId, path, name, size = 80, onChange, editable = true }: Props) {
+  const { t } = useTranslation();
   const [url, setUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -30,7 +32,7 @@ export function AvatarUploader({ userId, path, name, size = 80, onChange, editab
 
   const handleFile = async (file: File) => {
     if (file.size > 2 * 1024 * 1024) {
-      toast.error("Image must be under 2MB");
+      toast.error(t("feedback.toast.imageTooLarge"));
       return;
     }
     setBusy(true);
@@ -45,7 +47,7 @@ export function AvatarUploader({ userId, path, name, size = 80, onChange, editab
     }
     setBusy(false);
     onChange(newPath);
-    toast.success("Avatar updated");
+    toast.success(t("feedback.toast.avatarUpdated"));
   };
 
   const remove = async () => {
@@ -74,15 +76,15 @@ export function AvatarUploader({ userId, path, name, size = 80, onChange, editab
               onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = ""; }}
             />
             <Button asChild type="button" variant="outline" size="sm" disabled={busy}>
-              <span><Upload className="h-4 w-4 me-2" />{busy ? "…" : "Upload photo"}</span>
+              <span><Upload className="h-4 w-4 me-2" />{busy ? t("profile.saving") : t("feedback.profile.uploadPhoto")}</span>
             </Button>
           </label>
           {path && (
             <Button type="button" variant="ghost" size="sm" onClick={remove}>
-              <Trash2 className="h-4 w-4 me-2" />Remove
+              <Trash2 className="h-4 w-4 me-2" />{t("feedback.profile.removePhoto")}
             </Button>
           )}
-          <p className="text-xs text-muted-foreground">PNG/JPG/WEBP · ≤ 2MB</p>
+          <p className="text-xs text-muted-foreground">{t("feedback.profile.photoFormats")}</p>
         </div>
       )}
     </div>

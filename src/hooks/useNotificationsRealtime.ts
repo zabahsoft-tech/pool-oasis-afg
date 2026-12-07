@@ -4,11 +4,14 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { useTranslation } from "react-i18next";
+import { localizedNotification } from "@/lib/notificationText";
 
 export function useNotificationsRealtime() {
   const qc = useQueryClient();
   const nav = useNavigate();
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (!user) return;
@@ -19,10 +22,11 @@ export function useNotificationsRealtime() {
         { event: "INSERT", schema: "public", table: "system_notifications" },
         (payload) => {
           const n = payload.new as any;
-          toast(n.title, {
-            description: n.body ?? undefined,
+          const text = localizedNotification(n);
+          toast(text.title, {
+            description: text.body || undefined,
             action: n.link
-              ? { label: "Open", onClick: () => nav(n.link) }
+              ? { label: t("feedback.notifications.open"), onClick: () => nav(n.link) }
               : undefined,
           });
           qc.invalidateQueries({ queryKey: ["system-notifications"] });
@@ -33,5 +37,5 @@ export function useNotificationsRealtime() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, qc, nav]);
+  }, [user, qc, nav, t]);
 }

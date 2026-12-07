@@ -8,11 +8,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Bell, Settings as SettingsIcon, CheckCheck } from "lucide-react";
+import { toast } from "sonner";
+import { localizedNotification } from "@/lib/notificationText";
 
 type Filter = "all" | "unread";
 
 export default function NotificationsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const [filter, setFilter] = useState<Filter>("all");
 
@@ -47,6 +49,7 @@ export default function NotificationsPage() {
       qc.invalidateQueries({ queryKey: ["notifications-page"] });
       qc.invalidateQueries({ queryKey: ["system-notifications"] });
     },
+    onError: () => toast.error(t("feedback.notifications.updateError")),
   });
 
   return (
@@ -99,11 +102,12 @@ export default function NotificationsPage() {
           ) : (
             <ul className="divide-y">
               {items.map((n: any) => {
+                const text = localizedNotification(n);
                 const inner = (
                   <div className="flex items-start gap-3 p-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <div className="font-medium text-sm">{n.title}</div>
+                        <div className="font-medium text-sm">{text.title}</div>
                         <Badge variant="outline" className="text-[10px]">
                           {t(`notifications.kind.${n.kind}`, { defaultValue: n.kind }) as string}
                         </Badge>
@@ -111,13 +115,13 @@ export default function NotificationsPage() {
                           <span className="h-2 w-2 rounded-full bg-primary" />
                         )}
                       </div>
-                      {n.body && (
+                      {text.body && (
                         <div className="text-xs text-muted-foreground mt-1 whitespace-pre-wrap">
-                          {n.body}
+                          {text.body}
                         </div>
                       )}
                       <div className="text-[10px] text-muted-foreground mt-1">
-                        {new Date(n.created_at).toLocaleString()}
+                        {new Date(n.created_at).toLocaleString(i18n.language)}
                       </div>
                     </div>
                   </div>

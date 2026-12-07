@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Bell, Pin, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import { localizedNotification } from "@/lib/notificationText";
 
 interface BellItem {
   id: string;
@@ -24,7 +26,7 @@ interface BellItem {
 }
 
 export function NotificationsBell() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -117,6 +119,7 @@ export function NotificationsBell() {
       qc.invalidateQueries({ queryKey: ["ann-reads"] });
       qc.invalidateQueries({ queryKey: ["system-notifications"] });
     },
+    onError: () => toast.error(t("feedback.notifications.updateError")),
   });
 
   useEffect(() => {
@@ -127,7 +130,7 @@ export function NotificationsBell() {
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
+        <Button variant="ghost" size="icon" className="relative" aria-label={t("notifications.title")}>
           <Bell className="h-4 w-4" />
           {unread.length > 0 && (
             <span className="absolute top-1 end-1 h-4 min-w-4 rounded-full bg-rose-500 px-1 text-[10px] text-white flex items-center justify-center">
@@ -145,19 +148,22 @@ export function NotificationsBell() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {items.length === 0 ? (
-          <div className="p-4 text-sm text-muted-foreground text-center">—</div>
+          <div className="p-4 text-sm text-muted-foreground text-center">{t("feedback.notifications.empty")}</div>
         ) : (
           <ul className="max-h-96 overflow-y-auto">
             {items.map((it) => {
+              const text = it.kind === "system"
+                ? localizedNotification({ kind: it.systemKind, title: it.title, body: it.body })
+                : { title: it.title, body: it.body ?? "" };
               const inner = (
                 <div className="flex items-start gap-2">
                   {it.pinned && <Pin className="h-3 w-3 mt-1 text-amber-600" />}
                   {it.kind === "system" && <AlertTriangle className="h-3 w-3 mt-1 text-orange-500" />}
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium">{it.title}</div>
-                    {it.body && <div className="text-xs text-muted-foreground whitespace-pre-wrap">{it.body}</div>}
+                    <div className="text-sm font-medium">{text.title}</div>
+                    {text.body && <div className="text-xs text-muted-foreground whitespace-pre-wrap">{text.body}</div>}
                     <div className="text-[10px] text-muted-foreground mt-1">
-                      {new Date(it.date).toLocaleString()}
+                      {new Date(it.date).toLocaleString(i18n.language)}
                     </div>
                   </div>
                   {!it.read && (

@@ -103,6 +103,12 @@
 - [x] Add regression tests and verify English/Dari desktop and mobile layouts.
 - [ ] Save and read back a real corrected sale on a disposable tenant; blocked because the available signed-in tenant view is read-only and has no safe test sale/open shift.
 
+# Localized notifications and feedback
+- [x] Translate system notification content, real-time popups, server error toasts, and remaining hardcoded success/error toasts in English, Dari, and Pashto.
+- [x] Add translation-parity and message-format regression tests; verify real server-error toasts in English LTR, Dari RTL, and Pashto RTL.
+- [x] Deploy Telegram notification localization using each recipient's preferred profile language.
+- [ ] Visually verify the signed-in notification center; blocked because this external Supabase project cannot provide an authorized preview session.
+
 # Plan limits and wallet purchases
 - [x] Enforce Free (3 staff), Pro (15 staff), customer caps, and paid features from the effective plan, including expiry.
 - [x] Add clear localized upgrade warnings and usage indicators before restricted additions.
