@@ -789,14 +789,9 @@ function AddToTabDialog({ visit, onClose, onSaved }: { visit: any; onClose: () =
 
   const addLine = useMutation({
     mutationFn: async (payload: { kind: "product" | "package"; id: string; name: string; price: number }) => {
-      const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
-      const { error } = await (supabase as any).from("visit_charges").insert({
-        tenant_id: tenantId, visit_id: visit.id,
-        kind: payload.kind,
-        product_id: payload.kind === "product" ? payload.id : null,
-        package_id: payload.kind === "package" ? payload.id : null,
-        name: payload.name, qty: 1, unit_price: payload.price, line_total: payload.price,
-        operator_id: user?.id,
+      const { error } = await (supabase.rpc as any)("add_pos_visit_charges", {
+        _visit_id: visit.id,
+        _items: [{ kind: payload.kind, ref_id: payload.id, qty: 1 }],
       });
       if (error) throw error;
     },
@@ -809,7 +804,9 @@ function AddToTabDialog({ visit, onClose, onSaved }: { visit: any; onClose: () =
 
   const removeLine = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await (supabase as any).from("visit_charges").delete().eq("id", id);
+      const { error } = await (supabase.rpc as any)("manage_unpaid_visit_charge", {
+        _charge_id: id, _reason: t("visits.addToTab"), _delete: true,
+      });
       if (error) throw error;
     },
     onSuccess: () => {

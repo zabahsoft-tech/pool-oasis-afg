@@ -1,0 +1,16 @@
+import { test, expect } from 'bun:test';
+import { accountTotals, canPrintClearance, suggestedKey, type VisitAccount } from '../src/lib/visits/account';
+const visit = (changes: Partial<VisitAccount> = {}): VisitAccount => ({ id:'visit1',customer:'Ahmad',member_code:'A1',key:'12',locker:null,entry_time:'2026-12-07T08:00:00Z',exit_time:null,membership:false,payment_due:false,entry_due:0,charges:[],sales:[],...changes });
+test('default key is the lowest available numeric code',()=>expect(suggestedKey([{id:'ten',key_code:'10'},{id:'two',key_code:'2'}], '')).toBe('two'));
+test('staff-selected available key is preserved',()=>expect(suggestedKey([{id:'ten',key_code:'10'},{id:'two',key_code:'2'}], 'ten')).toBe('ten'));
+test('a stale unavailable key is replaced',()=>expect(suggestedKey([{id:'two',key_code:'2'}],'old')).toBe('two'));
+test('no free key means no selection',()=>expect(suggestedKey([],'old')).toBe(''));
+test('entrance and POS charges are combined into the exit balance',()=>expect(accountTotals([visit({entry_due:100,payment_due:true,charges:[{id:'c',name:'Water',qty:2,unit_price:20,line_total:40,settled_sale_id:null}]})]).due).toBe(140));
+test('settled POS items are not collected twice',()=>expect(accountTotals([visit({charges:[{id:'c',name:'Water',qty:2,unit_price:20,line_total:40,settled_sale_id:'sale'}]})]).due).toBe(0));
+test('shared-account payment receipts are counted once',()=>{const sale={id:'s',total:200,payment_method:'cash',created_at:'2026-12-07T08:00:00Z',items:[]};expect(accountTotals([visit({sales:[sale]}),visit({id:'v2',sales:[sale]})]).paid).toBe(200)});
+test('no gate clearance before exit is recorded',()=>expect(canPrintClearance([visit()])).toBe(false));
+test('unpaid POS items block clearance even if exit is set',()=>expect(canPrintClearance([visit({exit_time:'2026-12-07T09:00:00Z',charges:[{id:'c',name:'Water',qty:1,unit_price:20,line_total:20,settled_sale_id:null}]})])).toBe(false));
+test('unpaid entrance blocks clearance',()=>expect(canPrintClearance([visit({exit_time:'2026-12-07T09:00:00Z',payment_due:true})])).toBe(false));
+test('fully settled exited visit can print clearance',()=>expect(canPrintClearance([visit({exit_time:'2026-12-07T09:00:00Z'})])).toBe(true));
+test('whole shared key must be closed for a group clearance',()=>expect(canPrintClearance([visit({exit_time:'2026-12-07T09:00:00Z'}),visit({id:'v2'})])).toBe(false));
+test('an empty account is not cleared',()=>expect(canPrintClearance([])).toBe(false));

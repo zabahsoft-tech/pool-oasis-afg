@@ -23,3 +23,4 @@
 - Report/insight charts use theme tokens directly (`var(--chart-n)`, `color-mix`), never `hsl(var(--x))`, because theme colors are oklch.
 - Partner finance uses public invoker entry points into private manager-authorized functions; tenant-row locks, idempotency keys, immutable period/share snapshots, and payout reversals preserve audit history without treating dividends or recorded capital as operating expenses or POS-drawer movements.
 - Dividend periods use UTC completed days and consecutive non-overlapping ranges; retained earnings/losses carry forward, provisions reduce profit, and largest-remainder cents allocation preserves exact totals.
+- Entrance groups use checkin_visit_group to validate keys/memberships and collect entry fees atomically; exit groups use checkout_visit_group and visit_account, and gate passes require a fresh closed, debt-free readback. Charge inserts lock the parent visit so a purchase cannot race exit.
