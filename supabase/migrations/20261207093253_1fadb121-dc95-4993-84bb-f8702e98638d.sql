@@ -1,0 +1,1 @@
+DO $$ DECLARE definition text; BEGIN SELECT pg_get_functiondef('partner_private.partner_overview()'::regprocedure) INTO definition; EXECUTE replace(definition,'jsonb_build_object(''partners''','jsonb_build_object(''read_only'',NOT public.subscription_allows_writes(tid),''partners'''); END $$;
