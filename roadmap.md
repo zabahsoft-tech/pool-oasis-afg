@@ -129,3 +129,6 @@
 
 # Visit history details
 - [ ] Show total payment per visit and a full visit details view.
+
+# Sidebar active state
+- [ ] Only highlight the exact menu item (Visits vs Visit history, Settings vs Documents).
