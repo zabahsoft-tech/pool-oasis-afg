@@ -1101,6 +1101,204 @@ export type Database = {
           },
         ]
       }
+      partner_distribution_shares: {
+        Row: {
+          amount: number
+          created_at: string
+          distribution_id: string
+          id: string
+          partner_id: string
+          partner_name: string
+          share_percentage: number
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          distribution_id: string
+          id?: string
+          partner_id: string
+          partner_name: string
+          share_percentage: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          distribution_id?: string
+          id?: string
+          partner_id?: string
+          partner_name?: string
+          share_percentage?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_distribution_shares_distribution_id_fkey"
+            columns: ["distribution_id"]
+            isOneToOne: false
+            referencedRelation: "partner_distributions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_distribution_shares_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_distribution_shares_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partner_distributions: {
+        Row: {
+          closing_retained: number
+          created_at: string
+          declared_by: string
+          distributed: number
+          expenses: number
+          id: string
+          net_profit: number
+          notes: string | null
+          opening_retained: number
+          period_end: string
+          period_start: string
+          provision: number
+          request_id: string
+          reserve_percent: number
+          revenue: number
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          closing_retained: number
+          created_at?: string
+          declared_by: string
+          distributed: number
+          expenses: number
+          id?: string
+          net_profit: number
+          notes?: string | null
+          opening_retained: number
+          period_end: string
+          period_start: string
+          provision?: number
+          request_id: string
+          reserve_percent: number
+          revenue: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          closing_retained?: number
+          created_at?: string
+          declared_by?: string
+          distributed?: number
+          expenses?: number
+          id?: string
+          net_profit?: number
+          notes?: string | null
+          opening_retained?: number
+          period_end?: string
+          period_start?: string
+          provision?: number
+          request_id?: string
+          reserve_percent?: number
+          revenue?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_distributions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partner_payouts: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          notes: string | null
+          paid_at: string
+          paid_by: string
+          partner_id: string
+          payment_method: string
+          reference: string | null
+          request_id: string
+          reversal_reason: string | null
+          reversed_at: string | null
+          reversed_by: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          notes?: string | null
+          paid_at?: string
+          paid_by: string
+          partner_id: string
+          payment_method: string
+          reference?: string | null
+          request_id: string
+          reversal_reason?: string | null
+          reversed_at?: string | null
+          reversed_by?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          notes?: string | null
+          paid_at?: string
+          paid_by?: string
+          partner_id?: string
+          payment_method?: string
+          reference?: string | null
+          request_id?: string
+          reversal_reason?: string | null
+          reversed_at?: string | null
+          reversed_by?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_payouts_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_payouts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plan_coupons: {
         Row: {
           active: boolean
@@ -2226,6 +2424,51 @@ export type Database = {
           },
         ]
       }
+      tenant_partners: {
+        Row: {
+          active: boolean
+          created_at: string
+          full_name: string
+          id: string
+          initial_capital: number
+          phone: string | null
+          share_percentage: number
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          full_name: string
+          id?: string
+          initial_capital?: number
+          phone?: string | null
+          share_percentage: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          full_name?: string
+          id?: string
+          initial_capital?: number
+          phone?: string | null
+          share_percentage?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_partners_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_site_messages: {
         Row: {
           created_at: string
@@ -3135,6 +3378,18 @@ export type Database = {
         Args: { _full_name: string; _phone: string; _tenant_slug: string }
         Returns: string
       }
+      declare_partner_distribution: {
+        Args: {
+          _end: string
+          _expected: Json
+          _notes?: string
+          _provision: number
+          _request_id: string
+          _reserve: number
+          _start: string
+        }
+        Returns: string
+      }
       decline_join_request: {
         Args: { _id: string; _reason: string }
         Returns: undefined
@@ -3297,8 +3552,19 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      partner_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      partner_require_manager: { Args: { _write?: boolean }; Returns: string }
       platform_health_snapshot: {
         Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      preview_partner_distribution: {
+        Args: {
+          _end: string
+          _provision?: number
+          _reserve?: number
+          _start: string
+        }
         Returns: Json
       }
       publish_landing: { Args: Record<PropertyKey, never>; Returns: undefined }
@@ -3334,12 +3600,27 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      record_partner_payout: {
+        Args: {
+          _amount: number
+          _method: string
+          _notes: string
+          _partner_id: string
+          _reference: string
+          _request_id: string
+        }
+        Returns: string
+      }
       redeem_coupon: { Args: { _code: string }; Returns: Json }
       refresh_locker_rentals: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
       reject_topup: {
+        Args: { _id: string; _reason: string }
+        Returns: undefined
+      }
+      reverse_partner_payout: {
         Args: { _id: string; _reason: string }
         Returns: undefined
       }
@@ -3352,6 +3633,7 @@ export type Database = {
         Returns: number
       }
       save_landing_draft: { Args: { _draft: Json }; Returns: undefined }
+      save_tenant_partners: { Args: { _partners: Json }; Returns: undefined }
       scan_expiring_memberships: {
         Args: Record<PropertyKey, never>
         Returns: number
