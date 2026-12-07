@@ -16,13 +16,17 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { useActivePackages } from "@/hooks/useActivePackages";
+import { Switch } from "@/components/ui/switch";
+import { entriesRemainingAfterCurrentVisit } from "@/lib/visits/membershipCheckIn";
 
 interface Props {
   customerId: string;
   trigger: React.ReactNode;
+  forCurrentVisit?: boolean;
+  onSold?: (includeCurrentVisit: boolean) => void;
 }
 
-export function SellMembershipDialog({ customerId, trigger }: Props) {
+export function SellMembershipDialog({ customerId, trigger, forCurrentVisit = false, onSold }: Props) {
   const { t } = useTranslation();
   const { user, canManageAccounting } = useAuth();
   const qc = useQueryClient();
@@ -30,6 +34,7 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
   const [packageId, setPackageId] = useState("");
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "other">("cash");
+  const [includeCurrentVisit, setIncludeCurrentVisit] = useState(true);
   const shift = useQuery({
     queryKey: ["membership-sale-shift", user?.id],
     enabled: open && Boolean(user),
@@ -75,15 +80,19 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
       });
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["memberships"] }),
+        qc.invalidateQueries({ queryKey: ["customer-active-packages", customerId] }),
+        qc.invalidateQueries({ queryKey: ["active-membership", customerId] }),
+        qc.invalidateQueries({ queryKey: ["customer-memberships", customerId] }),
+        qc.invalidateQueries({ queryKey: ["entry-fee-group"] }),
+        qc.invalidateQueries({ queryKey: ["dashboard"] }),
+      ]);
+      onSold?.(includeCurrentVisit);
       toast.success(t("memberships.sold"));
       setOpen(false);
       setPackageId(""); setDiscount(0);
-      qc.invalidateQueries({ queryKey: ["memberships"] });
-      qc.invalidateQueries({ queryKey: ["customer-active-packages", customerId] });
-      qc.invalidateQueries({ queryKey: ["active-membership", customerId] });
-      qc.invalidateQueries({ queryKey: ["customer-memberships", customerId] });
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
       for (const key of ["customer-full", "customer-deletion-preview", "pos-sales", "sales", "cashbox"]) qc.invalidateQueries({ queryKey: [key] });
     },
     retry: false,
@@ -93,7 +102,7 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
   if (!canManageAccounting) return null;
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o && selected) setDiscount(selected.discount_percent ?? 0); }}>
+    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o) { setIncludeCurrentVisit(true); if (selected) setDiscount(selected.discount_percent ?? 0); } }}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>{t("memberships.sell")}</DialogTitle></DialogHeader>
@@ -142,6 +151,21 @@ export function SellMembershipDialog({ customerId, trigger }: Props) {
                   {selected.duration_days != null && <>· {selected.duration_days} {t("memberships.days")}</>}
                 </div>
               </div>
+              {forCurrentVisit && (
+                <div className="rounded-lg border border-primary/20 bg-primary/[0.04] p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <Label htmlFor="membership-current-visit" className="cursor-pointer">{t("memberships.useForCurrentVisit")}</Label>
+                    <Switch id="membership-current-visit" checked={includeCurrentVisit} onCheckedChange={setIncludeCurrentVisit} />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {includeCurrentVisit
+                      ? selected.entries_included != null
+                        ? t("memberships.currentVisitEntriesRemaining", { count: entriesRemainingAfterCurrentVisit(selected.entries_included, true) })
+                        : t("memberships.currentVisitIncludedHint")
+                      : t("memberships.currentVisitExcludedHint")}
+                  </p>
+                </div>
+              )}
             </>
           )}
           <div className="space-y-1"><Label>{t("pos.payment")}</Label><Select value={paymentMethod} onValueChange={(value) => setPaymentMethod(value as "cash" | "card" | "other")}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="cash">{t("pos.cash")}</SelectItem><SelectItem value="card">{t("pos.card")}</SelectItem><SelectItem value="other">{t("pos.otherPay")}</SelectItem></SelectContent></Select></div>

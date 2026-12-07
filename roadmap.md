@@ -1,3 +1,9 @@
+# Entrance membership sale and current visit
+- [x] Let staff choose whether a membership sold during entrance covers the current visit; default to including it.
+- [x] Refresh the active membership and entry-fee preview before check-in; inclusion links the new membership so the existing trigger consumes one entry, while exclusion keeps all package entries and uses the normal entry fee.
+- [x] Localize EN/FA/PS; browser checks passed for a two-entry package with inclusion, exclusion with pay-at-exit, and Dari RTL mobile with no overflow or browser errors. No live membership was sold or changed.
+- [ ] Verify a real signed-in membership sale and entry-count readback on a disposable customer if an authorized session becomes available.
+
 # POS key-based exit bills and customer search
 - [x] Validate a pool key against open visits, handle shared-key customer matches, and keep immediate payment plus pay-at-exit options.
 - [x] Add POS products/packages to the correct open visit with server-verified prices and settle the complete itemized bill atomically at exit.

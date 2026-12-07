@@ -22,6 +22,7 @@ import { MembershipBadge } from "@/components/MembershipBadge";
 import { SellMembershipDialog } from "@/components/SellMembershipDialog";
 import { printSaleReceipt } from "@/lib/receipt";
 import { groupOpenVisits } from "@/lib/visits/groups";
+import { selectedVisitMembership } from "@/lib/visits/membershipCheckIn";
 
 type PayTiming = "entrance" | "exit" | "pos";
 type Picked = { id: string; full_name: string; member_code?: string };
@@ -275,8 +276,8 @@ export default function Visits() {
   });
 
   const totalFee = useMemo(() => (feePreviews as any[]).reduce((s, p) => {
-    const usesM = useMembership && !!p.membershipId;
-    return s + (usesM ? 0 : (p.fee?.final ?? 0));
+    const membershipId = selectedVisitMembership(p.membershipId, useMembership);
+    return s + (membershipId ? 0 : (p.fee?.final ?? 0));
   }, 0), [feePreviews, useMembership]);
 
   const checkIn = useMutation({
@@ -292,7 +293,7 @@ export default function Visits() {
 
       for (const person of group) {
         const p = (feePreviews as any[]).find((x) => x.id === person.id);
-        const membershipId = useMembership ? p?.membershipId ?? null : null;
+        const membershipId = selectedVisitMembership(p?.membershipId, useMembership);
         const fee = p?.fee?.final ?? 0;
         const needsCharge = !membershipId && fee > 0;
 
@@ -567,7 +568,7 @@ export default function Visits() {
                   </div>
                   {group.map((g) => {
                     const p = (feePreviews as any[]).find((x) => x.id === g.id);
-                    const usesM = useMembership && !!p?.membershipId;
+                    const usesM = !!selectedVisitMembership(p?.membershipId, useMembership);
                     return (
                       <div key={g.id} className="flex items-center justify-between gap-2 rounded-md bg-card border px-2 py-1.5">
                         <div className="min-w-0 flex items-center gap-2">
@@ -593,7 +594,7 @@ export default function Visits() {
                       </label>
                     ) : <span />}
                     {group.length === 1 && !activeMembership && (
-                      <SellMembershipDialog customerId={primary} trigger={<Button size="sm" variant="outline" className="h-7 text-xs">{t("memberships.sell")}</Button>} />
+                      <SellMembershipDialog customerId={primary} forCurrentVisit onSold={(include) => setUseMembership(include)} trigger={<Button size="sm" variant="outline" className="h-7 text-xs">{t("memberships.sell")}</Button>} />
                     )}
                   </div>
                 </div>
