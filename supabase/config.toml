@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.notify-dispatch]
 verify_jwt = false
+
+[functions.public-site]
+verify_jwt = false

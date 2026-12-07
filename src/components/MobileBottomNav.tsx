@@ -76,8 +76,11 @@ export function MobileBottomNav({ variant = "tenant" }: Props) {
   const primarySet = new Set(primary.map((i) => i.to));
   const overflow = all.filter((i) => !primarySet.has(i.to));
 
-  const isActive = (it: Item) =>
+  const matches = (it: Item) =>
     it.end ? pathname === it.to : pathname === it.to || pathname.startsWith(it.to + "/");
+  const activeTo = all.filter(matches)
+    .reduce<string | null>((best, it) => (!best || it.to.length > best.length ? it.to : best), null);
+  const isActive = (it: Item) => it.to === activeTo;
 
   const handleSignOut = async () => { await signOut(); navigate("/auth", { replace: true }); };
 
@@ -93,7 +96,7 @@ export function MobileBottomNav({ variant = "tenant" }: Props) {
             <li key={item.to}>
               <NavLink
                 to={item.to}
-                end={item.end}
+                end
                 className={cn(
                   "mx-0.5 flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium transition-all",
                   active
@@ -128,7 +131,7 @@ export function MobileBottomNav({ variant = "tenant" }: Props) {
                     <li key={item.to}>
                       <NavLink
                         to={item.to}
-                        end={item.end}
+                        end
                         onClick={() => setMoreOpen(false)}
                         className={cn(
                           "flex flex-col items-center justify-center gap-1 rounded-lg border bg-background p-3 text-xs",

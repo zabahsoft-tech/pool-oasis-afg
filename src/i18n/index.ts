@@ -6,6 +6,7 @@ import fa from "./locales/fa.json";
 import ps from "./locales/ps.json";
 import { shiftTranslations } from "./shiftTranslations";
 import { feedbackTranslations } from "./feedbackTranslations";
+import { siteTranslations } from "./siteTranslations";
 
 export const SUPPORTED_LANGUAGES = [
   { code: "fa-AF", label: "دری", dir: "rtl" },
@@ -18,9 +19,9 @@ i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { translation: { ...en, shifts: shiftTranslations.en, feedback: feedbackTranslations.en.feedback } },
-      "fa-AF": { translation: { ...fa, shifts: shiftTranslations.fa, feedback: feedbackTranslations.fa.feedback } },
-      ps: { translation: { ...ps, shifts: shiftTranslations.ps, feedback: feedbackTranslations.ps.feedback } },
+      en: { translation: { ...en, shifts: shiftTranslations.en, site: siteTranslations.en, feedback: feedbackTranslations.en.feedback } },
+      "fa-AF": { translation: { ...fa, shifts: shiftTranslations.fa, site: siteTranslations.fa, feedback: feedbackTranslations.fa.feedback } },
+      ps: { translation: { ...ps, shifts: shiftTranslations.ps, site: siteTranslations.ps, feedback: feedbackTranslations.ps.feedback } },
     },
     fallbackLng: "fa-AF",
     supportedLngs: ["fa-AF", "ps", "en"],

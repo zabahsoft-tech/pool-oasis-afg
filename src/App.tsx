@@ -66,6 +66,8 @@ import NotificationSettings from "@/pages/app/NotificationSettings";
 import ProfilePage from "@/pages/app/Profile";
 import NotFound from "@/pages/NotFound";
 import Docs from "@/pages/Docs";
+import PublicSite from "@/pages/PublicSite";
+import WebsiteBuilder from "@/pages/WebsiteBuilder";
 import { MaintenanceGate } from "@/components/maintenance/MaintenanceGate";
 import { SuperAdminBypassBar } from "@/components/maintenance/SuperAdminBypassBar";
 
@@ -207,6 +209,7 @@ export default function App() {
                   <Route path="/app/settings/notifications" element={<NotificationSettings />} />
                   <Route path="/app/profile" element={<ProfilePage />} />
                   <Route path="/app/settings/documents" element={<DocumentsEditor mode="tenant" />} />
+                  <Route path="/app/website" element={<WebsiteBuilder />} />
                 </Route>
               </Route>
 
@@ -232,6 +235,8 @@ export default function App() {
               </Route>
 
               <Route path="/error" element={<ErrorScreen variant="generic" />} />
+              <Route path="/:handle" element={<PublicSite />} />
+              <Route path="/:handle/:page" element={<PublicSite />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             </MaintenanceGate>

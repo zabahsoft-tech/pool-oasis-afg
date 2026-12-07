@@ -15,6 +15,7 @@ export interface TenantInfo {
   name: string;
   status: TenantStatus;
   slug?: string | null;
+  username?: string | null;
   logo_url?: string | null;
   brand_color?: string | null;
   phone?: string | null;
@@ -99,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (imp?.tenant_id) {
         const { data: t } = await supabase
           .from("tenants")
-          .select("id,name,status,slug,logo_url,brand_color,phone,city,address,website,email,locker_rental_price,locker_price_week,locker_price_month")
+          .select("id,name,status,slug,username,logo_url,brand_color,phone,city,address,website,email,locker_rental_price,locker_price_week,locker_price_month")
           .eq("id", imp.tenant_id)
           .maybeSingle();
         if (t) impTenant = { ...(t as any), status: t.status as TenantStatus };
@@ -116,7 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (tenantId) {
       const { data: t } = await supabase
         .from("tenants")
-        .select("id,name,status,slug,logo_url,brand_color,phone,city,address,website,email,locker_rental_price,locker_price_week,locker_price_month")
+        .select("id,name,status,slug,username,logo_url,brand_color,phone,city,address,website,email,locker_rental_price,locker_price_week,locker_price_month")
         .eq("id", tenantId)
         .maybeSingle();
       if (t) setTenant({ ...(t as any), status: t.status as TenantStatus });
