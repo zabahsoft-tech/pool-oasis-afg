@@ -78,13 +78,17 @@ export function EntryFeesCard({ tenantId }: { tenantId: string }) {
   const [newDisc, setNewDisc] = useState({
     name: "", percent_off: 10, days_of_week: [] as number[],
     start_time: "08:00", end_time: "12:00", categories: [] as string[], active: true,
+    starts_on: "", ends_on: "",
   });
+  const addDaysIso = (d: string, n: number) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n - 1); return x.toISOString().slice(0, 10); };
+  const durationOf = (a: string, b: string) => a && b ? Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000) + 1 : 0;
 
   const addDisc = useMutation({
     mutationFn: async () => {
       if (!newDisc.name.trim()) throw new Error("name required");
+      if (newDisc.starts_on && newDisc.ends_on && newDisc.ends_on < newDisc.starts_on) throw new Error(t("entryFees.datesInvalid"));
       const { error } = await (supabase as any).from("entry_fee_discounts").insert({
-        tenant_id: tenantId, ...newDisc,
+        tenant_id: tenantId, ...newDisc, starts_on: newDisc.starts_on || null, ends_on: newDisc.ends_on || null,
       });
       if (error) throw error;
     },
@@ -92,7 +96,7 @@ export function EntryFeesCard({ tenantId }: { tenantId: string }) {
       toast.success(t("common.saved"));
       setNewDisc({
         name: "", percent_off: 10, days_of_week: [],
-        start_time: "08:00", end_time: "12:00", categories: [], active: true,
+        start_time: "08:00", end_time: "12:00", categories: [], active: true, starts_on: "", ends_on: "",
       });
       qc.invalidateQueries({ queryKey: ["entry_fee_discounts"] });
     },
@@ -188,6 +192,16 @@ export function EntryFeesCard({ tenantId }: { tenantId: string }) {
                 </div>
               </div>
             </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="space-y-1"><Label>{t("entryFees.startsOn")}</Label>
+                <Input type="date" dir="ltr" value={newDisc.starts_on} onChange={(e) => { const v = e.target.value; const dur = durationOf(newDisc.starts_on, newDisc.ends_on); setNewDisc({ ...newDisc, starts_on: v, ends_on: v && dur ? addDaysIso(v, dur) : newDisc.ends_on }); }} /></div>
+              <div className="space-y-1"><Label>{t("entryFees.duration")}</Label>
+                <div className="flex flex-wrap gap-1">{[1, 7, 14, 30, 90].map((n) => <Button key={n} type="button" size="sm" variant={durationOf(newDisc.starts_on, newDisc.ends_on) === n ? "default" : "outline"} className="h-8 px-2"
+                  onClick={() => { const st = newDisc.starts_on || new Date().toLocaleDateString("en-CA"); setNewDisc({ ...newDisc, starts_on: st, ends_on: addDaysIso(st, n) }); }}>{t("entryFees.daysN", { count: n })}</Button>)}</div></div>
+              <div className="space-y-1"><Label>{t("entryFees.endsOn")}</Label>
+                <Input type="date" dir="ltr" min={newDisc.starts_on || undefined} value={newDisc.ends_on} onChange={(e) => setNewDisc({ ...newDisc, ends_on: e.target.value })} /></div>
+            </div>
+            <p className="text-xs text-muted-foreground">{newDisc.starts_on || newDisc.ends_on ? t("entryFees.dateSummary", { count: durationOf(newDisc.starts_on, newDisc.ends_on) || 0 }) : t("entryFees.noDates")}</p>
             <div className="space-y-1">
               <Label>{t("entryFees.days")}</Label>
               <div className="flex flex-wrap gap-2">
@@ -236,6 +250,7 @@ export function EntryFeesCard({ tenantId }: { tenantId: string }) {
                       {" · "}
                       {(d.days_of_week?.length ? d.days_of_week : [0,1,2,3,4,5,6])
                         .map((v: number) => t(`entryFees.dow_${DOW[v].k}`)).join(", ")}
+                      {(d.starts_on || d.ends_on) && <> · <bdi dir="ltr">{d.starts_on ?? "…"} → {d.ends_on ?? "…"}</bdi></>}
                       {d.categories?.length ? " · " + d.categories.map((c: string) => t(`entryFees.cat_${c}`)).join(", ") : ""}
                     </div>
                   </div>

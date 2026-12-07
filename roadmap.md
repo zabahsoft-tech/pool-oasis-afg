@@ -153,5 +153,5 @@
 - [ ] Verify a real signed-in entrance/payment/exit on disposable records; blocked because the user-managed Supabase project cannot provide an authorized preview session. No real financial records changed; 139 pre-existing security warnings remain unchanged.
 
 - [x] Fix "Add staff" step on onboarding/welcome: reloads page and loses typed data
-- [ ] Memberships with no entries left or expired must not cover entrance; customer pays entry fee
-- [ ] Settings entry-fee discounts: add date range (start/end) and duration, not only hours
+- [x] Memberships with no entries left or expired must not cover entrance; customer pays entry fee
+- [x] Settings entry-fee discounts: add date range (start/end) and duration, not only hours

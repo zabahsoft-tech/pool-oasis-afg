@@ -801,7 +801,16 @@
     "dow_wed": "څلور",
     "dow_thu": "پنځه",
     "dow_fri": "جمعه",
-    "dow_sat": "شنبه"
+    "dow_sat": "شنبه",
+    "startsOn": "د پیل نېټه",
+    "endsOn": "د پای نېټه",
+    "duration": "موده",
+    "daysN_one": "{{count}} ورځ",
+    "daysN_other": "{{count}} ورځې",
+    "dateSummary_one": "د {{count}} ورځې لپاره",
+    "dateSummary_other": "د {{count}} ورځو لپاره",
+    "noDates": "نېټه نه ده ټاکل شوې — تخفیف هره اونۍ تر بندولو پورې روان وي.",
+    "datesInvalid": "د پای نېټه باید د پیل له نېټې وروسته وي."
   },
   "settings": {
     "title": "تنظیمات",

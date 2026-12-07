@@ -801,7 +801,16 @@
     "dow_wed": "چهار",
     "dow_thu": "پنج",
     "dow_fri": "جمعه",
-    "dow_sat": "شنبه"
+    "dow_sat": "شنبه",
+    "startsOn": "تاریخ شروع",
+    "endsOn": "تاریخ پایان",
+    "duration": "مدت",
+    "daysN_one": "{{count}} روز",
+    "daysN_other": "{{count}} روز",
+    "dateSummary_one": "به مدت {{count}} روز",
+    "dateSummary_other": "به مدت {{count}} روز",
+    "noDates": "تاریخی تعیین نشده — تخفیف تا زمان غیرفعال‌سازی هر هفته اجرا می‌شود.",
+    "datesInvalid": "تاریخ پایان باید بعد از تاریخ شروع باشد."
   },
   "settings": {
     "title": "تنظیمات",

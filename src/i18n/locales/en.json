@@ -801,7 +801,16 @@
     "dow_wed": "Wed",
     "dow_thu": "Thu",
     "dow_fri": "Fri",
-    "dow_sat": "Sat"
+    "dow_sat": "Sat",
+    "startsOn": "Start date",
+    "endsOn": "End date",
+    "duration": "Duration",
+    "daysN_one": "{{count}} day",
+    "daysN_other": "{{count}} days",
+    "dateSummary_one": "Runs for {{count}} day",
+    "dateSummary_other": "Runs for {{count}} days",
+    "noDates": "No dates set — the discount runs every week until you turn it off.",
+    "datesInvalid": "End date must be on or after the start date."
   },
   "settings": {
     "title": "Settings",

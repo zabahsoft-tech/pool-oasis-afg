@@ -615,10 +615,12 @@ export type Database = {
           created_at: string
           days_of_week: number[]
           end_time: string
+          ends_on: string | null
           id: string
           name: string
           percent_off: number
           start_time: string
+          starts_on: string | null
           tenant_id: string
           updated_at: string
         }
@@ -629,10 +631,12 @@ export type Database = {
           created_at?: string
           days_of_week?: number[]
           end_time?: string
+          ends_on?: string | null
           id?: string
           name: string
           percent_off: number
           start_time?: string
+          starts_on?: string | null
           tenant_id: string
           updated_at?: string
         }
@@ -642,10 +646,12 @@ export type Database = {
           created_at?: string
           days_of_week?: number[]
           end_time?: string
+          ends_on?: string | null
           id?: string
           name?: string
           percent_off?: number
           start_time?: string
+          starts_on?: string | null
           tenant_id?: string
           updated_at?: string
         }
