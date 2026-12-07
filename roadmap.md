@@ -133,3 +133,7 @@
 
 # Sidebar active state
 - [x] Only highlight the exact menu item (Visits vs Visit history, Settings vs Documents).
+
+# Reports & Insights redesign
+- [x] Reports: period picker with comparison, 6 KPIs, revenue trend, payment mix, revenue by type, busy hours, items/sales/shifts tabs.
+- [x] Insights: explained KPIs, forecast summary, ranked top customers, busiest-time map with peak/quiet, return-rate table; EN/FA/PS.

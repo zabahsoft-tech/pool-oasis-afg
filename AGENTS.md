@@ -20,3 +20,4 @@
 - Pool public websites are served only through the `public-site` Edge Function (service role calls `get_public_site` and signs private `media:` image references); never grant anon direct table or storage access for sites.
 - Visit payment totals combine settled tab-charge sales with the customer's completed sales inside the visit window (±5 min), because entry-fee sales carry no visit link.
 - Sidebar and mobile nav highlight only the most specific matching link.
+- Report/insight charts use theme tokens directly (`var(--chart-n)`, `color-mix`), never `hsl(var(--x))`, because theme colors are oklch.
