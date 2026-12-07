@@ -21,55 +21,8 @@ export interface BlockDef {
   render: (p: BlockProps, ctx: SiteContext) => ReactNode;
 }
 
-/* ---------- helpers ---------- */
-const Section = ({ children, className = "", muted = false }: { children: ReactNode; className?: string; muted?: boolean }) => (
-  <section className={`px-4 py-14 sm:px-8 md:py-20 ${muted ? "bg-muted/40" : ""} ${className}`}>
-    <div className="mx-auto max-w-6xl">{children}</div>
-  </section>
-);
-const Heading = ({ title, subtitle, center = true }: { title?: string; subtitle?: string; center?: boolean }) =>
-  title || subtitle ? (
-    <div className={`mb-10 ${center ? "text-center mx-auto max-w-2xl" : ""}`}>
-      {title && <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">{title}</h2>}
-      {subtitle && <p className="mt-3 text-muted-foreground md:text-lg">{subtitle}</p>}
-    </div>
-  ) : null;
-
-function pageHref(ctx: SiteContext, slug: string) { return `/@${ctx.tenant.username}${slug && slug !== "home" ? `/${slug}` : ""}`; }
-function SiteLink({ ctx, href, children, className }: { ctx: SiteContext; href?: string; children: ReactNode; className?: string }) {
-  const h = href || "#";
-  if (ctx.preview) return <span className={className}>{children}</span>;
-  if (/^(https?:|tel:|mailto:|#)/.test(h)) return <a href={h} className={className} target={h.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{children}</a>;
-  return <Link to={h.startsWith("/") ? h : pageHref(ctx, h)} className={className}>{children}</Link>;
-}
-function Cta({ ctx, label, href, variant = "default" }: { ctx: SiteContext; label?: string; href?: string; variant?: "default" | "outline" | "secondary" }) {
-  if (!label) return null;
-  return <Button asChild size="lg" variant={variant} className="rounded-full"><SiteLink ctx={ctx} href={href}>{label}</SiteLink></Button>;
-}
-const Logo = ({ ctx, size = "h-10 w-10" }: { ctx: SiteContext; size?: string }) =>
-  ctx.tenant.logo_url
-    ? <img src={ctx.tenant.logo_url} alt={ctx.tenant.name} className={`${size} rounded-xl object-cover`} />
-    : <span className={`${size} grid place-items-center rounded-xl bg-primary text-primary-foreground`}><Waves className="h-1/2 w-1/2" /></span>;
-const WaveDivider = ({ flip = false }: { flip?: boolean }) => (
-  <svg viewBox="0 0 1440 80" className={`block w-full text-background ${flip ? "rotate-180" : ""}`} preserveAspectRatio="none" aria-hidden>
-    <path fill="currentColor" d="M0,40 C240,80 480,0 720,32 C960,64 1200,16 1440,40 L1440,80 L0,80 Z" />
-  </svg>
-);
-const list = (p: BlockProps, k: string): BlockProps[] => (Array.isArray(p[k]) ? p[k] : []);
-const fmtMoney = (n: number) => new Intl.NumberFormat().format(n);
-
-/* ---------- field presets ---------- */
-const F = {
-  title: { key: "title", type: "text" } as FieldDef,
-  subtitle: { key: "subtitle", type: "textarea" } as FieldDef,
-  body: { key: "body", type: "textarea" } as FieldDef,
-  image: { key: "image", type: "image" } as FieldDef,
-  cta: [{ key: "ctaLabel", type: "text" }, { key: "ctaHref", type: "url" }] as FieldDef[],
-  cta2: [{ key: "cta2Label", type: "text" }, { key: "cta2Href", type: "url" }] as FieldDef[],
-};
-const itemList = (key: string, fields: FieldDef[]): FieldDef => ({ key, type: "list", fields });
-const tdItems = itemList("items", [{ key: "title", type: "text" }, { key: "text", type: "textarea" }]);
-
+import { EXTRA_BLOCKS } from "./blocksExtra";
+import { Section, Heading, pageHref, SiteLink, Cta, Logo, WaveDivider, list, fmtMoney, F, itemList, tdItems, SocialIcons, SiteLangSwitch } from "./parts";
 /* ---------- navigation ---------- */
 function Nav({ ctx, p, style }: { ctx: SiteContext; p: BlockProps; style: "simple" | "centered" | "dark" | "pill" }) {
   const links = ctx.nav.map((n) => (
@@ -83,13 +36,13 @@ function Nav({ ctx, p, style }: { ctx: SiteContext; p: BlockProps; style: "simpl
   );
   if (style === "centered") return (
     <header className="border-b bg-background/90 px-4 py-5 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-4">{brand}<nav className="flex flex-wrap justify-center gap-6">{links}</nav></div>
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-4">{brand}<nav className="flex flex-wrap justify-center gap-6">{links}</nav><SiteLangSwitch ctx={ctx} /></div>
     </header>
   );
   if (style === "pill") return (
     <header className="sticky top-0 z-30 px-4 pt-4">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 rounded-full border bg-background/85 px-4 py-2 shadow-lg backdrop-blur">
-        {brand}<nav className="hidden gap-5 md:flex">{links}</nav><Cta ctx={ctx} label={p.ctaLabel} href={p.ctaHref} />
+        {brand}<nav className="hidden gap-5 md:flex">{links}</nav><div className="flex items-center gap-2"><SiteLangSwitch ctx={ctx} /><Cta ctx={ctx} label={p.ctaLabel} href={p.ctaHref} /></div>
       </div>
     </header>
   );
@@ -97,6 +50,7 @@ function Nav({ ctx, p, style }: { ctx: SiteContext; p: BlockProps; style: "simpl
     <header className={`sticky top-0 z-30 px-4 py-3 backdrop-blur ${style === "dark" ? "bg-primary" : "border-b bg-background/85"}`}>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
         {brand}<nav className="flex flex-wrap gap-5">{links}</nav>
+        <SiteLangSwitch ctx={ctx} inverse={style === "dark"} />
         {p.ctaLabel && <Button asChild size="sm" variant={style === "dark" ? "secondary" : "default"} className="rounded-full"><SiteLink ctx={ctx} href={p.ctaHref}>{p.ctaLabel}</SiteLink></Button>}
       </div>
     </header>
@@ -308,18 +262,19 @@ export const BLOCKS: BlockDef[] = [
   { type: "contact_cards", category: "info", defaults: { title: "Contact" },
     fields: [F.title],
     render: (p, ctx) => <ContactCards p={p} ctx={ctx} /> },
-  { type: "social_links", category: "info", defaults: { title: "Follow us", instagram: "", facebook: "", youtube: "", telegram: "" },
+  { type: "social_links", category: "social", defaults: { title: "Follow us" },
     fields: [F.title, { key: "instagram", type: "url" }, { key: "facebook", type: "url" }, { key: "youtube", type: "url" }, { key: "telegram", type: "url" }],
-    render: (p, ctx) => <Section><div className="flex flex-col items-center gap-4"><h2 className="text-xl font-semibold text-foreground">{p.title}</h2><div className="flex gap-3">{([["instagram", Instagram], ["facebook", Facebook], ["youtube", Youtube], ["telegram", Send]] as const).filter(([k]) => p[k]).map(([k, Icon]) => <SiteLink key={k} ctx={ctx} href={p[k]} className="grid h-12 w-12 place-items-center rounded-full bg-accent text-primary transition hover:bg-primary hover:text-primary-foreground"><Icon className="h-5 w-5" /></SiteLink>)}</div></div></Section> },
+    render: (p, ctx) => <Section><div className="flex flex-col items-center gap-4"><h2 className="text-xl font-semibold text-foreground">{p.title}</h2><SocialIcons ctx={ctx} override={p} className="justify-center" /></div></Section> },
 
   { type: "footer_simple", category: "footer", defaults: { text: "" }, fields: [{ key: "text", type: "text" }],
-    render: (p, ctx) => <footer className="border-t px-4 py-8 text-center text-sm text-muted-foreground">© <bdi>{new Date().getFullYear()}</bdi> {ctx.tenant.name}{p.text ? ` · ${p.text}` : ""}</footer> },
+    render: (p, ctx) => <footer className="border-t px-4 py-8 text-center text-sm text-muted-foreground">© <bdi>{new Date().getFullYear()}</bdi> {ctx.tenant.name}{p.text ? ` · ${p.text}` : ""}<SocialIcons ctx={ctx} className="mt-4 justify-center" /></footer> },
   { type: "footer_columns", category: "footer", defaults: { about: "Your neighbourhood pool for fitness, fun and learning." }, fields: [{ key: "about", type: "textarea" }],
-    render: (p, ctx) => <footer className="border-t bg-muted/40 px-4 py-12"><div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-3"><div><div className="flex items-center gap-2"><Logo ctx={ctx} size="h-8 w-8" /><span className="font-bold text-foreground">{ctx.tenant.name}</span></div><p className="mt-3 text-sm text-muted-foreground">{p.about}</p></div><nav className="flex flex-col gap-2">{ctx.nav.map((n) => <SiteLink key={n.slug} ctx={ctx} href={pageHref(ctx, n.slug)} className="text-sm text-muted-foreground hover:text-primary">{n.title}</SiteLink>)}</nav><div className="space-y-2 text-sm text-muted-foreground">{ctx.tenant.phone && <p className="flex gap-2"><Phone className="h-4 w-4" /><bdi>{ctx.tenant.phone}</bdi></p>}{ctx.tenant.email && <p className="flex gap-2"><Mail className="h-4 w-4" /><bdi>{ctx.tenant.email}</bdi></p>}{(ctx.tenant.address || ctx.tenant.city) && <p className="flex gap-2"><MapPin className="h-4 w-4" />{[ctx.tenant.address, ctx.tenant.city].filter(Boolean).join(", ")}</p>}</div></div></footer> },
+    render: (p, ctx) => <footer className="border-t bg-muted/40 px-4 py-12"><div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-3"><div><div className="flex items-center gap-2"><Logo ctx={ctx} size="h-8 w-8" /><span className="font-bold text-foreground">{ctx.tenant.name}</span></div><p className="mt-3 text-sm text-muted-foreground">{p.about}</p><SocialIcons ctx={ctx} className="mt-4" /></div><nav className="flex flex-col gap-2">{ctx.nav.map((n) => <SiteLink key={n.slug} ctx={ctx} href={pageHref(ctx, n.slug)} className="text-sm text-muted-foreground hover:text-primary">{n.title}</SiteLink>)}</nav><div className="space-y-2 text-sm text-muted-foreground">{ctx.tenant.phone && <p className="flex gap-2"><Phone className="h-4 w-4" /><bdi>{ctx.tenant.phone}</bdi></p>}{ctx.tenant.email && <p className="flex gap-2"><Mail className="h-4 w-4" /><bdi>{ctx.tenant.email}</bdi></p>}{(ctx.tenant.address || ctx.tenant.city) && <p className="flex gap-2"><MapPin className="h-4 w-4" />{[ctx.tenant.address, ctx.tenant.city].filter(Boolean).join(", ")}</p>}</div></div></footer> },
   { type: "footer_dark", category: "footer", defaults: { tagline: "See you in the water!" }, fields: [{ key: "tagline", type: "text" }],
-    render: (p, ctx) => <footer className="bg-primary px-4 pt-0 text-primary-foreground"><WaveDivider flip /><div className="mx-auto flex max-w-6xl flex-col items-center gap-3 py-10 text-center"><Logo ctx={ctx} /><p className="text-lg font-semibold">{p.tagline}</p><p className="text-sm opacity-75">© <bdi>{new Date().getFullYear()}</bdi> {ctx.tenant.name} · <bdi>@{ctx.tenant.username}</bdi></p></div></footer> },
+    render: (p, ctx) => <footer className="bg-primary px-4 pt-0 text-primary-foreground"><WaveDivider flip /><div className="mx-auto flex max-w-6xl flex-col items-center gap-3 py-10 text-center"><Logo ctx={ctx} /><p className="text-lg font-semibold">{p.tagline}</p><SocialIcons ctx={ctx} tone="inverse" className="justify-center" /><p className="text-sm opacity-75">© <bdi>{new Date().getFullYear()}</bdi> {ctx.tenant.name} · <bdi>@{ctx.tenant.username}</bdi></p></div></footer> },
 ];
 
+BLOCKS.push(...EXTRA_BLOCKS);
 export const BLOCK_MAP = Object.fromEntries(BLOCKS.map((b) => [b.type, b]));
 export const BLOCK_CATEGORIES: BlockCategory[] = ["navigation", "hero", "about", "services", "pricing", "schedule", "media", "social", "conversion", "info", "footer"];
 

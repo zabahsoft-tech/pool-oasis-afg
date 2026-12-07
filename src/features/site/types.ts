@@ -1,7 +1,7 @@
 export type BlockProps = Record<string, any>;
 export interface Block { id: string; type: string; props: BlockProps }
 
-export type FieldType = "text" | "textarea" | "image" | "url" | "number" | "select" | "list";
+export type FieldType = "text" | "textarea" | "image" | "url" | "number" | "select" | "list" | "date";
 export interface FieldDef {
   key: string;
   type: FieldType;
@@ -22,6 +22,10 @@ export interface SiteContext {
   packages: SitePackage[];
   sessions: SiteSession[];
   preview?: boolean;
+  lang?: import("./i18n").SiteLang;
+  languages?: import("./i18n").SiteLang[];
+  onLang?: (l: import("./i18n").SiteLang) => void;
+  socials?: import("./i18n").Socials;
   currentSlug?: string;
 }
 

@@ -19,7 +19,8 @@ import { ArrowDown, ArrowUp, Copy, ExternalLink, Eye, EyeOff, Globe, Monitor, Pl
 import { BLOCKS, BLOCK_CATEGORIES, BLOCK_MAP } from "@/features/site/blocks";
 import { SiteRenderer } from "@/features/site/SiteRenderer";
 import { FieldEditor } from "@/features/site/FieldEditor";
-import { blockOf, SLUG_RE, STARTER_PAGES } from "@/features/site/defaults";
+import { blockOf, RECOMMENDED_LAYOUT, SLUG_RE, STARTER_PAGES } from "@/features/site/defaults";
+import { LANG_LABEL, readSettings, SITE_LANGS, SOCIALS, socialUrl, type SiteLang, type SiteSettings } from "@/features/site/i18n";
 import { normalizeUsername, usernameError } from "@/features/site/theme";
 import { newId, type Block, type SiteContext } from "@/features/site/types";
 
@@ -73,6 +74,14 @@ export default function WebsiteBuilder() {
   const [saving, setSaving] = useState(false);
   useEffect(() => { if (site.data) { setPages(site.data.pages); setPageId((p) => p ?? site.data.pages[0]?.id ?? null); } }, [site.data]);
 
+  const [settings, setSettings] = useState<SiteSettings>(readSettings(null));
+  const [editLang, setEditLang] = useState<SiteLang>("en");
+  useEffect(() => { if (site.data?.site) { const st = readSettings((site.data.site as any).theme); setSettings(st); setEditLang(st.default_lang); } }, [site.data]);
+  const saveSettings = async () => {
+    const theme = { ...(((site.data?.site as any)?.theme ?? {}) as object), ...settings };
+    const { error } = await supabase.from("tenant_sites").update({ theme: theme as any }).eq("tenant_id", tid);
+    if (error) toast.error(t("site.editor.saveFailed")); else { toast.success(t("site.settings.saved")); qc.invalidateQueries({ queryKey: ["site-builder", tid] }); }
+  };
   const page = pages.find((p) => p.id === pageId) ?? null;
   const blocks = page?.draft ?? [];
   const block = blocks.find((b) => b.id === selected) ?? null;
@@ -141,8 +150,8 @@ export default function WebsiteBuilder() {
   const ctx: SiteContext = useMemo(() => ({
     tenant: { name: tenant?.name ?? "", username: tenant?.username ?? "", slug: tenant?.slug, logo_url: logo, brand_color: tenant?.brand_color, city: tenant?.city, phone: tenant?.phone, email: tenant?.email, address: tenant?.address },
     nav: pages.filter((p) => p.show_in_nav).map((p) => ({ slug: p.slug, title: p.title })),
-    packages: (live.data?.packages ?? []) as any, sessions: (live.data?.sessions ?? []) as any, preview: true, currentSlug: page?.slug,
-  }), [tenant, logo, pages, live.data, page?.slug]);
+    packages: (live.data?.packages ?? []) as any, sessions: (live.data?.sessions ?? []) as any, preview: true, currentSlug: page?.slug, socials: settings.socials, languages: settings.languages, lang: editLang, onLang: setEditLang,
+  }), [tenant, logo, pages, live.data, page?.slug, settings, editLang]);
 
   if (site.isLoading || !tenant) return <div className="space-y-4"><Skeleton className="h-12 w-full" /><Skeleton className="h-[70vh] w-full" /></div>;
   const isPublished = !!site.data?.site?.published;
@@ -199,16 +208,19 @@ export default function WebsiteBuilder() {
             {/* preview */}
             <section className="min-w-0 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <Button size="sm" onClick={() => setLibOpen(true)}><Plus className="h-4 w-4 me-1" />{t("site.editor.addSection")}</Button>
+                <div className="flex flex-wrap items-center gap-2"><Button size="sm" onClick={() => setLibOpen(true)}><Plus className="h-4 w-4 me-1" />{t("site.editor.addSection")}</Button>
+                  <Button size="sm" variant="outline" onClick={() => { if (blocks.length && !confirm(t("site.settings.recommendedConfirm"))) return; setBlocks(RECOMMENDED_LAYOUT.map(blockOf)); setSelected(null); }}>{t("site.settings.recommended")}</Button></div>
+                <div className="flex items-center gap-2">
+                <div role="group" aria-label={t("site.settings.editingLang")} className="flex gap-0.5 rounded-lg border p-0.5">{settings.languages.map((l) => <Button key={l} size="sm" variant={editLang === l ? "secondary" : "ghost"} className="h-8 px-2 text-xs" onClick={() => setEditLang(l)}>{LANG_LABEL[l]}</Button>)}</div>
                 <div className="flex gap-1 rounded-lg border p-0.5">
                   <Button size="icon" variant={device === "desktop" ? "secondary" : "ghost"} className="h-8 w-8" onClick={() => setDevice("desktop")} aria-label={t("site.editor.desktop")}><Monitor className="h-4 w-4" /></Button>
                   <Button size="icon" variant={device === "mobile" ? "secondary" : "ghost"} className="h-8 w-8" onClick={() => setDevice("mobile")} aria-label={t("site.editor.mobile")}><Smartphone className="h-4 w-4" /></Button>
-                </div>
+                </div></div>
               </div>
               <div className="overflow-hidden rounded-xl border bg-muted/40 p-2">
                 <div className={`mx-auto h-[72vh] overflow-y-auto rounded-lg bg-background shadow ${device === "mobile" ? "max-w-[390px]" : ""}`}>
                   {blocks.length === 0 ? <div className="grid h-full place-items-center text-muted-foreground"><Button variant="outline" onClick={() => setLibOpen(true)}><Plus className="h-4 w-4 me-1" />{t("site.editor.addSection")}</Button></div>
-                    : <SiteRenderer blocks={blocks} ctx={ctx} selectedId={selected} onSelect={setSelected} />}
+                    : <SiteRenderer blocks={blocks} ctx={ctx} selectedId={selected} onSelect={setSelected} lang={editLang} mainLang={settings.default_lang} />}
                 </div>
               </div>
             </section>
@@ -227,7 +239,8 @@ export default function WebsiteBuilder() {
                     </div>
                   </div>
                   <ScrollArea className="h-[64vh] pe-2">
-                    <FieldEditor fields={BLOCK_MAP[block.type]?.fields ?? []} tenantId={tid}
+                    <p className="mb-3 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">{t("site.settings.editingIn", { lang: LANG_LABEL[editLang] })}</p>
+                    <FieldEditor fields={BLOCK_MAP[block.type]?.fields ?? []} tenantId={tid} lang={editLang} mainLang={settings.default_lang}
                       values={{ ...BLOCK_MAP[block.type]?.defaults, ...block.props }}
                       onChange={(v) => setBlocks(blocks.map((b) => (b.id === block.id ? { ...b, props: v } : b)))} />
                     {["pricing_packages", "schedule_live"].includes(block.type) && <p className="mt-4 rounded-md bg-accent p-2 text-xs text-accent-foreground">{t("site.editor.liveHint")}</p>}
@@ -245,6 +258,23 @@ export default function WebsiteBuilder() {
         </TabsContent>
 
         <TabsContent value="settings" className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="space-y-4 rounded-xl border bg-card p-5 lg:col-span-2">
+            <h2 className="flex items-center gap-2 font-semibold"><Globe className="h-4 w-4 text-primary" />{t("site.settings.title")}</h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2"><Label className="text-xs">{t("site.settings.mainLang")}</Label>
+                <div className="flex gap-1">{SITE_LANGS.map((l) => <Button key={l} size="sm" variant={settings.default_lang === l ? "default" : "outline"} onClick={() => setSettings({ ...settings, default_lang: l, languages: Array.from(new Set([l, ...settings.languages])) })}>{LANG_LABEL[l]}</Button>)}</div>
+                <Label className="text-xs">{t("site.settings.languages")}</Label>
+                <div className="flex flex-wrap gap-3">{SITE_LANGS.map((l) => <label key={l} className="flex items-center gap-2 text-sm"><Switch checked={settings.languages.includes(l)} disabled={l === settings.default_lang} onCheckedChange={(on) => setSettings({ ...settings, languages: on ? [...settings.languages, l] : settings.languages.filter((x) => x !== l) })} />{LANG_LABEL[l]}</label>)}</div>
+                <Label className="text-xs">{t("site.settings.floating")}</Label>
+                <div className="flex gap-1">{(["none", "whatsapp", "call"] as const).map((f) => <Button key={f} size="sm" variant={settings.floating === f ? "default" : "outline"} onClick={() => setSettings({ ...settings, floating: f })}>{t(`site.settings.floating_${f}`)}</Button>)}</div>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">{SOCIALS.map((k) => { const v = settings.socials[k] ?? ""; const bad = !!v && !socialUrl(k, v); return (
+                <div key={k} className="space-y-1"><Label className="text-xs">{t(`site.social.${k}`)}</Label>
+                  <Input dir="ltr" value={v} placeholder={t(`site.settings.ph_${k}`)} className={bad ? "border-destructive" : ""} onChange={(e) => setSettings({ ...settings, socials: { ...settings.socials, [k]: e.target.value } })} /></div>); })}</div>
+            </div>
+            <p className="text-xs text-muted-foreground">{t("site.settings.socialHint")}</p>
+            <Button onClick={saveSettings}>{t("common.save", "Save")}</Button>
+          </div>
           <div className="space-y-3 rounded-xl border bg-card p-5">
             <h2 className="flex items-center gap-2 font-semibold"><AtSign className="h-4 w-4 text-primary" />{t("site.username.title")}</h2>
             <p className="text-sm text-muted-foreground">{t("site.username.help")}</p>
@@ -299,7 +329,7 @@ export default function WebsiteBuilder() {
                   <button key={b.type} onClick={() => addBlock(b.type)} className="group overflow-hidden rounded-xl border text-start transition hover:border-primary hover:shadow-md">
                     <div className="pointer-events-none h-40 overflow-hidden bg-background">
                       <div className="origin-top-left scale-[0.4] rtl:origin-top-right" style={{ width: "250%" }}>
-                        <SiteRenderer blocks={[{ id: b.type, type: b.type, props: {} }]} ctx={ctx} />
+                        <SiteRenderer blocks={[{ id: b.type, type: b.type, props: {} }]} ctx={ctx} lang={editLang} />
                       </div>
                     </div>
                     <div className="border-t px-3 py-2 text-sm font-medium group-hover:text-primary">{t(`site.blocks.${b.type}`, b.type)}</div>
