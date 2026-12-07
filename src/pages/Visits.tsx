@@ -112,6 +112,7 @@ export default function Visits() {
       return { ...data, package: pkg };
     },
     enabled: !!primary && canManageAccounting,
+    staleTime: 0, refetchOnMount: "always",
   });
 
   const { data: feePreviews = [] } = useQuery({
@@ -124,6 +125,8 @@ export default function Visits() {
       return { id: g.id, fee: fee as any, membershipId: (m as any)?.id ?? null };
     })),
     enabled: group.length > 0 && canManageAccounting,
+    // Membership coverage must always be fresh: a package used up on the last visit must not look valid.
+    staleTime: 0, refetchOnMount: "always",
   });
 
   const { data: customers = [], isFetching: searching } = useQuery({
@@ -321,6 +324,8 @@ export default function Visits() {
       resetForm();
       LIVE_KEYS.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
       qc.invalidateQueries({ queryKey: ["active-membership"] });
+      qc.invalidateQueries({ queryKey: ["entry-fee-group"] });
+      qc.invalidateQueries({ queryKey: ["memberships"] });
     },
     onError: (e: any) => toast.error(localizedError(e)),
   });
