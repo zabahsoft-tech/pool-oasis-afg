@@ -2226,6 +2226,141 @@ export type Database = {
           },
         ]
       }
+      tenant_site_messages: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          message: string
+          name: string
+          phone: string | null
+          read_at: string | null
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          message: string
+          name: string
+          phone?: string | null
+          read_at?: string | null
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          message?: string
+          name?: string
+          phone?: string | null
+          read_at?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_site_messages_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_site_pages: {
+        Row: {
+          created_at: string
+          draft: NonNullable<Json>
+          id: string
+          published: Json | null
+          seo_description: string | null
+          seo_image: string | null
+          seo_title: string | null
+          show_in_nav: boolean
+          slug: string
+          sort: number
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          draft?: NonNullable<Json>
+          id?: string
+          published?: Json | null
+          seo_description?: string | null
+          seo_image?: string | null
+          seo_title?: string | null
+          show_in_nav?: boolean
+          slug: string
+          sort?: number
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          draft?: NonNullable<Json>
+          id?: string
+          published?: Json | null
+          seo_description?: string | null
+          seo_image?: string | null
+          seo_title?: string | null
+          show_in_nav?: boolean
+          slug?: string
+          sort?: number
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_site_pages_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_sites: {
+        Row: {
+          created_at: string
+          published: boolean
+          published_at: string | null
+          tenant_id: string
+          theme: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          published?: boolean
+          published_at?: string | null
+          tenant_id: string
+          theme?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          published?: boolean
+          published_at?: string | null
+          tenant_id?: string
+          theme?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_sites_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_wallets: {
         Row: {
           balance: number
@@ -2290,6 +2425,7 @@ export type Database = {
           status: Database["public"]["Enums"]["tenant_status"]
           tax_id: string | null
           updated_at: string
+          username: string | null
           website: string | null
         }
         ComputedFields: never
@@ -2326,6 +2462,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["tenant_status"]
           tax_id?: string | null
           updated_at?: string
+          username?: string | null
           website?: string | null
         }
         Update: {
@@ -2361,6 +2498,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["tenant_status"]
           tax_id?: string | null
           updated_at?: string
+          username?: string | null
           website?: string | null
         }
         Relationships: [
@@ -3074,6 +3212,10 @@ export type Database = {
         Returns: Json
       }
       get_public_branding: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_public_site: {
+        Args: { _page?: string; _username: string }
+        Returns: Json
+      }
       get_public_tenant: {
         Args: { _slug: string }
         Returns: {
@@ -3386,6 +3528,7 @@ export type Database = {
         Args: { p_changes: Json; p_receipt: string; p_tenant: string }
         Returns: undefined
       }
+      username_available: { Args: { _username: string }; Returns: boolean }
       wallet_adjust: {
         Args: { _amount: number; _note: string; _tenant_id: string }
         Returns: undefined
