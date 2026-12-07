@@ -1,3 +1,10 @@
+# POS key-based exit bills and customer search
+- [ ] Validate a pool key against open visits, handle shared-key customer matches, and keep immediate payment plus pay-at-exit options.
+- [ ] Add POS products/packages to the correct open visit with server-verified prices and settle the complete itemized bill atomically at exit.
+- [ ] Replace the POS customer dropdown with searchable name, phone, and member-code selection; localize EN/FA/PS.
+- [ ] Add regression tests and verify key validation, shared-key selection, tab readback, exit checkout, and English/Dari RTL/LTR layouts with isolated sample data.
+- [ ] Verify real signed-in tab additions and exit payment on disposable records if an authorized session becomes available; do not alter live customer sales.
+
 # POS pool-key and walk-in customer types
 - [x] Make pool-customer purchases clearly start from the customer’s pool key number while preserving customer search and open-tab charging.
 - [x] Make walk-in/non-pool sales explicitly cash-only in both the POS interface and the authorized checkout RPC; membership packages require a registered customer.
