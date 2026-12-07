@@ -3278,12 +3278,30 @@ export type Database = {
         Returns: number
       }
       charge_monthly_fee: { Args: { _tenant_id: string }; Returns: boolean }
+      checkin_visit_group: {
+        Args: {
+          _customers: string[]
+          _key_id: string
+          _locker_id?: string
+          _pay_now?: boolean
+          _share_existing?: boolean
+          _use_membership?: boolean
+        }
+        Returns: Json
+      }
       checkout_visit: {
         Args: {
           _payment_method: Database["public"]["Enums"]["payment_method"]
           _visit_id: string
         }
         Returns: string
+      }
+      checkout_visit_group: {
+        Args: {
+          _payment_method: Database["public"]["Enums"]["payment_method"]
+          _visit_ids: string[]
+        }
+        Returns: Json
       }
       clear_impersonation: {
         Args: Record<PropertyKey, never>
@@ -3810,6 +3828,7 @@ export type Database = {
         Returns: undefined
       }
       username_available: { Args: { _username: string }; Returns: boolean }
+      visit_account: { Args: { _visit_ids: string[] }; Returns: Json }
       wallet_adjust: {
         Args: { _amount: number; _note: string; _tenant_id: string }
         Returns: undefined

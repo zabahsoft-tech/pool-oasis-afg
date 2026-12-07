@@ -21,10 +21,14 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { MembershipBadge } from "@/components/MembershipBadge";
 import { SellMembershipDialog } from "@/components/SellMembershipDialog";
 import { printSaleReceipt } from "@/lib/receipt";
+import { VisitAccountDialog } from "@/components/visits/VisitAccountDialog";
+import { suggestedKey } from "@/lib/visits/account";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { localizedError } from "@/lib/feedback";
 import { groupOpenVisits } from "@/lib/visits/groups";
 import { selectedVisitMembership } from "@/lib/visits/membershipCheckIn";
 
-type PayTiming = "entrance" | "exit" | "pos";
+type PayTiming = "entrance" | "exit";
 type Picked = { id: string; full_name: string; member_code?: string };
 type InsideFilter = "all" | "due" | "tab" | "membership" | "long";
 
@@ -90,7 +94,9 @@ export default function Visits() {
   const [quickOpen, setQuickOpen] = useState(false);
   const [quick, setQuick] = useState({ full_name: "", phone: "", gender: "male", entry_category: "" });
   const [tabFor, setTabFor] = useState<any | null>(null);
-  const [checkoutFor, setCheckoutFor] = useState<any | null>(null);
+  const [checkoutFor, setCheckoutFor] = useState<string[] | null>(null);
+  const [activeView, setActiveView] = useState("entrance");
+  const [lastReceipts, setLastReceipts] = useState<string[]>([]);
 
   const primary = group[0]?.id ?? "";
 
@@ -234,6 +240,10 @@ export default function Visits() {
     return (q ? keyList.filter((k: any) => k.key_code.toLowerCase().includes(q)) : keyList).slice(0, 60);
   }, [keyList, keySearch]);
 
+  useEffect(() => {
+    if (!shareMode) setSelectedKey(current => suggestedKey(keys, current));
+  }, [keys, shareMode]);
+
   const selectedKeyCode = useMemo(
     () => (keyList as any[]).find((k) => k.id === selectedKey)?.key_code,
     [keyList, selectedKey],
@@ -249,7 +259,7 @@ export default function Visits() {
 
   const resetForm = () => {
     setGroup([]); setSelectedKey(""); setSelectedLocker(""); setShareMode(false);
-    setSearch(""); setKeySearch(""); setPayTiming("entrance");
+    setSearch(""); setKeySearch(""); setPayTiming("entrance"); setUseMembership(true);
   };
 
   const createCustomer = useMutation({
@@ -272,7 +282,7 @@ export default function Visits() {
       addPerson(c);
       qc.invalidateQueries({ queryKey: ["customers-light"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => toast.error(localizedError(e)),
   });
 
   const totalFee = useMemo(() => (feePreviews as any[]).reduce((s, p) => {
@@ -284,70 +294,22 @@ export default function Visits() {
     mutationFn: async () => {
       if (!canManageAccounting) throw new Error(t("staffPage.paymentDenied"));
       if (!group.length || !selectedKey) throw new Error(t("visits.selectCustomerAndKey"));
-      const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
-      if (!tenantId) throw new Error("No tenant");
-      const { data: shift } = await supabase.from("cashbox_sessions").select("id")
-        .eq("operator_id", user?.id ?? "").eq("status", "open").maybeSingle();
       const lockerId = selectedLocker || (shareMode ? sharedKeys.find((k) => k.id === selectedKey)?.locker_id ?? null : null);
-      const saleIds: string[] = [];
-
-      for (const person of group) {
-        const p = (feePreviews as any[]).find((x) => x.id === person.id);
-        const membershipId = selectedVisitMembership(p?.membershipId, useMembership);
-        const fee = p?.fee?.final ?? 0;
-        const needsCharge = !membershipId && fee > 0;
-
-        if (needsCharge && payTiming === "entrance") {
-          const { data: sale, error: sErr } = await supabase.from("sales").insert({
-            tenant_id: tenantId, customer_id: person.id, operator_id: user?.id,
-            cashbox_session_id: shift?.id ?? null, subtotal: fee, discount: 0, total: fee,
-            payment_method: "cash", status: "completed",
-            notes: `Entrance (${p?.fee?.category})${p?.fee?.discount_name ? " - " + p.fee.discount_name : ""}`,
-          } as any).select("id").single();
-          if (sErr) throw sErr;
-          const { error: iErr } = await supabase.from("sale_items").insert({
-            sale_id: sale.id, tenant_id: tenantId, kind: "entry", qty: 1, unit_price: fee, line_total: fee,
-          } as any);
-          if (iErr) throw iErr;
-          saleIds.push(sale.id);
-        }
-
-        const { error } = await supabase.from("visits").insert({
-          tenant_id: tenantId, customer_id: person.id, key_id: selectedKey,
-          locker_id: lockerId, operator_id: user?.id, membership_id: membershipId,
-          payment_due: needsCharge && payTiming === "exit",
-        } as any);
-        if (error) throw error;
-      }
-      return saleIds;
+      const { data, error } = await (supabase.rpc as any)("checkin_visit_group", {
+        _customers: group.map(p => p.id), _key_id: selectedKey, _locker_id: lockerId,
+        _use_membership: useMembership, _pay_now: payTiming === "entrance", _share_existing: shareMode,
+      });
+      if (error) throw error;
+      return data as { visit_ids: string[]; sale_ids: string[] };
     },
-    onSuccess: async (saleIds) => {
+    onSuccess: async (result) => {
       toast.success(t("visits.checkedInCount", { count: group.length }));
+      setLastReceipts(result.sale_ids);
       resetForm();
-      for (const id of saleIds) { try { await printSaleReceipt(id); } catch {} }
       LIVE_KEYS.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
       qc.invalidateQueries({ queryKey: ["active-membership"] });
     },
-    onError: (e: any) => toast.error(e.message),
-  });
-
-  const exitWithoutCharge = useMutation({
-    mutationFn: async (ids: string[]) => {
-      if (!canManageAccounting) throw new Error(t("staffPage.paymentDenied"));
-      for (const id of ids) {
-        const { data: v } = await supabase.from("visits").select("payment_due").eq("id", id).maybeSingle();
-        if ((v as any)?.payment_due) throw new Error(t("visits.cannotExitOwes"));
-        const { data: ch } = await (supabase as any).from("visit_charges").select("id").eq("visit_id", id).is("settled_sale_id", null).limit(1);
-        if ((ch as any[])?.length) throw new Error(t("visits.cannotExitOwes"));
-      }
-      const { error } = await supabase.from("visits").update({ exit_time: new Date().toISOString() }).in("id", ids);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast.success(t("visits.checkedOut"));
-      LIVE_KEYS.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
-    },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => toast.error(localizedError(e)),
   });
 
   // Inside-now list with filters
@@ -428,15 +390,19 @@ export default function Visits() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-5 gap-6 items-start">
+      <Tabs value={activeView} onValueChange={setActiveView}>
+        <TabsList className="w-full sm:w-auto"><TabsTrigger value="entrance" className="gap-2"><LogIn className="h-4 w-4" />{t("entranceFlow.entrance")}</TabsTrigger><TabsTrigger value="exit" className="gap-2"><LogOut className="h-4 w-4" />{t("entranceFlow.exit")} <Badge variant="secondary">{open.length}</Badge></TabsTrigger></TabsList>
+      </Tabs>
+      {lastReceipts.length > 0 && <div className="flex flex-wrap items-center gap-2 border-b pb-3"><span className="text-sm text-muted-foreground">{t("entranceFlow.receipts")}</span>{lastReceipts.map((id, n) => <Button key={id} size="sm" variant="outline" onClick={() => printSaleReceipt(id).catch(e=>toast.error(localizedError(e)))}><Receipt className="h-4 w-4 me-2" />{t("entranceFlow.bill")} <bdi className="ms-1">{n+1}</bdi></Button>)}</div>}
+      <div className="grid grid-cols-1 gap-6 items-start">
         {/* ------------------------- Check-in ------------------------- */}
-        {canManageAccounting && <Card className="xl:col-span-2 xl:sticky xl:top-20">
+        {canManageAccounting && activeView === "entrance" && <Card className="border-0 shadow-none">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <LogIn className="h-4 w-4" /> {t("visits.checkIn")}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-5">
+          <CardContent className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Step 1: customers */}
             <section className="space-y-2">
               <div className="flex items-center justify-between">
@@ -634,6 +600,7 @@ export default function Visits() {
                   </div>
                 )}
               </div>
+              {!shareMode && selectedKeyCode && <p className="text-xs text-muted-foreground">{t("entranceFlow.suggested")}: <bdi>{selectedKeyCode}</bdi></p>}
               {!shareMode && (
                 <Select value={selectedLocker || "none"} onValueChange={(v) => setSelectedLocker(v === "none" ? "" : v)}>
                   <SelectTrigger><SelectValue placeholder={t("visits.selectLocker")} /></SelectTrigger>
@@ -655,18 +622,18 @@ export default function Visits() {
                   <span className="h-5 w-5 rounded-full bg-primary text-primary-foreground text-[11px] flex items-center justify-center">3</span>
                   {t("visits.payTiming")}
                 </Label>
-                <RadioGroup value={payTiming} onValueChange={(v) => setPayTiming(v as PayTiming)} className="grid grid-cols-3 gap-2">
-                  {(["entrance", "exit", "pos"] as PayTiming[]).map((opt) => (
+                <RadioGroup value={payTiming} onValueChange={(v) => setPayTiming(v as PayTiming)} className="grid grid-cols-2 gap-2">
+                  {(["entrance", "exit"] as PayTiming[]).map((opt) => (
                     <label key={opt} className={`flex items-center gap-2 rounded-md border px-2 py-2 cursor-pointer text-xs ${payTiming === opt ? "border-primary bg-primary/5" : ""}`}>
                       <RadioGroupItem value={opt} />
-                      <span>{t(opt === "entrance" ? "visits.payAtEntrance" : opt === "exit" ? "visits.payAtExit" : "visits.payAtPosLater")}</span>
+                      <span>{t(opt === "entrance" ? "visits.payAtEntrance" : "visits.payAtExit")}</span>
                     </label>
                   ))}
                 </RadioGroup>
               </section>
             )}
 
-            <div className="rounded-lg border bg-muted/30 p-3 flex items-center justify-between gap-3">
+            <div className="lg:col-span-2 border-t py-4 flex items-center justify-between gap-3 flex-wrap">
               <div className="text-sm min-w-0">
                 <div className="text-muted-foreground text-xs">{t("visits.entryFee")}</div>
                 <div className="font-semibold tabular-nums">{totalFee} ؋</div>
@@ -682,10 +649,10 @@ export default function Visits() {
 
         }
         {/* ------------------------- Inside now ------------------------- */}
-        <Card className={canManageAccounting ? "xl:col-span-3" : "xl:col-span-5"}>
+        {(activeView === "exit" || !canManageAccounting) && <Card className="border-0 shadow-none">
           <CardHeader className="pb-3 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <CardTitle className="text-base">{t("visits.currentInside")} ({open.length})</CardTitle>
+              <CardTitle className="text-base">{t("entranceFlow.exit")} ({open.length})</CardTitle>
               <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => setSortLongest((s) => !s)}>
                 <ArrowDownUp className="h-3.5 w-3.5 me-1" />{sortLongest ? t("visits.sortLongest") : t("visits.sortNewest")}
               </Button>
@@ -721,10 +688,9 @@ export default function Visits() {
                       {shared && (
                         <div className="flex items-center justify-between gap-2 px-3 pt-2 text-xs">
                           <Badge variant="secondary" className="gap-1"><KeyRound className="h-3 w-3" />{t("visits.sharedKey")} · {g.keyCode} · {keyCounts.get(g.keyId)}</Badge>
-                          {canManageAccounting && !groupOwes && g.visits.length > 1 && (
-                            <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={exitWithoutCharge.isPending}
-                              onClick={() => exitWithoutCharge.mutate(g.visits.map((v: any) => v.id))}>
-                              <LogOut className="h-3.5 w-3.5 me-1" />{t("visits.checkOutGroup")}
+                          {canManageAccounting && g.visits.length > 1 && (
+                            <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setCheckoutFor((open as any[]).filter(v => v.key_id === g.keyId).map(v => v.id))}>
+                              <LogOut className="h-3.5 w-3.5 me-1" />{t("entranceFlow.groupReview")}
                             </Button>
                           )}
                         </div>
@@ -760,15 +726,9 @@ export default function Visits() {
                                 <Button size="sm" variant="ghost" onClick={() => setTabFor(v)}>
                                   <Plus className="h-4 w-4 me-1" />{t("visits.addToTab")}
                                 </Button>
-                                {owes ? (
-                                  <Button size="sm" onClick={() => setCheckoutFor(v)}>
-                                    <Wallet className="h-4 w-4 me-2" />{t("visits.payAndExit")}
-                                  </Button>
-                                ) : (
-                                  <Button size="sm" variant="outline" disabled={exitWithoutCharge.isPending} onClick={() => exitWithoutCharge.mutate([v.id])}>
-                                    <LogOut className="h-4 w-4 me-2" />{t("visits.checkOut")}
-                                  </Button>
-                                )}
+                                <Button size="sm" variant={owes ? "default" : "outline"} onClick={() => setCheckoutFor([v.id])}>
+                                  <Wallet className="h-4 w-4 me-2" />{t("entranceFlow.review")}
+                                </Button>
                               </div>}
                             </li>
                           );
@@ -780,7 +740,7 @@ export default function Visits() {
               </div>
             )}
           </CardContent>
-        </Card>
+        </Card>}
       </div>
 
       {tabFor && (
@@ -789,7 +749,7 @@ export default function Visits() {
         }} />
       )}
       {checkoutFor && (
-        <CheckoutVisitDialog visit={checkoutFor} onClose={() => setCheckoutFor(null)} onDone={() => {
+        <VisitAccountDialog visitIds={checkoutFor} onClose={() => setCheckoutFor(null)} onDone={() => {
           LIVE_KEYS.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
         }} />
       )}
@@ -844,7 +804,7 @@ function AddToTabDialog({ visit, onClose, onSaved }: { visit: any; onClose: () =
       qc.invalidateQueries({ queryKey: ["visit-charges", visit.id] });
       onSaved();
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => toast.error(localizedError(e)),
   });
 
   const removeLine = useMutation({
@@ -856,7 +816,7 @@ function AddToTabDialog({ visit, onClose, onSaved }: { visit: any; onClose: () =
       qc.invalidateQueries({ queryKey: ["visit-charges", visit.id] });
       onSaved();
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => toast.error(localizedError(e)),
   });
 
   const total = (charges as any[]).reduce((s, l) => s + l.line_total, 0);
@@ -924,103 +884,3 @@ function AddToTabDialog({ visit, onClose, onSaved }: { visit: any; onClose: () =
   );
 }
 
-/* ----------------------------- Pay & exit ----------------------------- */
-
-function CheckoutVisitDialog({ visit, onClose, onDone }: { visit: any; onClose: () => void; onDone: () => void }) {
-  const { t } = useTranslation();
-  const [payment, setPayment] = useState<"cash" | "card" | "other">("cash");
-
-  const { data: charges = [], isLoading: chargesLoading } = useQuery({
-    queryKey: ["visit-charges-checkout", visit.id],
-    queryFn: async () => {
-      const { data } = await (supabase as any).from("visit_charges")
-        .select("id, kind, product_id, package_id, name, qty, unit_price, line_total")
-        .eq("visit_id", visit.id).is("settled_sale_id", null);
-      return data ?? [];
-    },
-  });
-
-  const { data: feePreview, isLoading: feeLoading } = useQuery({
-    queryKey: ["entry-fee-checkout", visit.customer_id, visit.payment_due],
-    queryFn: async () => {
-      if (!visit.payment_due) return null;
-      const { data } = await (supabase.rpc as any)("compute_entry_fee", { _customer_id: visit.customer_id });
-      return data as { category: string; final: number; discount_name: string | null } | null;
-    },
-  });
-
-  const entryAmt = visit.payment_due ? (feePreview?.final ?? 0) : 0;
-  const tabTotal = (charges as any[]).reduce((s, l) => s + l.line_total, 0);
-  const total = entryAmt + tabTotal;
-
-  const settle = useMutation({
-    mutationFn: async () => {
-      const { data: saleId, error } = await (supabase.rpc as any)("checkout_visit", {
-        _visit_id: visit.id,
-        _payment_method: payment,
-      });
-      if (error) throw error;
-      return saleId as string;
-    },
-    onSuccess: async (saleId) => {
-      toast.success(t("pos.saleComplete"));
-      try { await printSaleReceipt(saleId); } catch {}
-      onDone();
-      onClose();
-    },
-    onError: (e: any) => toast.error(t(`pos.errors.${e?.message}`, { defaultValue: e?.message })),
-  });
-
-  return (
-    <Dialog open onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t("visits.payAndExit")} · {visit.customers?.full_name ?? "—"}</DialogTitle>
-        </DialogHeader>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
-          <Badge variant="secondary" className="gap-1"><KeyRound className="h-3 w-3" /><bdi>{visit.pool_keys?.key_code ?? "—"}</bdi></Badge>
-          {visit.customers?.member_code && <bdi>{visit.customers.member_code}</bdi>}
-          <span>{t("visits.exitBillItems", { count: (charges as any[]).length + (entryAmt > 0 ? 1 : 0) })}</span>
-        </div>
-        <div className="space-y-3">
-          <ul className="divide-y border rounded-md">
-            {entryAmt > 0 && (
-              <li className="flex justify-between text-sm px-3 py-2">
-                <span>{t("pos.entryLine")}{feePreview?.discount_name ? ` · ${feePreview.discount_name}` : ""}</span>
-                <span>{entryAmt} ؋</span>
-              </li>
-            )}
-            {(charges as any[]).map((c) => (
-              <li key={c.id} className="flex justify-between text-sm px-3 py-2">
-                <span>{c.name} × {c.qty}</span><span>{c.line_total} ؋</span>
-              </li>
-            ))}
-            {entryAmt === 0 && (charges as any[]).length === 0 && (
-              <li className="px-3 py-3 text-sm text-muted-foreground">{t("visits.nothingDue")}</li>
-            )}
-          </ul>
-          <div className="space-y-1">
-            <Label className="text-xs">{t("visits.paymentMethod")}</Label>
-            <Select value={payment} onValueChange={(v) => setPayment(v as any)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="cash">{t("pos.cash")}</SelectItem>
-                <SelectItem value="card">{t("pos.card")}</SelectItem>
-                <SelectItem value="other">{t("pos.otherPay")}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex justify-between font-bold border-t pt-2">
-            <span>{t("memberships.totalDue")}</span><span>{total} ؋</span>
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>{t("common.cancel")}</Button>
-          <Button onClick={() => settle.mutate()} disabled={settle.isPending || chargesLoading || (visit.payment_due && feeLoading) || total <= 0}>
-            <Receipt className="h-4 w-4 me-2" />{settle.isPending ? t("visits.processingPayment") : t("visits.payAndExit")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
