@@ -2734,6 +2734,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      add_pos_visit_charges: {
+        Args: { _items: Json; _visit_id: string }
+        Returns: Json
+      }
       adjust_stock: {
         Args: {
           _delta: number
@@ -2893,6 +2897,13 @@ export type Database = {
         Returns: number
       }
       charge_monthly_fee: { Args: { _tenant_id: string }; Returns: boolean }
+      checkout_visit: {
+        Args: {
+          _payment_method: Database["public"]["Enums"]["payment_method"]
+          _visit_id: string
+        }
+        Returns: string
+      }
       clear_impersonation: {
         Args: Record<PropertyKey, never>
         Returns: undefined

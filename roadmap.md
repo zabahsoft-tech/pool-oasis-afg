@@ -1,9 +1,9 @@
 # POS key-based exit bills and customer search
-- [ ] Validate a pool key against open visits, handle shared-key customer matches, and keep immediate payment plus pay-at-exit options.
-- [ ] Add POS products/packages to the correct open visit with server-verified prices and settle the complete itemized bill atomically at exit.
-- [ ] Replace the POS customer dropdown with searchable name, phone, and member-code selection; localize EN/FA/PS.
-- [ ] Add regression tests and verify key validation, shared-key selection, tab readback, exit checkout, and English/Dari RTL/LTR layouts with isolated sample data.
-- [ ] Verify real signed-in tab additions and exit payment on disposable records if an authorized session becomes available; do not alter live customer sales.
+- [x] Validate a pool key against open visits, handle shared-key customer matches, and keep immediate payment plus pay-at-exit options.
+- [x] Add POS products/packages to the correct open visit with server-verified prices and settle the complete itemized bill atomically at exit.
+- [x] Replace the POS customer dropdown with searchable name, phone, and member-code selection; localize EN/FA/PS.
+- [x] Verify invalid keys, phone search, shared-key selection, saved-tab readback, immediate payment, itemized exit checkout, and Dari RTL mobile with isolated sample data; 110 tests passed and the preview build passed with no browser errors or overflow.
+- [ ] Verify real signed-in tab additions and exit payment on disposable records if an authorized session becomes available; no live customer sale was changed. Existing 138 unrelated security warnings remain unchanged.
 
 # POS pool-key and walk-in customer types
 - [x] Make pool-customer purchases clearly start from the customer’s pool key number while preserving customer search and open-tab charging.

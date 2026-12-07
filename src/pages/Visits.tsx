@@ -927,10 +927,9 @@ function AddToTabDialog({ visit, onClose, onSaved }: { visit: any; onClose: () =
 
 function CheckoutVisitDialog({ visit, onClose, onDone }: { visit: any; onClose: () => void; onDone: () => void }) {
   const { t } = useTranslation();
-  const { user } = useAuth();
   const [payment, setPayment] = useState<"cash" | "card" | "other">("cash");
 
-  const { data: charges = [] } = useQuery({
+  const { data: charges = [], isLoading: chargesLoading } = useQuery({
     queryKey: ["visit-charges-checkout", visit.id],
     queryFn: async () => {
       const { data } = await (supabase as any).from("visit_charges")
@@ -940,7 +939,7 @@ function CheckoutVisitDialog({ visit, onClose, onDone }: { visit: any; onClose: 
     },
   });
 
-  const { data: feePreview } = useQuery({
+  const { data: feePreview, isLoading: feeLoading } = useQuery({
     queryKey: ["entry-fee-checkout", visit.customer_id, visit.payment_due],
     queryFn: async () => {
       if (!visit.payment_due) return null;
@@ -955,52 +954,12 @@ function CheckoutVisitDialog({ visit, onClose, onDone }: { visit: any; onClose: 
 
   const settle = useMutation({
     mutationFn: async () => {
-      const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
-      const { data: shift } = await supabase.from("cashbox_sessions").select("id")
-        .eq("operator_id", user?.id ?? "").eq("status", "open").maybeSingle();
-
-      const { data: sale, error: sErr } = await supabase.from("sales").insert({
-        tenant_id: tenantId,
-        customer_id: visit.customer_id,
-        operator_id: user?.id,
-        cashbox_session_id: shift?.id ?? null,
-        subtotal: total, discount: 0, total,
-        payment_method: payment, status: "completed",
-        notes: `Exit checkout for visit ${visit.id.slice(0, 8)}`,
-      } as any).select("id").single();
-      if (sErr) throw sErr;
-
-      const items: any[] = [];
-      if (entryAmt > 0) {
-        items.push({ sale_id: sale.id, tenant_id: tenantId, kind: "entry",
-          qty: 1, unit_price: entryAmt, line_total: entryAmt });
-      }
-      for (const c of charges as any[]) {
-        items.push({
-          sale_id: sale.id, tenant_id: tenantId,
-          kind: c.kind === "package" ? "membership" : "product",
-          product_id: c.kind === "product" ? c.product_id : null,
-          package_id: c.kind === "package" ? c.package_id : null,
-          qty: c.qty, unit_price: c.unit_price, line_total: c.line_total,
-        });
-      }
-      if (items.length) {
-        const { error: iErr } = await supabase.from("sale_items").insert(items);
-        if (iErr) throw iErr;
-      }
-
-      if ((charges as any[]).length) {
-        await (supabase as any).from("visit_charges")
-          .update({ settled_sale_id: sale.id })
-          .in("id", (charges as any[]).map((c) => c.id));
-      }
-
-      const { error: vErr } = await supabase.from("visits")
-        .update({ exit_time: new Date().toISOString(), payment_due: false })
-        .eq("id", visit.id);
-      if (vErr) throw vErr;
-
-      return sale.id as string;
+      const { data: saleId, error } = await (supabase.rpc as any)("checkout_visit", {
+        _visit_id: visit.id,
+        _payment_method: payment,
+      });
+      if (error) throw error;
+      return saleId as string;
     },
     onSuccess: async (saleId) => {
       toast.success(t("pos.saleComplete"));
@@ -1008,7 +967,7 @@ function CheckoutVisitDialog({ visit, onClose, onDone }: { visit: any; onClose: 
       onDone();
       onClose();
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => toast.error(t(`pos.errors.${e?.message}`, { defaultValue: e?.message })),
   });
 
   return (
@@ -1017,6 +976,11 @@ function CheckoutVisitDialog({ visit, onClose, onDone }: { visit: any; onClose: 
         <DialogHeader>
           <DialogTitle>{t("visits.payAndExit")} · {visit.customers?.full_name ?? "—"}</DialogTitle>
         </DialogHeader>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+          <Badge variant="secondary" className="gap-1"><KeyRound className="h-3 w-3" /><bdi>{visit.pool_keys?.key_code ?? "—"}</bdi></Badge>
+          {visit.customers?.member_code && <bdi>{visit.customers.member_code}</bdi>}
+          <span>{t("visits.exitBillItems", { count: (charges as any[]).length + (entryAmt > 0 ? 1 : 0) })}</span>
+        </div>
         <div className="space-y-3">
           <ul className="divide-y border rounded-md">
             {entryAmt > 0 && (
@@ -1051,8 +1015,8 @@ function CheckoutVisitDialog({ visit, onClose, onDone }: { visit: any; onClose: 
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t("common.cancel")}</Button>
-          <Button onClick={() => settle.mutate()} disabled={settle.isPending || total <= 0}>
-            <Receipt className="h-4 w-4 me-2" />{t("visits.payAndExit")}
+          <Button onClick={() => settle.mutate()} disabled={settle.isPending || chargesLoading || (visit.payment_due && feeLoading) || total <= 0}>
+            <Receipt className="h-4 w-4 me-2" />{settle.isPending ? t("visits.processingPayment") : t("visits.payAndExit")}
           </Button>
         </DialogFooter>
       </DialogContent>

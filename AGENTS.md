@@ -1,4 +1,5 @@
 # Architecture rules
+- POS pool-key tabs resolve only open visits and explicitly disambiguate shared keys; `add_pos_visit_charges` verifies catalog prices, while `checkout_visit` atomically settles the itemized bill through `create_pos_sale` before closing the visit.
 - Shift review and history share paged, tenant-scoped receipt/item/expense reads; closing rechecks the review and delegates final cash reconciliation to the existing authorized close_shift RPC so financial history remains authoritative.
 - The tenant Payments page combines paged sales with unsettled visit charges, unpriced entry dues and unpaid locker rentals; never double-count settled debts, and reuse audited sale corrections and accounting guards.
 - Unpaid visit-charge changes go through an atomic invoker RPC with accounting authorization, row locks, settled-state validation and audit history so payment collection cannot race an edit or removal.

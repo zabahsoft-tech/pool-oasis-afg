@@ -16,7 +16,7 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer, KeyRound, Search, AlertTriangle, Package as PackageIcon, Boxes, Receipt } from "lucide-react";
+import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer, KeyRound, Search, AlertTriangle, Package as PackageIcon, Boxes, Receipt, Loader2, ListPlus } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
@@ -24,15 +24,18 @@ import { printSaleReceipt } from "@/lib/receipt";
 import { ShiftSalesCard } from "@/components/pos/ShiftSalesCard";
 import { CloseShiftReview } from "@/components/pos/CloseShiftReview";
 import { posCustomerRuleError } from "@/lib/pos/customerCheckout";
+import { isSavedTabLine, newVisitTabItems, savedTabTotal, visitTabRuleError, type VisitCartLine } from "@/lib/pos/visitTab";
+import { CustomerSearch } from "@/components/pos/CustomerSearch";
 import { Link } from "react-router-dom";
 
-type CartLine = {
-  key: string;
-  kind: "product" | "membership" | "entry";
-  refId: string | null;
-  name: string;
-  qty: number;
-  unit_price: number;
+type CartLine = VisitCartLine;
+type PoolVisit = {
+  id: string;
+  customer_id: string;
+  payment_due: boolean;
+  membership_id?: string | null;
+  customers?: { id: string; full_name: string; member_code?: string; phone?: string | null } | null;
+  pool_keys?: { key_code: string } | null;
 };
 
 export default function POS() {
@@ -40,7 +43,7 @@ export default function POS() {
   const { user, tenant } = useAuth();
   const qc = useQueryClient();
   const [lastSaleId, setLastSaleId] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
+  const [productSearch, setProductSearch] = useState("");
   const [customerId, setCustomerId] = useState<string>("");
   const { data: ownedPackages } = useActivePackages(customerId || null);
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "other">("cash");
@@ -50,9 +53,11 @@ export default function POS() {
   const [closeShiftDlg, setCloseShiftDlg] = useState(false);
   const [floatAmt, setFloatAmt] = useState(0);
   const [keyCode, setKeyCode] = useState("");
-  const [keyHint, setKeyHint] = useState<{ code: string; source: "open" | "last" } | null>(null);
+  const [keyHint, setKeyHint] = useState<{ code: string; source: "open" } | null>(null);
   const [openVisit, setOpenVisit] = useState<{ id: string; payment_due: boolean } | null>(null);
   const [tabChargeIds, setTabChargeIds] = useState<string[]>([]);
+  const [keyLoading, setKeyLoading] = useState(false);
+  const [keyMatches, setKeyMatches] = useState<PoolVisit[]>([]);
 
   const { data: shift } = useQuery({
     queryKey: ["my-shift", user?.id],
@@ -88,16 +93,6 @@ export default function POS() {
         .select("id, name, price, type, entries_included, duration_days")
         .eq("active", true)
         .order("name");
-      return data ?? [];
-    },
-  });
-
-  const { data: customers = [] } = useQuery({
-    queryKey: ["pos-customers", search],
-    queryFn: async () => {
-      let q = supabase.from("customers").select("id, full_name, phone, member_code").eq("status", "active").limit(20);
-      if (search) q = q.or(`full_name.ilike.%${search}%,phone.ilike.%${search}%,member_code.ilike.%${search}%`);
-      const { data } = await q;
       return data ?? [];
     },
   });
@@ -154,6 +149,12 @@ export default function POS() {
   const subtotal = useMemo(() => cart.reduce((s, l) => s + l.qty * l.unit_price, 0), [cart]);
   const total = Math.max(0, subtotal - (discount || 0));
   const hasMembershipLine = cart.some((l) => l.kind === "membership");
+  const newTabItems = useMemo(() => newVisitTabItems(cart), [cart]);
+  const newTabTotal = useMemo(() => cart.reduce((sum, line) => {
+    if (isSavedTabLine(line) || line.kind === "entry") return sum;
+    return sum + line.qty * line.unit_price;
+  }, 0), [cart]);
+  const existingTabTotal = useMemo(() => savedTabTotal(cart), [cart]);
 
   const addProduct = (p: any) => {
     setCart((c) => {
@@ -175,97 +176,112 @@ export default function POS() {
     setCart((c) => c.map((l) => (l.key === k ? { ...l, qty: Math.max(1, l.qty + delta) } : l)));
   const remove = (k: string) => setCart((c) => c.filter((l) => l.key !== k));
 
-  const addEntryLine = (label: string, amount: number) => {
-    setCart((c) => {
-      if (c.some((l) => l.kind === "entry")) return c;
-      return [...c, { key: `entry:${Date.now()}`, kind: "entry", refId: null, name: label, qty: 1, unit_price: amount }];
-    });
+  const resetPoolContext = () => {
+    setCustomerId("");
+    setKeyHint(null);
+    setOpenVisit(null);
+    setTabChargeIds([]);
+    setKeyMatches([]);
+    setPaymentMethod("cash");
+    setCart((current) => current.filter((line) => line.kind === "product" && !isSavedTabLine(line)));
+  };
+
+  const loadVisit = async (visit: PoolVisit, keyCode?: string, preserveNewProducts = true) => {
+    const { data: charges, error: chargesError } = await supabase
+      .from("visit_charges" as any)
+      .select("id, kind, product_id, package_id, name, qty, unit_price")
+      .eq("visit_id", visit.id)
+      .is("settled_sale_id", null)
+      .order("created_at");
+    if (chargesError) throw chargesError;
+
+    const tabLines: CartLine[] = ((charges ?? []) as any[]).map((charge) => ({
+      key: `tab:${charge.id}`,
+      kind: charge.kind === "package" ? "membership" : "product",
+      refId: charge.product_id ?? charge.package_id ?? null,
+      name: charge.name,
+      qty: charge.qty,
+      unit_price: charge.unit_price,
+    }));
+
+    let entryLine: CartLine | null = null;
+    if (visit.payment_due) {
+      const { data: fee, error: feeError } = await (supabase.rpc as any)("compute_entry_fee", { _customer_id: visit.customer_id });
+      if (feeError) throw feeError;
+      const amount = (fee as any)?.final ?? 0;
+      if (amount > 0) {
+        const category = (fee as any)?.category;
+        const discountName = (fee as any)?.discount_name;
+        entryLine = {
+          key: `entry:${visit.id}`,
+          kind: "entry",
+          refId: null,
+          name: `${t("pos.entryLine")} — ${t(`entryFees.cat_${category}`)}${discountName ? ` · ${discountName}` : ""}`,
+          qty: 1,
+          unit_price: amount,
+        };
+      }
+    }
+
+    setCustomerId(visit.customer_id);
+    setKeyHint({ code: keyCode || visit.pool_keys?.key_code || "", source: "open" });
+    setOpenVisit({ id: visit.id, payment_due: !!visit.payment_due });
+    setTabChargeIds(((charges ?? []) as any[]).map((charge) => charge.id));
+    setKeyMatches([]);
+    setCart((current) => [
+      ...tabLines,
+      ...(entryLine ? [entryLine] : []),
+      ...(preserveNewProducts ? current.filter((line) => line.kind === "product" && !isSavedTabLine(line)) : []),
+    ]);
+    if (visit.payment_due) toast.warning(t("pos.payLaterScanned"), { duration: 6000 });
   };
 
   const lookupKey = async (raw: string) => {
     const code = raw.trim();
-    if (!code) return;
-    const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
-    if (!tenantId) return;
-    const { data: key } = await supabase
-      .from("pool_keys")
-      .select("id, key_code")
-      .eq("tenant_id", tenantId)
-      .ilike("key_code", code)
-      .maybeSingle();
-    if (!key) {
-      toast.error(t("pos.keyNotFound"));
-      return;
-    }
-    // 1) open visit?
-    const { data: visit } = await supabase
-      .from("visits")
-      .select("id, customer_id, membership_id, payment_due, customers(id, full_name)")
-      .eq("key_id", key.id)
-      .is("exit_time", null)
-      .order("entry_time", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    let custId: string | null = visit?.customer_id ?? null;
-    let source: "open" | "last" = "open";
-    const hasMembership = !!visit?.membership_id;
-    if (!custId) {
-      source = "last";
-      const { data: assign } = await supabase
-        .from("key_assignments")
-        .select("customer_id")
-        .order("assigned_at", { ascending: false })
-        .eq("key_id", key.id)
-        .limit(1)
+    if (!code || keyLoading) return;
+    setKeyLoading(true);
+    try {
+      const { data: tenantId, error: tenantError } = await (supabase.rpc as any)("current_tenant_id");
+      if (tenantError) throw tenantError;
+      if (!tenantId) throw new Error("customer_not_found");
+      const { data: key, error: keyError } = await supabase
+        .from("pool_keys")
+        .select("id, key_code")
+        .eq("tenant_id", tenantId)
+        .ilike("key_code", code)
         .maybeSingle();
-      custId = assign?.customer_id ?? null;
-    }
-    if (!custId) {
-      toast.error(t("pos.keyNotFound"));
-      return;
-    }
-    setCustomerId(custId);
-    setKeyHint({ code: key.key_code, source });
-    setOpenVisit(visit ? { id: (visit as any).id, payment_due: !!(visit as any).payment_due } : null);
-    setTabChargeIds([]);
-
-    if (source === "open" && visit) {
-      // Auto-add open tab lines
-      const { data: charges } = await supabase
-        .from("visit_charges" as any)
-        .select("id, kind, product_id, package_id, name, qty, unit_price")
-        .eq("visit_id", (visit as any).id)
-        .is("settled_sale_id", null);
-      const ids: string[] = [];
-      for (const ch of (charges ?? []) as any[]) {
-        ids.push(ch.id);
-        setCart((c) => [...c, {
-          key: `tab:${ch.id}`,
-          kind: ch.kind === "package" ? "membership" : "product",
-          refId: ch.product_id ?? ch.package_id ?? null,
-          name: ch.name,
-          qty: ch.qty,
-          unit_price: ch.unit_price,
-        }]);
+      if (keyError) throw keyError;
+      if (!key) {
+        resetPoolContext();
+        toast.error(t("pos.keyNotFound"));
+        return;
       }
-      setTabChargeIds(ids);
 
-      // Auto-add deferred entry fee
-      if ((visit as any).payment_due || !hasMembership) {
-        const { data: fee } = await (supabase.rpc as any)("compute_entry_fee", { _customer_id: custId });
-        const finalAmt = (fee as any)?.final ?? 0;
-        if (finalAmt > 0 && ((visit as any).payment_due || !hasMembership)) {
-          const cat = (fee as any)?.category;
-          const discName = (fee as any)?.discount_name;
-          const label = `${t("pos.entryLine")} — ${t(`entryFees.cat_${cat}`)}${discName ? ` · ${discName}` : ""}`;
-          addEntryLine(label, finalAmt);
-        }
+      const { data: visits, error: visitsError } = await supabase
+        .from("visits")
+        .select("id, customer_id, membership_id, payment_due, customers(id, full_name, member_code, phone), pool_keys(key_code)")
+        .eq("key_id", key.id)
+        .is("exit_time", null)
+        .order("entry_time", { ascending: false });
+      if (visitsError) throw visitsError;
+      const matches = (visits ?? []) as unknown as PoolVisit[];
+      if (!matches.length) {
+        resetPoolContext();
+        toast.error(t("pos.keyNoOpenVisit"));
+        return;
       }
+      setKeyCode("");
+      if (matches.length > 1) {
+        resetPoolContext();
+        setKeyMatches(matches);
+        return;
+      }
+      await loadVisit(matches[0], key.key_code);
+    } catch (error: any) {
+      toast.error(t(`pos.errors.${error?.message}`, { defaultValue: error?.message || t("pos.keyNotFound") }));
+    } finally {
+      setKeyLoading(false);
     }
-    if ((visit as any)?.payment_due) {
-      toast.warning(t("pos.payLaterScanned"), { duration: 6000 });
-    }
-    setKeyCode("");
   };
 
 
@@ -284,22 +300,32 @@ export default function POS() {
     onError: (e: any) => toast.error(e.message),
   });
 
-  const selectCustomer = (value: string) => {
+  const selectCustomer = async (value: string) => {
     const nextId = value === "walkin" ? "" : value;
     if (nextId === customerId) return;
+    resetPoolContext();
     setCustomerId(nextId);
-    setKeyHint(null);
-    setOpenVisit(null);
-    setTabChargeIds([]);
-    // Key-derived charges, entry fees, and memberships belong to the previous customer.
-    setCart((current) => current.filter((line) => line.kind === "product" && !line.key.startsWith("tab:")));
-    if (!nextId) setPaymentMethod("cash");
+    if (!nextId) return;
+    try {
+      const { data: visit, error } = await supabase
+        .from("visits")
+        .select("id, customer_id, membership_id, payment_due, customers(id, full_name, member_code, phone), pool_keys(key_code)")
+        .eq("customer_id", nextId)
+        .is("exit_time", null)
+        .order("entry_time", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      if (visit) await loadVisit(visit as unknown as PoolVisit, (visit as any).pool_keys?.key_code);
+    } catch (error: any) {
+      toast.error(error?.message || t("pos.keyNotFound"));
+    }
   };
 
   const checkout = useMutation({
     mutationFn: async () => {
       if (!shift) throw new Error(t("pos.noShift"));
-      if (cart.length === 0) throw new Error("Empty cart");
+      if (cart.length === 0) throw new Error(t("pos.emptyCart"));
       const customerError = posCustomerRuleError({ customerId, paymentMethod, hasMembershipLine });
       if (customerError) throw new Error(t(`pos.${customerError}`));
 
@@ -342,7 +368,37 @@ export default function POS() {
       qc.invalidateQueries({ queryKey: ["reports"] });
       qc.invalidateQueries({ queryKey: ["pnl"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => toast.error(t(`pos.errors.${e?.message}`, { defaultValue: e?.message })),
+  });
+
+  const addToExitBill = useMutation({
+    mutationFn: async () => {
+      const ruleError = visitTabRuleError({ customerId, visitId: openVisit?.id ?? null, itemCount: newTabItems.length });
+      if (ruleError) throw new Error(t(`pos.${ruleError}`));
+      const { data, error } = await (supabase.rpc as any)("add_pos_visit_charges", {
+        _visit_id: openVisit!.id,
+        _items: newTabItems,
+      });
+      if (error) throw error;
+      return {
+        result: data,
+        visit: {
+          id: openVisit!.id,
+          customer_id: customerId,
+          payment_due: openVisit!.payment_due,
+          pool_keys: keyHint?.code ? { key_code: keyHint.code } : null,
+        } as PoolVisit,
+      };
+    },
+    onSuccess: async ({ result, visit }) => {
+      toast.success(t("pos.addedToExitBill", { total: (result as any)?.addedTotal ?? newTabTotal }));
+      setDiscount(0);
+      await loadVisit(visit, keyHint?.code, false);
+      for (const key of ["open-tab-charges", "pending-pay-later", "open-visits", "payments"]) {
+        qc.invalidateQueries({ queryKey: [key] });
+      }
+    },
+    onError: (error: any) => toast.error(t(`pos.errors.${error?.message}`, { defaultValue: error?.message })),
   });
 
   const handleSaleChanged = (replacementSaleId: string | null) => {
@@ -353,7 +409,7 @@ export default function POS() {
   };
 
   const filteredProducts = products.filter((p: any) =>
-    !search ? true : p.name.toLowerCase().includes(search.toLowerCase())
+    !productSearch ? true : p.name.toLowerCase().includes(productSearch.toLowerCase())
   );
 
   return (
@@ -422,18 +478,24 @@ export default function POS() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="space-y-1.5">
               <Label htmlFor="pos-pool-key" className="flex items-center gap-1.5 text-xs font-medium"><KeyRound className="h-3.5 w-3.5 text-primary" />{t("pos.poolCustomerKey")}</Label>
-              <div className="relative">
-                <KeyRound className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                <Input
-                  id="pos-pool-key"
-                  aria-label={t("pos.poolCustomerKey")}
-                  className="ps-9 h-11 border-primary/30 focus-visible:ring-primary/40 bg-primary/[0.03]"
-                  placeholder={t("pos.searchKey")}
-                  value={keyCode}
-                  onChange={(e) => setKeyCode(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); lookupKey(keyCode); } }}
-                  autoFocus
-                />
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <KeyRound className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                  <Input
+                    id="pos-pool-key"
+                    aria-label={t("pos.poolCustomerKey")}
+                    className="ps-9 h-11 border-primary/30 focus-visible:ring-primary/40 bg-primary/[0.03]"
+                    placeholder={t("pos.searchKey")}
+                    value={keyCode}
+                    onChange={(e) => setKeyCode(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void lookupKey(keyCode); } }}
+                    autoFocus
+                    dir="ltr"
+                  />
+                </div>
+                <Button type="button" size="icon" className="h-11 w-11 shrink-0" aria-label={t("pos.validateKey")} title={t("pos.validateKey")} disabled={!keyCode.trim() || keyLoading} onClick={() => void lookupKey(keyCode)}>
+                  {keyLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+                </Button>
               </div>
               <p className="text-xs text-muted-foreground">{t("pos.poolCustomerKeyHint")}</p>
             </div>
@@ -441,7 +503,7 @@ export default function POS() {
               <Label htmlFor="pos-product-search" className="sr-only">{t("common.search")}</Label>
               <div className="relative">
                 <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input id="pos-product-search" className="ps-9 h-11" placeholder={t("common.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
+                <Input id="pos-product-search" className="ps-9 h-11" placeholder={t("common.search")} value={productSearch} onChange={(e) => setProductSearch(e.target.value)} />
               </div>
             </div>
           </div>
@@ -526,29 +588,21 @@ export default function POS() {
             <CardContent className="space-y-3">
               <div className="space-y-1">
                 <Label>{t("pos.customerType")}</Label>
-                <Select value={customerId || "walkin"} onValueChange={selectCustomer}>
-                  <SelectTrigger aria-label={t("pos.customerType")}><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="walkin">{t("pos.walkInCustomer")}</SelectItem>
-                    {selectedCustomer && !customers.find((c: any) => c.id === selectedCustomer.id) && (
-                      <SelectItem value={selectedCustomer.id}>
-                        {selectedCustomer.full_name} {selectedCustomer.phone ? `· ${selectedCustomer.phone}` : ""}
-                      </SelectItem>
-                    )}
-                    {customers.map((c: any) => (
-                      <SelectItem key={c.id} value={c.id}>{c.full_name} {c.phone ? `· ${c.phone}` : ""}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <CustomerSearch customerId={customerId} selectedCustomer={selectedCustomer as any} onSelect={(value) => void selectCustomer(value)} />
                 <p className="text-xs text-muted-foreground">{t(customerId ? "pos.poolCustomerHint" : "pos.walkInCashHint")}</p>
                 {keyHint && (
-                  <div className="flex items-center gap-2 text-xs">
-                    <Badge variant="secondary" className="gap-1"><KeyRound className="h-3 w-3" />{keyHint.code}</Badge>
-                    <span className="text-muted-foreground">
-                      {keyHint.source === "open" ? t("pos.keyOpenVisit") : t("pos.keyLastHolder")}
-                    </span>
+                  <div className="flex items-center gap-2 text-xs flex-wrap">
+                    <Badge variant="secondary" className="gap-1"><KeyRound className="h-3 w-3" /><bdi>{keyHint.code}</bdi></Badge>
+                    <span className="text-muted-foreground">{t("pos.keyOpenVisit")}</span>
                   </div>
                 )}
+                {openVisit && (
+                  <div className="rounded-lg border border-primary/20 bg-primary/[0.04] p-2.5 text-xs flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground">{t("pos.exitBillReady")}</span>
+                    <span className="font-semibold text-primary"><bdi>{existingTabTotal} ؋</bdi></span>
+                  </div>
+                )}
+                {customerId && !openVisit && <p className="text-xs text-amber-600">{t("pos.payAtExitNeedsVisit")}</p>}
               </div>
 
               {openVisit?.payment_due && (
@@ -569,24 +623,32 @@ export default function POS() {
                 </div>
               ) : (
                 <ul className="divide-y rounded-lg border bg-muted/20">
-                  {cart.map((l) => (
-                    <li key={l.key} className="p-2.5 flex items-center gap-2">
-                      <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium truncate">{l.name}</div>
-                        <div className="text-xs text-muted-foreground">{l.unit_price} ؋ · {l.qty * l.unit_price} ؋</div>
-                      </div>
-                      {l.kind === "product" && (
-                        <div className="flex items-center rounded-md border bg-background">
-                          <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => bump(l.key, -1)}><Minus className="h-3 w-3" /></Button>
-                          <span className="w-6 text-center text-sm font-medium">{l.qty}</span>
-                          <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => bump(l.key, 1)}><Plus className="h-3 w-3" /></Button>
+                  {cart.map((l) => {
+                    const savedLine = isSavedTabLine(l);
+                    const lockedLine = savedLine || l.kind === "entry";
+                    return (
+                      <li key={l.key} className="p-2.5 flex items-center gap-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-medium truncate">{l.name}</div>
+                          <div className="text-xs text-muted-foreground"><bdi>{l.unit_price} ؋ · {l.qty * l.unit_price} ؋</bdi></div>
+                          {savedLine && <Badge variant="secondary" className="mt-1 text-[10px]">{t("pos.onExitBill")}</Badge>}
                         </div>
-                      )}
-                      <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive" onClick={() => remove(l.key)}>
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    </li>
-                  ))}
+                        {l.kind === "product" && !savedLine && (
+                          <div className="flex items-center rounded-md border bg-background">
+                            <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`${t("common.remove")} ${l.name}`} onClick={() => bump(l.key, -1)}><Minus className="h-3 w-3" /></Button>
+                            <span className="w-6 text-center text-sm font-medium">{l.qty}</span>
+                            <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`${t("common.add", { defaultValue: "Add" })} ${l.name}`} onClick={() => bump(l.key, 1)}><Plus className="h-3 w-3" /></Button>
+                          </div>
+                        )}
+                        {savedLine && <span className="text-sm font-medium shrink-0">×{l.qty}</span>}
+                        {!lockedLine && (
+                          <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive" aria-label={`${t("common.remove")} ${l.name}`} onClick={() => remove(l.key)}>
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
 
@@ -633,8 +695,15 @@ export default function POS() {
                 </div>
               </div>
 
-              <Button className="w-full h-11 text-base shadow-md" disabled={!shift || cart.length === 0 || checkout.isPending} onClick={() => checkout.mutate()}>
-                <Wallet className="h-4 w-4 me-2" />{t("pos.checkout")}
+              {customerId && (
+                <Button type="button" variant="outline" className="w-full h-11 border-primary/30" disabled={!openVisit || newTabItems.length === 0 || addToExitBill.isPending || checkout.isPending} onClick={() => addToExitBill.mutate()}>
+                  {addToExitBill.isPending ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <ListPlus className="h-4 w-4 me-2" />}
+                  {t("pos.addToExitBill")}{newTabTotal > 0 ? ` · ${newTabTotal} ؋` : ""}
+                </Button>
+              )}
+
+              <Button className="w-full h-11 text-base shadow-md" disabled={!shift || cart.length === 0 || checkout.isPending || addToExitBill.isPending} onClick={() => checkout.mutate()}>
+                {checkout.isPending ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Wallet className="h-4 w-4 me-2" />}{t("pos.payNow")}
               </Button>
 
               {lastSaleId && (
@@ -654,6 +723,24 @@ export default function POS() {
           {shift && <ShiftSalesCard sales={shiftSales} onChanged={handleSaleChanged} />}
         </div>
       </div>
+
+      <Dialog open={keyMatches.length > 0} onOpenChange={(open) => { if (!open) setKeyMatches([]); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader><DialogTitle>{t("pos.sharedKeyChooseCustomer")}</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">{t("pos.sharedKeyChooseHint")}</p>
+          <div className="space-y-2">
+            {keyMatches.map((visit) => (
+              <Button key={visit.id} type="button" variant="outline" className="w-full h-auto justify-start py-3" onClick={() => void loadVisit(visit, visit.pool_keys?.key_code).catch((error) => toast.error(error?.message || t("pos.keyNotFound")))}>
+                <KeyRound className="h-4 w-4 me-2 text-primary" />
+                <span className="min-w-0 flex-1 text-start">
+                  <span className="block font-medium">{visit.customers?.full_name ?? "—"}</span>
+                  <span className="block text-xs text-muted-foreground"><bdi>{visit.customers?.member_code ?? "—"}</bdi>{visit.customers?.phone ? <> · <bdi dir="ltr">{visit.customers.phone}</bdi></> : null}</span>
+                </span>
+              </Button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={openShiftDlg} onOpenChange={setOpenShiftDlg}>
         <DialogContent>
