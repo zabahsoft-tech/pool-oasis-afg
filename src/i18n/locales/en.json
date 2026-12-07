@@ -127,7 +127,21 @@
     "title": "Audit log",
     "table": "Module",
     "payload": "Details",
-    "next": "Next"
+    "next": "Next",
+    "subtitle": "Every change made in your pool, who made it and when.",
+    "search": "Search action, module or details…",
+    "action": "Action",
+    "user": "By",
+    "system": "System",
+    "entries": "Entries on this page",
+    "inserts": "Created",
+    "updates": "Updated",
+    "deletes": "Deleted",
+    "empty": "No activity found",
+    "emptyHint": "Try changing the filters or date.",
+    "clear": "Clear filters",
+    "page": "Page",
+    "refresh": "Refresh"
   },
   "portal": {
     "profile": "Profile",
