@@ -3278,6 +3278,14 @@ export type Database = {
         Returns: number
       }
       charge_monthly_fee: { Args: { _tenant_id: string }; Returns: boolean }
+      checkin_individual_keys: {
+        Args: {
+          _assignments: Json
+          _pay_now?: boolean
+          _use_membership?: boolean
+        }
+        Returns: Json
+      }
       checkin_visit_group: {
         Args: {
           _customers: string[]

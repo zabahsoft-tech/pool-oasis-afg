@@ -146,8 +146,8 @@
 - [ ] Verify a real signed-in partner declaration and cash-out; blocked because this user-managed Supabase project cannot provide an authorized preview session. No real partner or financial record was changed.
 
 # Entrance, exit and account clearance
-- [ ] Simplify multi-person entrance with suggested keys, individual/shared assignment and safe all-or-nothing registration.
-- [ ] Review itemized key accounts, settle dues before exit and support shared-key checkout.
-- [ ] Print localized payment bills and verified exit-clearance slips, with reprint controls.
-- [ ] Test key selection, debt protection, printing and RTL/mobile workflows.
-- [ ] Verify a real signed-in entrance/payment/exit on disposable records if an authorized session is available.
+- [x] Simplify multi-person entrance with suggested keys, individual/shared assignment and safe all-or-nothing registration.
+- [x] Review itemized key accounts, settle dues before exit and support shared-key checkout.
+- [x] Print localized payment bills and verified exit-clearance slips, with reprint controls.
+- [x] Test key selection, debt protection, printing and RTL/mobile workflows; 176 tests passed and sample group entrance → settlement → clearance → reprint succeeded with no browser errors.
+- [ ] Verify a real signed-in entrance/payment/exit on disposable records; blocked because the user-managed Supabase project cannot provide an authorized preview session. No real financial records changed; 139 pre-existing security warnings remain unchanged.

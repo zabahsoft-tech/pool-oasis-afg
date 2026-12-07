@@ -15,3 +15,10 @@ export function suggestedKey(keys: { id: string; key_code: string }[], selected:
   if (keys.some(k => k.id === selected)) return selected;
   return [...keys].sort((a,b) => a.key_code.localeCompare(b.key_code,undefined,{ numeric:true }))[0]?.id ?? '';
 }
+
+export function assignAvailableKeys(people: {id:string}[], keys: {id:string;key_code:string}[], selections: Record<string,string>) {
+ const next: Record<string,string> = {}; const used = new Set<string>();
+ for (const person of people) { const choice = selections[person.id]; if(keys.some(k=>k.id===choice) && !used.has(choice)) { next[person.id]=choice;used.add(choice); } }
+ for (const person of people) { if(!next[person.id]) { const choice=suggestedKey(keys.filter(k=>!used.has(k.id)), ''); next[person.id]=choice; if(choice) used.add(choice); } }
+ return next;
+}

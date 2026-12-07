@@ -22,7 +22,7 @@ import { MembershipBadge } from "@/components/MembershipBadge";
 import { SellMembershipDialog } from "@/components/SellMembershipDialog";
 import { printSaleReceipt } from "@/lib/receipt";
 import { VisitAccountDialog } from "@/components/visits/VisitAccountDialog";
-import { suggestedKey } from "@/lib/visits/account";
+import { suggestedKey, assignAvailableKeys } from "@/lib/visits/account";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { localizedError } from "@/lib/feedback";
 import { groupOpenVisits } from "@/lib/visits/groups";
@@ -97,6 +97,9 @@ export default function Visits() {
   const [checkoutFor, setCheckoutFor] = useState<string[] | null>(null);
   const [activeView, setActiveView] = useState("entrance");
   const [lastReceipts, setLastReceipts] = useState<string[]>([]);
+  const [lastExit, setLastExit] = useState<string[]>([]);
+  const [individual, setIndividual] = useState(false);
+  const [personKeys, setPersonKeys] = useState<Record<string,string>>({});
 
   const primary = group[0]?.id ?? "";
 
@@ -244,6 +247,13 @@ export default function Visits() {
     if (!shareMode) setSelectedKey(current => suggestedKey(keys, current));
   }, [keys, shareMode]);
 
+  useEffect(() => {
+    setPersonKeys(current => {
+      const next = assignAvailableKeys(group, keys, current);
+      return Object.keys(current).length === Object.keys(next).length && Object.keys(next).every(id => current[id] === next[id]) ? current : next;
+    });
+  }, [group, keys]);
+
   const selectedKeyCode = useMemo(
     () => (keyList as any[]).find((k) => k.id === selectedKey)?.key_code,
     [keyList, selectedKey],
@@ -259,7 +269,7 @@ export default function Visits() {
 
   const resetForm = () => {
     setGroup([]); setSelectedKey(""); setSelectedLocker(""); setShareMode(false);
-    setSearch(""); setKeySearch(""); setPayTiming("entrance"); setUseMembership(true);
+    setSearch(""); setKeySearch(""); setPayTiming("entrance"); setUseMembership(true); setPersonKeys({});
   };
 
   const createCustomer = useMutation({
@@ -293,9 +303,12 @@ export default function Visits() {
   const checkIn = useMutation({
     mutationFn: async () => {
       if (!canManageAccounting) throw new Error(t("staffPage.paymentDenied"));
-      if (!group.length || !selectedKey) throw new Error(t("visits.selectCustomerAndKey"));
+      if (!group.length || (individual ? group.some(p => !personKeys[p.id]) : !selectedKey)) throw new Error(t("visits.selectCustomerAndKey"));
       const lockerId = selectedLocker || (shareMode ? sharedKeys.find((k) => k.id === selectedKey)?.locker_id ?? null : null);
-      const { data, error } = await (supabase.rpc as any)("checkin_visit_group", {
+      const { data, error } = individual ? await (supabase.rpc as any)("checkin_individual_keys", {
+        _assignments: group.map(p => ({ customer_id: p.id, key_id: personKeys[p.id] })),
+        _use_membership: useMembership, _pay_now: payTiming === "entrance",
+      }) : await (supabase.rpc as any)("checkin_visit_group", {
         _customers: group.map(p => p.id), _key_id: selectedKey, _locker_id: lockerId,
         _use_membership: useMembership, _pay_now: payTiming === "entrance", _share_existing: shareMode,
       });
@@ -393,6 +406,7 @@ export default function Visits() {
       <Tabs value={activeView} onValueChange={setActiveView}>
         <TabsList className="w-full sm:w-auto"><TabsTrigger value="entrance" className="gap-2"><LogIn className="h-4 w-4" />{t("entranceFlow.entrance")}</TabsTrigger><TabsTrigger value="exit" className="gap-2"><LogOut className="h-4 w-4" />{t("entranceFlow.exit")} <Badge variant="secondary">{open.length}</Badge></TabsTrigger></TabsList>
       </Tabs>
+      {lastExit.length > 0 && <Button variant="outline" className="w-fit" onClick={() => setCheckoutFor(lastExit)}><Receipt className="h-4 w-4 me-2" />{t("entranceFlow.lastExit")}</Button>}
       {lastReceipts.length > 0 && <div className="flex flex-wrap items-center gap-2 border-b pb-3"><span className="text-sm text-muted-foreground">{t("entranceFlow.receipts")}</span>{lastReceipts.map((id, n) => <Button key={id} size="sm" variant="outline" onClick={() => printSaleReceipt(id).catch(e=>toast.error(localizedError(e)))}><Receipt className="h-4 w-4 me-2" />{t("entranceFlow.bill")} <bdi className="ms-1">{n+1}</bdi></Button>)}</div>}
       <div className="grid grid-cols-1 gap-6 items-start">
         {/* ------------------------- Check-in ------------------------- */}
@@ -530,7 +544,7 @@ export default function Visits() {
               {group.length > 0 && (
                 <div className="rounded-lg border bg-muted/30 p-2 space-y-1.5">
                   <div className="text-xs text-muted-foreground flex items-center gap-1 px-1">
-                    <Users className="h-3.5 w-3.5" /> {t("visits.groupCount", { count: group.length })}
+                    <Users className="h-3.5 w-3.5" /> {t("entranceFlow.people", { count: group.length })}
                   </div>
                   {group.map((g) => {
                     const p = (feePreviews as any[]).find((x) => x.id === g.id);
@@ -568,7 +582,13 @@ export default function Visits() {
             </section>
 
             {/* Step 2: key & locker */}
-            <section className="space-y-2">
+            <section className="space-y-3">
+              <RadioGroup value={individual ? "individual" : "shared"} onValueChange={v => { setIndividual(v === "individual"); if(v === "individual") setShareMode(false); }} className="grid gap-2">
+                <label className="flex items-center gap-2 text-sm"><RadioGroupItem value="shared" />{t("entranceFlow.shared")}</label>
+                <label className="flex items-center gap-2 text-sm"><RadioGroupItem value="individual" />{t("entranceFlow.individual")}</label>
+              </RadioGroup>
+              {individual ? <div className="space-y-3">{group.map(person => <div key={person.id} className="space-y-1"><Label>{person.full_name}</Label><Select value={personKeys[person.id] || undefined} onValueChange={v=>setPersonKeys(current=>({...current,[person.id]:v}))}><SelectTrigger><SelectValue placeholder={t("visits.searchKey")} /></SelectTrigger><SelectContent>{keys.filter(k=>k.id===personKeys[person.id] || !group.some(p=>p.id!==person.id && personKeys[p.id]===k.id)).map(k=><SelectItem key={k.id} value={k.id}><bdi>{k.key_code}</bdi></SelectItem>)}</SelectContent></Select></div>)}</div> : <>
+
               <div className="flex items-center justify-between gap-2">
                 <Label className="flex items-center gap-2">
                   <span className="h-5 w-5 rounded-full bg-primary text-primary-foreground text-[11px] flex items-center justify-center">2</span>
@@ -613,6 +633,7 @@ export default function Visits() {
                 </Select>
               )}
               {shareMode && <p className="text-xs text-muted-foreground">{t("visits.shareHint")}</p>}
+              </>}
             </section>
 
             {/* Step 3: payment */}
@@ -639,7 +660,7 @@ export default function Visits() {
                 <div className="font-semibold tabular-nums">{totalFee} ؋</div>
                 {selectedKeyCode && <div className="text-xs text-muted-foreground truncate">{t("keys.code")}: {selectedKeyCode}</div>}
               </div>
-              <Button size="lg" onClick={() => checkIn.mutate()} disabled={!group.length || !selectedKey || checkIn.isPending}>
+              <Button size="lg" onClick={() => checkIn.mutate()} disabled={!group.length || (individual ? group.some(p => !personKeys[p.id]) : !selectedKey) || checkIn.isPending}>
                 <LogIn className="h-4 w-4 me-2" />
                 {group.length > 1 ? t("visits.checkInGroup", { count: group.length }) : t("visits.checkIn")}
               </Button>
@@ -750,6 +771,7 @@ export default function Visits() {
       )}
       {checkoutFor && (
         <VisitAccountDialog visitIds={checkoutFor} onClose={() => setCheckoutFor(null)} onDone={() => {
+          setLastExit(checkoutFor);
           LIVE_KEYS.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
         }} />
       )}

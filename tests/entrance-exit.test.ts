@@ -1,5 +1,5 @@
 import { test, expect } from 'bun:test';
-import { accountTotals, canPrintClearance, suggestedKey, type VisitAccount } from '../src/lib/visits/account';
+import { accountTotals, canPrintClearance, suggestedKey, assignAvailableKeys, type VisitAccount } from '../src/lib/visits/account';
 const visit = (changes: Partial<VisitAccount> = {}): VisitAccount => ({ id:'visit1',customer:'Ahmad',member_code:'A1',key:'12',locker:null,entry_time:'2026-12-07T08:00:00Z',exit_time:null,membership:false,payment_due:false,entry_due:0,charges:[],sales:[],...changes });
 test('default key is the lowest available numeric code',()=>expect(suggestedKey([{id:'ten',key_code:'10'},{id:'two',key_code:'2'}], '')).toBe('two'));
 test('staff-selected available key is preserved',()=>expect(suggestedKey([{id:'ten',key_code:'10'},{id:'two',key_code:'2'}], 'ten')).toBe('ten'));
@@ -14,3 +14,6 @@ test('unpaid entrance blocks clearance',()=>expect(canPrintClearance([visit({exi
 test('fully settled exited visit can print clearance',()=>expect(canPrintClearance([visit({exit_time:'2026-12-07T09:00:00Z'})])).toBe(true));
 test('whole shared key must be closed for a group clearance',()=>expect(canPrintClearance([visit({exit_time:'2026-12-07T09:00:00Z'}),visit({id:'v2'})])).toBe(false));
 test('an empty account is not cleared',()=>expect(canPrintClearance([])).toBe(false));
+
+test('individual entrance gets a different default key for each person',()=>expect(assignAvailableKeys([{id:'a'},{id:'b'}],[{id:'k10',key_code:'10'},{id:'k2',key_code:'2'}],{})).toEqual({a:'k2',b:'k10'}));
+test('not enough available keys leaves the extra person unassigned',()=>expect(assignAvailableKeys([{id:'a'},{id:'b'}],[{id:'k2',key_code:'2'}],{})).toEqual({a:'k2',b:''}));
