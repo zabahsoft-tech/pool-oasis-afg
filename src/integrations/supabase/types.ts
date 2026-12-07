@@ -349,6 +349,39 @@ export type Database = {
           },
         ]
       }
+      desktop_upload_receipts: {
+        Row: {
+          completed_at: string
+          payload_hash: string
+          receipt_id: string
+          tenant_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string
+          payload_hash: string
+          receipt_id: string
+          tenant_id: string
+          user_id?: string
+        }
+        Update: {
+          completed_at?: string
+          payload_hash?: string
+          receipt_id?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "desktop_upload_receipts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_renders: {
         Row: {
           created_at: string
@@ -3337,6 +3370,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      upload_pool_changes: {
+        Args: { p_changes: Json; p_receipt: string; p_tenant: string }
+        Returns: undefined
       }
       wallet_adjust: {
         Args: { _amount: number; _note: string; _tenant_id: string }
