@@ -9,6 +9,6 @@ export function usePartners() {
     const {data,error}=await supabase.rpc('partner_overview'); if(error) throw error; return data as unknown as PartnerOverview;
   }});
   const refresh=()=>cache.invalidateQueries({queryKey:['partners']});
-  const readOnly=!!tenant?.paid_until && new Date(tenant.paid_until).getTime()<=Date.now();
+  const readOnly=overview.data?.read_only ?? true;
   return {overview,refresh,readOnly,tenant};
 }

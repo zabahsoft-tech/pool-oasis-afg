@@ -3,7 +3,7 @@ export type Partner = Database['public']['Tables']['tenant_partners']['Row'] & {
 export type Distribution = Database['public']['Tables']['partner_distributions']['Row'];
 export type Payout = Database['public']['Tables']['partner_payouts']['Row'];
 export type PartnerDraft = { id?: string; full_name: string; phone: string; share_percentage: number; initial_capital: number };
-export type PartnerOverview = { partners: Partner[]; retained: number; next_start: string | null };
+export type PartnerOverview = { partners: Partner[]; retained: number; next_start: string | null; read_only: boolean };
 export type DistributionPreview = { start: string; end: string; revenue: number; expenses: number; provision: number; profit: number; opening_retained: number; reserve: number; distributed: number; closing_retained: number; partners: { id: string; name: string; share: number }[] };
 export function splitDividend(amount: number, partners: { id: string; share: number }[]) {
   const cents = Math.round(amount * 100);
