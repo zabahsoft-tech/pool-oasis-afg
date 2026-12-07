@@ -1,3 +1,8 @@
+# Locker rental ending failure
+- [ ] Reproduce the failed End rental action and identify the exact UI, RPC, permission, or data-state cause.
+- [ ] Fix rental ending without weakening customer, payment, or active-visit safeguards.
+- [ ] Run rental regressions and verify the end-rental flow and readback in the browser; report any live signed-in limitation.
+
 # POS shift review and history
 - [x] Add pre-close sales, items, payment-method and cash reconciliation review.
 - [x] Add paged shift history and per-shift details with localized RTL/LTR layouts.
