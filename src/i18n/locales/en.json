@@ -1220,7 +1220,9 @@
       "paid_rental_immutable": "A paid rental’s price and payment reference cannot be changed.",
       "rental_identity_immutable": "The customer, locker, and start date cannot be changed after creation.",
       "invalid_payment_state": "Choose a valid payment option.",
-      "payment_sale_required": "A paid rental must be linked to a completed sale."
+      "payment_sale_required": "A paid rental must be linked to a completed sale.",
+      "plan_expired_read_only": "The paid plan has expired. Renew it before ending rentals.",
+      "locker_status_locked": "The locker is still occupied by an open visit. Close the visit before releasing it."
     },
     "price_day": "Price per day",
     "price_week": "Price per week (7 days)",

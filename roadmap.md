@@ -1,3 +1,8 @@
+# POS pool-key and walk-in customer types
+- [ ] Make pool-customer purchases clearly start from the customer’s pool key number while preserving customer search and open-tab charging.
+- [ ] Make walk-in/non-pool sales explicitly cash-only in both the POS interface and the authorized checkout RPC.
+- [ ] Localize EN/FA/PS and test key lookup, walk-in cash enforcement, checkout validation, and RTL/LTR layouts.
+
 # Locker rental ending failure
 - [ ] Reproduce the failed End rental action and identify the exact UI, RPC, permission, or data-state cause.
 - [ ] Fix rental ending without weakening customer, payment, or active-visit safeguards.

@@ -53,7 +53,14 @@ export function LockerDetailsDialog({
       qc.invalidateQueries({ queryKey: ["locker-rentals"] });
       onOpenChange(false);
     },
-    onError: () => toast.error(t("lockers.errors.end_failed")),
+    onError: (error: Error) => {
+      const code = [
+        "plan_expired_read_only", "payment_not_authorized", "not_authorized", "not_authenticated",
+        "rental_not_found", "rental_identity_immutable", "paid_rental_immutable", "payment_sale_required",
+        "invalid_payment_state", "locker_not_found", "locker_status_locked",
+      ].find((value) => error.message.includes(value));
+      toast.error(code ? t(`lockers.errors.${code}`) : t("lockers.errors.end_failed"));
+    },
   });
 
   if (!locker) return null;

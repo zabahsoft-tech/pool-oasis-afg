@@ -32,3 +32,8 @@ test("visitors cannot record a locker payment", async () => {
   const response = await rpc("settle_locker_rental", { _id: crypto.randomUUID(), _payment_method: "cash" });
   expect(response.ok).toBe(false);
 });
+
+test("visitors cannot end a locker rental", async () => {
+  const response = await rpc("end_locker_rental", { _id: crypto.randomUUID() });
+  expect(response.ok).toBe(false);
+});
