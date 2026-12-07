@@ -104,10 +104,11 @@
 - [ ] Save and read back a real corrected sale on a disposable tenant; blocked because the available signed-in tenant view is read-only and has no safe test sale/open shift.
 
 # POS live stock protection
-- [ ] Show live stock and in-cart quantities on POS product cards.
-- [ ] Block product additions, quantity increases, checkout, and exit-bill additions when stock is insufficient.
-- [ ] Subscribe to tenant product updates and enforce the same stock limit in the exit-bill RPC.
-- [ ] Add stock-limit regressions and verify English/Dari POS behavior without changing live sales.
+- [x] Show live stock and in-cart quantities on POS product cards.
+- [x] Block product additions, quantity increases, checkout, and exit-bill additions when stock is insufficient.
+- [x] Subscribe to tenant product updates, enable the products realtime publication, and enforce the same stock limit in the exit-bill RPC.
+- [x] Add stock-limit regressions and verify English/Dari POS behavior with isolated sample data; 135 tests passed with no live sale or inventory changes.
+- [ ] Verify a real signed-in realtime stock update and checkout on disposable data; blocked because this external Supabase project cannot provide an authorized preview session.
 
 # Localized notifications and feedback
 - [x] Translate system notification content, real-time popups, server error toasts, and remaining hardcoded success/error toasts in English, Dari, and Pashto.
