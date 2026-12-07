@@ -21,6 +21,6 @@ describe('partner live access controls',()=>{
  for (const name of ['partner_overview','save_tenant_partners','preview_partner_distribution','record_partner_payout']) test(`anonymous callers cannot execute ${name}`,async()=>{
   if(!url||!key) throw new Error('Supabase test configuration missing');
   const body=name==='save_tenant_partners'?{_partners:[]}:name==='preview_partner_distribution'?{_start:'2026-11-01',_end:'2026-11-30'}:name==='record_partner_payout'?{_partner_id:crypto.randomUUID(),_amount:1,_method:'bank',_reference:'test',_notes:'',_request_id:crypto.randomUUID()}:{};
-  const response=await fetch(`${url}/rest/v1/rpc/${name}`,{method:'POST',headers:{apikey:key,Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify(body)});expect(response.status).toBeGreaterThanOrEqual(400);
+  const response=await fetch(`${url}/rest/v1/rpc/${name}`,{method:'POST',headers:{apikey:key,Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify(body)});expect([401,403]).toContain(response.status);expect((await response.json()).code).toBe('42501');
  });
 });

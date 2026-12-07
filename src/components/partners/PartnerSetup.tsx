@@ -11,7 +11,7 @@ import { DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFoot
 import { partnerError, validatePartners, type Partner, type PartnerDraft } from '@/lib/partners/model';
 export function PartnerSetup({partners,onSaved}:{partners:Partner[];onSaved:()=>void}) {
   const {t,i18n}=useTranslation(); const tr=(key:string)=>t(`partners.${key}`);
-  const [rows,setRows]=useState<PartnerDraft[]>(()=>partners.filter(p=>p.active).map(p=>({id:p.id,full_name:p.full_name,phone:p.phone??'',share_percentage:p.share_percentage,initial_capital:p.initial_capital})));
+  const [rows,setRows]=useState<PartnerDraft[]>(()=>partners.some(p=>p.active) ? partners.filter(p=>p.active).map(p=>({id:p.id,full_name:p.full_name,phone:p.phone??'',share_percentage:p.share_percentage,initial_capital:p.initial_capital})) : [0,1].map(()=>({full_name:'',phone:'',share_percentage:50,initial_capital:0})));
   const [error,setError]=useState('');
   const update=(index:number,key:keyof PartnerDraft,value:string|number)=>setRows(old=>old.map((p,i)=>i===index?{...p,[key]:value}:p));
   const mutation=useMutation({retry:false,mutationFn:async()=>{const invalid=validatePartners(rows);if(invalid) throw new Error(invalid);const {error}=await supabase.rpc('save_tenant_partners',{_partners:rows});if(error) throw error;},onSuccess:()=>{toast.success(tr('saved'));onSaved();},onError:e=>setError(partnerError(e))});

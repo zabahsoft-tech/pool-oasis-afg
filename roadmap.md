@@ -139,6 +139,8 @@
 - [x] Insights: explained KPIs, forecast summary, ranked top customers, busiest-time map with peak/quiet, return-rate table; EN/FA/PS.
 
 # Tenant partners and distributions
-- [ ] Add protected partner setup, separate capital/dividend balances, period profit review, allocations, and audited cash-outs.
-- [ ] Add easy-to-use Partners page, ledger/filter/export, localized EN/FA/PS and RTL/LTR navigation.
-- [ ] Test 50/50 allocation, reserve, overlapping periods, overdraft/concurrency protections, and signed-in flow where available.
+- [x] Add protected partner setup, separate capital/dividend balances, period profit review, allocations, and audited cash-outs; private manager-authorized operations use tenant locks and idempotency keys.
+- [x] Add Partners under Finance, histories with filters/export, printable vouchers, localized EN/FA/PS, and RTL/LTR navigation.
+- [x] Pass 16 unit/live-anonymous tests and database rollback checks for 50/50 allocation, reserves, changed reviews, overlap/gap rejection, overdrafts, idempotency, reversals, tiny-amount rounding, expiry and authorization; no disposable data remains.
+- [x] Verify the complete sample-data setup → review → declaration → payout → reversal → balance readback journey, CSV export, print voucher, and Dari/Pashto mobile dialogs with no browser errors or overflow; build passed.
+- [ ] Verify a real signed-in partner declaration and cash-out; blocked because this user-managed Supabase project cannot provide an authorized preview session. No real partner or financial record was changed.
