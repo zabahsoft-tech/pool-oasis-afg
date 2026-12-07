@@ -137,3 +137,8 @@
 # Reports & Insights redesign
 - [x] Reports: period picker with comparison, 6 KPIs, revenue trend, payment mix, revenue by type, busy hours, items/sales/shifts tabs.
 - [x] Insights: explained KPIs, forecast summary, ranked top customers, busiest-time map with peak/quiet, return-rate table; EN/FA/PS.
+
+# Tenant partners and distributions
+- [ ] Add protected partner setup, separate capital/dividend balances, period profit review, allocations, and audited cash-outs.
+- [ ] Add easy-to-use Partners page, ledger/filter/export, localized EN/FA/PS and RTL/LTR navigation.
+- [ ] Test 50/50 allocation, reserve, overlapping periods, overdraft/concurrency protections, and signed-in flow where available.
