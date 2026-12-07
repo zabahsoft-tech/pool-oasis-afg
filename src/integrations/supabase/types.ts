@@ -349,6 +349,42 @@ export type Database = {
           },
         ]
       }
+      desktop_command_receipts: {
+        Row: {
+          command_id: string
+          completed_at: string | null
+          payload_hash: string
+          result: Json | null
+          tenant_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          command_id: string
+          completed_at?: string | null
+          payload_hash: string
+          result?: Json | null
+          tenant_id: string
+          user_id?: string
+        }
+        Update: {
+          command_id?: string
+          completed_at?: string | null
+          payload_hash?: string
+          result?: Json | null
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "desktop_command_receipts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       desktop_upload_receipts: {
         Row: {
           completed_at: string
@@ -3834,6 +3870,15 @@ export type Database = {
       upload_pool_changes: {
         Args: { p_changes: Json; p_receipt: string; p_tenant: string }
         Returns: undefined
+      }
+      upload_pool_command: {
+        Args: {
+          p_args: Json
+          p_command: string
+          p_function: string
+          p_tenant: string
+        }
+        Returns: Json
       }
       username_available: { Args: { _username: string }; Returns: boolean }
       visit_account: { Args: { _visit_ids: string[] }; Returns: Json }
