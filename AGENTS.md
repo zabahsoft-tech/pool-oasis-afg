@@ -17,3 +17,6 @@
 - Tenant entitlements, expiry read-only locks, and wallet purchases must remain database-enforced; browser billing calls go through the authenticated `tenant-billing` Edge Function so plan fields and wallet balances are never trusted from client state.
 
 - Shared tabs, selection menus, context menus, dropdowns, calendars, and scroll areas default to the active language direction while allowing explicit overrides; Radix defaults must not override RTL pages.
+- Pool public websites are served only through the `public-site` Edge Function (service role calls `get_public_site` and signs private `media:` image references); never grant anon direct table or storage access for sites.
+- Visit payment totals combine settled tab-charge sales with the customer's completed sales inside the visit window (±5 min), because entry-fee sales carry no visit link.
+- Sidebar and mobile nav highlight only the most specific matching link.

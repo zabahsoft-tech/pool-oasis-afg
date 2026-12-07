@@ -125,10 +125,11 @@
 - [ ] Exercise a real signed-in staff creation, top-up approval, and plan purchase on a disposable pool; blocked because this external Supabase project provides no authorized test session. No live wallet or subscription was changed.
 
 # Pool public websites
-- [ ] @username, public site pages, website builder with ready-made sections, branding from logo/color.
+- [x] @username, public site pages, website builder with 46 ready-made sections, branding from logo/color, contact messages.
+- [ ] Verify signed-in editing and publishing; blocked because this external Supabase project provides no authorized preview session.
 
 # Visit history details
-- [ ] Show total payment per visit and a full visit details view.
+- [x] Show paid/unpaid/total per visit and a full visit details view.
 
 # Sidebar active state
-- [ ] Only highlight the exact menu item (Visits vs Visit history, Settings vs Documents).
+- [x] Only highlight the exact menu item (Visits vs Visit history, Settings vs Documents).

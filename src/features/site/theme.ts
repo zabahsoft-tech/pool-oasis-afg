@@ -23,13 +23,13 @@ export function siteThemeVars(brand: string | null | undefined): Record<string, 
   if (!hsl) return {};
   const [h, s, l] = hsl.split(" ").map((v) => parseFloat(v));
   const lightness = Math.min(Math.max(l, 32), 55);
-  const primary = `${h} ${s}% ${lightness}%`;
+  const primary = `hsl(${h} ${s}% ${lightness}%)`;
   return {
     "--primary": primary,
     "--ring": primary,
-    "--primary-foreground": lightness > 50 ? `${h} 40% 10%` : "0 0% 100%",
-    "--accent": `${h} ${Math.min(s, 70)}% 94%`,
-    "--accent-foreground": `${h} ${s}% 22%`,
+    "--primary-foreground": lightness > 50 ? `hsl(${h} 40% 10%)` : "hsl(0 0% 100%)",
+    "--accent": `hsl(${h} ${Math.min(s, 70)}% 94%)`,
+    "--accent-foreground": `hsl(${h} ${s}% 22%)`,
   };
 }
 
