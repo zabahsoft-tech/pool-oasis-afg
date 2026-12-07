@@ -16,6 +16,13 @@ export const feedbackTranslations = {
         removePhoto: "Remove photo",
         photoFormats: "PNG, JPG or WEBP · maximum 2 MB",
       },
+      pos: {
+        stockAvailable: "Available: {{count}}",
+        outOfStock: "Out of stock",
+        inCart: "In cart: {{count}}",
+        stockWarningTitle: "Check product quantities",
+        stockExceeded: "{{name}} has {{available}} in stock, but the cart needs {{requested}}. Reduce the quantity before selling.",
+      },
       notifications: {
         open: "Open",
         empty: "You have no notifications yet.",
@@ -98,6 +105,13 @@ export const feedbackTranslations = {
         removePhoto: "حذف عکس",
         photoFormats: "PNG، JPG یا WEBP · حداکثر ۲ مگابایت",
       },
+      pos: {
+        stockAvailable: "موجود: {{count}}",
+        outOfStock: "موجود نیست",
+        inCart: "در سبد: {{count}}",
+        stockWarningTitle: "تعداد محصولات را بررسی کنید",
+        stockExceeded: "از {{name}} تعداد {{available}} در موجودی است، اما سبد به {{requested}} عدد نیاز دارد. پیش از فروش، تعداد را کم کنید.",
+      },
       notifications: {
         open: "باز کردن",
         empty: "هنوز اعلانی ندارید.",
@@ -179,6 +193,13 @@ export const feedbackTranslations = {
         uploadPhoto: "انځور پورته کړئ",
         removePhoto: "انځور حذف کړئ",
         photoFormats: "PNG، JPG یا WEBP · تر ۲ مېګابایټو پورې",
+      },
+      pos: {
+        stockAvailable: "شته: {{count}}",
+        outOfStock: "په ذخیره کې نشته",
+        inCart: "په کارت کې: {{count}}",
+        stockWarningTitle: "د محصولاتو شمېرې وګورئ",
+        stockExceeded: "له {{name}} څخه {{available}} په ذخیره کې دي، خو کارت {{requested}} ته اړتیا لري. د پلور دمخه شمېره کمه کړئ.",
       },
       notifications: {
         open: "پرانیستل",

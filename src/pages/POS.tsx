@@ -1,5 +1,5 @@
 import { useActivePackages } from "@/hooks/useActivePackages";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,6 +27,7 @@ import { posCustomerRuleError } from "@/lib/pos/customerCheckout";
 import { isSavedTabLine, newVisitTabItems, savedTabTotal, visitTabRuleError, type VisitCartLine } from "@/lib/pos/visitTab";
 import { CustomerSearch } from "@/components/pos/CustomerSearch";
 import { Link } from "react-router-dom";
+import { cartStockIssues, productQuantityInCart, remainingProductStock, stockIssueForProduct } from "@/lib/pos/stock";
 
 type CartLine = VisitCartLine;
 type PoolVisit = {
@@ -84,6 +85,32 @@ export default function POS() {
       return data ?? [];
     },
   });
+
+  useEffect(() => {
+    if (!tenant?.id) return;
+    const channel = supabase
+      .channel(`pos-products-${tenant.id}-${Math.random().toString(36).slice(2)}`)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "products", filter: `tenant_id=eq.${tenant.id}` },
+        (payload) => {
+          const updated = payload.new as any;
+          qc.setQueriesData<any[]>({ queryKey: ["pos-products"] }, (current) => {
+            if (!current) return current;
+            if (!updated.active) return current.filter((product) => product.id !== updated.id);
+            return current.map((product) => product.id === updated.id ? {
+              ...product,
+              name: updated.name,
+              price: updated.price,
+              stock_qty: updated.stock_qty,
+              category: updated.category,
+            } : product);
+          });
+        },
+      )
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [tenant?.id, qc]);
 
   const { data: packages = [] } = useQuery({
     queryKey: ["pos-packages"],
@@ -155,8 +182,16 @@ export default function POS() {
     return sum + line.qty * line.unit_price;
   }, 0), [cart]);
   const existingTabTotal = useMemo(() => savedTabTotal(cart), [cart]);
+  const currentStockIssues = useMemo(() => cartStockIssues(cart, products), [cart, products]);
+  const stockErrorText = (issue: { name: string; available: number; requested: number }) =>
+    t("feedback.pos.stockExceeded", issue);
 
   const addProduct = (p: any) => {
+    const issue = stockIssueForProduct(p, cart, 1);
+    if (issue) {
+      toast.error(stockErrorText(issue));
+      return;
+    }
     setCart((c) => {
       const k = `product:${p.id}`;
       const existing = c.find((l) => l.key === k);
@@ -172,8 +207,18 @@ export default function POS() {
       return [...c, { key: k, kind: "membership", refId: p.id, name: `${p.name} (${t("memberships.title").toLowerCase()})`, qty: 1, unit_price: p.price }];
     });
   };
-  const bump = (k: string, delta: number) =>
+  const bump = (k: string, delta: number) => {
+    const line = cart.find((item) => item.key === k);
+    if (line?.kind === "product" && delta > 0) {
+      const product = products.find((item: any) => item.id === line.refId);
+      const issue = product ? stockIssueForProduct(product, cart, delta) : null;
+      if (issue) {
+        toast.error(stockErrorText(issue));
+        return;
+      }
+    }
     setCart((c) => c.map((l) => (l.key === k ? { ...l, qty: Math.max(1, l.qty + delta) } : l)));
+  };
   const remove = (k: string) => setCart((c) => c.filter((l) => l.key !== k));
 
   const resetPoolContext = () => {
@@ -326,6 +371,7 @@ export default function POS() {
     mutationFn: async () => {
       if (!shift) throw new Error(t("pos.noShift"));
       if (cart.length === 0) throw new Error(t("pos.emptyCart"));
+      if (currentStockIssues.length > 0) throw new Error(stockErrorText(currentStockIssues[0]));
       const customerError = posCustomerRuleError({ customerId, paymentMethod, hasMembershipLine });
       if (customerError) throw new Error(t(`pos.${customerError}`));
 
@@ -375,6 +421,7 @@ export default function POS() {
     mutationFn: async () => {
       const ruleError = visitTabRuleError({ customerId, visitId: openVisit?.id ?? null, itemCount: newTabItems.length });
       if (ruleError) throw new Error(t(`pos.${ruleError}`));
+      if (currentStockIssues.length > 0) throw new Error(stockErrorText(currentStockIssues[0]));
       const { data, error } = await (supabase.rpc as any)("add_pos_visit_charges", {
         _visit_id: openVisit!.id,
         _items: newTabItems,
@@ -526,21 +573,24 @@ export default function POS() {
                 {filteredProducts.length === 0 ? (
                   <p className="text-sm text-muted-foreground col-span-full text-center py-8">—</p>
                 ) : filteredProducts.map((p: any) => {
-                  const low = p.stock_qty != null && p.stock_qty <= 5;
-                  const out = p.stock_qty != null && p.stock_qty <= 0;
+                  const requested = productQuantityInCart(cart, p.id);
+                  const available = remainingProductStock(p, cart);
+                  const low = available != null && available <= 5;
+                  const out = available != null && available <= 0;
                   return (
                     <button key={p.id} type="button" onClick={() => addProduct(p)}
-                      className="group relative text-start rounded-xl border bg-card p-3 hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-                      disabled={out}>
+                      className="group relative text-start rounded-xl border bg-card p-3 hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:translate-y-0 aria-disabled:hover:shadow-none"
+                      aria-disabled={out}>
                       <div className="text-sm font-medium truncate">{p.name}</div>
-                      <div className="flex items-center justify-between mt-2">
-                        <span className="text-sm font-semibold text-primary">{p.price} ؋</span>
-                        {p.stock_qty != null && (
-                          <Badge variant={out ? "destructive" : low ? "outline" : "secondary"} className={`h-5 px-1.5 text-[10px] ${low && !out ? "border-amber-500/60 text-amber-700 dark:text-amber-300" : ""}`}>
-                            ×{p.stock_qty}
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="shrink-0 text-sm font-semibold text-primary"><bdi>{p.price} ؋</bdi></span>
+                        {available != null && (
+                          <Badge variant={out ? "destructive" : low ? "outline" : "secondary"} className={`h-5 shrink-0 whitespace-nowrap px-1.5 text-[10px] ${low && !out ? "border-amber-500/60 text-amber-700 dark:text-amber-300" : ""}`}>
+                            <bdi>{out ? `${t("feedback.pos.outOfStock")} · ${available}` : t("feedback.pos.stockAvailable", { count: available })}</bdi>
                           </Badge>
                         )}
                       </div>
+                      {requested > 0 && <div className="mt-1.5 text-[10px] text-muted-foreground"><bdi>{t("feedback.pos.inCart", { count: requested })}</bdi></div>}
                     </button>
                   );
                 })}
@@ -615,6 +665,16 @@ export default function POS() {
 
 
 
+
+              {currentStockIssues.length > 0 && (
+                <Alert variant="destructive" role="alert">
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTitle>{t("feedback.pos.stockWarningTitle")}</AlertTitle>
+                  <AlertDescription className="space-y-1 text-xs">
+                    {currentStockIssues.map((issue) => <p key={issue.productId}>{stockErrorText(issue)}</p>)}
+                  </AlertDescription>
+                </Alert>
+              )}
 
               {cart.length === 0 ? (
                 <div className="py-8 text-center border-2 border-dashed rounded-lg">
@@ -696,13 +756,13 @@ export default function POS() {
               </div>
 
               {customerId && (
-                <Button type="button" variant="outline" className="w-full h-11 border-primary/30" disabled={!openVisit || newTabItems.length === 0 || addToExitBill.isPending || checkout.isPending} onClick={() => addToExitBill.mutate()}>
+                <Button type="button" variant="outline" className="w-full h-11 border-primary/30" disabled={!openVisit || newTabItems.length === 0 || currentStockIssues.length > 0 || addToExitBill.isPending || checkout.isPending} onClick={() => addToExitBill.mutate()}>
                   {addToExitBill.isPending ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <ListPlus className="h-4 w-4 me-2" />}
                   {t("pos.addToExitBill")}{newTabTotal > 0 ? ` · ${newTabTotal} ؋` : ""}
                 </Button>
               )}
 
-              <Button className="w-full h-11 text-base shadow-md" disabled={!shift || cart.length === 0 || checkout.isPending || addToExitBill.isPending} onClick={() => checkout.mutate()}>
+              <Button className="w-full h-11 text-base shadow-md" disabled={!shift || cart.length === 0 || currentStockIssues.length > 0 || checkout.isPending || addToExitBill.isPending} onClick={() => checkout.mutate()}>
                 {checkout.isPending ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Wallet className="h-4 w-4 me-2" />}{t("pos.payNow")}
               </Button>
 

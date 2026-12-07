@@ -103,6 +103,12 @@
 - [x] Add regression tests and verify English/Dari desktop and mobile layouts.
 - [ ] Save and read back a real corrected sale on a disposable tenant; blocked because the available signed-in tenant view is read-only and has no safe test sale/open shift.
 
+# POS live stock protection
+- [ ] Show live stock and in-cart quantities on POS product cards.
+- [ ] Block product additions, quantity increases, checkout, and exit-bill additions when stock is insufficient.
+- [ ] Subscribe to tenant product updates and enforce the same stock limit in the exit-bill RPC.
+- [ ] Add stock-limit regressions and verify English/Dari POS behavior without changing live sales.
+
 # Localized notifications and feedback
 - [x] Translate system notification content, real-time popups, server error toasts, and remaining hardcoded success/error toasts in English, Dari, and Pashto.
 - [x] Add translation-parity and message-format regression tests; verify real server-error toasts in English LTR, Dari RTL, and Pashto RTL.
