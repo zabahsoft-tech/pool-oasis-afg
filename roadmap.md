@@ -1,3 +1,8 @@
+# Visit-account and new-sale discounts
+- [ ] Add a guarded, localized discount to the Entrance/Exit account-review settlement.
+- [ ] Ensure POS discounts affect only the current cart's new items, never previously saved visit charges or entry dues.
+- [ ] Add regression tests for discount totals, payload scope, validation, and existing account protections; verify English/Dari RTL flows.
+
 # Centralized POS customer sales
 - [x] Remove the Entrance/Exit “Add to account” product-sale dialog while preserving account review, payment, exit and printing.
 - [x] Add POS tabs for in-pool customers and general customers; in-pool search lists only open-visit customers, while general search excludes them and retains cash-only walk-ins.
