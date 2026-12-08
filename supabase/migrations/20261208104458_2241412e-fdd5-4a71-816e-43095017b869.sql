@@ -1,0 +1,12 @@
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC,anon;
+GRANT USAGE ON SCHEMA private TO authenticated,service_role;
+REVOKE EXECUTE ON FUNCTION public.protect_rental_charge(),public.return_equipment_on_exit() FROM PUBLIC,anon,authenticated;
+ALTER FUNCTION public.save_rental_item(uuid,text,integer,integer,boolean) SET SCHEMA private;
+ALTER FUNCTION public.issue_equipment_rental(uuid,uuid,integer) SET SCHEMA private;
+ALTER FUNCTION public.return_equipment_rental(uuid) SET SCHEMA private;
+CREATE FUNCTION public.save_rental_item(_id uuid,_name text,_total_qty integer,_price integer,_active boolean DEFAULT true) RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT private.save_rental_item(_id,_name,_total_qty,_price,_active) $$;
+CREATE FUNCTION public.issue_equipment_rental(_visit_id uuid,_item_id uuid,_qty integer) RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT private.issue_equipment_rental(_visit_id,_item_id,_qty) $$;
+CREATE FUNCTION public.return_equipment_rental(_rental_id uuid) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT private.return_equipment_rental(_rental_id) $$;
+REVOKE ALL ON FUNCTION public.save_rental_item(uuid,text,integer,integer,boolean),public.issue_equipment_rental(uuid,uuid,integer),public.return_equipment_rental(uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.save_rental_item(uuid,text,integer,integer,boolean),public.issue_equipment_rental(uuid,uuid,integer),public.return_equipment_rental(uuid) TO authenticated,service_role;

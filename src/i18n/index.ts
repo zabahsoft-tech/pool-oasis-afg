@@ -17,6 +17,8 @@ import { membershipTranslations } from "./membershipTranslations";
 import { partnerTranslations } from "./partnerTranslations";
 import { accountsTranslations, partnerExtraTranslations } from "./accountsTranslations";
 
+import { rentalTranslations } from "./rentalTranslations";
+
 export const SUPPORTED_LANGUAGES = [
   { code: "fa-AF", label: "دری", dir: "rtl" },
   { code: "ps", label: "پښتو", dir: "rtl" },
@@ -28,9 +30,9 @@ i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { translation: { ...en, memberships: { ...en.memberships, ...membershipTranslations.en }, phoneValidation: phoneTranslations.en, entranceFlow: entranceTranslations.en, partners: { ...partnerTranslations.en, ...partnerExtraTranslations.en }, moneyAccounts: accountsTranslations.en, shifts: shiftTranslations.en, hr: hrTranslations.en, site: mergeSite(siteTranslations.en, siteExtraTranslations.en), analytics: analyticsTranslations.en, visitHistory: visitHistoryTranslations.en, feedback: feedbackTranslations.en.feedback } },
-      "fa-AF": { translation: { ...fa, memberships: { ...fa.memberships, ...membershipTranslations.fa }, phoneValidation: phoneTranslations.fa, entranceFlow: entranceTranslations.fa, partners: { ...partnerTranslations.fa, ...partnerExtraTranslations.fa }, moneyAccounts: accountsTranslations.fa, shifts: shiftTranslations.fa, hr: hrTranslations.fa, site: mergeSite(siteTranslations.fa, siteExtraTranslations.fa), analytics: analyticsTranslations.fa, visitHistory: visitHistoryTranslations.fa, feedback: feedbackTranslations.fa.feedback } },
-      ps: { translation: { ...ps, memberships: { ...ps.memberships, ...membershipTranslations.ps }, phoneValidation: phoneTranslations.ps, entranceFlow: entranceTranslations.ps, partners: { ...partnerTranslations.ps, ...partnerExtraTranslations.ps }, moneyAccounts: accountsTranslations.ps, shifts: shiftTranslations.ps, hr: hrTranslations.ps, site: mergeSite(siteTranslations.ps, siteExtraTranslations.ps), analytics: analyticsTranslations.ps, visitHistory: visitHistoryTranslations.ps, feedback: feedbackTranslations.ps.feedback } },
+      en: { translation: { ...en, rentals: rentalTranslations.en, memberships: { ...en.memberships, ...membershipTranslations.en }, phoneValidation: phoneTranslations.en, entranceFlow: entranceTranslations.en, partners: { ...partnerTranslations.en, ...partnerExtraTranslations.en }, moneyAccounts: accountsTranslations.en, shifts: shiftTranslations.en, hr: hrTranslations.en, site: mergeSite(siteTranslations.en, siteExtraTranslations.en), analytics: analyticsTranslations.en, visitHistory: visitHistoryTranslations.en, feedback: feedbackTranslations.en.feedback } },
+      "fa-AF": { translation: { ...fa, rentals: rentalTranslations.fa, memberships: { ...fa.memberships, ...membershipTranslations.fa }, phoneValidation: phoneTranslations.fa, entranceFlow: entranceTranslations.fa, partners: { ...partnerTranslations.fa, ...partnerExtraTranslations.fa }, moneyAccounts: accountsTranslations.fa, shifts: shiftTranslations.fa, hr: hrTranslations.fa, site: mergeSite(siteTranslations.fa, siteExtraTranslations.fa), analytics: analyticsTranslations.fa, visitHistory: visitHistoryTranslations.fa, feedback: feedbackTranslations.fa.feedback } },
+      ps: { translation: { ...ps, rentals: rentalTranslations.ps, memberships: { ...ps.memberships, ...membershipTranslations.ps }, phoneValidation: phoneTranslations.ps, entranceFlow: entranceTranslations.ps, partners: { ...partnerTranslations.ps, ...partnerExtraTranslations.ps }, moneyAccounts: accountsTranslations.ps, shifts: shiftTranslations.ps, hr: hrTranslations.ps, site: mergeSite(siteTranslations.ps, siteExtraTranslations.ps), analytics: analyticsTranslations.ps, visitHistory: visitHistoryTranslations.ps, feedback: feedbackTranslations.ps.feedback } },
     },
     fallbackLng: "fa-AF",
     supportedLngs: ["fa-AF", "ps", "en"],

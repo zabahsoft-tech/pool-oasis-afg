@@ -29,3 +29,5 @@
 - Phone inputs use the shared PhoneInput and phone normalization before writes; database validation checks changed contacts only so legacy data does not block unrelated operations.
 - Membership purchases use customer-row serialization and a shared usable-membership rule; the protected purchase RPC computes discount pricing server-side and delegates payment to the existing POS checkout to preserve shift/accounting safeguards.
 - Partner dividends are declared once per completed calendar month, in sequence, and declared rows are trigger-locked; money accounts (cash/bank/sarrafi) are a manual ledger of append-only `money_movements` written only via manager RPCs, so balances are always a sum and corrections are reversals.
+
+- Equipment rentals use a separate reusable inventory with visit-locked issuance and catalog-row quantity locks; fees are immutable visit charges backed by inactive service products, so existing POS settlement/receipts work without consuming reusable stock. Early return preserves the fee, and paid exit releases remaining equipment atomically.

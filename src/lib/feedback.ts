@@ -2,6 +2,7 @@ import i18n from "@/i18n";
 import { toast } from "sonner";
 
 const ERROR_NAMESPACES = [
+  "rentals.errors",
   "entranceFlow.errors",
   "hr.errors",
   "feedback.errors",

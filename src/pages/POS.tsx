@@ -31,6 +31,8 @@ import type { PosCustomerAudience } from "@/lib/pos/customerAudience";
 import { Link } from "react-router-dom";
 import { cartStockIssues, productQuantityInCart, remainingProductStock, stockIssueForProduct } from "@/lib/pos/stock";
 
+import { RentalsPanel } from "@/components/pos/RentalsPanel";
+
 type CartLine = VisitCartLine;
 type PoolVisit = {
   id: string;
@@ -479,20 +481,21 @@ export default function POS() {
   const addToExitBill = useMutation({
     mutationFn: async () => {
       if (discount !== 0) throw new Error(t("pos.discountPayNowOnly"));
+      if (!openVisit) throw new Error(t("pos.tabNeedsOpenVisit"));
       const ruleError = visitTabRuleError({ customerId, visitId: openVisit?.id ?? null, itemCount: newTabItems.length });
       if (ruleError) throw new Error(t(`pos.${ruleError}`));
       if (currentStockIssues.length > 0) throw new Error(stockErrorText(currentStockIssues[0]));
       const { data, error } = await (supabase.rpc as any)("add_pos_visit_charges", {
-        _visit_id: openVisit!.id,
+        _visit_id: openVisit.id,
         _items: newTabItems,
       });
       if (error) throw error;
       return {
         result: data,
         visit: {
-          id: openVisit!.id,
+          id: openVisit.id,
           customer_id: customerId,
-          payment_due: openVisit!.payment_due,
+          payment_due: openVisit.payment_due,
           pool_keys: keyHint?.code ? { key_code: keyHint.code } : null,
         } as PoolVisit,
       };
@@ -632,7 +635,7 @@ export default function POS() {
 
 
           <Tabs defaultValue="products" className="space-y-3">
-            <TabsList className="grid grid-cols-2 w-full sm:w-auto">
+            <TabsList className="grid grid-cols-3 w-full">
               <TabsTrigger value="products" className="gap-2">
                 <Boxes className="h-4 w-4" />{t("products.title")}
                 <Badge variant="secondary" className="ms-1 h-5 px-1.5 text-[10px]">{filteredProducts.length}</Badge>
@@ -641,7 +644,13 @@ export default function POS() {
                 <PackageIcon className="h-4 w-4" />{t("packages.title")}
                 <Badge variant="secondary" className="ms-1 h-5 px-1.5 text-[10px]">{packages.length}</Badge>
               </TabsTrigger>
+              <TabsTrigger value="rentals">{t("rentals.title")}</TabsTrigger>
             </TabsList>
+
+            <TabsContent value="rentals"><RentalsPanel search={productSearch} visitId={salesMode === "pool" ? openVisit?.id ?? null : null} onIssued={async () => {
+              if (!openVisit) return;
+              await loadVisit({ id: openVisit.id, customer_id: customerId, payment_due: openVisit.payment_due }, keyHint?.code);
+            }} /></TabsContent>
 
             <TabsContent value="products" className="mt-0">
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
