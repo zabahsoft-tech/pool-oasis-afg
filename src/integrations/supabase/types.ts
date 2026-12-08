@@ -704,6 +704,75 @@ export type Database = {
           },
         ]
       }
+      equipment_rentals: {
+        Row: {
+          charge_id: string
+          created_at: string
+          id: string
+          item_id: string
+          operator_id: string
+          qty: number
+          returned_at: string | null
+          tenant_id: string
+          updated_at: string
+          visit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          charge_id: string
+          created_at?: string
+          id?: string
+          item_id: string
+          operator_id: string
+          qty: number
+          returned_at?: string | null
+          tenant_id: string
+          updated_at?: string
+          visit_id: string
+        }
+        Update: {
+          charge_id?: string
+          created_at?: string
+          id?: string
+          item_id?: string
+          operator_id?: string
+          qty?: number
+          returned_at?: string | null
+          tenant_id?: string
+          updated_at?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "equipment_rentals_charge_id_fkey"
+            columns: ["charge_id"]
+            isOneToOne: true
+            referencedRelation: "visit_charges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipment_rentals_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "rental_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipment_rentals_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipment_rentals_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       expense_templates: {
         Row: {
           active: boolean
@@ -1976,6 +2045,7 @@ export type Database = {
           low_stock_threshold: number | null
           name: string
           price: number
+          rental_only: boolean
           reorder_point: number | null
           reorder_qty: number | null
           sku: string | null
@@ -1995,6 +2065,7 @@ export type Database = {
           low_stock_threshold?: number | null
           name: string
           price?: number
+          rental_only?: boolean
           reorder_point?: number | null
           reorder_qty?: number | null
           sku?: string | null
@@ -2013,6 +2084,7 @@ export type Database = {
           low_stock_threshold?: number | null
           name?: string
           price?: number
+          rental_only?: boolean
           reorder_point?: number | null
           reorder_qty?: number | null
           sku?: string | null
@@ -2138,6 +2210,61 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      rental_items: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          price: number
+          product_id: string
+          tenant_id: string
+          total_qty: number
+          updated_at: string
+          used_qty: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          price: number
+          product_id: string
+          tenant_id: string
+          total_qty: number
+          updated_at?: string
+          used_qty?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          price?: number
+          product_id?: string
+          tenant_id?: string
+          total_qty?: number
+          updated_at?: string
+          used_qty?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rental_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rental_items_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reservations: {
         Row: {
@@ -4318,6 +4445,10 @@ export type Database = {
       }
       is_my_customer: { Args: { _customer_id: string }; Returns: boolean }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      issue_equipment_rental: {
+        Args: { _item_id: string; _qty: number; _visit_id: string }
+        Returns: string
+      }
       list_join_requests: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4486,6 +4617,10 @@ export type Database = {
         Args: { _id: string; _reason: string }
         Returns: undefined
       }
+      return_equipment_rental: {
+        Args: { _rental_id: string }
+        Returns: undefined
+      }
       reverse_movement: {
         Args: { _id: string; _reason: string }
         Returns: undefined
@@ -4507,6 +4642,16 @@ export type Database = {
         Returns: number
       }
       save_landing_draft: { Args: { _draft: Json }; Returns: undefined }
+      save_rental_item: {
+        Args: {
+          _active?: boolean
+          _id: string
+          _name: string
+          _price: number
+          _total_qty: number
+        }
+        Returns: string
+      }
       save_tenant_partners: { Args: { _partners: Json }; Returns: undefined }
       scan_expiring_memberships: {
         Args: Record<PropertyKey, never>
