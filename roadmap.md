@@ -1,3 +1,8 @@
+# POS equipment rentals
+- [ ] Add rental catalog quantities, per-visit prices, and protected issue/return tracking.
+- [ ] Add localized POS rental controls and pool-key billing, with live available/in-use counts.
+- [ ] Verify stock limits, exit settlement, returns, and English/Dari layouts.
+
 # Entrance payment details
 - [x] Open a localized payment section automatically when Pay at entrance is selected.
 - [x] Add payment method and whole entrance-fee discount controls, with exact group allocation and server validation.
