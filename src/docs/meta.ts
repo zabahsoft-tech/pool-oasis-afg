@@ -13,7 +13,7 @@ export const DOCS_SECTIONS: DocsSection[] = [
   { id: "start", topics: ["overview", "signin", "roles"] },
   { id: "customer", topics: ["booking", "memberships", "wallet", "cust-notif"] },
   { id: "reception", topics: ["checkin", "lockers", "cashbox"] },
-  { id: "shop", topics: ["pos", "stock", "expenses"] },
+  { id: "shop", topics: ["pos", "stock", "expenses", "money-dividends"] },
   { id: "admin", topics: ["tenant-settings", "customers", "plans", "reports", "announcements", "notif-prefs", "support"] },
   { id: "super", topics: ["tenants", "platform-plans", "health", "broadcast", "impersonation"] },
   { id: "notifications", topics: ["events", "channels", "preferences"] },

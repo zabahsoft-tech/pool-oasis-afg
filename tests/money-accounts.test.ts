@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'bun:test';
 import { monthsToDeclare, canMove } from '@/lib/partners/accounts';
 
 describe('monthly dividends', () => {
