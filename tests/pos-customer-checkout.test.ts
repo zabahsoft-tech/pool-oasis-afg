@@ -27,4 +27,15 @@ describe("POS pool and walk-in customer rules", () => {
   test("pool customers can buy a membership package", () => {
     expect(posCustomerRuleError({ customerId: "pool-customer", paymentMethod: "cash", hasMembershipLine: true })).toBeNull();
   });
+
+  test("the in-pool tab requires a selected customer with an open visit", () => {
+    expect(posCustomerRuleError({ customerId: "", paymentMethod: "cash", hasMembershipLine: false, salesMode: "pool", hasOpenVisit: false })).toBe("poolCustomerRequired");
+    expect(posCustomerRuleError({ customerId: "outside-customer", paymentMethod: "cash", hasMembershipLine: false, salesMode: "pool", hasOpenVisit: false })).toBe("customerNotInPool");
+    expect(posCustomerRuleError({ customerId: "inside-customer", paymentMethod: "cash", hasMembershipLine: false, salesMode: "pool", hasOpenVisit: true })).toBeNull();
+  });
+
+  test("the general tab rejects customers who are currently inside the pool", () => {
+    expect(posCustomerRuleError({ customerId: "inside-customer", paymentMethod: "cash", hasMembershipLine: false, salesMode: "general", hasOpenVisit: true })).toBe("customerInPool");
+    expect(posCustomerRuleError({ customerId: "outside-customer", paymentMethod: "card", hasMembershipLine: false, salesMode: "general", hasOpenVisit: false })).toBeNull();
+  });
 });

@@ -17,7 +17,7 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer, KeyRound, Search, AlertTriangle, Package as PackageIcon, Boxes, Receipt, Loader2, ListPlus } from "lucide-react";
+import { Plus, Minus, Trash2, ShoppingCart, Wallet, Lock, Unlock, Printer, KeyRound, Search, AlertTriangle, Package as PackageIcon, Boxes, Receipt, Loader2, ListPlus, Users } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
@@ -27,6 +27,7 @@ import { CloseShiftReview } from "@/components/pos/CloseShiftReview";
 import { posCustomerRuleError } from "@/lib/pos/customerCheckout";
 import { isSavedTabLine, newVisitTabItems, savedTabTotal, visitTabRuleError, type VisitCartLine } from "@/lib/pos/visitTab";
 import { CustomerSearch } from "@/components/pos/CustomerSearch";
+import type { PosCustomerAudience } from "@/lib/pos/customerAudience";
 import { Link } from "react-router-dom";
 import { cartStockIssues, productQuantityInCart, remainingProductStock, stockIssueForProduct } from "@/lib/pos/stock";
 
@@ -46,6 +47,7 @@ export default function POS() {
   const qc = useQueryClient();
   const [lastSaleId, setLastSaleId] = useState<string | null>(null);
   const [productSearch, setProductSearch] = useState("");
+  const [salesMode, setSalesMode] = useState<PosCustomerAudience>("pool");
   const [customerId, setCustomerId] = useState<string>("");
   const activeMemberships = useActivePackages(customerId || null);
   const ownedPackages = activeMemberships.data;
@@ -108,6 +110,24 @@ export default function POS() {
               category: updated.category,
             } : product);
           });
+        },
+      )
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [tenant?.id, qc]);
+
+  useEffect(() => {
+    if (!tenant?.id) return;
+    const channel = supabase
+      .channel(`pos-visits-${tenant.id}-${Math.random().toString(36).slice(2)}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "visits", filter: `tenant_id=eq.${tenant.id}` },
+        () => {
+          qc.invalidateQueries({ queryKey: ["pos-open-customer-ids", tenant.id] });
+          qc.invalidateQueries({ queryKey: ["pos-customer-search", tenant.id] });
+          qc.invalidateQueries({ queryKey: ["open-visits"] });
+          qc.invalidateQueries({ queryKey: ["pending-pay-later"] });
         },
       )
       .subscribe();
@@ -225,12 +245,20 @@ export default function POS() {
 
   const resetPoolContext = () => {
     setCustomerId("");
+    setKeyCode("");
     setKeyHint(null);
     setOpenVisit(null);
     setTabChargeIds([]);
     setKeyMatches([]);
     setPaymentMethod("cash");
+    setDiscount(0);
     setCart((current) => current.filter((line) => line.kind === "product" && !isSavedTabLine(line)));
+  };
+
+  const changeSalesMode = (nextMode: PosCustomerAudience) => {
+    if (nextMode === salesMode) return;
+    setSalesMode(nextMode);
+    resetPoolContext();
   };
 
   const loadVisit = async (visit: PoolVisit, keyCode?: string, preserveNewProducts = true) => {
@@ -363,6 +391,14 @@ export default function POS() {
         .limit(1)
         .maybeSingle();
       if (error) throw error;
+      if (salesMode === "pool" && !visit) {
+        toast.error(t("pos.customerNotInPool"));
+        return;
+      }
+      if (salesMode === "general" && visit) {
+        toast.error(t("pos.customerInPool"));
+        return;
+      }
       if (visit) await loadVisit(visit as unknown as PoolVisit, (visit as any).pool_keys?.key_code);
     } catch (error: any) {
       toast.error(error?.message || t("pos.keyNotFound"));
@@ -374,7 +410,23 @@ export default function POS() {
       if (!shift) throw new Error(t("pos.noShift"));
       if (cart.length === 0) throw new Error(t("pos.emptyCart"));
       if (currentStockIssues.length > 0) throw new Error(stockErrorText(currentStockIssues[0]));
-      const customerError = posCustomerRuleError({ customerId, paymentMethod, hasMembershipLine });
+      let hasOpenVisit = !!openVisit;
+      if (customerId) {
+        const { data: freshVisit, error: visitError } = await supabase
+          .from("visits")
+          .select("id")
+          .eq("customer_id", customerId)
+          .is("exit_time", null)
+          .order("entry_time", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (visitError) throw visitError;
+        hasOpenVisit = !!freshVisit;
+        if (salesMode === "pool" && freshVisit && openVisit && freshVisit.id !== openVisit.id) {
+          throw new Error(t("pos.customerVisitChanged"));
+        }
+      }
+      const customerError = posCustomerRuleError({ customerId, paymentMethod, hasMembershipLine, salesMode, hasOpenVisit });
       if (customerError) throw new Error(t(`pos.${customerError}`));
       if (hasMembershipLine) {
         const fresh = await activeMemberships.refetch();
@@ -407,6 +459,7 @@ export default function POS() {
       setDiscount(0);
       setCustomerId("");
       setPaymentMethod("cash");
+      setKeyCode("");
       setKeyHint(null);
       setOpenVisit(null);
       setTabChargeIds([]);
@@ -527,10 +580,25 @@ export default function POS() {
       )}
 
 
+      <div className="rounded-xl border bg-card p-3 shadow-sm">
+        <Label className="mb-2 block text-xs font-medium text-muted-foreground">{t("pos.salesCustomerGroups")}</Label>
+        <Tabs value={salesMode} onValueChange={(value) => changeSalesMode(value as PosCustomerAudience)}>
+          <TabsList className="grid h-11 w-full grid-cols-2 sm:max-w-xl" aria-label={t("pos.salesCustomerGroups")}>
+            <TabsTrigger value="pool" className="gap-2">
+              <KeyRound className="h-4 w-4" />{t("pos.poolCustomers")}
+            </TabsTrigger>
+            <TabsTrigger value="general" className="gap-2">
+              <Users className="h-4 w-4" />{t("pos.generalCustomers")}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <p className="mt-2 text-xs text-muted-foreground">{t(salesMode === "pool" ? "pos.poolModeHint" : "pos.generalModeHint")}</p>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         <div className="lg:col-span-3 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div className="space-y-1.5">
+          <div className={`grid grid-cols-1 gap-2 ${salesMode === "pool" ? "sm:grid-cols-2" : ""}`}>
+            {salesMode === "pool" && <div className="space-y-1.5">
               <Label htmlFor="pos-pool-key" className="flex items-center gap-1.5 text-xs font-medium"><KeyRound className="h-3.5 w-3.5 text-primary" />{t("pos.poolCustomerKey")}</Label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
@@ -552,8 +620,8 @@ export default function POS() {
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">{t("pos.poolCustomerKeyHint")}</p>
-            </div>
-            <div className="space-y-1.5 self-start sm:pt-6">
+            </div>}
+            <div className={`space-y-1.5 self-start ${salesMode === "pool" ? "sm:pt-6" : ""}`}>
               <Label htmlFor="pos-product-search" className="sr-only">{t("common.search")}</Label>
               <div className="relative">
                 <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -644,9 +712,17 @@ export default function POS() {
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="space-y-1">
-                <Label>{t("pos.customerType")}</Label>
-                <CustomerSearch customerId={customerId} selectedCustomer={selectedCustomer as any} onSelect={(value) => void selectCustomer(value)} />
-                <p className="text-xs text-muted-foreground">{t(customerId ? "pos.poolCustomerHint" : "pos.walkInCashHint")}</p>
+                <Label>{t("pos.customer")}</Label>
+                <CustomerSearch
+                  customerId={customerId}
+                  selectedCustomer={selectedCustomer as any}
+                  audience={salesMode}
+                  allowWalkIn={salesMode === "general"}
+                  onSelect={(value) => void selectCustomer(value)}
+                />
+                <p className="text-xs text-muted-foreground">{t(customerId
+                  ? salesMode === "pool" ? "pos.poolCustomerHint" : "pos.generalCustomerHint"
+                  : salesMode === "general" ? "pos.walkInCashHint" : "pos.poolModeHint")}</p>
                 {keyHint && (
                   <div className="flex items-center gap-2 text-xs flex-wrap">
                     <Badge variant="secondary" className="gap-1"><KeyRound className="h-3 w-3" /><bdi>{keyHint.code}</bdi></Badge>
@@ -659,7 +735,6 @@ export default function POS() {
                     <span className="font-semibold text-primary"><bdi>{existingTabTotal} ؋</bdi></span>
                   </div>
                 )}
-                {customerId && !openVisit && <p className="text-xs text-amber-600">{t("pos.payAtExitNeedsVisit")}</p>}
               </div>
 
               {openVisit?.payment_due && (
@@ -734,7 +809,7 @@ export default function POS() {
               </div>
               <div className="space-y-1">
                 <Label>{t("pos.payment")}</Label>
-                <Select value={customerId ? paymentMethod : "cash"} onValueChange={(v: any) => setPaymentMethod(v)} disabled={!customerId}>
+                <Select value={customerId ? paymentMethod : "cash"} onValueChange={(v: any) => setPaymentMethod(v)} disabled={salesMode === "general" && !customerId}>
                   <SelectTrigger aria-label={t("pos.payment")}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="cash">{t("pos.cash")}</SelectItem>
@@ -762,14 +837,14 @@ export default function POS() {
                 </div>
               </div>
 
-              {customerId && (
+              {salesMode === "pool" && customerId && (
                 <Button type="button" variant="outline" className="w-full h-11 border-primary/30" disabled={!openVisit || newTabItems.length === 0 || currentStockIssues.length > 0 || addToExitBill.isPending || checkout.isPending} onClick={() => addToExitBill.mutate()}>
                   {addToExitBill.isPending ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <ListPlus className="h-4 w-4 me-2" />}
                   {t("pos.addToExitBill")}{newTabTotal > 0 ? ` · ${newTabTotal} ؋` : ""}
                 </Button>
               )}
 
-              <Button className="w-full h-11 text-base shadow-md" disabled={!shift || cart.length === 0 || currentStockIssues.length > 0 || checkout.isPending || addToExitBill.isPending} onClick={() => checkout.mutate()}>
+              <Button className="w-full h-11 text-base shadow-md" disabled={!shift || cart.length === 0 || (salesMode === "pool" && !customerId) || currentStockIssues.length > 0 || checkout.isPending || addToExitBill.isPending} onClick={() => checkout.mutate()}>
                 {checkout.isPending ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Wallet className="h-4 w-4 me-2" />}{t("pos.payNow")}
               </Button>
 

@@ -16,7 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import {
-  LogIn, LogOut, Search, UserPlus, Plus, Trash2, Wallet, Receipt, Users, KeyRound, Lock,
+  LogIn, LogOut, Search, UserPlus, Plus, Wallet, Receipt, Users, KeyRound, Lock,
   Clock, History, Star, X, Radio, ArrowDownUp,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -95,7 +95,6 @@ export default function Visits() {
 
   const [quickOpen, setQuickOpen] = useState(false);
   const [quick, setQuick] = useState({ full_name: "", phone: "", gender: "male", entry_category: "" });
-  const [tabFor, setTabFor] = useState<any | null>(null);
   const [checkoutFor, setCheckoutFor] = useState<string[] | null>(null);
   const [activeView, setActiveView] = useState("entrance");
   const [lastReceipts, setLastReceipts] = useState<string[]>([]);
@@ -751,14 +750,9 @@ export default function Visits() {
                                   </div>
                                 </div>
                               </div>
-                              {canManageAccounting && <div className="flex items-center gap-1.5">
-                                <Button size="sm" variant="ghost" onClick={() => setTabFor(v)}>
-                                  <Plus className="h-4 w-4 me-1" />{t("visits.addToTab")}
-                                </Button>
-                                <Button size="sm" variant={owes ? "default" : "outline"} onClick={() => setCheckoutFor([v.id])}>
-                                  <Wallet className="h-4 w-4 me-2" />{t("entranceFlow.review")}
-                                </Button>
-                              </div>}
+                              {canManageAccounting && <Button size="sm" variant={owes ? "default" : "outline"} onClick={() => setCheckoutFor([v.id])}>
+                                <Wallet className="h-4 w-4 me-2" />{t("entranceFlow.review")}
+                              </Button>}
                             </li>
                           );
                         })}
@@ -772,11 +766,6 @@ export default function Visits() {
         </Card>}
       </div>
 
-      {tabFor && (
-        <AddToTabDialog visit={tabFor} onClose={() => setTabFor(null)} onSaved={() => {
-          qc.invalidateQueries({ queryKey: ["open-tab-charges"] });
-        }} />
-      )}
       {checkoutFor && (
         <VisitAccountDialog visitIds={checkoutFor} onClose={() => setCheckoutFor(null)} onDone={() => {
           setLastExit(checkoutFor);
@@ -786,128 +775,3 @@ export default function Visits() {
     </div>
   );
 }
-
-/* ----------------------------- Add to tab ----------------------------- */
-
-function AddToTabDialog({ visit, onClose, onSaved }: { visit: any; onClose: () => void; onSaved: () => void }) {
-  const { t } = useTranslation();
-  const { user } = useAuth();
-  const { data: products = [] } = useQuery({
-    queryKey: ["tab-products"],
-    queryFn: async () => {
-      const { data } = await supabase.from("products").select("id, name, price").eq("active", true).order("name");
-      return data ?? [];
-    },
-  });
-  const { data: packages = [] } = useQuery({
-    queryKey: ["tab-packages"],
-    queryFn: async () => {
-      const { data } = await supabase.from("packages").select("id, name, price").eq("active", true).order("name");
-      return data ?? [];
-    },
-  });
-  const { data: charges = [] } = useQuery({
-    queryKey: ["visit-charges", visit.id],
-    queryFn: async () => {
-      const { data } = await (supabase as any).from("visit_charges")
-        .select("id, name, qty, unit_price, line_total")
-        .eq("visit_id", visit.id).is("settled_sale_id", null).order("created_at");
-      return data ?? [];
-    },
-  });
-  const qc = useQueryClient();
-
-  const addLine = useMutation({
-    mutationFn: async (payload: { kind: "product" | "package"; id: string; name: string; price: number }) => {
-      const { error } = await (supabase.rpc as any)("add_pos_visit_charges", {
-        _visit_id: visit.id,
-        _items: [{ kind: payload.kind, ref_id: payload.id, qty: 1 }],
-      });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["visit-charges", visit.id] });
-      onSaved();
-    },
-    onError: (e: any) => toast.error(localizedError(e)),
-  });
-
-  const removeLine = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await (supabase.rpc as any)("manage_unpaid_visit_charge", {
-        _charge_id: id, _reason: t("visits.addToTab"), _delete: true,
-      });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["visit-charges", visit.id] });
-      onSaved();
-    },
-    onError: (e: any) => toast.error(localizedError(e)),
-  });
-
-  const total = (charges as any[]).reduce((s, l) => s + l.line_total, 0);
-
-  return (
-    <Dialog open onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t("visits.addToTab")} · {visit.customers?.full_name ?? "—"}</DialogTitle>
-        </DialogHeader>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <Label className="text-xs">{t("products.title")}</Label>
-            <div className="border rounded-md max-h-72 overflow-auto">
-              {(products as any[]).map((p) => (
-                <button key={p.id} type="button"
-                  onClick={() => addLine.mutate({ kind: "product", id: p.id, name: p.name, price: p.price })}
-                  className="w-full text-start px-3 py-2 hover:bg-accent text-sm flex items-center justify-between">
-                  <span>{p.name}</span><span className="text-muted-foreground">{p.price} ؋</span>
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <Label className="text-xs">{t("packages.title") || "Packages"}</Label>
-            <div className="border rounded-md max-h-72 overflow-auto">
-              {(packages as any[]).map((p) => (
-                <button key={p.id} type="button"
-                  onClick={() => addLine.mutate({ kind: "package", id: p.id, name: p.name, price: p.price })}
-                  className="w-full text-start px-3 py-2 hover:bg-accent text-sm flex items-center justify-between">
-                  <span>{p.name}</span><span className="text-muted-foreground">{p.price} ؋</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="border-t pt-2">
-          <Label className="text-xs">{t("visits.tab")}</Label>
-          {(charges as any[]).length === 0 ? (
-            <p className="text-sm text-muted-foreground py-2">{t("visits.tabEmpty")}</p>
-          ) : (
-            <ul className="divide-y">
-              {(charges as any[]).map((c) => (
-                <li key={c.id} className="flex items-center justify-between py-1.5 text-sm">
-                  <span>{c.name} × {c.qty}</span>
-                  <div className="flex items-center gap-3">
-                    <span>{c.line_total} ؋</span>
-                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => removeLine.mutate(c.id)}>
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="flex justify-between font-medium pt-2 border-t mt-2">
-            <span>{t("memberships.totalDue")}</span><span>{total} ؋</span>
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>{t("common.close") || "Close"}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-

@@ -1,7 +1,7 @@
 # Centralized POS customer sales
-- [ ] Remove the Entrance/Exit “Add to account” product-sale dialog while preserving account review, payment, exit and printing.
-- [ ] Add POS tabs for in-pool customers and general customers; in-pool search lists only open-visit customers, while general search excludes them and retains cash-only walk-ins.
-- [ ] Revalidate customer eligibility on selection and checkout, localize EN/FA/PS, and test filtering, tab switching, RTL and checkout payloads.
+- [x] Remove the Entrance/Exit “Add to account” product-sale dialog while preserving account review, payment, exit and printing.
+- [x] Add POS tabs for in-pool customers and general customers; in-pool search lists only open-visit customers, while general search excludes them and retains cash-only walk-ins.
+- [x] Revalidate customer eligibility on selection and checkout, localize EN/FA/PS, and test filtering, tab switching, RTL and checkout payloads.
 
 # Entrance membership sale and current visit
 - [x] Let staff choose whether a membership sold during entrance covers the current visit; default to including it.
