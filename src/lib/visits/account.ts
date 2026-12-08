@@ -1,6 +1,12 @@
 export interface AccountCharge { id: string; name: string; qty: number; unit_price: number; line_total: number; settled_sale_id: string | null }
 export interface AccountSale { id: string; subtotal?: number; discount?: number; total: number; payment_method: string; created_at: string; items: { name: string; kind: string; qty: number; unit_price: number; line_total: number }[] }
-export interface VisitAccount { id: string; customer: string; member_code: string; key: string; locker: string | null; entry_time: string; exit_time: string | null; membership: boolean; entry_due: number; payment_due: boolean; charges: AccountCharge[]; sales: AccountSale[] }
+export interface AccountMembership { id: string; package_name: string | null; package_type: string | null; starts_at: string | null; expires_at: string | null; entries_total: number | null; entries_used: number; entries_remaining: number | null; status: string; price_paid: number; discount_percent: number | null }
+export interface VisitAccount { id: string; customer: string; member_code: string; key: string; locker: string | null; entry_time: string; exit_time: string | null; membership: boolean; membership_details?: AccountMembership | null; entry_due: number; payment_due: boolean; charges: AccountCharge[]; sales: AccountSale[] }
+
+/** Membership-covered visits show entitlement details rather than an entrance-fee payment line. */
+export function accountSaleItems(account: Pick<VisitAccount, 'membership'>, sale: AccountSale) {
+  return account.membership ? sale.items.filter(item => item.kind !== 'entry') : sale.items;
+}
 export function accountTotals(accounts: VisitAccount[]) {
   const uniqueSales = new Map(accounts.flatMap(a => a.sales).map(s => [s.id, s]));
   return {

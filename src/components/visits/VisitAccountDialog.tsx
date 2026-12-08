@@ -5,8 +5,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { getErrorMessage, localizedError } from '@/lib/feedback';
 import { resolveLogoUrl } from '@/lib/tenantLogo';
-import { accountDiscountError, accountTotals, canPrintClearance, discountedAccountTotal, type VisitAccount } from '@/lib/visits/account';
+import { accountDiscountError, accountSaleItems, accountTotals, canPrintClearance, discountedAccountTotal, type VisitAccount } from '@/lib/visits/account';
 import { printVisitAccount } from '@/lib/visits/printAccount';
+import { MembershipAccountCard } from '@/components/visits/MembershipAccountCard';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -87,10 +88,10 @@ export function VisitAccountDialog({ visitIds, onClose, onDone }: { visitIds: st
         </div>
         {accounts.map(a => <section key={a.id} className="space-y-3 border-b pb-4">
           <div className="flex flex-wrap justify-between gap-2"><div><h3 className="font-semibold">{a.customer}</h3><bdi className="text-xs text-muted-foreground">{a.member_code}</bdi></div><div className="flex gap-2 items-center"><Badge variant="outline">{t('entranceFlow.key')}: <bdi className="ms-1">{a.key}</bdi></Badge>{a.locker && <Badge variant="outline"><bdi>{a.locker}</bdi></Badge>}{a.exit_time && <Badge>{t('entranceFlow.closed')}</Badge>}</div></div>
-          {a.membership && <p className="text-sm text-muted-foreground">{t('entranceFlow.included')}</p>}
+          {a.membership_details ? <MembershipAccountCard membership={a.membership_details} /> : a.membership && <p className="text-sm text-muted-foreground">{t('entranceFlow.included')}</p>}
           <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b text-muted-foreground"><th className="text-start py-2">{t('entranceFlow.item')}</th><th className="text-end px-2">{t('entranceFlow.quantity')}</th><th className="text-end px-2">{t('entranceFlow.total')}</th><th className="text-end">{t('entranceFlow.paid')}</th></tr></thead><tbody>
-            {a.sales.flatMap(s => s.items.map((i, n) => <tr key={`${s.id}-${n}`} className="border-b"><td className="py-2 pe-2">{i.kind === 'entry' ? t('entranceFlow.entry') : i.name}</td><td className="text-end px-2"><bdi>{i.qty}</bdi></td><td className="text-end px-2 whitespace-nowrap"><bdi>{i.line_total} ؋</bdi></td><td className="text-end text-muted-foreground">{t('entranceFlow.paid')}</td></tr>))}
-            {a.entry_due > 0 && <tr className="border-b"><td className="py-2">{t('entranceFlow.entry')}</td><td className="text-end px-2">1</td><td className="text-end px-2"><bdi>{a.entry_due} ؋</bdi></td><td className="text-end text-destructive">{t('entranceFlow.due')}</td></tr>}
+            {a.sales.flatMap(s => accountSaleItems(a, s).map((i, n) => <tr key={`${s.id}-${n}`} className="border-b"><td className="py-2 pe-2">{i.kind === 'entry' ? t('entranceFlow.entry') : i.name}</td><td className="text-end px-2"><bdi>{i.qty}</bdi></td><td className="text-end px-2 whitespace-nowrap"><bdi>{i.line_total} ؋</bdi></td><td className="text-end text-muted-foreground">{t('entranceFlow.paid')}</td></tr>))}
+            {!a.membership && a.entry_due > 0 && <tr className="border-b"><td className="py-2">{t('entranceFlow.entry')}</td><td className="text-end px-2">1</td><td className="text-end px-2"><bdi>{a.entry_due} ؋</bdi></td><td className="text-end text-destructive">{t('entranceFlow.due')}</td></tr>}
             {a.charges.filter(c => !c.settled_sale_id).map(c => <tr key={c.id} className="border-b"><td className="py-2 pe-2">{c.name}</td><td className="text-end px-2"><bdi>{c.qty}</bdi></td><td className="text-end px-2 whitespace-nowrap"><bdi>{c.line_total} ؋</bdi></td><td className="text-end text-destructive">{t('entranceFlow.due')}</td></tr>)}
           </tbody></table></div>
           {a.sales.filter(s => Number(s.discount ?? 0) > 0).map(s => <div key={`discount-${s.id}`} className="flex justify-between text-xs text-muted-foreground"><span>{t('entranceFlow.discount')} · <bdi>{s.id.slice(0, 8)}</bdi></span><bdi>−{s.discount} ؋</bdi></div>)}
