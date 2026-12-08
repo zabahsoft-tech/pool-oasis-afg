@@ -27,3 +27,4 @@
 - Staff HR (shifts, attendance, leave, payroll) is tenant-scoped; clock in/out, corrections, leave review and payroll go through authorized RPCs using server time, and paid payslips are locked and recorded as salary expenses, never POS-drawer movements.
 
 - Phone inputs use the shared PhoneInput and phone normalization before writes; database validation checks changed contacts only so legacy data does not block unrelated operations.
+- Membership purchases use customer-row serialization and a shared usable-membership rule; the protected purchase RPC computes discount pricing server-side and delegates payment to the existing POS checkout to preserve shift/accounting safeguards.

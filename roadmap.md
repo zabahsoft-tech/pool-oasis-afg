@@ -157,12 +157,14 @@
 - [x] Settings entry-fee discounts: add date range (start/end) and duration, not only hours
 
 # Platform phone validation
-- [ ] Validate and normalize customer quick-add, customer pages, and other editable phone fields with localized errors.
-- [ ] Enforce phone validation on saved records and public/staff submissions without altering legacy contacts.
-- [ ] Run regression tests and check customer forms in the browser.
+- [x] Validate and normalize customer quick-add, customer pages, and other editable phone fields with localized errors.
+- [x] Enforce phone validation on saved records and public/staff submissions without altering legacy contacts.
+- [x] Run regression tests and check customer forms in the browser.
 
 # One active membership and membership-page purchases
-- [ ] Enforce at most one usable active membership per customer across purchase paths.
-- [ ] Add customer membership purchase with discount on Memberships page.
-- [ ] Test membership limits, discounts, and phone validation; verify available flows.
-- [ ] Keep newest membership for existing overlaps; cancel older ones with audit records and preserve payments.
+- [x] Enforce at most one usable active membership per customer across purchase paths.
+- [x] Add customer membership purchase with discount on Memberships page.
+- [x] Test membership limits, discounts, and phone validation; verify available flows.
+- [x] Keep newest membership for existing overlaps; cancel older ones with audit records and preserve payments.
+
+- [ ] Verify real signed-in customer saves and discounted membership purchases; blocked because the user-managed Supabase project cannot mint a preview session. Sample-data browser flows passed; no real sale was made.

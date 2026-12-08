@@ -123,7 +123,7 @@ export function SellMembershipDialog({ customerId: fixedCustomerId, trigger, for
       <DialogContent>
         <DialogHeader><DialogTitle>{t("memberships.sell")}</DialogTitle></DialogHeader>
         <div className="space-y-3">
-          {!fixedCustomerId && <div className="space-y-1"><Label>{t("common.customer")}</Label><CustomerSearch customerId={customerId} selectedCustomer={customer.data} allowWalkIn={false} onSelect={(id) => { setPickedCustomerId(id); setPackageId(""); setDiscount(0); }} /></div>}
+          {!fixedCustomerId && <div className="space-y-1"><Label>{t("customers.title")}</Label><CustomerSearch customerId={customerId} selectedCustomer={customer.data} allowWalkIn={false} onSelect={(id) => { setPickedCustomerId(id); setPackageId(""); setDiscount(0); }} /></div>}
           {hasActiveMembership && <Alert><AlertDescription>{t("memberships.oneActiveOnly")}</AlertDescription></Alert>}
           {!shift.isLoading && !shift.data && <Alert><AlertDescription>{t("customers.related.openShift")} <Button size="sm" variant="outline" asChild><Link to="/app/pos">{t("customers.related.goToPos")}</Link></Button></AlertDescription></Alert>}
           <div className="space-y-1">

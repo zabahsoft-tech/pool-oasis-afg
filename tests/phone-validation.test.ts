@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isValidPhone, normalizePhone, normalizePhoneFields, phoneSchema } from "../src/lib/phone";
+import { isValidPhone, normalizePhone, normalizePhoneFields, normalizePhoneContent, normalizeWhatsApp, phoneSchema } from "../src/lib/phone";
 
 describe("platform phone validation", () => {
   test("Afghan local and international numbers normalize consistently", () => {
@@ -30,5 +30,11 @@ describe("platform phone validation", () => {
   test("both primary and emergency fields validate before a write", () => {
     expect(normalizePhoneFields({ phone: "0701234567", emergency_contact_phone: "۰۷۰۱۲۳۴۵۶۷", full_name: "Customer" })).toEqual({ phone: "+93701234567", emergency_contact_phone: "+93701234567", full_name: "Customer" });
     expect(() => normalizePhoneFields({ phone: "0701234567", emergency_contact_phone: "bad" })).toThrow("invalid_phone");
+  });
+  test("website contact and WhatsApp links require valid numbers", () => {
+    expect(normalizeWhatsApp("https://wa.me/93701234567")).toBe("+93701234567");
+    expect(normalizePhoneContent({ socials: { whatsapp: "0701234567" }, draft: [{ props: { phone: "۰۷۰۱۲۳۴۵۶۷" } }] })).toEqual({ socials: { whatsapp: "+93701234567" }, draft: [{ props: { phone: "+93701234567" } }] });
+    expect(() => normalizeWhatsApp("https://example.com/93701234567")).toThrow("invalid_phone");
+    expect(() => normalizePhoneContent({ props: { phone: "abc" } })).toThrow("invalid_phone");
   });
 });
