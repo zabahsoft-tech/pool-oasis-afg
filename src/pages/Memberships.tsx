@@ -7,6 +7,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ListSkeleton } from "@/components/skeletons/Skeletons";
+import { SellMembershipDialog } from "@/components/SellMembershipDialog";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
 
 const statuses = ["active", "expired", "exhausted", "cancelled"] as const;
 
@@ -31,7 +34,7 @@ export default function Memberships() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">{t("memberships.title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-bold">{t("memberships.title")}</h1><SellMembershipDialog trigger={<Button><Plus className="h-4 w-4 me-2" />{t("memberships.sell")}</Button>} /></div>
 
       <Tabs value={status} onValueChange={(v) => setStatus(v as any)}>
         <TabsList className="grid h-auto w-full grid-cols-2 sm:inline-flex sm:w-auto">
@@ -70,10 +73,7 @@ export default function Memberships() {
                         {m.expires_at && <> · <bdi dir="ltr">{new Date(m.expires_at).toLocaleDateString()}</bdi></>}
                       </div>
                     </div>
-                    <Badge
-                      className="ms-2"
-                      style={{ backgroundColor: m.packages?.color ?? "#3b82f6", color: "white" }}
-                    >
+                    <Badge className="ms-2" variant={m.status === "active" ? "default" : "secondary"}>
                       {t(`memberships.status.${m.status}`)}
                     </Badge>
                   </li>

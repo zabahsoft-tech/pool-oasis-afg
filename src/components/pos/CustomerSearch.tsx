@@ -21,10 +21,12 @@ export function CustomerSearch({
   customerId,
   selectedCustomer,
   onSelect,
+  allowWalkIn = true,
 }: {
   customerId: string;
   selectedCustomer: PosCustomer | null | undefined;
   onSelect: (customerId: string) => void;
+  allowWalkIn?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const { tenant } = useAuth();
@@ -69,13 +71,13 @@ export function CustomerSearch({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          aria-label={t("pos.customerType")}
+          aria-label={allowWalkIn ? t("pos.customerType") : t("pos.searchCustomers")}
           className="w-full h-11 justify-between gap-2 font-normal"
         >
           <span className="flex min-w-0 items-center gap-2">
             {customerId ? <UserRound className="h-4 w-4 shrink-0 text-primary" /> : <Users className="h-4 w-4 shrink-0 text-muted-foreground" />}
             <span className="truncate">
-              {customerId && selectedCustomer ? selectedCustomer.full_name : t("pos.walkInCustomer")}
+              {customerId && selectedCustomer ? selectedCustomer.full_name : t(allowWalkIn ? "pos.walkInCustomer" : "pos.searchCustomers")}
             </span>
           </span>
           <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
@@ -92,11 +94,11 @@ export function CustomerSearch({
           <CommandList>
             {!isFetching && options.length === 0 && <div className="px-3 py-4 text-center text-sm text-muted-foreground">{t("pos.noCustomersFound")}</div>}
             <CommandGroup>
-              <CommandItem value="walkin" onSelect={() => choose("")} className="py-2.5">
+              {allowWalkIn && <CommandItem value="walkin" onSelect={() => choose("")} className="py-2.5">
                 <Users className="h-4 w-4 text-muted-foreground" />
                 <span className="flex-1">{t("pos.walkInCustomer")}</span>
                 <Check className={cn("h-4 w-4", !customerId ? "opacity-100" : "opacity-0")} />
-              </CommandItem>
+              </CommandItem>}
               {options.map((customer) => (
                 <CommandItem key={customer.id} value={customer.id} onSelect={() => choose(customer.id)} className="py-2.5">
                   <UserRound className="h-4 w-4 text-muted-foreground" />

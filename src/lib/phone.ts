@@ -22,13 +22,36 @@ export function isValidPhone(value: string | null | undefined): boolean {
   return phoneSchema.safeParse(value ?? "").success;
 }
 
+export function normalizeWhatsApp(value: string): string {
+  if (!/^https?:\/\//i.test(value.trim())) return normalizePhone(value);
+  let url: URL;
+  try { url = new URL(value); } catch { throw new Error("invalid_phone"); }
+  const phone = url.hostname === "wa.me" ? url.pathname.slice(1)
+    : ["api.whatsapp.com", "web.whatsapp.com"].includes(url.hostname) ? url.searchParams.get("phone") : null;
+  if (!phone || !/^\d+$/.test(phone)) throw new Error("invalid_phone");
+  return normalizePhone(`+${phone}`);
+}
+
+/** Phone-bearing CMS fields stay nonlocalized and are validated before save/publish. */
+export function normalizePhoneContent<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(normalizePhoneContent) as T;
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, field]) => [key,
+      typeof field === "string" && /(^|_)phone$|^whatsapp$/.test(key)
+        ? key === "whatsapp" ? normalizeWhatsApp(field) : normalizePhone(field)
+        : normalizePhoneContent(field),
+    ])) as T;
+  }
+  return value;
+}
+
 /** Validate before writes, including screens with Save buttons outside forms. */
 export function normalizePhoneFields<T extends object>(fields: T): T {
   const result = { ...fields };
   const values = result as Record<string, unknown>;
   for (const key of Object.keys(result)) {
     if (/(^|_)phone$|^whatsapp$/.test(key) && typeof values[key] === "string") {
-      values[key] = normalizePhone(values[key]);
+      values[key] = key === "whatsapp" ? normalizeWhatsApp(values[key]) : normalizePhone(values[key]);
     }
   }
   return result;

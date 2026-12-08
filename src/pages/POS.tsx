@@ -1,4 +1,5 @@
 import { useActivePackages } from "@/hooks/useActivePackages";
+import { membershipPurchaseError } from "@/lib/customers/membershipRules";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -46,7 +47,8 @@ export default function POS() {
   const [lastSaleId, setLastSaleId] = useState<string | null>(null);
   const [productSearch, setProductSearch] = useState("");
   const [customerId, setCustomerId] = useState<string>("");
-  const { data: ownedPackages } = useActivePackages(customerId || null);
+  const activeMemberships = useActivePackages(customerId || null);
+  const ownedPackages = activeMemberships.data;
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "other">("cash");
   const [discount, setDiscount] = useState(0);
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -200,7 +202,7 @@ export default function POS() {
     });
   };
   const addPackage = (p: any) => {
-    if (ownedPackages?.has(p.id)) { toast.error(t("memberships.packageAlreadyActive")); return; }
+    if (membershipPurchaseError(ownedPackages?.size ?? 0, cart.filter(l => l.kind === "membership").length)) { toast.error(t("memberships.oneActiveOnly")); return; }
     setCart((c) => {
       if (c.some((l) => l.kind === "membership" && l.refId === p.id)) return c;
       const k = `membership:${p.id}:${Date.now()}`;
@@ -374,6 +376,11 @@ export default function POS() {
       if (currentStockIssues.length > 0) throw new Error(stockErrorText(currentStockIssues[0]));
       const customerError = posCustomerRuleError({ customerId, paymentMethod, hasMembershipLine });
       if (customerError) throw new Error(t(`pos.${customerError}`));
+      if (hasMembershipLine) {
+        const fresh = await activeMemberships.refetch();
+        if (fresh.error) throw fresh.error;
+        if (membershipPurchaseError(fresh.data?.size ?? 0, Math.max(0, cart.filter(l => l.kind === "membership").length - 1))) throw new Error("membership_already_active");
+      }
 
       const items = cart.map((line) => ({
         kind: line.kind,
@@ -602,10 +609,10 @@ export default function POS() {
                 {packages.length === 0 ? (
                   <p className="text-sm text-muted-foreground col-span-full text-center py-8">—</p>
                 ) : packages.map((p: any) => {
-                  const isOwned = ownedPackages?.has(p.id);
-                  const until = ownedPackages?.get(p.id);
+                  const isOwned = (ownedPackages?.size ?? 0) > 0;
+                  const until = ownedPackages?.values().next().value;
                   return (
-                  <button key={p.id} type="button" disabled={isOwned || !customerId} title={!customerId ? t("pos.membershipNeedsCustomer") : undefined} onClick={() => addPackage(p)}
+                  <button key={p.id} type="button" disabled={isOwned || !customerId || activeMemberships.isFetching || activeMemberships.isError || hasMembershipLine} title={isOwned || hasMembershipLine ? t("memberships.oneActiveOnly") : !customerId ? t("pos.membershipNeedsCustomer") : undefined} onClick={() => addPackage(p)}
                     className="group text-start rounded-xl border bg-gradient-to-br from-primary/5 to-transparent p-3 hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:shadow-none">
                     <div className="flex items-center gap-2 mb-1">
                       <PackageIcon className="h-3.5 w-3.5 text-primary" />
@@ -614,7 +621,7 @@ export default function POS() {
                     <div className="text-sm font-semibold text-primary mt-1">{p.price} ؋</div>
                     {isOwned && (
                       <Badge variant="secondary" className="mt-1.5 text-[10px]">
-                        {t("memberships.assignedToCustomer")}{until ? ` · ${t("memberships.until")} ${new Date(until).toLocaleDateString()}` : ""}
+                        {t("memberships.oneActiveOnly")}{until ? ` · ${t("memberships.until")} ${new Date(until).toLocaleDateString()}` : ""}
                       </Badge>
                     )}
                   </button>

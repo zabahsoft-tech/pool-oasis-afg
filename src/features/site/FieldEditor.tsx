@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -62,7 +63,7 @@ export function FieldEditor({ fields, values, onChange, tenantId, lang = "en", m
         return (
           <div key={f.key} className="space-y-1.5">
             <Label className="text-xs">{label}</Label>
-            {f.type === "textarea" || f.type === "text" ? (() => {
+            {/(^|_)phone$/.test(f.key) ? <PhoneInput value={typeof v === "string" ? v : ""} onChange={e => set(f.key, e.target.value)} /> : f.type === "textarea" || f.type === "text" ? (() => {
                 const cur = readLocal(v, lang, mainLang); const hint = lang !== mainLang ? String(tr(v, mainLang, mainLang) ?? "") : "";
                 const onT = (nv: string) => set(f.key, setLocal(v, lang, mainLang, nv));
                 return f.type === "textarea" ? <Textarea rows={3} value={cur} placeholder={hint} onChange={(e) => onT(e.target.value)} /> : <Input value={cur} placeholder={hint} onChange={(e) => onT(e.target.value)} />;

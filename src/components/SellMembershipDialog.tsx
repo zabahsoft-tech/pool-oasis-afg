@@ -18,19 +18,31 @@ import { toast } from "sonner";
 import { useActivePackages } from "@/hooks/useActivePackages";
 import { Switch } from "@/components/ui/switch";
 import { entriesRemainingAfterCurrentVisit } from "@/lib/visits/membershipCheckIn";
+import { CustomerSearch } from "@/components/pos/CustomerSearch";
+import { membershipPrice } from "@/lib/customers/membershipRules";
 
 interface Props {
-  customerId: string;
+  customerId?: string;
   trigger: React.ReactNode;
   forCurrentVisit?: boolean;
   onSold?: (includeCurrentVisit: boolean) => void;
 }
 
-export function SellMembershipDialog({ customerId, trigger, forCurrentVisit = false, onSold }: Props) {
+export function SellMembershipDialog({ customerId: fixedCustomerId, trigger, forCurrentVisit = false, onSold }: Props) {
   const { t } = useTranslation();
   const { user, canManageAccounting } = useAuth();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [pickedCustomerId, setPickedCustomerId] = useState("");
+  const customerId = fixedCustomerId ?? pickedCustomerId;
+  const customer = useQuery({
+    queryKey: ["membership-sale-customer", customerId], enabled: open && !!customerId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("customers").select("id,full_name,phone,member_code").eq("id", customerId).single();
+      if (error) throw error;
+      return data;
+    },
+  });
   const [packageId, setPackageId] = useState("");
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "other">("cash");
@@ -60,23 +72,27 @@ export function SellMembershipDialog({ customerId, trigger, forCurrentVisit = fa
     enabled: open,
   });
 
-  const { data: owned } = useActivePackages(open ? customerId : null);
+  const activeMemberships = useActivePackages(open ? customerId : null);
+  const owned = activeMemberships.data;
+  const hasActiveMembership = (owned?.size ?? 0) > 0;
   const selected = useMemo(() => packages.find((p) => p.id === packageId), [packages, packageId]);
 
   const finalPrice = selected
-    ? Math.round(selected.price * (1 - (discount || 0) / 100))
+    ? membershipPrice(selected.price, discount)
     : 0;
 
   const sell = useMutation({
     mutationFn: async () => {
       if (!canManageAccounting) throw new Error(t("staffPage.paymentDenied"));
-      if (!selected) throw new Error("Pick a package");
-      if (owned?.has(selected.id)) throw new Error("package_already_active");
-      const { error } = await supabase.rpc("create_pos_sale", {
+      if (!selected || !customerId) throw new Error("Pick a package and customer");
+      const fresh = await activeMemberships.refetch();
+      if (fresh.error) throw fresh.error;
+      if ((fresh.data?.size ?? 0) > 0) throw new Error("membership_already_active");
+      const { error } = await supabase.rpc("purchase_customer_membership", {
         _customer_id: customerId,
+        _package_id: selected.id,
+        _discount_percent: discount,
         _payment_method: paymentMethod,
-        _discount: 0,
-        _items: [{ kind: "membership", package_id: selected.id, qty: 1, unit_price: finalPrice }],
       });
       if (error) throw error;
     },
@@ -96,7 +112,7 @@ export function SellMembershipDialog({ customerId, trigger, forCurrentVisit = fa
       for (const key of ["customer-full", "customer-deletion-preview", "pos-sales", "sales", "cashbox"]) qc.invalidateQueries({ queryKey: [key] });
     },
     retry: false,
-    onError: (e: any) => toast.error(String(e.message).includes("package_already_active") ? t("memberships.packageAlreadyActive") : String(e.message).includes("no_open_shift") ? t("customers.related.openShift") : e.message),
+    onError: (e: any) => toast.error(/membership_already_active|package_already_active/.test(String(e.message)) ? t("memberships.oneActiveOnly") : String(e.message).includes("no_open_shift") ? t("customers.related.openShift") : e.message),
   });
 
   if (!canManageAccounting) return null;
@@ -107,6 +123,8 @@ export function SellMembershipDialog({ customerId, trigger, forCurrentVisit = fa
       <DialogContent>
         <DialogHeader><DialogTitle>{t("memberships.sell")}</DialogTitle></DialogHeader>
         <div className="space-y-3">
+          {!fixedCustomerId && <div className="space-y-1"><Label>{t("common.customer")}</Label><CustomerSearch customerId={customerId} selectedCustomer={customer.data} allowWalkIn={false} onSelect={(id) => { setPickedCustomerId(id); setPackageId(""); setDiscount(0); }} /></div>}
+          {hasActiveMembership && <Alert><AlertDescription>{t("memberships.oneActiveOnly")}</AlertDescription></Alert>}
           {!shift.isLoading && !shift.data && <Alert><AlertDescription>{t("customers.related.openShift")} <Button size="sm" variant="outline" asChild><Link to="/app/pos">{t("customers.related.goToPos")}</Link></Button></AlertDescription></Alert>}
           <div className="space-y-1">
             <Label>{t("packages.title")}</Label>
@@ -118,12 +136,12 @@ export function SellMembershipDialog({ customerId, trigger, forCurrentVisit = fa
               <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
               <SelectContent>
                 {packages.map((p) => {
-                  const isOwned = owned?.has(p.id);
-                  const until = owned?.get(p.id);
+                  const isOwned = hasActiveMembership;
+                  const until = owned?.values().next().value;
                   return (
                   <SelectItem key={p.id} value={p.id} disabled={isOwned}>
                     {p.name} — {p.price} ؋
-                    {isOwned && <span className="ms-2 text-xs text-primary">· {t("memberships.assignedToCustomer")}{until ? ` (${t("memberships.until")} ${new Date(until).toLocaleDateString()})` : ""}</span>}
+                    {isOwned && <span className="ms-2 text-xs text-primary">· {t("memberships.oneActiveOnly")}{until ? ` (${t("memberships.until")} ${new Date(until).toLocaleDateString()})` : ""}</span>}
                   </SelectItem>
                   );
                 })}
@@ -172,7 +190,7 @@ export function SellMembershipDialog({ customerId, trigger, forCurrentVisit = fa
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
-          <Button onClick={() => sell.mutate()} disabled={!selected || !shift.data || sell.isPending}>
+          <Button onClick={() => sell.mutate()} disabled={!selected || !customerId || hasActiveMembership || activeMemberships.isFetching || activeMemberships.isError || !shift.data || sell.isPending}>
             {t("memberships.confirmSale")}
           </Button>
         </DialogFooter>

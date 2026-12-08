@@ -1,5 +1,6 @@
 // Site content localization + social link helpers. Content values may be a plain string (legacy) or { en, fa, ps }.
 import { DEFAULT_TEXT } from "./defaultText";
+import { normalizeWhatsApp } from "@/lib/phone";
 
 export type SiteLang = "en" | "fa" | "ps";
 export const SITE_LANGS: SiteLang[] = ["en", "fa", "ps"];
@@ -51,7 +52,7 @@ export function socialUrl(kind: SocialKind, raw?: string | null): string | null 
   const v = (raw ?? "").trim();
   if (!v) return null;
   if (kind === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? `mailto:${v}` : null;
-  if (kind === "whatsapp") { if (/^https?:\/\//i.test(v)) return v; const n = v.replace(/\D/g, ""); return n.length >= 7 ? `https://wa.me/${n}` : null; }
+  if (kind === "whatsapp") { try { return `https://wa.me/${normalizeWhatsApp(v).slice(1)}`; } catch { return null; } }
   if (/^https?:\/\//i.test(v)) return v;
   const h = v.replace(/^@/, "").replace(/[^\w.\-]/g, "");
   if (!h) return null;

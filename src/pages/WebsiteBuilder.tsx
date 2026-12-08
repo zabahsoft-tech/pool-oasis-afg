@@ -23,6 +23,7 @@ import { blockOf, RECOMMENDED_LAYOUT, SLUG_RE, STARTER_PAGES } from "@/features/
 import { LANG_LABEL, readSettings, SITE_LANGS, SOCIALS, socialUrl, type SiteLang, type SiteSettings } from "@/features/site/i18n";
 import { normalizeUsername, usernameError } from "@/features/site/theme";
 import { newId, type Block, type SiteContext } from "@/features/site/types";
+import { normalizePhoneContent } from "@/lib/phone";
 
 type PageRow = { id: string; slug: string; title: string; sort: number; show_in_nav: boolean; draft: Block[]; published: Block[] | null; seo_title: string | null; seo_description: string | null };
 
@@ -78,7 +79,9 @@ export default function WebsiteBuilder() {
   const [editLang, setEditLang] = useState<SiteLang>("en");
   useEffect(() => { if (site.data?.site) { const st = readSettings((site.data.site as any).theme); setSettings(st); setEditLang(st.default_lang); } }, [site.data]);
   const saveSettings = async () => {
-    const theme = { ...(((site.data?.site as any)?.theme ?? {}) as object), ...settings };
+    let theme;
+    try { theme = normalizePhoneContent({ ...(((site.data?.site as any)?.theme ?? {}) as object), ...settings }); }
+    catch { toast.error(t("phoneValidation.invalid")); return; }
     const { error } = await supabase.from("tenant_sites").update({ theme: theme as any }).eq("tenant_id", tid);
     if (error) toast.error(t("site.editor.saveFailed")); else { toast.success(t("site.settings.saved")); qc.invalidateQueries({ queryKey: ["site-builder", tid] }); }
   };
@@ -95,8 +98,10 @@ export default function WebsiteBuilder() {
     if (!dirty) return;
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(async () => {
+      let normalizedPages;
+      try { normalizedPages = normalizePhoneContent(pages); } catch { return; }
       setSaving(true);
-      const results = await Promise.all(pages.map((p) => supabase.from("tenant_site_pages").update({ draft: p.draft as any, title: p.title, slug: p.slug, sort: p.sort, show_in_nav: p.show_in_nav, seo_title: p.seo_title, seo_description: p.seo_description }).eq("id", p.id)));
+      const results = await Promise.all(normalizedPages.map((p) => supabase.from("tenant_site_pages").update({ draft: p.draft as any, title: p.title, slug: p.slug, sort: p.sort, show_in_nav: p.show_in_nav, seo_title: p.seo_title, seo_description: p.seo_description }).eq("id", p.id)));
       setSaving(false);
       if (results.some((r) => r.error)) toast.error(t("site.editor.saveFailed")); else setDirty(false);
     }, 800);
@@ -121,9 +126,11 @@ export default function WebsiteBuilder() {
   };
 
   const publish = async (on: boolean) => {
+    let normalizedPages;
+    try { normalizedPages = normalizePhoneContent(pages); } catch { toast.error(t("phoneValidation.invalid")); return; }
     if (dirty) await new Promise((r) => setTimeout(r, 900));
     if (on) {
-      const res = await Promise.all(pages.map((p) => supabase.from("tenant_site_pages").update({ published: p.draft as any }).eq("id", p.id)));
+      const res = await Promise.all(normalizedPages.map((p) => supabase.from("tenant_site_pages").update({ published: p.draft as any }).eq("id", p.id)));
       if (res.some((r) => r.error)) { toast.error(t("site.editor.saveFailed")); return; }
     }
     const { error } = await supabase.from("tenant_sites").update({ published: on, published_at: on ? new Date().toISOString() : null }).eq("tenant_id", tid);
@@ -270,7 +277,7 @@ export default function WebsiteBuilder() {
               </div>
               <div className="grid gap-2 sm:grid-cols-2">{SOCIALS.map((k) => { const v = settings.socials[k] ?? ""; const bad = !!v && !socialUrl(k, v); return (
                 <div key={k} className="space-y-1"><Label className="text-xs">{t(`site.social.${k}`)}</Label>
-                  <Input dir="ltr" value={v} placeholder={t(`site.settings.ph_${k}`)} className={bad ? "border-destructive" : ""} onChange={(e) => setSettings({ ...settings, socials: { ...settings.socials, [k]: e.target.value } })} /></div>); })}</div>
+                  <Input dir="ltr" value={v} placeholder={t(`site.settings.ph_${k}`)} className={bad ? "border-destructive" : ""} onChange={(e) => setSettings({ ...settings, socials: { ...settings.socials, [k]: e.target.value } })} />{k === "whatsapp" && bad && <p role="alert" className="text-xs text-destructive">{t("phoneValidation.invalid")}</p>}</div>); })}</div>
             </div>
             <p className="text-xs text-muted-foreground">{t("site.settings.socialHint")}</p>
             <Button onClick={saveSettings}>{t("common.save", "Save")}</Button>
