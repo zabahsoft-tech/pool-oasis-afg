@@ -23,11 +23,12 @@ export function isValidPhone(value: string | null | undefined): boolean {
 }
 
 /** Validate before writes, including screens with Save buttons outside forms. */
-export function normalizePhoneFields<T extends Record<string, unknown>>(fields: T): T {
+export function normalizePhoneFields<T extends object>(fields: T): T {
   const result = { ...fields };
+  const values = result as Record<string, unknown>;
   for (const key of Object.keys(result)) {
-    if (/(^|_)phone$|^whatsapp$/.test(key) && typeof result[key] === "string") {
-      (result as Record<string, unknown>)[key] = normalizePhone(result[key] as string);
+    if (/(^|_)phone$|^whatsapp$/.test(key) && typeof values[key] === "string") {
+      values[key] = normalizePhone(values[key]);
     }
   }
   return result;

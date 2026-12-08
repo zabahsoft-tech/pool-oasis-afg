@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
+import { phoneSchema } from "../_shared/phone.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status });
@@ -11,7 +12,7 @@ const Body = z.discriminatedUnion("action", [
     action: z.literal("contact"),
     username: z.string().min(1).max(40),
     name: z.string().trim().min(1).max(120),
-    phone: z.string().trim().max(40).optional().nullable(),
+    phone: phoneSchema.optional().nullable(),
     email: z.string().trim().email().max(200).optional().or(z.literal("")).nullable(),
     message: z.string().trim().min(1).max(2000),
     website: z.string().max(0).optional(), // honeypot
@@ -48,7 +49,7 @@ Deno.serve(async (req) => {
   let raw: unknown;
   try { raw = await req.json(); } catch { return json({ error: "invalid_json" }, 400); }
   const parsed = Body.safeParse(raw);
-  if (!parsed.success) return json({ error: "invalid_input", details: parsed.error.flatten().fieldErrors }, 400);
+  if (!parsed.success) return json({ error: parsed.error.issues.some(issue => issue.message === "invalid_phone") ? "invalid_phone" : "invalid_input", details: parsed.error.flatten().fieldErrors }, 400);
   const b = parsed.data;
   const username = b.username.replace(/^@/, "").toLowerCase();
 

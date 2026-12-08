@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
+import { phoneSchema } from "../_shared/phone.ts";
 import {
   ACCOUNTING_ACCESS,
   STAFF_ROLES,
@@ -27,7 +28,7 @@ const Body = z.discriminatedUnion("action", [
     email: z.string().email().max(255),
     password: z.string().min(1).max(200),
     full_name: z.string().trim().max(120).optional().default(""),
-    phone: z.string().trim().max(30).optional().default(""),
+    phone: phoneSchema.optional().default(""),
     role: z.enum(STAFF_ROLES),
     accounting_access: z.enum(ACCOUNTING_ACCESS).optional().default("none"),
   }),
@@ -73,7 +74,7 @@ Deno.serve(async (req) => {
     const callerId = claims.claims.sub as string;
 
     const parsed = Body.safeParse(await req.json());
-    if (!parsed.success) return json({ error: parsed.error.flatten() }, 400);
+    if (!parsed.success) return json({ error: parsed.error.issues.some(issue => issue.message === "invalid_phone") ? "invalid_phone" : parsed.error.flatten() }, 400);
     const body = parsed.data;
 
     const { data: isSuper } = await admin.rpc("has_role", {

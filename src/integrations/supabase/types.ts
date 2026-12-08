@@ -4149,6 +4149,7 @@ export type Database = {
       }
       mark_support_read: { Args: { _thread_id: string }; Returns: undefined }
       monthly_pnl: { Args: { _month: number; _year: number }; Returns: Json }
+      normalize_contact_phone: { Args: { _value: string }; Returns: string }
       open_shift: {
         Args: { _opening_float: number }
         Returns: {
