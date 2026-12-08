@@ -4443,6 +4443,10 @@ export type Database = {
         }
         Returns: Json
       }
+      upload_pool_workspace_rows: {
+        Args: { p_changes: Json; p_receipt: string; p_tenant: string }
+        Returns: undefined
+      }
       username_available: { Args: { _username: string }; Returns: boolean }
       visit_account: { Args: { _visit_ids: string[] }; Returns: Json }
       wallet_adjust: {
