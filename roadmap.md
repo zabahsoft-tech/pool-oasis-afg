@@ -1,7 +1,8 @@
 # Entrance payment details
-- [ ] Open a localized payment section automatically when Pay at entrance is selected.
-- [ ] Add payment method and whole entrance-fee discount controls, with exact group allocation and server validation.
-- [ ] Test totals, payloads, validation, English/Dari RTL behavior, and preserve compatible existing check-in calls.
+- [x] Open a localized payment section automatically when Pay at entrance is selected.
+- [x] Add payment method and whole entrance-fee discount controls, with exact group allocation and server validation.
+- [x] Test totals, payloads, validation, English/Dari RTL behavior, anonymous access, and compatible existing check-in calls.
+- [ ] Verify a real signed-in discounted entrance and receipt readback on disposable records; blocked because this user-managed Supabase project cannot mint an authorized preview session. Fictional browser flows passed without changing real payments.
 
 # Visit-account and new-sale discounts
 - [x] Add a guarded, localized discount to the Entrance/Exit account-review settlement.

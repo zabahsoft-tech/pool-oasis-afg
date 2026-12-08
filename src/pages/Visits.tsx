@@ -29,6 +29,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { localizedError } from "@/lib/feedback";
 import { groupOpenVisits } from "@/lib/visits/groups";
 import { selectedVisitMembership } from "@/lib/visits/membershipCheckIn";
+import { entranceAmountToPay, entrancePaymentError, type EntrancePaymentMethod } from "@/lib/visits/entrancePayment";
 
 type PayTiming = "entrance" | "exit";
 type Picked = { id: string; full_name: string; member_code?: string };
@@ -88,6 +89,8 @@ export default function Visits() {
   const [shareMode, setShareMode] = useState(false);
   const [useMembership, setUseMembership] = useState(true);
   const [payTiming, setPayTiming] = useState<PayTiming>("entrance");
+  const [paymentMethod, setPaymentMethod] = useState<EntrancePaymentMethod>("cash");
+  const [entranceDiscount, setEntranceDiscount] = useState("");
 
   const [insideQ, setInsideQ] = useState("");
   const [insideFilter, setInsideFilter] = useState<InsideFilter>("all");
@@ -273,7 +276,7 @@ export default function Visits() {
 
   const resetForm = () => {
     setGroup([]); setSelectedKey(""); setSelectedLocker(""); setShareMode(false);
-    setSearch(""); setKeySearch(""); setPayTiming("entrance"); setUseMembership(true); setPersonKeys({});
+    setSearch(""); setKeySearch(""); setPayTiming("entrance"); setPaymentMethod("cash"); setEntranceDiscount(""); setUseMembership(true); setPersonKeys({});
   };
 
   const createCustomer = useMutation({
@@ -305,17 +308,25 @@ export default function Visits() {
     return s + (membershipId ? 0 : (p.fee?.final ?? 0));
   }, 0), [feePreviews, useMembership]);
 
+  const entranceDiscountAmount = entranceDiscount.trim() === "" ? 0 : Number(entranceDiscount);
+  const entrancePaymentIssue = entrancePaymentError(payTiming === "entrance", totalFee, entranceDiscountAmount, paymentMethod);
+  const entranceTotal = entranceAmountToPay(totalFee, entranceDiscountAmount);
+
   const checkIn = useMutation({
     mutationFn: async () => {
       if (!canManageAccounting) throw new Error(t("staffPage.paymentDenied"));
       if (!group.length || (individual ? group.some(p => !personKeys[p.id]) : !selectedKey)) throw new Error(t("visits.selectCustomerAndKey"));
+      if (entrancePaymentIssue === "discount") throw new Error(t("entranceFlow.discountInvalid"));
       const lockerId = selectedLocker || (shareMode ? sharedKeys.find((k) => k.id === selectedKey)?.locker_id ?? null : null);
+      const payNow = payTiming === "entrance";
+      const discount = payNow && totalFee > 0 ? entranceDiscountAmount : 0;
       const { data, error } = individual ? await (supabase.rpc as any)("checkin_individual_keys", {
         _assignments: group.map(p => ({ customer_id: p.id, key_id: personKeys[p.id] })),
-        _use_membership: useMembership, _pay_now: payTiming === "entrance",
+        _use_membership: useMembership, _pay_now: payNow, _payment_method: paymentMethod, _discount: discount,
       }) : await (supabase.rpc as any)("checkin_visit_group", {
         _customers: group.map(p => p.id), _key_id: selectedKey, _locker_id: lockerId,
-        _use_membership: useMembership, _pay_now: payTiming === "entrance", _share_existing: shareMode,
+        _use_membership: useMembership, _pay_now: payNow, _share_existing: shareMode,
+        _payment_method: paymentMethod, _discount: discount,
       });
       if (error) throw error;
       return data as { visit_ids: string[]; sale_ids: string[] };
@@ -650,7 +661,7 @@ export default function Visits() {
                   <span className="h-5 w-5 rounded-full bg-primary text-primary-foreground text-[11px] flex items-center justify-center">3</span>
                   {t("visits.payTiming")}
                 </Label>
-                <RadioGroup value={payTiming} onValueChange={(v) => setPayTiming(v as PayTiming)} className="grid grid-cols-2 gap-2">
+                <RadioGroup value={payTiming} onValueChange={(v) => { setPayTiming(v as PayTiming); if (v === "exit") setEntranceDiscount(""); }} className="grid grid-cols-2 gap-2">
                   {(["entrance", "exit"] as PayTiming[]).map((opt) => (
                     <label key={opt} className={`flex items-center gap-2 rounded-md border px-2 py-2 cursor-pointer text-xs ${payTiming === opt ? "border-primary bg-primary/5" : ""}`}>
                       <RadioGroupItem value={opt} />
@@ -661,15 +672,54 @@ export default function Visits() {
               </section>
             )}
 
+            {showFee && payTiming === "entrance" && (
+              <section aria-label={t("entranceFlow.entrancePayment")} className="lg:col-span-2 rounded-xl border border-primary/25 bg-primary/[0.035] p-4 space-y-4">
+                <div>
+                  <h3 className="font-semibold flex items-center gap-2"><Wallet className="h-4 w-4 text-primary" />{t("entranceFlow.entrancePayment")}</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">{t("entranceFlow.entrancePaymentHint")}</p>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="entrance-discount">{t("entranceFlow.entranceDiscount")}</Label>
+                    <div className="relative">
+                      <Input id="entrance-discount" type="number" inputMode="numeric" min="0" max={totalFee} step="1" value={entranceDiscount} onChange={(e) => setEntranceDiscount(e.target.value)} className="pe-10" aria-invalid={entrancePaymentIssue === "discount"} />
+                      <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">؋</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[0, 5, 10, 20].map((percent) => <Button key={percent} type="button" size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => setEntranceDiscount(String(Math.floor(totalFee * percent / 100)))}>{percent}%</Button>)}
+                    </div>
+                    <p className="text-xs text-muted-foreground">{t("entranceFlow.entranceDiscountHint")}</p>
+                    {entrancePaymentIssue === "discount" && <p role="alert" className="text-xs text-destructive">{t("entranceFlow.discountInvalid")}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("entranceFlow.method")}</Label>
+                    <RadioGroup value={paymentMethod} onValueChange={(v) => setPaymentMethod(v as EntrancePaymentMethod)} className="grid grid-cols-3 gap-2">
+                      {(["cash", "card", "other"] as EntrancePaymentMethod[]).map((method) => (
+                        <label key={method} className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs cursor-pointer ${paymentMethod === method ? "border-primary bg-primary/10 font-medium" : "bg-card"}`}>
+                          <RadioGroupItem value={method} aria-label={t(method === "cash" ? "pos.cash" : method === "card" ? "pos.card" : "pos.otherPay")} />
+                          <span>{t(method === "cash" ? "pos.cash" : method === "card" ? "pos.card" : "pos.otherPay")}</span>
+                        </label>
+                      ))}
+                    </RadioGroup>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2 rounded-lg bg-card border p-3 text-center">
+                  <div><div className="text-[11px] text-muted-foreground">{t("entranceFlow.beforeDiscount")}</div><div className="font-semibold tabular-nums"><bdi>{totalFee} ؋</bdi></div></div>
+                  <div><div className="text-[11px] text-muted-foreground">{t("entranceFlow.discount")}</div><div className="font-semibold tabular-nums"><bdi>−{entrancePaymentIssue ? 0 : entranceDiscountAmount} ؋</bdi></div></div>
+                  <div><div className="text-[11px] text-muted-foreground">{t("entranceFlow.amountToPay")}</div><div className="font-bold text-primary tabular-nums"><bdi>{entranceTotal} ؋</bdi></div></div>
+                </div>
+              </section>
+            )}
+
             <div className="lg:col-span-2 border-t py-4 flex items-center justify-between gap-3 flex-wrap">
               <div className="text-sm min-w-0">
                 <div className="text-muted-foreground text-xs">{t("visits.entryFee")}</div>
                 <div className="font-semibold tabular-nums">{totalFee} ؋</div>
                 {selectedKeyCode && <div className="text-xs text-muted-foreground truncate">{t("keys.code")}: {selectedKeyCode}</div>}
               </div>
-              <Button size="lg" onClick={() => checkIn.mutate()} disabled={!group.length || (individual ? group.some(p => !personKeys[p.id]) : !selectedKey) || checkIn.isPending}>
+              <Button size="lg" onClick={() => checkIn.mutate()} disabled={!group.length || (individual ? group.some(p => !personKeys[p.id]) : !selectedKey) || checkIn.isPending || entrancePaymentIssue !== null}>
                 <LogIn className="h-4 w-4 me-2" />
-                {group.length > 1 ? t("visits.checkInGroup", { count: group.length }) : t("visits.checkIn")}
+                {showFee && payTiming === "entrance" ? t("entranceFlow.payNow") : group.length > 1 ? t("visits.checkInGroup", { count: group.length }) : t("visits.checkIn")}
               </Button>
             </div>
           </CardContent>
