@@ -29,5 +29,5 @@ export function canPayDividend(amount: number, earned: number, paid: number) {
 }
 export function partnerError(error: unknown) {
   const message = error && typeof error==='object' && 'message' in error ? String(error.message) : String(error);
-  return ['partner_invalid_setup','partner_shares_total','partner_not_found','partner_invalid_period','partner_period_sequence','partner_review_changed','partner_invalid_payout','partner_reference_required','partner_insufficient_balance','partner_reason_required','partner_payout_not_found','plan_expired_read_only','email_verification_required','not_authorized'].find(k=>message.includes(k)) ?? 'failed';
+  return ['partner_month_not_ended','partner_month_declared','partner_month_locked','money_insufficient','money_account_archived','partner_invalid_setup','partner_shares_total','partner_not_found','partner_invalid_period','partner_period_sequence','partner_review_changed','partner_invalid_payout','partner_reference_required','partner_insufficient_balance','partner_reason_required','partner_payout_not_found','plan_expired_read_only','email_verification_required','not_authorized'].find(k=>message.includes(k)) ?? 'failed';
 }

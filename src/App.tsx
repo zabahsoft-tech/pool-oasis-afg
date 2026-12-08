@@ -43,6 +43,7 @@ import Audit from "@/pages/Audit";
 import Expenses from "@/pages/Expenses";
 import Accounting from "@/pages/Accounting";
 import Partners from "@/pages/Partners";
+import MoneyAccounts from "@/pages/MoneyAccounts";
 import Lockers from "@/pages/Lockers";
 import Sessions from "@/pages/Sessions";
 import VisitsHistory from "@/pages/VisitsHistory";
@@ -195,6 +196,7 @@ export default function App() {
                       <Route path="/app/accounting" element={<Accounting />} />
                       <Route element={<AccountingRoute manage />}>
                         <Route path="/app/partners" element={<Partners />} />
+                        <Route path="/app/money-accounts" element={<MoneyAccounts />} />
                       </Route>
                     </Route>
                     <Route element={<FeatureRoute feature="insights" />}>

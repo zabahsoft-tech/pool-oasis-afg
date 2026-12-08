@@ -1,4 +1,5 @@
 import { NavLink, useLocation } from "react-router-dom";
+import { Landmark } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useFeatures, type FeatureKey } from "@/hooks/useFeature";
@@ -104,6 +105,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
             ...(canViewAccounting ? [{ to: "/app/expenses", icon: Receipt, label: t("nav.expenses") }] : []),
             ...(canViewAccounting && has("accounting") ? [{ to: "/app/accounting", icon: Calculator, label: t("nav.accounting") }] : []),
             ...(canManageAccounting && has("accounting") ? [{ to: "/app/partners", icon: Users, label: t("partners.title") }] : []),
+            ...(canViewAccounting ? [{ to: "/app/money-accounts", icon: Landmark, label: t("moneyAccounts.title") }] : []),
             ...(canViewAccounting ? [{ to: "/app/wallet", icon: WalletIcon, label: t("nav.wallet") }] : []),
           ],
         },
