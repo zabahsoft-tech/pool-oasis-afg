@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { useTranslation } from "react-i18next";
-import { Shield, Crown, UserCog, KeyRound, ShoppingBag, User } from "lucide-react";
+import { Shield, Crown, UserCog, KeyRound, ShoppingBag, User, ClipboardCheck } from "lucide-react";
 import type { AppRole } from "@/lib/auth/AuthContext";
 
 const META: Record<AppRole, { icon: any; classes: string; key: string }> = {
@@ -8,6 +8,7 @@ const META: Record<AppRole, { icon: any; classes: string; key: string }> = {
   tenant_admin:  { icon: Shield,      classes: "bg-primary/15 text-primary ring-primary/30",          key: "roles.tenant_admin" },
   receptionist:  { icon: KeyRound,    classes: "bg-sky-500/15 text-sky-600 ring-sky-500/30",          key: "roles.receptionist" },
   shopkeeper:    { icon: ShoppingBag, classes: "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30", key: "roles.shopkeeper" },
+  attendance_officer: { icon: ClipboardCheck, classes: "bg-violet-500/15 text-violet-600 ring-violet-500/30", key: "roles.attendance_officer" },
   customer:      { icon: User,        classes: "bg-muted text-muted-foreground ring-border",          key: "roles.customer" },
 };
 

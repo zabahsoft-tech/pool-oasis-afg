@@ -1,4 +1,4 @@
-export const STAFF_ROLES = ["tenant_admin", "receptionist", "shopkeeper"] as const;
+export const STAFF_ROLES = ["tenant_admin", "receptionist", "shopkeeper", "attendance_officer"] as const;
 export const ACCOUNTING_ACCESS = ["none", "view", "manage"] as const;
 
 export type StaffRole = (typeof STAFF_ROLES)[number];

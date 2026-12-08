@@ -39,7 +39,7 @@ export function useStaffList() {
   return useQuery({
     queryKey: ['hr', 'staff', tenantId], enabled: !!tenantId,
     queryFn: async (): Promise<StaffMember[]> => {
-      const { data: roles, error } = await supabase.from('user_roles').select('user_id, role').eq('tenant_id', tenantId!).in('role', ['tenant_admin', 'receptionist', 'shopkeeper']);
+      const { data: roles, error } = await supabase.from('user_roles').select('user_id, role').eq('tenant_id', tenantId!).in('role', ['tenant_admin', 'receptionist', 'shopkeeper', 'attendance_officer']);
       if (error) throw error;
       const ids = [...new Set((roles ?? []).map((r) => r.user_id))];
       if (!ids.length) return [];

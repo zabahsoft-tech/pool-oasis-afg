@@ -42,7 +42,7 @@ import { usePlanBilling } from "@/hooks/usePlanBilling";
 import { isLimitReached } from "@/lib/billing";
 import { PlanLimitNotice } from "@/components/billing/PlanLimitNotice";
 
-const STAFF_ROLES = ["tenant_admin", "receptionist", "shopkeeper"] as const;
+const STAFF_ROLES = ["tenant_admin", "receptionist", "shopkeeper", "attendance_officer"] as const;
 const ACCOUNTING_ACCESS = ["none", "view", "manage"] as const;
 type StaffRole = (typeof STAFF_ROLES)[number];
 export type AccountingAccess = (typeof ACCOUNTING_ACCESS)[number];

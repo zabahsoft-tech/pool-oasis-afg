@@ -10,8 +10,10 @@ import {
   Building2, UserCog, LogOut, Package, BadgeCheck, ShoppingCart, Boxes,
   BarChart3, Megaphone, ScrollText, Receipt, Calculator, Calendar, LockKeyhole,
   History, TrendingUp, Wallet as WalletIcon, MoreHorizontal, Inbox, LayoutTemplate, Palette, FileText,
+  ClipboardCheck,
 } from "lucide-react";
 import { useState } from "react";
+import { canUseAttendanceDesk, isOfficerOnly } from "@/lib/hr/attendanceDesk";
 
 type Item = { to: string; icon: any; label: string; end?: boolean };
 
@@ -35,7 +37,10 @@ export function MobileBottomNav({ variant = "tenant" }: Props) {
         { to: "/admin/branding", icon: Palette, label: t("branding.title") },
         { to: "/admin/documents", icon: FileText, label: t("documents.nav") },
       ]
+    : isOfficerOnly(roles)
+    ? [{ to: "/app/attendance-desk", icon: ClipboardCheck, label: t("desk.title") }]
     : [
+        ...(canUseAttendanceDesk(roles, canManageAccounting) ? [{ to: "/app/attendance-desk", icon: ClipboardCheck, label: t("desk.title") }] : []),
         { to: "/app", icon: LayoutDashboard, label: t("nav.dashboard"), end: true },
         { to: "/app/visits", icon: LogInIcon, label: t("nav.visits") },
         { to: "/app/visits/history", icon: History, label: t("nav.visitsHistory") },

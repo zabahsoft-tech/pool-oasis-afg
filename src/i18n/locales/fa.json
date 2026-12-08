@@ -1014,7 +1014,8 @@
       "role": {
         "tenant_admin": "مدیر مستاجر",
         "receptionist": "پذیرش",
-        "shopkeeper": "فروشگاه"
+        "shopkeeper": "فروشگاه",
+        "attendance_officer": "مسئول حاضری"
       },
       "accountingLabel": "دسترسی حسابداری",
       "statusUpdated": "وضعیت حساب به‌روز شد",
@@ -1689,7 +1690,8 @@
     "tenant_admin": "مدیر استخر",
     "receptionist": "پذیرش",
     "shopkeeper": "فروشنده",
-    "customer": "مشتری"
+    "customer": "مشتری",
+    "attendance_officer": "مسئول حاضری"
   },
   "profile": {
     "title": "پروفایل من",
@@ -1987,7 +1989,8 @@
     "roles": {
       "tenant_admin": "مالک",
       "receptionist": "پذیرش‌گر",
-      "shopkeeper": "فروشنده"
+      "shopkeeper": "فروشنده",
+      "attendance_officer": "مسئول حاضری"
     }
   },
   "staffPage": {
@@ -2066,5 +2069,12 @@
     },
     "staffLimitReachedPro": "هر {{cap}} جای کارمند در طرح Pro استفاده شده است. برای کارمند نامحدود به Enterprise ارتقا دهید.",
     "customerLimitReachedPro": "ظرفیت {{cap}} مشتری فعال در طرح Pro تکمیل است. برای مشتری نامحدود به Enterprise ارتقا دهید."
+  },
+  "desk": {
+    "title": "میز حاضری",
+    "subtitle": "حاضری امروز کارمندان. برای ثبت ورود یا خروج روی هر نفر بزنید.",
+    "search": "جستجوی کارمند",
+    "todayOnly": "اینجا فقط حاضری امروز ثبت می‌شود.",
+    "empty": "کارمندی پیدا نشد"
   }
 }

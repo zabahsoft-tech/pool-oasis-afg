@@ -71,7 +71,7 @@ export function JoinRequestsTab() {
               <Select dir={i18n.dir()} value={c.role} onValueChange={(v) => upd(r.id, r, { role: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {["tenant_admin", "receptionist", "shopkeeper"].map((ro) => <SelectItem key={ro} value={ro}>{t(`joinReq.roles.${ro}`)}</SelectItem>)}
+                  {["tenant_admin", "receptionist", "shopkeeper", "attendance_officer"].map((ro) => <SelectItem key={ro} value={ro}>{t(`joinReq.roles.${ro}`)}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Button onClick={() => approve(r)}>{t("joinReq.assign")}</Button>

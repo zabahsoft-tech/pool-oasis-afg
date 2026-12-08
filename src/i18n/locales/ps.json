@@ -1014,7 +1014,8 @@
       "role": {
         "tenant_admin": "د مستاجر مدیر",
         "receptionist": "استقبالیه",
-        "shopkeeper": "پلورنځی"
+        "shopkeeper": "پلورنځی",
+        "attendance_officer": "د حاضرۍ مسؤل"
       },
       "accountingLabel": "د حسابدارۍ لاسرسی",
       "statusUpdated": "د حساب حالت تازه شو",
@@ -1689,7 +1690,8 @@
     "tenant_admin": "د پول مدیر",
     "receptionist": "استقبالیه",
     "shopkeeper": "پلورونکی",
-    "customer": "پیرودونکی"
+    "customer": "پیرودونکی",
+    "attendance_officer": "د حاضرۍ مسؤل"
   },
   "profile": {
     "title": "زما پروفایل",
@@ -1987,7 +1989,8 @@
     "roles": {
       "tenant_admin": "مالک",
       "receptionist": "پذیرش کوونکی",
-      "shopkeeper": "پلورونکی"
+      "shopkeeper": "پلورونکی",
+      "attendance_officer": "د حاضرۍ مسؤل"
     }
   },
   "staffPage": {
@@ -2066,5 +2069,12 @@
     },
     "staffLimitReachedPro": "په Pro کې ټول {{cap}} د کارکوونکو ځایونه ډک دي. د نامحدود کارکوونکو لپاره Enterprise ته لوړ کړئ.",
     "customerLimitReachedPro": "په Pro کې د {{cap}} فعالو پېرودونکو حد ډک شوی. د نامحدود پېرودونکو لپاره Enterprise ته لوړ کړئ."
+  },
+  "desk": {
+    "title": "د حاضرۍ مېز",
+    "subtitle": "د نن ورځې د کارکوونکو حاضري. د راتګ یا وتلو ثبتولو لپاره پر هر کس ټک وکړئ.",
+    "search": "کارکوونکی ولټوئ",
+    "todayOnly": "دلته یوازې د نن حاضري ثبتېږي.",
+    "empty": "کارکوونکی ونه موندل شو"
   }
 }

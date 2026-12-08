@@ -1014,7 +1014,8 @@
       "role": {
         "tenant_admin": "Tenant admin",
         "receptionist": "Receptionist",
-        "shopkeeper": "Shopkeeper"
+        "shopkeeper": "Shopkeeper",
+        "attendance_officer": "Attendance officer"
       },
       "accountingLabel": "Accounting access",
       "statusUpdated": "Account status updated",
@@ -1689,7 +1690,8 @@
     "tenant_admin": "Pool admin",
     "receptionist": "Receptionist",
     "shopkeeper": "Shopkeeper",
-    "customer": "Customer"
+    "customer": "Customer",
+    "attendance_officer": "Attendance officer"
   },
   "profile": {
     "title": "My profile",
@@ -1987,7 +1989,8 @@
     "roles": {
       "tenant_admin": "Owner",
       "receptionist": "Receptionist",
-      "shopkeeper": "Shopkeeper"
+      "shopkeeper": "Shopkeeper",
+      "attendance_officer": "Attendance officer"
     }
   },
   "staffPage": {
@@ -2066,5 +2069,12 @@
     },
     "staffLimitReachedPro": "You have used all {{cap}} Pro staff places. Upgrade to Enterprise for unlimited staff.",
     "customerLimitReachedPro": "Your Pro limit of {{cap}} active customers is full. Upgrade to Enterprise for unlimited customers."
+  },
+  "desk": {
+    "title": "Attendance desk",
+    "subtitle": "Today's staff attendance. Tap a person to record their clock in or clock out.",
+    "search": "Search staff",
+    "todayOnly": "Only today can be recorded here.",
+    "empty": "No staff found"
   }
 }

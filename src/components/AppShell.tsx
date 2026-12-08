@@ -1,4 +1,5 @@
-import { Outlet, useNavigate } from "react-router-dom";
+import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { isOfficerOnly, officerPathAllowed } from "@/lib/hr/attendanceDesk";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -42,10 +43,12 @@ interface Props {
 
 export function AppShell({ variant = "tenant" }: Props) {
   const { t } = useTranslation();
-  const { signOut, tenant } = useAuth();
+  const { signOut, tenant, roles } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const brand = useBranding();
   useNotificationsRealtime();
+  const officerBlocked = variant === "tenant" && isOfficerOnly(roles) && !officerPathAllowed(pathname);
 
 
   const handleSignOut = async () => {
@@ -53,6 +56,7 @@ export function AppShell({ variant = "tenant" }: Props) {
     navigate("/auth", { replace: true });
   };
 
+  if (officerBlocked) return <Navigate to="/app/attendance-desk" replace />;
   return (
     <SidebarProvider>
       <div className="relative flex min-h-screen w-full bg-background">

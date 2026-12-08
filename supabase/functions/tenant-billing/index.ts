@@ -110,7 +110,7 @@ Deno.serve(async (req) => {
 
     if (body.action === "overview") {
       const staffMembership = memberships?.some((row) =>
-        row.tenant_id === tenantId && ["tenant_admin", "receptionist", "shopkeeper"].includes(row.role)
+        row.tenant_id === tenantId && ["tenant_admin", "receptionist", "shopkeeper", "attendance_officer"].includes(row.role)
       );
       if (!isSuper && !staffMembership) return json({ error: "forbidden" }, 403);
       const { data, error } = await admin.rpc("tenant_billing_overview_for", {

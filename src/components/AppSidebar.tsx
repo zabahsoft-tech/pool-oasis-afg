@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { Landmark } from "lucide-react";
+import { Landmark, ClipboardCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useFeatures, type FeatureKey } from "@/hooks/useFeature";
@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useBranding } from "@/lib/branding/useBranding";
+import { canUseAttendanceDesk, isOfficerOnly } from "@/lib/hr/attendanceDesk";
 import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { useSupportUnread } from "@/lib/chat/useSupportUnread";
@@ -54,7 +55,9 @@ export function AppSidebar({ variant = "tenant" }: Props) {
   const supportUnread = useSupportUnread();
   const brand = useBranding();
 
-  const groups: Group[] = variant === "admin"
+  const groups: Group[] = variant === "tenant" && isOfficerOnly(roles)
+    ? [{ label: t("hr.title"), items: [{ to: "/app/attendance-desk", icon: ClipboardCheck, label: t("desk.title") }] }]
+    : variant === "admin"
     ? [{
         label: t("nav.tenants"),
         items: [
@@ -95,6 +98,7 @@ export function AppSidebar({ variant = "tenant" }: Props) {
             { to: "/app/customers", icon: Users, label: t("nav.customers") },
             ...(isAdmin || roles.includes("super_admin") ? [{ to: "/app/staff", icon: UserCog, label: t("nav.staff") }] : []),
             ...(roles.some((r) => r === "tenant_admin" || r === "receptionist" || r === "shopkeeper") ? [{ to: "/app/hr", icon: CalendarClock, label: t("hr.title") }] : []),
+            ...(canUseAttendanceDesk(roles, canManageAccounting) ? [{ to: "/app/attendance-desk", icon: ClipboardCheck, label: t("desk.title") }] : []),
           ],
         },
         {

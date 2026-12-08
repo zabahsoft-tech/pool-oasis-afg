@@ -6,7 +6,7 @@ import { clearAllPersistedCaches } from "@/lib/queryPersister";
 import { accountingCapabilities } from "./accounting";
 import { resolveAuthContext } from "./contextRefresh";
 
-export type AppRole = "super_admin" | "tenant_admin" | "receptionist" | "shopkeeper" | "customer";
+export type AppRole = "super_admin" | "tenant_admin" | "receptionist" | "shopkeeper" | "attendance_officer" | "customer";
 export type TenantStatus = "pending" | "active" | "suspended";
 export type AccountingAccess = "none" | "view" | "manage";
 

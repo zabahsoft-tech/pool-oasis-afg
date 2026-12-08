@@ -51,6 +51,7 @@ import CustomerBook from "@/pages/CustomerBook";
 import Settings from "@/pages/Settings";
 import Staff from "@/pages/Staff";
 import HR from "@/pages/HR";
+import AttendanceDesk from "@/pages/AttendanceDesk";
 import Insights from "@/pages/Insights";
 import SuperAdmin from "@/pages/SuperAdmin";
 import Support from "@/pages/Support";
@@ -210,6 +211,7 @@ export default function App() {
                   <Route path="/app/audit" element={<Audit />} />
                   <Route path="/app/staff" element={<Staff />} />
                   <Route path="/app/hr" element={<HR />} />
+                  <Route path="/app/attendance-desk" element={<AttendanceDesk />} />
                   <Route path="/app/locked" element={<LockedFeature />} />
                   <Route path="/app/support" element={<Support />} />
                   <Route path="/app/settings" element={<Settings />} />

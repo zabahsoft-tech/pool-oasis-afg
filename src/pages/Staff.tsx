@@ -28,7 +28,7 @@ import { Mail, Pencil, ShieldCheck, ShieldOff, UserMinus } from "lucide-react";
 import { toast } from "sonner";
 import { PlanLimitNotice } from "@/components/billing/PlanLimitNotice";
 
-const STAFF_ROLES: UserRow["role"][] = ["tenant_admin", "receptionist", "shopkeeper"];
+const STAFF_ROLES: UserRow["role"][] = ["tenant_admin", "receptionist", "shopkeeper", "attendance_officer"];
 const ACCOUNTING_ACCESS: AccountingAccess[] = ["none", "view", "manage"];
 
 export default function Staff() {

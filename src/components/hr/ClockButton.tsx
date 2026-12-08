@@ -14,7 +14,7 @@ export function ClockButton() {
   const { t, i18n } = useTranslation();
   const { user, roles, tenant } = useAuth();
   const qc = useQueryClient();
-  const isStaff = roles.some((r) => r === 'tenant_admin' || r === 'receptionist' || r === 'shopkeeper');
+  const isStaff = roles.some((r) => r === 'tenant_admin' || r === 'receptionist' || r === 'shopkeeper' || r === 'attendance_officer');
   const today = new Date().toLocaleDateString('en-CA');
   const q = useQuery({
     queryKey: ['hr', 'my-latest', user?.id], refetchInterval: 60000, enabled: !!user && !!tenant && isStaff,
