@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { HowItWorks } from '@/components/accounts/HowItWorks';
+import { CashLedger } from '@/components/accounts/CashLedger';
 import { canMove, moneyError, useMoneyAccounts, type AccountKind, type MoneyAccount, type Movement } from '@/lib/partners/accounts';
 
 const icons = { cash: Wallet, bank: Landmark, sarrafi: Building2, other: Banknote };
@@ -49,6 +50,7 @@ export default function MoneyAccounts() {
         <p className="text-xl font-semibold">{money(a.balance)}</p>
         <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={!canEdit || a.archived} onClick={() => setModal({ adjust: a })}><Scale className="h-4 w-4" />{tr('adjust')}</Button><Button size="sm" variant="ghost" disabled={!canEdit} onClick={() => setModal({ edit: a })}>{a.archived ? tr('unarchive') : tr('archive')}</Button><Button size="sm" variant="ghost" onClick={() => setFilter(a.id)}>{tr('history')}</Button></div>
       </CardContent></Card>; })}</div>
+      <CashLedger accounts={accounts} canEdit={canEdit} onChanged={refresh} />
       <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">{tr('history')}</h2><Select value={filter} onValueChange={setFilter}><SelectTrigger className="w-56"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{tr('allAccounts')}</SelectItem>{accounts.map(a => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}</SelectContent></Select></div>
         <Table><TableHeader><TableRow><TableHead>{tr('date')}</TableHead><TableHead>{tr('name')}</TableHead><TableHead>{tr('kind')}</TableHead><TableHead>{tr('amount')}</TableHead><TableHead>{tr('note')}</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{movements.isPending ? <TableRow><TableCell colSpan={6}><Skeleton className="h-8" /></TableCell></TableRow> : !movements.data?.length ? <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">{tr('empty')}</TableCell></TableRow> : movements.data.map(m => <TableRow key={m.id}>

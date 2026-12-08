@@ -1338,6 +1338,8 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          is_default_bank: boolean
+          is_default_cash: boolean
           kind: string
           name: string
           tenant_id: string
@@ -1350,6 +1352,8 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          is_default_bank?: boolean
+          is_default_cash?: boolean
           kind: string
           name: string
           tenant_id: string
@@ -1361,6 +1365,8 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          is_default_bank?: boolean
+          is_default_cash?: boolean
           kind?: string
           name?: string
           tenant_id?: string
@@ -4025,6 +4031,7 @@ export type Database = {
         Args: { _membership_id: string; _reason: string }
         Returns: Json
       }
+      cash_summary: { Args: { _from: string; _to: string }; Returns: Json }
       charge_all_monthly_fees: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -4486,6 +4493,17 @@ export type Database = {
         Returns: string
       }
       mark_support_read: { Args: { _thread_id: string }; Returns: undefined }
+      money_ledger: {
+        Args: {
+          _account: string
+          _from: string
+          _group: string
+          _limit: number
+          _offset: number
+          _to: string
+        }
+        Returns: Json
+      }
       money_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       month_money_breakdown: {
         Args: { _end: string; _start: string }
@@ -4724,6 +4742,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      set_default_bank: { Args: { _id: string }; Returns: undefined }
       set_default_document_template: {
         Args: { _id: string }
         Returns: undefined

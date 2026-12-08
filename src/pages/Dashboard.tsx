@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { GettingStarted } from "@/components/onboarding/GettingStarted";
+import { CashOnHandCard } from "@/components/accounts/CashOnHandCard";
 import { Users, KeyRound, LogIn, BarChart3, UserCog, Activity, BadgeCheck, Clock, Wallet, Receipt, TrendingUp, AlertTriangle, Calendar } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { ChartState } from "@/components/charts/ChartStates";
@@ -120,6 +121,7 @@ export default function Dashboard() {
       </div>
 
       <GettingStarted />
+      {canViewAccounting && <CashOnHandCard />}
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {visibleStats.map((s) => (
