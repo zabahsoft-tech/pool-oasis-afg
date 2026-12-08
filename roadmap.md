@@ -1,7 +1,8 @@
 # POS equipment rentals
-- [ ] Add rental catalog quantities, per-visit prices, and protected issue/return tracking.
-- [ ] Add localized POS rental controls and pool-key billing, with live available/in-use counts.
-- [ ] Verify stock limits, exit settlement, returns, and English/Dari layouts.
+- [x] Add rental catalog quantities, per-visit prices, and protected issue/return tracking.
+- [x] Add localized POS rental controls and pool-key billing, with live available/in-use counts.
+- [x] Verify stock limits, exit settlement, returns, and English/Dari layouts: 233 tests passed; live rollback check passed with no retained records; fictional UI setup, issuance, early return, exit payment and paid readback passed.
+- [ ] Verify a real signed-in rental and receipt through the browser; blocked because the external Supabase connection cannot mint a session.
 
 # Entrance payment details
 - [x] Open a localized payment section automatically when Pay at entrance is selected.
