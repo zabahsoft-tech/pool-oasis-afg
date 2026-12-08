@@ -4670,7 +4670,6 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      is_attendance_desk: { Args: { _t?: string }; Returns: boolean }
       is_my_customer: { Args: { _customer_id: string }; Returns: boolean }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       issue_equipment_rental: {
