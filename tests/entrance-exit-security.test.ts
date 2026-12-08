@@ -8,3 +8,7 @@ for (const [name, body] of Object.entries({checkin_individual_keys:{_assignments
   expect(r.ok).toBe(false);expect([401,403]).toContain(r.status);
  });
 }
+test('anonymous callers cannot apply visit-account discounts',async()=>{
+ const r=await fetch(`${url}/rest/v1/rpc/checkout_visit_group`,{method:'POST',headers:{apikey:key,Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({_visit_ids:[crypto.randomUUID()],_payment_method:'cash',_discount:10})});
+ expect(r.ok).toBe(false);expect([401,403]).toContain(r.status);
+});
