@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { localizedError } from '@/lib/feedback';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { timeOf } from '@/lib/hr/useHR';
+import { formatHours, workedMinutes } from '@/lib/hr/attendanceStatus';
 
 /** Header clock in/out. Server time and the clock_in/clock_out RPCs are authoritative. */
 export function ClockButton() {
@@ -16,7 +17,7 @@ export function ClockButton() {
   const isStaff = roles.some((r) => r === 'tenant_admin' || r === 'receptionist' || r === 'shopkeeper');
   const today = new Date().toLocaleDateString('en-CA');
   const q = useQuery({
-    queryKey: ['hr', 'my-latest', user?.id], enabled: !!user && !!tenant && isStaff,
+    queryKey: ['hr', 'my-latest', user?.id], refetchInterval: 60000, enabled: !!user && !!tenant && isStaff,
     queryFn: async () => {
       const { data, error } = await supabase.from('attendance_records').select('id, work_date, clock_in, clock_out')
         .eq('user_id', user!.id).order('clock_in', { ascending: false }).limit(1).maybeSingle();
@@ -39,7 +40,8 @@ export function ClockButton() {
     <Button size="sm" variant={open ? 'outline' : 'default'} className="h-8 rounded-full gap-1.5" disabled={m.isPending || q.isLoading}
       onClick={() => m.mutate(open ? 'out' : 'in')} title={open ? t('hr.clockedInAt', { time: timeOf(rec!.clock_in, i18n.language) }) : undefined}>
       {open ? <LogOut className="h-3.5 w-3.5 rtl:-scale-x-100" /> : <LogIn className="h-3.5 w-3.5 rtl:-scale-x-100" />}
-      <span className="hidden sm:inline">{open ? t('hr.clockOut') : t('hr.clockIn')}</span>
+      <span className="hidden sm:inline">{open ? t('hr.att.endDay') : t('hr.att.startDay')}</span>
+      {open && <span className="hidden md:inline text-xs text-muted-foreground">· <bdi dir="ltr">{timeOf(rec!.clock_in, i18n.language)} · {formatHours(workedMinutes(rec!))}</bdi></span>}
     </Button>
   );
 }

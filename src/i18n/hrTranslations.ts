@@ -26,6 +26,7 @@ const en = {
     hr_forbidden: 'You do not have permission for HR actions.', hr_reason_required: 'Enter a reason for the correction.', hr_invalid_times: 'Clock-out must be after clock-in.',
     hr_period_paid: 'This month is already paid and locked.', hr_leave_reviewed: 'This request was already reviewed.', hr_leave_balance_exceeded: 'Not enough leave balance for this request.',
     hr_invalid_period: 'Choose a valid month.', hr_already_paid: 'This payslip is already paid.' },
+  att: { worked: 'Hours worked', finished: 'Finished', missingOut: 'Missing clock out', recordIn: 'Record clock in', recordOut: 'Record clock out', nowIn: 'Clock in now', nowOut: 'Clock out now', quickReason: 'Recorded by manager', startDay: 'Start day', endDay: 'End day', sinceShort: 'In {{time}} · {{hours}}', stillWorking: 'Still working', left: 'Left', dayView: 'Full-day attendance', dayHint: 'Who started the day, who is working and who has left.' },
 };
 type T = typeof en;
 const fa: T = {
@@ -56,6 +57,7 @@ const fa: T = {
     hr_forbidden: 'اجازهٔ کارهای منابع بشری را ندارید.', hr_reason_required: 'دلیل اصلاح را بنویسید.', hr_invalid_times: 'زمان خروج باید بعد از ورود باشد.',
     hr_period_paid: 'این ماه پرداخت و قفل شده است.', hr_leave_reviewed: 'این درخواست قبلاً بررسی شده است.', hr_leave_balance_exceeded: 'بیلانس رخصتی کافی نیست.',
     hr_invalid_period: 'یک ماه درست انتخاب کنید.', hr_already_paid: 'این معاش‌نامه قبلاً پرداخت شده است.' },
+  att: { worked: 'ساعات کار', finished: 'تمام کرد', missingOut: 'خروج ثبت نشده', recordIn: 'ثبت ورود', recordOut: 'ثبت خروج', nowIn: 'ثبت ورود حالا', nowOut: 'ثبت خروج حالا', quickReason: 'ثبت توسط مدیر', startDay: 'شروع روز', endDay: 'پایان روز', sinceShort: 'ورود {{time}} · {{hours}}', stillWorking: 'در حال کار', left: 'رفته', dayView: 'حاضری کامل روز', dayHint: 'چه کسی روز را شروع کرده، چه کسی کار می‌کند و چه کسی رفته است.' },
 };
 const ps: T = {
   title: 'بشري سرچینې او حاضري', subtitle: 'د کارکوونکو شفټونه، حاضري، رخصتي او معاشونه',
@@ -85,5 +87,6 @@ const ps: T = {
     hr_forbidden: 'د بشري سرچینو اجازه نلرئ.', hr_reason_required: 'د سمون دلیل ولیکئ.', hr_invalid_times: 'وتل باید له راتګ وروسته وي.',
     hr_period_paid: 'دا میاشت ورکړل شوې او قفله ده.', hr_leave_reviewed: 'دا غوښتنه مخکې کتل شوې.', hr_leave_balance_exceeded: 'د رخصتۍ بیلانس بس نه دی.',
     hr_invalid_period: 'سمه میاشت وټاکئ.', hr_already_paid: 'دا معاش پاڼه مخکې ورکړل شوې.' },
+  att: { worked: 'کاري ساعتونه', finished: 'پای ته ورسید', missingOut: 'وتل نه دي ثبت', recordIn: 'راتګ ثبتول', recordOut: 'وتل ثبتول', nowIn: 'اوس راتګ ثبت کړئ', nowOut: 'اوس وتل ثبت کړئ', quickReason: 'د مدیر لخوا ثبت', startDay: 'د ورځې پیل', endDay: 'د ورځې پای', sinceShort: 'راتګ {{time}} · {{hours}}', stillWorking: 'اوس په کار', left: 'تللي', dayView: 'د ټولې ورځې حاضري', dayHint: 'چا ورځ پیل کړې، څوک کار کوي او څوک تللي.' },
 };
 export const hrTranslations = { en, fa, ps };
