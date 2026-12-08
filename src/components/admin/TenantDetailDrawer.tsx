@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone } from "@/lib/phone";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -134,7 +136,7 @@ export function TenantDetailDrawer({
 
   const saveDetails = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("tenants").update(details).eq("id", tenantId!);
+      const { error } = await supabase.from("tenants").update(normalizePhoneFields(details)).eq("id", tenantId!);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -275,7 +277,7 @@ export function TenantDetailDrawer({
               <Input value={details.city ?? ""} onChange={(e) => setDetails({ ...details, city: e.target.value })} />
             </Field>
             <Field label={t("common.phone")}>
-              <Input dir="ltr" className="text-start" value={details.phone ?? ""} onChange={(e) => setDetails({ ...details, phone: e.target.value })} />
+              <PhoneInput dir="ltr" className="text-start" value={details.phone ?? ""} onChange={(e) => setDetails({ ...details, phone: e.target.value })} />
             </Field>
             <Field label={t("common.email")}>
               <Input dir="ltr" className="text-start" type="email" value={details.email ?? ""} onChange={(e) => setDetails({ ...details, email: e.target.value })} />

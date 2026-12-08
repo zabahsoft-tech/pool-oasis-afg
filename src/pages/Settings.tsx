@@ -1,5 +1,5 @@
 import { PhoneInput } from "@/components/ui/phone-input";
-import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
+import { normalizePhoneFields, isValidPhone } from "@/lib/phone";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/auth/AuthContext";

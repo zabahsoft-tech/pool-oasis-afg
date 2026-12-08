@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone } from "@/lib/phone";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -65,8 +67,9 @@ function ContactForm({ ctx, p }: { ctx: SiteContext; p: BlockProps }) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (ctx.preview) return;
+    if (!isValidPhone(f.phone)) return toast.error(t("phoneValidation.invalid"));
     setBusy(true);
-    const { error } = await supabase.functions.invoke("public-site", { body: { action: "contact", username: ctx.tenant.username, ...f } });
+    const { error } = await supabase.functions.invoke("public-site", { body: { action: "contact", username: ctx.tenant.username, ...normalizePhoneFields(f) } });
     setBusy(false);
     if (error) { toast.error(t("site.public.sendFailed")); return; }
     toast.success(t("site.public.sent"));
@@ -79,7 +82,7 @@ function ContactForm({ ctx, p }: { ctx: SiteContext; p: BlockProps }) {
         <form onSubmit={submit} className="space-y-3 rounded-2xl border bg-card p-6 shadow-sm">
           <Input required maxLength={120} placeholder={t("site.public.name")} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           <div className="grid gap-3 sm:grid-cols-2">
-            <Input maxLength={40} placeholder={t("site.public.phone")} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+            <PhoneInput maxLength={40} placeholder={t("site.public.phone")} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
             <Input type="email" maxLength={200} placeholder={t("site.public.email")} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
           </div>
           <Textarea required maxLength={2000} rows={4} placeholder={t("site.public.message")} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} />
@@ -326,9 +329,10 @@ function Newsletter({ p, ctx }: { p: BlockProps; ctx: SiteContext }) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (ctx.preview || !phone.trim()) return;
-    const { error } = await supabase.functions.invoke("public-site", { body: { action: "contact", username: ctx.tenant.username, name: t("site.public.subscriber"), phone, message: t("site.public.subscribeMsg") } });
+    if (!isValidPhone(phone)) return toast.error(t("phoneValidation.invalid"));
+    const { error } = await supabase.functions.invoke("public-site", { body: { action: "contact", username: ctx.tenant.username, name: t("site.public.subscriber"), phone: normalizePhone(phone), message: t("site.public.subscribeMsg") } });
     if (error) toast.error(t("site.public.sendFailed")); else { toast.success(t("site.public.subscribed")); setPhone(""); }
   };
   return <Section muted><div className="mx-auto max-w-xl text-center"><h2 className="text-2xl font-bold text-foreground">{p.title}</h2><p className="mt-2 text-muted-foreground">{p.subtitle}</p>
-    <form onSubmit={submit} className="mt-6 flex gap-2"><Input required maxLength={40} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t("site.public.phone")} className="rounded-full" /><Button type="submit" className="rounded-full">{p.buttonLabel}</Button></form></div></Section>;
+    <form onSubmit={submit} className="mt-6 grid grid-cols-[1fr_auto] items-start gap-2"><div><PhoneInput required maxLength={40} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t("site.public.phone")} className="rounded-full" /></div><Button type="submit" className="rounded-full">{p.buttonLabel}</Button></form></div></Section>;
 }

@@ -1,5 +1,5 @@
 import { PhoneInput } from "@/components/ui/phone-input";
-import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
+import { normalizePhoneFields } from "@/lib/phone";
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';

@@ -4189,6 +4189,15 @@ export type Database = {
         Returns: Json
       }
       publish_landing: { Args: Record<PropertyKey, never>; Returns: undefined }
+      purchase_customer_membership: {
+        Args: {
+          _customer_id: string
+          _discount_percent: number
+          _package_id: string
+          _payment_method: Database["public"]["Enums"]["payment_method"]
+        }
+        Returns: string
+      }
       receive_stock: {
         Args: {
           _note?: string

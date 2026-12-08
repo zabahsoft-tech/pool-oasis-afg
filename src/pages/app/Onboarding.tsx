@@ -1,5 +1,5 @@
 import { PhoneInput } from "@/components/ui/phone-input";
-import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
+import { normalizePhoneFields, isValidPhone } from "@/lib/phone";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AddUserDialog } from "@/components/admin/TenantUsersTab";

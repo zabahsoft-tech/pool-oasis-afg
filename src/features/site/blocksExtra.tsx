@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone } from "@/lib/phone";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
@@ -50,8 +52,10 @@ function QuickRequest({ p, ctx }: { p: BlockProps; ctx: SiteContext }) {
   const { t } = useTranslation();
   const [f, setF] = useState({ name: "", phone: "" }); const [busy, setBusy] = useState(false);
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault(); if (ctx.preview) return; setBusy(true);
-    const { error } = await supabase.functions.invoke("public-site", { body: { action: "contact", username: ctx.tenant.username, name: f.name, phone: f.phone, message: `${t("site.public.trialRequest")}: ${p.title}` } });
+    e.preventDefault(); if (ctx.preview) return;
+    if (!isValidPhone(f.phone)) return toast.error(t("phoneValidation.invalid"));
+    setBusy(true);
+    const { error } = await supabase.functions.invoke("public-site", { body: { action: "contact", username: ctx.tenant.username, name: f.name, phone: normalizePhone(f.phone), message: `${t("site.public.trialRequest")}: ${p.title}` } });
     setBusy(false); if (error) { toast.error(t("site.public.sendFailed")); return; }
     toast.success(t("site.public.sent")); setF({ name: "", phone: "" });
   };
@@ -59,7 +63,7 @@ function QuickRequest({ p, ctx }: { p: BlockProps; ctx: SiteContext }) {
     <SiteImage src={p.image} className="h-full min-h-56 w-full" />
     <div className="p-8"><h2 className="text-2xl font-bold text-foreground md:text-3xl">{p.title}</h2><p className="mt-2 text-muted-foreground">{p.subtitle}</p>
       <form onSubmit={submit} className="mt-6 space-y-3"><Input required maxLength={120} placeholder={t("site.public.name")} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-        <Input required maxLength={40} dir="ltr" placeholder={t("site.public.phone")} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+        <PhoneInput required maxLength={40} dir="ltr" placeholder={t("site.public.phone")} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
         <Button type="submit" disabled={busy} className="w-full rounded-full"><CalendarDays className="h-4 w-4 me-2" />{p.buttonLabel}</Button></form></div>
   </div></Section>;
 }
