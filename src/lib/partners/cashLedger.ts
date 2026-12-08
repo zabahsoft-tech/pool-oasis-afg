@@ -10,7 +10,7 @@ export type CashSummary = { cash_on_hand: number; all_accounts: number; income: 
 /** Which ledger group a movement kind belongs to — mirrors the money_ledger SQL. */
 export function ledgerGroup(kind: string): Exclude<LedgerGroup, 'all'> {
   if (kind === 'sale_in' || kind === 'sale_void') return 'income';
-  if (kind === 'expense_out' || kind === 'expense_reversal') return 'expense';
+  if (kind === 'expense_out' || kind === 'expense_reversal' || kind === 'supplier_payment') return 'expense';
   if (kind === 'payout' || kind === 'payout_reversal') return 'withdrawal';
   if (kind === 'transfer_in' || kind === 'transfer_out' || kind === 'fee') return 'transfer';
   return 'adjustment';

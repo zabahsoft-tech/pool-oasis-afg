@@ -2843,6 +2843,195 @@ export type Database = {
         }
         Relationships: []
       }
+      supplier_payments: {
+        Row: {
+          account_id: string | null
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          paid_on: string
+          payment_method: string
+          purchase_id: string | null
+          request_id: string | null
+          supplier_id: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id?: string | null
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          paid_on?: string
+          payment_method?: string
+          purchase_id?: string | null
+          request_id?: string | null
+          supplier_id: string
+          tenant_id: string
+        }
+        Update: {
+          account_id?: string | null
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          paid_on?: string
+          payment_method?: string
+          purchase_id?: string | null
+          request_id?: string | null
+          supplier_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_payments_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "money_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_payments_purchase_id_fkey"
+            columns: ["purchase_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_purchases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_payments_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_payments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_purchase_items: {
+        Row: {
+          created_at: string
+          id: string
+          line_total: number
+          product_id: string
+          purchase_id: string
+          qty: number
+          tenant_id: string
+          unit_cost: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          line_total: number
+          product_id: string
+          purchase_id: string
+          qty: number
+          tenant_id: string
+          unit_cost: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          line_total?: number
+          product_id?: string
+          purchase_id?: string
+          qty?: number
+          tenant_id?: string
+          unit_cost?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_purchase_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_purchase_items_purchase_id_fkey"
+            columns: ["purchase_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_purchases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_purchase_items_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_purchases: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          purchased_on: string
+          reference: string | null
+          request_id: string | null
+          supplier_id: string
+          tenant_id: string
+          total: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          purchased_on?: string
+          reference?: string | null
+          request_id?: string | null
+          supplier_id: string
+          tenant_id: string
+          total?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          purchased_on?: string
+          reference?: string | null
+          request_id?: string | null
+          supplier_id?: string
+          tenant_id?: string
+          total?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_purchases_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_purchases_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppliers: {
         Row: {
           active: boolean
@@ -4272,6 +4461,19 @@ export type Database = {
         }
         Returns: string
       }
+      create_supplier_purchase: {
+        Args: {
+          _items: Json
+          _method: string
+          _note: string
+          _on: string
+          _paid: number
+          _reference: string
+          _request_id: string
+          _supplier: string
+        }
+        Returns: string
+      }
       current_tenant_id: { Args: Record<PropertyKey, never>; Returns: string }
       customer_deletion_preview: {
         Args: { _customer_id: string }
@@ -4540,6 +4742,18 @@ export type Database = {
         }
       }
       partner_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      pay_supplier: {
+        Args: {
+          _amount: number
+          _method: string
+          _note: string
+          _on: string
+          _purchase: string
+          _request_id: string
+          _supplier: string
+        }
+        Returns: string
+      }
       platform_health_snapshot: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -4811,6 +5025,7 @@ export type Database = {
         Args: { _tenant_id: string }
         Returns: boolean
       }
+      supplier_balances: { Args: Record<PropertyKey, never>; Returns: Json }
       tenant_billing_overview_for: {
         Args: { _tenant_id: string }
         Returns: Json

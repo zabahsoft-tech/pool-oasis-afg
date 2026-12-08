@@ -39,7 +39,7 @@ export function CashLedger({ accounts, canEdit, onChanged }: { accounts: (MoneyA
     </div>
     {q.isError ? <p role="alert" className="text-destructive">{tr(moneyError(q.error))}</p> : q.isPending ? <Skeleton className="h-24" /> : <>
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-6">
-        {[['opening', q.data.opening], ['totalIn', q.data.total_in], ['g_income', (q.data.by_kind.sale_in ?? 0) + (q.data.by_kind.sale_void ?? 0)], ['g_expense', -((q.data.by_kind.expense_out ?? 0) + (q.data.by_kind.expense_reversal ?? 0))], ['g_withdrawal', -((q.data.by_kind.payout ?? 0) + (q.data.by_kind.payout_reversal ?? 0))], ['closing', q.data.closing]].map(([k, v]) =>
+        {[['opening', q.data.opening], ['totalIn', q.data.total_in], ['g_income', (q.data.by_kind.sale_in ?? 0) + (q.data.by_kind.sale_void ?? 0)], ['g_expense', -((q.data.by_kind.expense_out ?? 0) + (q.data.by_kind.expense_reversal ?? 0) + (q.data.by_kind.supplier_payment ?? 0))], ['g_withdrawal', -((q.data.by_kind.payout ?? 0) + (q.data.by_kind.payout_reversal ?? 0))], ['closing', q.data.closing]].map(([k, v]) =>
           <Card key={k as string}><CardContent className="p-4"><p className="text-xs text-muted-foreground">{tr(k as string)}</p><p className="text-lg font-semibold">{money(v as number)}</p></CardContent></Card>)}
       </div>
       <p className="text-sm text-muted-foreground">{tr('totalOut')}: {money(q.data.total_out)}</p>

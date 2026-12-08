@@ -14,7 +14,10 @@ import { Badge } from "@/components/ui/badge";
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
-import { Plus, Pencil } from "lucide-react";
+import { Plus, Pencil, ShoppingCart, HandCoins, History } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { PurchaseDialog, PayDialog, HistoryDialog, type SupplierRow } from "@/components/products/SupplierPurchaseDialogs";
 import { toast } from "sonner";
 
 const empty = {
@@ -23,8 +26,19 @@ const empty = {
 };
 
 export function SuppliersTab() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const tf = (k: string) => t(`supplierFlow.${k}`);
   const qc = useQueryClient();
+  const [buy, setBuy] = useState<SupplierRow | null>(null);
+  const [pay, setPay] = useState<SupplierRow | null>(null);
+  const [hist, setHist] = useState<SupplierRow | null>(null);
+  const balances = useQuery({ queryKey: ["supplier-balances"], queryFn: async () => {
+    const { data, error } = await (supabase.rpc as any)("supplier_balances"); if (error) throw error;
+    return (data ?? []) as { supplier_id: string; qty: number; purchases: number; total: number; paid: number; due: number }[];
+  } });
+  const bal = (id: string) => balances.data?.find(b => b.supplier_id === id) ?? { qty: 0, purchases: 0, total: 0, paid: 0, due: 0 };
+  const sum = (k: "qty" | "total" | "paid" | "due") => (balances.data ?? []).reduce((a, b) => a + Number(b[k]), 0);
+  const money = (n: number) => <bdi>{Number(n ?? 0).toLocaleString(i18n.language, { maximumFractionDigits: 2 })} AFN</bdi>;
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(empty);
 
@@ -124,33 +138,38 @@ export function SuppliersTab() {
       <Card>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="p-8 text-center text-muted-foreground">{t("common.loading")}</div>
+            <div className="p-4"><Skeleton className="h-24" /></div>
           ) : data.length === 0 ? (
             <div className="p-8 text-center text-muted-foreground">{t("products.suppliers.empty")}</div>
           ) : (
-            <ul className="divide-y">
-              {data.map((s: any) => (
-                <li key={s.id} className="flex items-center justify-between p-4 gap-3">
-                  <div className="min-w-0">
-                    <div className="font-medium truncate">{s.name}</div>
-                    <div className="text-xs text-muted-foreground truncate">
-                      {[s.contact_name, s.phone, s.email].filter(Boolean).join(" · ")}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant={s.active ? "default" : "secondary"}>
-                      {s.active ? t("packages.active") : t("packages.archived")}
-                    </Badge>
-                    <Button variant="ghost" size="sm" onClick={() => edit(s)}>
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <Table>
+              <TableHeader><TableRow>
+                <TableHead>{t("common.name")}</TableHead><TableHead>{tf("purchases")}</TableHead><TableHead>{tf("qty")}</TableHead>
+                <TableHead>{tf("total")}</TableHead><TableHead>{tf("paid")}</TableHead><TableHead>{tf("due")}</TableHead><TableHead>{tf("actions")}</TableHead>
+              </TableRow></TableHeader>
+              <TableBody>
+                {data.map((s: any) => { const b = bal(s.id); const row = { id: s.id, name: s.name, due: Number(b.due) }; return (
+                  <TableRow key={s.id}>
+                    <TableCell><div className="font-medium">{s.name} {!s.active && <Badge variant="secondary" className="ms-1">{t("packages.archived")}</Badge>}</div><div className="text-xs text-muted-foreground">{[s.contact_name, s.phone].filter(Boolean).join(" · ")}</div></TableCell>
+                    <TableCell><bdi>{b.purchases}</bdi></TableCell><TableCell><bdi>{Number(b.qty).toLocaleString(i18n.language)}</bdi></TableCell>
+                    <TableCell>{money(b.total)}</TableCell><TableCell>{money(b.paid)}</TableCell>
+                    <TableCell>{Number(b.due) > 0 ? <span className="font-semibold text-destructive">{money(b.due)}</span> : <Badge variant="outline">{tf("settled")}</Badge>}</TableCell>
+                    <TableCell><div className="flex flex-wrap gap-1">
+                      <Button size="sm" onClick={() => setBuy(row)}><ShoppingCart className="h-4 w-4" />{tf("newPurchase")}</Button>
+                      <Button size="sm" variant="outline" disabled={!(Number(b.due) > 0)} onClick={() => setPay(row)}><HandCoins className="h-4 w-4" />{tf("pay")}</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setHist(row)}><History className="h-4 w-4" />{tf("history")}</Button>
+                      <Button variant="ghost" size="sm" aria-label={t("common.edit")} onClick={() => edit(s)}><Pencil className="h-4 w-4" /></Button>
+                    </div></TableCell>
+                  </TableRow>); })}
+                <TableRow className="font-semibold"><TableCell>{tf("totalsRow")}</TableCell><TableCell /><TableCell><bdi>{sum("qty").toLocaleString(i18n.language)}</bdi></TableCell><TableCell>{money(sum("total"))}</TableCell><TableCell>{money(sum("paid"))}</TableCell><TableCell className="text-destructive">{money(sum("due"))}</TableCell><TableCell /></TableRow>
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>
+      <PurchaseDialog supplier={buy} onClose={() => setBuy(null)} />
+      <PayDialog supplier={pay} onClose={() => setPay(null)} />
+      <HistoryDialog supplier={hist} onClose={() => setHist(null)} />
     </div>
   );
 }
