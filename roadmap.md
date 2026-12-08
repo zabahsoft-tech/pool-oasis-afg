@@ -1,3 +1,8 @@
+# Entrance payment details
+- [ ] Open a localized payment section automatically when Pay at entrance is selected.
+- [ ] Add payment method and whole entrance-fee discount controls, with exact group allocation and server validation.
+- [ ] Test totals, payloads, validation, English/Dari RTL behavior, and preserve compatible existing check-in calls.
+
 # Visit-account and new-sale discounts
 - [x] Add a guarded, localized discount to the Entrance/Exit account-review settlement.
 - [x] Ensure POS discounts affect only the current cart's new items, never previously saved visit charges or entry dues.
