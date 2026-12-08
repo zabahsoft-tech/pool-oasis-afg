@@ -4172,6 +4172,24 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      attendance_desk_today: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          clock_in: string
+          clock_out: string
+          early_minutes: number
+          full_name: string
+          late_minutes: number
+          on_leave: boolean
+          record_id: string
+          role: string
+          shift_end: string
+          shift_name: string
+          shift_start: string
+          user_id: string
+          work_date: string
+        }[]
+      }
       book_slot: {
         Args: { _slot_id: string }
         Returns: {
@@ -4652,6 +4670,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      is_attendance_desk: { Args: { _t?: string }; Returns: boolean }
       is_my_customer: { Args: { _customer_id: string }; Returns: boolean }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       issue_equipment_rental: {
@@ -4716,6 +4735,31 @@ export type Database = {
       normalize_json_contact_phones: {
         Args: { _new: Json; _old?: Json }
         Returns: Json
+      }
+      officer_clock: {
+        Args: { _kind: string; _user_id: string }
+        Returns: {
+          assignment_id: string | null
+          clock_in: string
+          clock_out: string | null
+          corrected_by: string | null
+          correction_reason: string | null
+          created_at: string
+          early_minutes: number
+          id: string
+          late_minutes: number
+          overtime_minutes: number
+          tenant_id: string
+          updated_at: string
+          user_id: string
+          work_date: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "attendance_records"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       open_shift: {
         Args: { _opening_float: number }
