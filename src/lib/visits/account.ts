@@ -1,13 +1,41 @@
 export interface AccountCharge { id: string; name: string; qty: number; unit_price: number; line_total: number; settled_sale_id: string | null }
-export interface AccountSale { id: string; total: number; payment_method: string; created_at: string; items: { name: string; kind: string; qty: number; unit_price: number; line_total: number }[] }
+export interface AccountSale { id: string; subtotal?: number; discount?: number; total: number; payment_method: string; created_at: string; items: { name: string; kind: string; qty: number; unit_price: number; line_total: number }[] }
 export interface VisitAccount { id: string; customer: string; member_code: string; key: string; locker: string | null; entry_time: string; exit_time: string | null; membership: boolean; entry_due: number; payment_due: boolean; charges: AccountCharge[]; sales: AccountSale[] }
 export function accountTotals(accounts: VisitAccount[]) {
   const uniqueSales = new Map(accounts.flatMap(a => a.sales).map(s => [s.id, s]));
   return {
     paid: [...uniqueSales.values()].reduce((sum,s) => sum + Number(s.total), 0),
+    discount: [...uniqueSales.values()].reduce((sum,s) => sum + Number(s.discount ?? 0), 0),
     due: accounts.reduce((sum,a) => sum + Number(a.entry_due) + a.charges.filter(c => !c.settled_sale_id).reduce((n,c) => n + Number(c.line_total),0),0),
   };
 }
+
+export function accountDiscountError(discount: number, due: number) {
+  if (!Number.isInteger(discount) || discount < 0 || discount > due) return 'invalid';
+  return null;
+}
+
+export function discountedAccountTotal(due: number, discount: number) {
+  return due - discount;
+}
+
+/** Mirrors the cumulative proportional allocation used by checkout_visit_group. */
+export function allocateAccountDiscount(amounts: number[], discount: number) {
+  const total = amounts.reduce((sum, amount) => sum + amount, 0);
+  if (accountDiscountError(discount, total) || amounts.some(amount => !Number.isInteger(amount) || amount < 0)) {
+    throw new Error('invalid_discount');
+  }
+  let cumulative = 0;
+  let allocated = 0;
+  return amounts.map(amount => {
+    cumulative += amount;
+    const target = total > 0 ? Math.floor((discount * cumulative) / total) : 0;
+    const share = target - allocated;
+    allocated = target;
+    return share;
+  });
+}
+
 export function canPrintClearance(accounts: VisitAccount[]) {
   return accounts.length > 0 && accounts.every(a => !!a.exit_time && !a.payment_due && a.charges.every(c => !!c.settled_sale_id));
 }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { cleanCustomerSearch, isSavedTabLine, newVisitTabItems, savedTabTotal, visitTabRuleError, type VisitCartLine } from "../src/lib/pos/visitTab";
+import { cleanCustomerSearch, isSavedTabLine, newSaleSubtotal, newVisitTabItems, posCartTotals, posDiscountError, previousAccountTotal, savedTabTotal, visitTabRuleError, type VisitCartLine } from "../src/lib/pos/visitTab";
 
 const product: VisitCartLine = { key: "product:p1", kind: "product", refId: "p1", name: "Water", qty: 2, unit_price: 50 };
 const membership: VisitCartLine = { key: "membership:pkg1", kind: "membership", refId: "pkg1", name: "Monthly", qty: 1, unit_price: 1000 };
@@ -25,6 +25,26 @@ describe("POS open-visit exit bill", () => {
     expect(isSavedTabLine(saved)).toBe(true);
     expect(isSavedTabLine(product)).toBe(false);
     expect(savedTabTotal([product, saved, entry])).toBe(80);
+  });
+
+  test("discounts cover only new products and memberships, not saved charges or entry fees", () => {
+    const lines = [product, membership, saved, entry];
+    expect(newSaleSubtotal(lines)).toBe(1100);
+    expect(previousAccountTotal(lines)).toBe(180);
+    expect(posCartTotals(lines, 100)).toEqual({ subtotal: 1280, newItems: 1100, previousAccount: 180, total: 1180 });
+    expect(posDiscountError(lines, 100)).toBeNull();
+    expect(posDiscountError(lines, 1101)).toBe("discountExceedsNewItems");
+  });
+
+  test("a 100% new-item discount still collects every previous account charge", () => {
+    const lines = [product, saved, entry];
+    expect(posCartTotals(lines, 100).total).toBe(180);
+    expect(posDiscountError([saved, entry], 1)).toBe("discountExceedsNewItems");
+  });
+
+  test("negative and fractional discounts are rejected", () => {
+    expect(posDiscountError([product], -1)).toBe("invalidDiscountAmount");
+    expect(posDiscountError([product], 1.5)).toBe("invalidDiscountAmount");
   });
 
   test("customer search removes PostgREST expression punctuation", () => {

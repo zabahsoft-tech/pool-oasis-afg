@@ -3922,20 +3922,38 @@ export type Database = {
         }
         Returns: Json
       }
-      checkout_visit: {
-        Args: {
-          _payment_method: Database["public"]["Enums"]["payment_method"]
-          _visit_id: string
-        }
-        Returns: string
-      }
-      checkout_visit_group: {
-        Args: {
-          _payment_method: Database["public"]["Enums"]["payment_method"]
-          _visit_ids: string[]
-        }
-        Returns: Json
-      }
+      checkout_visit:
+        | {
+            Args: {
+              _payment_method: Database["public"]["Enums"]["payment_method"]
+              _visit_id: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _discount: number
+              _payment_method: Database["public"]["Enums"]["payment_method"]
+              _visit_id: string
+            }
+            Returns: string
+          }
+      checkout_visit_group:
+        | {
+            Args: {
+              _payment_method: Database["public"]["Enums"]["payment_method"]
+              _visit_ids: string[]
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _discount: number
+              _payment_method: Database["public"]["Enums"]["payment_method"]
+              _visit_ids: string[]
+            }
+            Returns: Json
+          }
       clear_impersonation: {
         Args: Record<PropertyKey, never>
         Returns: undefined

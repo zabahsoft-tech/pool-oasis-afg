@@ -1,6 +1,23 @@
 import { test, expect } from 'bun:test';
-import { accountTotals, canPrintClearance, suggestedKey, assignAvailableKeys, type VisitAccount } from '../src/lib/visits/account';
+import { accountDiscountError, accountTotals, allocateAccountDiscount, canPrintClearance, discountedAccountTotal, suggestedKey, assignAvailableKeys, type VisitAccount } from '../src/lib/visits/account';
 const visit = (changes: Partial<VisitAccount> = {}): VisitAccount => ({ id:'visit1',customer:'Ahmad',member_code:'A1',key:'12',locker:null,entry_time:'2026-12-07T08:00:00Z',exit_time:null,membership:false,payment_due:false,entry_due:0,charges:[],sales:[],...changes });
+test('account discount covers the complete unpaid balance and produces the amount to pay',()=>{
+ expect(accountDiscountError(40,140)).toBeNull();
+ expect(discountedAccountTotal(140,40)).toBe(100);
+ expect(accountDiscountError(141,140)).toBe('invalid');
+ expect(accountDiscountError(-1,140)).toBe('invalid');
+ expect(accountDiscountError(1.5,140)).toBe('invalid');
+});
+test('group account discounts are allocated exactly and never exceed a person\'s balance',()=>{
+ expect(allocateAccountDiscount([100,40,60],50)).toEqual([25,10,15]);
+ expect(allocateAccountDiscount([100,0,50],100)).toEqual([66,0,34]);
+ expect(allocateAccountDiscount([0,0],0)).toEqual([0,0]);
+ expect(()=>allocateAccountDiscount([100],101)).toThrow('invalid_discount');
+});
+test('recorded sale discounts are included once in shared-account totals',()=>{
+ const sale={id:'discounted',subtotal:200,discount:50,total:150,payment_method:'cash',created_at:'2026-12-07T08:00:00Z',items:[]};
+ expect(accountTotals([visit({sales:[sale]}),visit({id:'v2',sales:[sale]})])).toMatchObject({paid:150,discount:50});
+});
 test('default key is the lowest available numeric code',()=>expect(suggestedKey([{id:'ten',key_code:'10'},{id:'two',key_code:'2'}], '')).toBe('two'));
 test('staff-selected available key is preserved',()=>expect(suggestedKey([{id:'ten',key_code:'10'},{id:'two',key_code:'2'}], 'ten')).toBe('ten'));
 test('a stale unavailable key is replaced',()=>expect(suggestedKey([{id:'two',key_code:'2'}],'old')).toBe('two'));

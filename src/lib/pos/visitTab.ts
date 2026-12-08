@@ -42,3 +42,34 @@ export function visitTabRuleError({ customerId, visitId, itemCount }: { customer
 export function savedTabTotal(lines: VisitCartLine[]) {
   return lines.filter(isSavedTabLine).reduce((sum, line) => sum + line.qty * line.unit_price, 0);
 }
+
+/** Only products/packages added in this cart are eligible for an immediate-sale discount. */
+export function newSaleSubtotal(lines: VisitCartLine[]) {
+  return lines.reduce((sum, line) => {
+    if (isSavedTabLine(line) || line.kind === "entry") return sum;
+    return sum + line.qty * line.unit_price;
+  }, 0);
+}
+
+export function previousAccountTotal(lines: VisitCartLine[]) {
+  return lines.reduce((sum, line) => {
+    if (!isSavedTabLine(line) && line.kind !== "entry") return sum;
+    return sum + line.qty * line.unit_price;
+  }, 0);
+}
+
+export function posDiscountError(lines: VisitCartLine[], discount: number) {
+  if (!Number.isInteger(discount) || discount < 0) return "invalidDiscountAmount";
+  if (discount > newSaleSubtotal(lines)) return "discountExceedsNewItems";
+  return null;
+}
+
+export function posCartTotals(lines: VisitCartLine[], discount: number) {
+  const subtotal = lines.reduce((sum, line) => sum + line.qty * line.unit_price, 0);
+  return {
+    subtotal,
+    newItems: newSaleSubtotal(lines),
+    previousAccount: previousAccountTotal(lines),
+    total: subtotal - discount,
+  };
+}

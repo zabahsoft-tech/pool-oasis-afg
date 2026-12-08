@@ -25,7 +25,7 @@ import { printSaleReceipt } from "@/lib/receipt";
 import { ShiftSalesCard } from "@/components/pos/ShiftSalesCard";
 import { CloseShiftReview } from "@/components/pos/CloseShiftReview";
 import { posCustomerRuleError } from "@/lib/pos/customerCheckout";
-import { isSavedTabLine, newVisitTabItems, savedTabTotal, visitTabRuleError, type VisitCartLine } from "@/lib/pos/visitTab";
+import { isSavedTabLine, newSaleSubtotal, newVisitTabItems, posCartTotals, posDiscountError, savedTabTotal, visitTabRuleError, type VisitCartLine } from "@/lib/pos/visitTab";
 import { CustomerSearch } from "@/components/pos/CustomerSearch";
 import type { PosCustomerAudience } from "@/lib/pos/customerAudience";
 import { Link } from "react-router-dom";
@@ -195,14 +195,12 @@ export default function POS() {
     refetchInterval: 30_000,
   });
 
-  const subtotal = useMemo(() => cart.reduce((s, l) => s + l.qty * l.unit_price, 0), [cart]);
-  const total = Math.max(0, subtotal - (discount || 0));
+  const cartTotals = useMemo(() => posCartTotals(cart, discount || 0), [cart, discount]);
+  const { subtotal, total } = cartTotals;
+  const discountError = posDiscountError(cart, discount || 0);
   const hasMembershipLine = cart.some((l) => l.kind === "membership");
   const newTabItems = useMemo(() => newVisitTabItems(cart), [cart]);
-  const newTabTotal = useMemo(() => cart.reduce((sum, line) => {
-    if (isSavedTabLine(line) || line.kind === "entry") return sum;
-    return sum + line.qty * line.unit_price;
-  }, 0), [cart]);
+  const newTabTotal = useMemo(() => newSaleSubtotal(cart), [cart]);
   const existingTabTotal = useMemo(() => savedTabTotal(cart), [cart]);
   const currentStockIssues = useMemo(() => cartStockIssues(cart, products), [cart, products]);
   const stockErrorText = (issue: { name: string; available: number; requested: number }) =>
@@ -410,6 +408,7 @@ export default function POS() {
       if (!shift) throw new Error(t("pos.noShift"));
       if (cart.length === 0) throw new Error(t("pos.emptyCart"));
       if (currentStockIssues.length > 0) throw new Error(stockErrorText(currentStockIssues[0]));
+      if (discountError) throw new Error(t(`pos.${discountError}`));
       let hasOpenVisit = !!openVisit;
       if (customerId) {
         const { data: freshVisit, error: visitError } = await supabase
@@ -479,6 +478,7 @@ export default function POS() {
 
   const addToExitBill = useMutation({
     mutationFn: async () => {
+      if (discount !== 0) throw new Error(t("pos.discountPayNowOnly"));
       const ruleError = visitTabRuleError({ customerId, visitId: openVisit?.id ?? null, itemCount: newTabItems.length });
       if (ruleError) throw new Error(t(`pos.${ruleError}`));
       if (currentStockIssues.length > 0) throw new Error(stockErrorText(currentStockIssues[0]));
@@ -794,14 +794,28 @@ export default function POS() {
                 </ul>
               )}
 
-              <div className="space-y-1">
-                <Label>{t("pos.discount")} (؋)</Label>
-                <Input type="number" value={discount} onChange={(e) => setDiscount(Number(e.target.value) || 0)} />
+              <div className="space-y-2">
+                <Label htmlFor="pos-discount">{t("pos.discount")} (؋)</Label>
+                <Input
+                  id="pos-discount"
+                  type="number"
+                  min={0}
+                  step={1}
+                  max={cartTotals.newItems}
+                  value={discount}
+                  disabled={cartTotals.newItems === 0}
+                  aria-invalid={!!discountError}
+                  aria-describedby="pos-discount-hint"
+                  onChange={(e) => setDiscount(Number(e.target.value) || 0)}
+                />
+                <p id="pos-discount-hint" className="text-xs text-muted-foreground">{t("pos.discountNewItemsOnly")}</p>
+                {discountError && <p role="alert" className="text-xs text-destructive">{t(`pos.${discountError}`)}</p>}
                 <div className="flex gap-1 pt-1">
                   {[0, 5, 10, 15, 20].map((p) => (
-                    <Button key={p} type="button" size="sm" variant={discount === Math.round((subtotal * p) / 100) && p > 0 ? "default" : "outline"}
+                    <Button key={p} type="button" size="sm" variant={discount === Math.round((cartTotals.newItems * p) / 100) && (p === 0 || cartTotals.newItems > 0) ? "default" : "outline"}
                       className="flex-1 h-7 text-xs"
-                      onClick={() => setDiscount(Math.round((subtotal * p) / 100))}>
+                      disabled={p > 0 && cartTotals.newItems === 0}
+                      onClick={() => setDiscount(Math.round((cartTotals.newItems * p) / 100))}>
                       {p === 0 ? t("common.clear") || "0" : `${p}%`}
                     </Button>
                   ))}
@@ -822,8 +836,16 @@ export default function POS() {
 
               <div className="space-y-1.5 rounded-lg bg-gradient-to-br from-primary/[0.06] to-transparent p-3">
                 <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">{t("pos.newItemsSubtotal")}</span>
+                  <bdi className="font-medium">{cartTotals.newItems} ؋</bdi>
+                </div>
+                {cartTotals.previousAccount > 0 && <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">{t("pos.previousAccountTotal")}</span>
+                  <bdi className="font-medium">{cartTotals.previousAccount} ؋</bdi>
+                </div>}
+                <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{t("pos.subtotal")}</span>
-                  <span className="font-medium">{subtotal} ؋</span>
+                  <bdi className="font-medium">{subtotal} ؋</bdi>
                 </div>
                 {discount > 0 && (
                   <div className="flex justify-between text-sm text-amber-600">
@@ -844,7 +866,7 @@ export default function POS() {
                 </Button>
               )}
 
-              <Button className="w-full h-11 text-base shadow-md" disabled={!shift || cart.length === 0 || (salesMode === "pool" && !customerId) || currentStockIssues.length > 0 || checkout.isPending || addToExitBill.isPending} onClick={() => checkout.mutate()}>
+              <Button className="w-full h-11 text-base shadow-md" disabled={!shift || cart.length === 0 || (salesMode === "pool" && !customerId) || currentStockIssues.length > 0 || !!discountError || checkout.isPending || addToExitBill.isPending} onClick={() => checkout.mutate()}>
                 {checkout.isPending ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Wallet className="h-4 w-4 me-2" />}{t("pos.payNow")}
               </Button>
 
