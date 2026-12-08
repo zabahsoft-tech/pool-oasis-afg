@@ -1262,6 +1262,125 @@ export type Database = {
           },
         ]
       }
+      money_accounts: {
+        Row: {
+          account_number: string | null
+          archived: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          name: string
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_number?: string | null
+          archived?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          name: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          account_number?: string | null
+          archived?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          name?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "money_accounts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      money_movements: {
+        Row: {
+          account_id: string
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          note: string | null
+          occurred_on: string
+          ref_id: string | null
+          request_id: string | null
+          reversal_of: string | null
+          reversed_at: string | null
+          tenant_id: string
+          transfer_group: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          note?: string | null
+          occurred_on?: string
+          ref_id?: string | null
+          request_id?: string | null
+          reversal_of?: string | null
+          reversed_at?: string | null
+          tenant_id: string
+          transfer_group?: string | null
+        }
+        Update: {
+          account_id?: string
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          note?: string | null
+          occurred_on?: string
+          ref_id?: string | null
+          request_id?: string | null
+          reversal_of?: string | null
+          reversed_at?: string | null
+          tenant_id?: string
+          transfer_group?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "money_movements_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "money_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "money_movements_reversal_of_fkey"
+            columns: ["reversal_of"]
+            isOneToOne: false
+            referencedRelation: "money_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "money_movements_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_preferences: {
         Row: {
           channel: string
@@ -1412,6 +1531,7 @@ export type Database = {
           notes: string | null
           opening_retained: number
           period_end: string
+          period_kind: string
           period_start: string
           provision: number
           request_id: string
@@ -1432,6 +1552,7 @@ export type Database = {
           notes?: string | null
           opening_retained: number
           period_end: string
+          period_kind?: string
           period_start: string
           provision?: number
           request_id: string
@@ -1451,6 +1572,7 @@ export type Database = {
           notes?: string | null
           opening_retained?: number
           period_end?: string
+          period_kind?: string
           period_start?: string
           provision?: number
           request_id?: string
@@ -1471,6 +1593,7 @@ export type Database = {
       }
       partner_payouts: {
         Row: {
+          account_id: string | null
           amount: number
           created_at: string
           id: string
@@ -1489,6 +1612,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          account_id?: string | null
           amount: number
           created_at?: string
           id?: string
@@ -1506,6 +1630,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          account_id?: string | null
           amount?: number
           created_at?: string
           id?: string
@@ -1523,6 +1648,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "partner_payouts_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "money_accounts"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "partner_payouts_partner_id_fkey"
             columns: ["partner_id"]
@@ -3602,6 +3734,16 @@ export type Database = {
         Args: { _items: Json; _visit_id: string }
         Returns: Json
       }
+      adjust_account: {
+        Args: {
+          _account: string
+          _amount: number
+          _on: string
+          _reason: string
+          _request_id: string
+        }
+        Returns: string
+      }
       adjust_stock: {
         Args: {
           _delta: number
@@ -3928,6 +4070,16 @@ export type Database = {
         Args: { _amount?: number; _paid_at?: string; _template_id: string }
         Returns: string
       }
+      create_money_account: {
+        Args: {
+          _kind: string
+          _name: string
+          _number: string
+          _opening: number
+          _request_id: string
+        }
+        Returns: string
+      }
       create_own_tenant: {
         Args: { _city: string; _name: string; _phone: string }
         Returns: string
@@ -3950,6 +4102,18 @@ export type Database = {
       }
       customer_signup: {
         Args: { _full_name: string; _phone: string; _tenant_slug: string }
+        Returns: string
+      }
+      declare_monthly_distribution: {
+        Args: {
+          _expected: Json
+          _month: number
+          _notes: string
+          _provision: number
+          _request_id: string
+          _reserve: number
+          _year: number
+        }
         Returns: string
       }
       declare_partner_distribution: {
@@ -4148,6 +4312,11 @@ export type Database = {
         Returns: string
       }
       mark_support_read: { Args: { _thread_id: string }; Returns: undefined }
+      money_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      month_money_breakdown: {
+        Args: { _end: string; _start: string }
+        Returns: Json
+      }
       monthly_pnl: { Args: { _month: number; _year: number }; Returns: Json }
       normalize_contact_phone: { Args: { _value: string }; Returns: string }
       normalize_json_contact_phones: {
@@ -4181,6 +4350,15 @@ export type Database = {
       partner_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       platform_health_snapshot: {
         Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      preview_monthly_distribution: {
+        Args: {
+          _month: number
+          _provision: number
+          _reserve: number
+          _year: number
+        }
         Returns: Json
       }
       preview_partner_distribution: {
@@ -4234,6 +4412,17 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      record_account_payout: {
+        Args: {
+          _account: string
+          _amount: number
+          _notes: string
+          _partner_id: string
+          _reference: string
+          _request_id: string
+        }
+        Returns: string
+      }
       record_partner_payout: {
         Args: {
           _amount: number
@@ -4251,6 +4440,10 @@ export type Database = {
         Returns: number
       }
       reject_topup: {
+        Args: { _id: string; _reason: string }
+        Returns: undefined
+      }
+      reverse_movement: {
         Args: { _id: string; _reason: string }
         Returns: undefined
       }
@@ -4417,6 +4610,18 @@ export type Database = {
       }
       tenant_usage: { Args: { _tenant_id: string }; Returns: Json }
       today_revenue: { Args: Record<PropertyKey, never>; Returns: number }
+      transfer_funds: {
+        Args: {
+          _amount: number
+          _fee: number
+          _from: string
+          _note: string
+          _on: string
+          _request_id: string
+          _to: string
+        }
+        Returns: string
+      }
       update_locker_rental: {
         Args: { _ends_on: string; _id: string; _notes?: string; _price: number }
         Returns: {
@@ -4443,6 +4648,15 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      update_money_account: {
+        Args: {
+          _archived: boolean
+          _id: string
+          _name: string
+          _number: string
+        }
+        Returns: undefined
       }
       upload_pool_changes: {
         Args: { p_changes: Json; p_receipt: string; p_tenant: string }
