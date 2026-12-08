@@ -12,6 +12,7 @@ import { siteExtraTranslations, mergeSite } from "./siteExtraTranslations";
 import { analyticsTranslations } from "./analyticsTranslations";
 import { visitHistoryTranslations } from "./visitHistoryTranslations";
 import { entranceTranslations } from "./entranceTranslations";
+import { phoneTranslations } from "./phoneTranslations";
 import { partnerTranslations } from "./partnerTranslations";
 
 export const SUPPORTED_LANGUAGES = [
@@ -25,9 +26,9 @@ i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { translation: { ...en, entranceFlow: entranceTranslations.en, partners: partnerTranslations.en, shifts: shiftTranslations.en, hr: hrTranslations.en, site: mergeSite(siteTranslations.en, siteExtraTranslations.en), analytics: analyticsTranslations.en, visitHistory: visitHistoryTranslations.en, feedback: feedbackTranslations.en.feedback } },
-      "fa-AF": { translation: { ...fa, entranceFlow: entranceTranslations.fa, partners: partnerTranslations.fa, shifts: shiftTranslations.fa, hr: hrTranslations.fa, site: mergeSite(siteTranslations.fa, siteExtraTranslations.fa), analytics: analyticsTranslations.fa, visitHistory: visitHistoryTranslations.fa, feedback: feedbackTranslations.fa.feedback } },
-      ps: { translation: { ...ps, entranceFlow: entranceTranslations.ps, partners: partnerTranslations.ps, shifts: shiftTranslations.ps, hr: hrTranslations.ps, site: mergeSite(siteTranslations.ps, siteExtraTranslations.ps), analytics: analyticsTranslations.ps, visitHistory: visitHistoryTranslations.ps, feedback: feedbackTranslations.ps.feedback } },
+      en: { translation: { ...en, phoneValidation: phoneTranslations.en, entranceFlow: entranceTranslations.en, partners: partnerTranslations.en, shifts: shiftTranslations.en, hr: hrTranslations.en, site: mergeSite(siteTranslations.en, siteExtraTranslations.en), analytics: analyticsTranslations.en, visitHistory: visitHistoryTranslations.en, feedback: feedbackTranslations.en.feedback } },
+      "fa-AF": { translation: { ...fa, phoneValidation: phoneTranslations.fa, entranceFlow: entranceTranslations.fa, partners: partnerTranslations.fa, shifts: shiftTranslations.fa, hr: hrTranslations.fa, site: mergeSite(siteTranslations.fa, siteExtraTranslations.fa), analytics: analyticsTranslations.fa, visitHistory: visitHistoryTranslations.fa, feedback: feedbackTranslations.fa.feedback } },
+      ps: { translation: { ...ps, phoneValidation: phoneTranslations.ps, entranceFlow: entranceTranslations.ps, partners: partnerTranslations.ps, shifts: shiftTranslations.ps, hr: hrTranslations.ps, site: mergeSite(siteTranslations.ps, siteExtraTranslations.ps), analytics: analyticsTranslations.ps, visitHistory: visitHistoryTranslations.ps, feedback: feedbackTranslations.ps.feedback } },
     },
     fallbackLng: "fa-AF",
     supportedLngs: ["fa-AF", "ps", "en"],

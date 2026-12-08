@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -42,6 +44,7 @@ export default function SignupPool() {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isValidPhone(form.phone)) { toast.error(t("phoneValidation.invalid")); return; }
     if (step === 1) { setStep(2); return; }
     if (form.password.length < 8) { toast.error(t("signup.pwTooShort")); return; }
     setSubmitting(true);
@@ -54,7 +57,7 @@ export default function SignupPool() {
           emailRedirectTo: redirectUrl,
           data: {
             full_name: form.ownerName,
-            phone: form.phone,
+            phone: normalizePhone(form.phone),
             locale: i18n.language,
           },
         },
@@ -80,7 +83,7 @@ export default function SignupPool() {
         .insert({
           name: form.poolName,
           city: form.city,
-          phone: form.phone,
+          phone: normalizePhone(form.phone),
           email: form.email,
           created_by: userId,
           status: "active",
@@ -145,7 +148,7 @@ export default function SignupPool() {
                   </div>
                   <div className="space-y-2">
                     <Label>{t("common.phone")}</Label>
-                    <Input value={form.phone} onChange={set("phone")} />
+                    <PhoneInput value={form.phone} onChange={set("phone")} />
                   </div>
                 </div>
               ) : (

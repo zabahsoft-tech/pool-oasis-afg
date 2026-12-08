@@ -155,3 +155,8 @@
 - [x] Fix "Add staff" step on onboarding/welcome: reloads page and loses typed data
 - [x] Memberships with no entries left or expired must not cover entrance; customer pays entry fee
 - [x] Settings entry-fee discounts: add date range (start/end) and duration, not only hours
+
+# Platform phone validation
+- [ ] Validate and normalize customer quick-add, customer pages, and other editable phone fields with localized errors.
+- [ ] Enforce phone validation on saved records and public/staff submissions without altering legacy contacts.
+- [ ] Run regression tests and check customer forms in the browser.

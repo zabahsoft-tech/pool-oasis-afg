@@ -31,6 +31,7 @@ export function getErrorMessage(error: unknown): string {
 }
 
 const MESSAGE_RULES: Array<[RegExp, string]> = [
+  [/invalid_phone/, "phoneValidation.invalid"],
   [/^invalid login credentials$/i, "feedback.errors.invalidLogin"],
   [/^email not confirmed$/i, "feedback.errors.emailNotConfirmed"],
   [/user already registered|already been registered/i, "feedback.errors.userAlreadyRegistered"],

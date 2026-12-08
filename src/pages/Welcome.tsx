@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -50,8 +52,9 @@ export default function Welcome() {
 
   const create = async () => {
     if (!pool.name.trim()) return toast.error(t("onboarding.nameRequired"));
+    if (!isValidPhone(pool.phone)) return toast.error(t("phoneValidation.invalid"));
     setBusy(true);
-    const { error } = await (supabase.rpc as any)("create_own_tenant", { _name: pool.name, _city: pool.city, _phone: pool.phone });
+    const { error } = await (supabase.rpc as any)("create_own_tenant", { _name: pool.name, _city: pool.city, _phone: normalizePhone(pool.phone) });
     setBusy(false);
     if (error) return toast.error(error.message);
     window.location.assign("/app/onboarding");
@@ -124,7 +127,7 @@ export default function Welcome() {
                     <div className="space-y-2"><Label>{t("auth.city")}</Label>
                       <Input value={pool.city} onChange={(e) => setPool({ ...pool, city: e.target.value })} /></div>
                     <div className="space-y-2"><Label>{t("common.phone")}</Label>
-                      <Input value={pool.phone} onChange={(e) => setPool({ ...pool, phone: e.target.value })} /></div>
+                      <PhoneInput value={pool.phone} onChange={(e) => setPool({ ...pool, phone: e.target.value })} /></div>
                   </div>
                   <Button className="w-full" disabled={busy} onClick={create}>{t("welcome.createBtn")}</Button>
                 </>

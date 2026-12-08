@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -30,6 +32,7 @@ export default function CustomerSignup() {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isValidPhone(form.phone)) { toast.error(t("phoneValidation.invalid")); return; }
     if (!slug) { toast.error(t("feedback.toast.missingTenant")); return; }
     setBusy(true);
     try {
@@ -38,14 +41,14 @@ export default function CustomerSignup() {
         password: form.password,
         options: {
           emailRedirectTo: `${window.location.origin}/me`,
-          data: { full_name: form.fullName, phone: form.phone },
+          data: { full_name: form.fullName, phone: normalizePhone(form.phone) },
         },
       });
       if (signErr) throw signErr;
       const { error: rpcErr } = await (supabase.rpc as any)("customer_signup", {
         _tenant_slug: slug,
         _full_name: form.fullName,
-        _phone: form.phone,
+        _phone: normalizePhone(form.phone),
       });
       if (rpcErr) throw rpcErr;
       toast.success(t("portal.signupSuccess"));
@@ -86,7 +89,7 @@ export default function CustomerSignup() {
                 <div className="space-y-1"><Label>{t("customers.fullName")}</Label>
                   <Input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} /></div>
                 <div className="space-y-1"><Label>{t("common.phone")}</Label>
-                  <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+                  <PhoneInput value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
                 <div className="space-y-1"><Label>{t("common.email")}</Label>
                   <Input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
                 <div className="space-y-1"><Label>{t("common.password")}</Label>

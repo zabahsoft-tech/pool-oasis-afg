@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -82,8 +84,9 @@ export default function Settings() {
 
   const save = async () => {
     if (!tenant) return;
+    if (!isValidPhone(form.phone)) return toast.error(t("phoneValidation.invalid"));
     setSaving(true);
-    const payload: any = { ...form, slug: form.slug || null };
+    const payload: any = { ...normalizePhoneFields(form), slug: form.slug || null };
     const { error } = await supabase.from("tenants").update(payload).eq("id", tenant.id);
     setSaving(false);
     if (error) toast.error(error.message);
@@ -208,7 +211,7 @@ export default function Settings() {
           <div className="space-y-1"><Label>{t("auth.city")}</Label>
             <Input value={form.city} onChange={(e) => set("city", e.target.value)} /></div>
           <div className="space-y-1"><Label>{t("common.phone")}</Label>
-            <Input value={form.phone} onChange={(e) => set("phone", e.target.value)} /></div>
+            <PhoneInput value={form.phone} onChange={(e) => set("phone", e.target.value)} /></div>
           <div className="space-y-1 col-span-2"><Label>{t("settings.address") || "Address"}</Label>
             <Input value={form.address} onChange={(e) => set("address", e.target.value)} /></div>
           <div className="space-y-1"><Label>{t("common.email")}</Label>

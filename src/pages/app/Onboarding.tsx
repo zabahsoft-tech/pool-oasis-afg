@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AddUserDialog } from "@/components/admin/TenantUsersTab";
@@ -62,8 +64,9 @@ export default function Onboarding() {
 
   const savePool = async () => {
     if (!tenant || !pool.name.trim()) return toast.error(t("onboarding.nameRequired"));
+    if (!isValidPhone(pool.phone)) return toast.error(t("phoneValidation.invalid"));
     setBusy(true);
-    const { error } = await supabase.from("tenants").update(pool).eq("id", tenant.id);
+    const { error } = await supabase.from("tenants").update(normalizePhoneFields(pool)).eq("id", tenant.id);
     setBusy(false);
     if (error) return toast.error(error.message);
     refresh();
@@ -142,7 +145,7 @@ export default function Onboarding() {
                 <div className="space-y-2"><Label>{t("auth.city")}</Label>
                   <Input value={pool.city} onChange={(e) => setPool({ ...pool, city: e.target.value })} /></div>
                 <div className="space-y-2"><Label>{t("common.phone")}</Label>
-                  <Input value={pool.phone} onChange={(e) => setPool({ ...pool, phone: e.target.value })} /></div>
+                  <PhoneInput value={pool.phone} onChange={(e) => setPool({ ...pool, phone: e.target.value })} /></div>
                 <div className="space-y-2 md:col-span-2"><Label>{t("onboarding.pool.address")}</Label>
                   <Input value={pool.address} onChange={(e) => setPool({ ...pool, address: e.target.value })} /></div>
                 <label className="md:col-span-2 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed p-4 hover:bg-muted/50">

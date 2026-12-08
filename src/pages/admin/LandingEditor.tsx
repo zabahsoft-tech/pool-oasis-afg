@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -67,13 +69,13 @@ export default function LandingEditor() {
 
   async function handleSave() {
     setSaving(true);
-    try { await saveDraft(c); toast.success(t("landingEditor.draftSaved")); }
+    try { await saveDraft({ ...c, footer: normalizePhoneFields(c.footer) }); toast.success(t("landingEditor.draftSaved")); }
     catch (e: any) { toast.error(e.message); }
     finally { setSaving(false); }
   }
   async function handlePublish() {
     setPublishing(true);
-    try { await saveDraft(c); await publishLanding(); toast.success(t("landingEditor.published")); }
+    try { await saveDraft({ ...c, footer: normalizePhoneFields(c.footer) }); await publishLanding(); toast.success(t("landingEditor.published")); }
     catch (e: any) { toast.error(e.message); }
     finally { setPublishing(false); }
   }
@@ -314,11 +316,11 @@ export default function LandingEditor() {
             </div>
             <div>
               <Label className="text-xs">{t("landingEditor.phone")}</Label>
-              <Input placeholder={t("landingEditor.phonePlaceholder")} value={c.footer.phone} onChange={(e) => set((d) => { d.footer.phone = e.target.value; })} />
+              <PhoneInput placeholder={t("landingEditor.phonePlaceholder")} value={c.footer.phone} onChange={(e) => set((d) => { d.footer.phone = e.target.value; })} />
             </div>
             <div>
               <Label className="text-xs">{t("landingEditor.whatsapp")}</Label>
-              <Input placeholder={t("landingEditor.phonePlaceholder")} value={c.footer.whatsapp} onChange={(e) => set((d) => { d.footer.whatsapp = e.target.value; })} />
+              <PhoneInput placeholder={t("landingEditor.phonePlaceholder")} value={c.footer.whatsapp} onChange={(e) => set((d) => { d.footer.whatsapp = e.target.value; })} />
             </div>
             <div>
               <Label className="text-xs">{t("landingEditor.mapUrl")}</Label>

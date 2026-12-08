@@ -25,3 +25,5 @@
 - Dividend periods use UTC completed days and consecutive non-overlapping ranges; retained earnings/losses carry forward, provisions reduce profit, and largest-remainder cents allocation preserves exact totals.
 - Entrance groups use checkin_visit_group (shared key) or checkin_individual_keys (distinct keys) to validate keys/memberships and collect entry fees atomically; exit groups use checkout_visit_group and visit_account, and gate passes require a fresh closed, debt-free readback. Charge inserts lock the parent visit so a purchase cannot race exit.
 - Staff HR (shifts, attendance, leave, payroll) is tenant-scoped; clock in/out, corrections, leave review and payroll go through authorized RPCs using server time, and paid payslips are locked and recorded as salary expenses, never POS-drawer movements.
+
+- Phone inputs use the shared PhoneInput and phone normalization before writes; database validation checks changed contacts only so legacy data does not block unrelated operations.

@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -77,7 +79,7 @@ export default function Branding() {
         _og_image_url: form.og_image_url,
         _primary_color: form.primary_color,
         _support_email: form.support_email,
-        _support_phone: form.support_phone,
+        _support_phone: normalizePhone(form.support_phone),
       });
       if (error) throw error;
       toast.success(t("branding.saved", "Branding saved"));
@@ -131,7 +133,7 @@ export default function Branding() {
               </div>
               <div>
                 <Label className="text-xs">{t("branding.supportPhone", "Support phone")}</Label>
-                <Input dir="ltr" className="text-start" value={form.support_phone} placeholder="+93 70 000 0000" onChange={(e) => update("support_phone", e.target.value)} />
+                <PhoneInput dir="ltr" className="text-start" value={form.support_phone} placeholder="+93 70 000 0000" onChange={(e) => update("support_phone", e.target.value)} />
               </div>
             </CardContent>
           </Card>

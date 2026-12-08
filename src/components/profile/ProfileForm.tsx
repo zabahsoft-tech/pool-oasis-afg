@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,14 +21,14 @@ export interface ProfileFormProps {
 
 const schema = z.object({
   full_name: z.string().trim().max(120),
-  phone: z.string().trim().max(30).optional().nullable(),
+  phone: phoneSchema.optional().nullable(),
   address: z.string().trim().max(200).optional().nullable(),
   city: z.string().trim().max(80).optional().nullable(),
   postal_code: z.string().trim().max(20).optional().nullable(),
   dob: z.string().optional().nullable(),
   gender: z.string().optional().nullable(),
   emergency_contact_name: z.string().trim().max(120).optional().nullable(),
-  emergency_contact_phone: z.string().trim().max(30).optional().nullable(),
+  emergency_contact_phone: phoneSchema.optional().nullable(),
   medical_notes: z.string().trim().max(1000).optional().nullable(),
   swim_level: z.string().optional().nullable(),
   preferred_language: z.string().optional().nullable(),
@@ -77,6 +79,7 @@ export function ProfileForm({ userId, ownerId, isAdminView, onSaved }: ProfileFo
   const set = <K extends keyof FormShape>(k: K, v: FormShape[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const save = async () => {
+    if (!isValidPhone(form.phone) || !isValidPhone(form.emergency_contact_phone)) { toast.error(t("phoneValidation.invalid")); return; }
     const parsed = schema.safeParse(form);
     if (!parsed.success) { toast.error(parsed.error.errors[0]?.message ?? t("profile.invalid")); return; }
     setSaving(true);
@@ -121,7 +124,7 @@ export function ProfileForm({ userId, ownerId, isAdminView, onSaved }: ProfileFo
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <Field label={t("profile.fields.fullName")}><Input value={form.full_name} onChange={(e) => set("full_name", e.target.value)} /></Field>
-        <Field label={t("profile.fields.phone")}><Input value={form.phone ?? ""} onChange={(e) => set("phone", e.target.value)} /></Field>
+        <Field label={t("profile.fields.phone")}><PhoneInput value={form.phone ?? ""} onChange={(e) => set("phone", e.target.value)} /></Field>
         <Field label={t("profile.fields.dob")}><Input type="date" value={form.dob ?? ""} onChange={(e) => set("dob", e.target.value)} /></Field>
         <Field label={t("profile.fields.gender")}>
           <Select value={form.gender ?? ""} onValueChange={(v) => set("gender", v)}>
@@ -137,7 +140,7 @@ export function ProfileForm({ userId, ownerId, isAdminView, onSaved }: ProfileFo
         <Field label={t("profile.fields.city")}><Input value={form.city ?? ""} onChange={(e) => set("city", e.target.value)} /></Field>
         <Field label={t("profile.fields.postalCode")}><Input value={form.postal_code ?? ""} onChange={(e) => set("postal_code", e.target.value)} /></Field>
         <Field label={t("profile.fields.emergencyName")}><Input value={form.emergency_contact_name ?? ""} onChange={(e) => set("emergency_contact_name", e.target.value)} /></Field>
-        <Field label={t("profile.fields.emergencyPhone")}><Input value={form.emergency_contact_phone ?? ""} onChange={(e) => set("emergency_contact_phone", e.target.value)} /></Field>
+        <Field label={t("profile.fields.emergencyPhone")}><PhoneInput value={form.emergency_contact_phone ?? ""} onChange={(e) => set("emergency_contact_phone", e.target.value)} /></Field>
         <Field label={t("profile.fields.swimLevel")}>
           <Select value={form.swim_level ?? ""} onValueChange={(v) => set("swim_level", v)}>
             <SelectTrigger><SelectValue placeholder={t("profile.placeholder")} /></SelectTrigger>

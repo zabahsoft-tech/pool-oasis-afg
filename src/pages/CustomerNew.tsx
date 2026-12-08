@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -51,10 +53,10 @@ export default function CustomerNew() {
     mutationFn: async (_again: boolean) => {
       if (!tenant) throw new Error("No tenant");
       const payload: any = { tenant_id: tenant.id, member_code: "", status: "active" };
-      for (const [k, v] of Object.entries(form)) payload[k] = v.trim() === "" ? null : v.trim();
+      for (const [k, v] of Object.entries(normalizePhoneFields(form))) payload[k] = v.trim() === "" ? null : v.trim();
       payload.member_code = "";
       // keep legacy emergency_contact text in sync
-      payload.emergency_contact = [form.emergency_contact_name, form.emergency_contact_phone].filter(Boolean).join(" · ") || null;
+      payload.emergency_contact = [form.emergency_contact_name, normalizePhone(form.emergency_contact_phone)].filter(Boolean).join(" · ") || null;
       const { data, error } = await supabase.from("customers").insert(payload).select("id, member_code").single();
       if (error) throw error;
       return data;
@@ -80,7 +82,7 @@ export default function CustomerNew() {
   const field = (k: keyof typeof EMPTY, label: string, props: any = {}) => (
     <div className="space-y-1.5">
       <Label>{label}</Label>
-      <Input value={form[k]} onChange={(e) => set(k, e.target.value)} {...props} />
+      {k.endsWith("phone") ? <PhoneInput value={form[k]} onChange={(e) => set(k, e.target.value)} {...props} /> : <Input value={form[k]} onChange={(e) => set(k, e.target.value)} {...props} />}
     </div>
   );
   const canSave = form.full_name.trim().length > 0 && !!tenant && !create.isPending && !customerLimitReached;

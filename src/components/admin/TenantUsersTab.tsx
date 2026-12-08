@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
 import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -319,7 +321,7 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
         email: email.trim(),
         password,
         full_name: fullName.trim(),
-        phone: phone.trim(),
+        phone: normalizePhone(phone),
         role,
         accounting_access: role === "tenant_admin" ? "manage" : accountingAccess,
       }),
@@ -414,7 +416,7 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
             </div>
             <div className="space-y-1">
               <Label htmlFor="staff-phone" className="text-xs">{t("common.phone")}</Label>
-              <Input id="staff-phone" dir="ltr" type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <PhoneInput id="staff-phone" dir="ltr" type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">

@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -41,7 +43,7 @@ export function SuppliersTab() {
       const payload: any = {
         name: form.name,
         contact_name: form.contact_name || null,
-        phone: form.phone || null,
+        phone: normalizePhone(form.phone ?? "") || null,
         email: form.email || null,
         address: form.address || null,
         notes: form.notes || null,
@@ -90,7 +92,7 @@ export function SuppliersTab() {
               </div>
               <div className="space-y-1">
                 <Label>{t("products.suppliers.phone")}</Label>
-                <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                <PhoneInput value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
               </div>
               <div className="space-y-1 md:col-span-2">
                 <Label>{t("products.suppliers.email")}</Label>

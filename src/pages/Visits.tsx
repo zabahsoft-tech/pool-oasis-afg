@@ -1,3 +1,5 @@
+import { PhoneInput } from "@/components/ui/phone-input";
+import { normalizePhone, normalizePhoneFields, isValidPhone, phoneSchema } from "@/lib/phone";
 import { useState, useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -277,12 +279,13 @@ export default function Visits() {
 
   const createCustomer = useMutation({
     mutationFn: async () => {
+      normalizePhone(quick.phone);
       if (!quick.full_name.trim()) throw new Error("name required");
       const { data: tenantId } = await (supabase.rpc as any)("current_tenant_id");
       if (!tenantId) throw new Error("No tenant");
       const { data, error } = await supabase.from("customers").insert({
         tenant_id: tenantId, member_code: "",
-        full_name: quick.full_name.trim(), phone: quick.phone.trim() || null,
+        full_name: quick.full_name.trim(), phone: normalizePhone(quick.phone) || null,
         gender: quick.gender, entry_category: quick.entry_category || null, status: "active",
       } as any).select("id, full_name, member_code").single();
       if (error) throw error;
@@ -444,7 +447,7 @@ export default function Visits() {
                       </div>
                       <div className="space-y-1">
                         <Label>{t("common.phone")}</Label>
-                        <Input value={quick.phone} onChange={(e) => setQuick({ ...quick, phone: e.target.value })} />
+                        <PhoneInput value={quick.phone} onChange={(e) => setQuick({ ...quick, phone: e.target.value })} />
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
