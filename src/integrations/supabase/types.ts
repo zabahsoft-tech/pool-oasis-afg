@@ -3903,25 +3903,50 @@ export type Database = {
         Returns: number
       }
       charge_monthly_fee: { Args: { _tenant_id: string }; Returns: boolean }
-      checkin_individual_keys: {
-        Args: {
-          _assignments: Json
-          _pay_now?: boolean
-          _use_membership?: boolean
-        }
-        Returns: Json
-      }
-      checkin_visit_group: {
-        Args: {
-          _customers: string[]
-          _key_id: string
-          _locker_id?: string
-          _pay_now?: boolean
-          _share_existing?: boolean
-          _use_membership?: boolean
-        }
-        Returns: Json
-      }
+      checkin_individual_keys:
+        | {
+            Args: {
+              _assignments: Json
+              _pay_now?: boolean
+              _use_membership?: boolean
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _assignments: Json
+              _discount: number
+              _pay_now: boolean
+              _payment_method: Database["public"]["Enums"]["payment_method"]
+              _use_membership: boolean
+            }
+            Returns: Json
+          }
+      checkin_visit_group:
+        | {
+            Args: {
+              _customers: string[]
+              _key_id: string
+              _locker_id?: string
+              _pay_now?: boolean
+              _share_existing?: boolean
+              _use_membership?: boolean
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _customers: string[]
+              _discount: number
+              _key_id: string
+              _locker_id: string
+              _pay_now: boolean
+              _payment_method: Database["public"]["Enums"]["payment_method"]
+              _share_existing: boolean
+              _use_membership: boolean
+            }
+            Returns: Json
+          }
       checkout_visit:
         | {
             Args: {
