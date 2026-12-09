@@ -1,7 +1,23 @@
 export type CalendarSystem = 'gregory' | 'persian';
 export type DateLanguage = 'en' | 'fa' | 'ps';
-export const CALENDAR_STORAGE_KEY = 'pool-calendar-preferences-v1';
 export const DEFAULT_CALENDARS: Record<DateLanguage, CalendarSystem> = { en: 'gregory', fa: 'persian', ps: 'persian' };
+let tenantPreferences: Record<DateLanguage, CalendarSystem> = { ...DEFAULT_CALENDARS };
+let calendarTenant: string | null = null;
+export function normalizeCalendarPreferences(saved: unknown): Record<DateLanguage, CalendarSystem> {
+  const result = { ...DEFAULT_CALENDARS };
+  if (!saved || typeof saved !== 'object') return result;
+  for (const lang of ['en', 'fa', 'ps'] as const) {
+    const choice = (saved as Record<string, unknown>)[lang];
+    if (choice === 'gregory' || choice === 'persian') result[lang] = choice;
+  }
+  return result;
+}
+export function setTenantCalendarPreferences(tenantId: string | null, saved: unknown): boolean {
+  const next = tenantId ? normalizeCalendarPreferences(saved) : { ...DEFAULT_CALENDARS };
+  const changed = tenantId !== calendarTenant || JSON.stringify(next) !== JSON.stringify(tenantPreferences);
+  calendarTenant = tenantId; tenantPreferences = next;
+  return changed;
+}
 export const SOLAR_MONTHS = {
   en: ['Hamal', 'Sawr', 'Jawza', 'Saratan', 'Asad', 'Sonbola', 'Mizan', 'Aqrab', 'Qaws', 'Jadi', 'Dalw', 'Hoot'],
   fa: ['حمل', 'ثور', 'جوزا', 'سرطان', 'اسد', 'سنبله', 'میزان', 'عقرب', 'قوس', 'جدی', 'دلو', 'حوت'],
@@ -17,12 +33,7 @@ export function activeDateLanguage(): string {
   return 'en';
 }
 export function readCalendarPreferences(): Record<DateLanguage, CalendarSystem> {
-  const result = { ...DEFAULT_CALENDARS };
-  try {
-    const saved = typeof localStorage === 'undefined' ? {} : JSON.parse(localStorage.getItem(CALENDAR_STORAGE_KEY) ?? '{}');
-    for (const lang of ['en', 'fa', 'ps'] as const) if (saved?.[lang] === 'gregory' || saved?.[lang] === 'persian') result[lang] = saved[lang];
-  } catch { /* Unavailable storage must not prevent displaying dates. */ }
-  return result;
+  return { ...tenantPreferences };
 }
 export function calendarFor(language?: string): CalendarSystem { return readCalendarPreferences()[dateLanguage(language)]; }
 export function parseDate(value: Date | string | number): Date {
@@ -46,13 +57,19 @@ export function appDate(value: Date | string | number, language?: string, option
   const calendar = calendarFor(language);
   const locale = lang === 'en' ? 'en-GB' : lang === 'ps' ? 'ps-AF' : 'fa-AF';
   const opts: Intl.DateTimeFormatOptions = Object.keys(options).length ? { ...options, calendar } : { year: 'numeric', month: 'short', day: 'numeric', calendar };
+  opts.numberingSystem = lang === 'en' ? 'latn' : 'arabext';
   const parts = new Intl.DateTimeFormat(locale, opts).formatToParts(date);
   // Intl Persian month names are Iranian, and Chromium can fall back to English for Pashto.
   const numericMonth = calendarParts(date, calendar, options.timeZone).month;
-  return parts.map(p => {
+  return parts.map((p, index) => {
+    if (p.type === 'era' || (p.type === 'literal' && !options.era && (parts[index - 1]?.type === 'era' || parts[index + 1]?.type === 'era'))) return '';
+    if (p.type === 'weekday' && lang === 'ps') {
+      const weekday = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: options.timeZone }).format(date);
+      return ({ Sunday: 'یکشنبه', Monday: 'دوشنبه', Tuesday: 'سه‌شنبه', Wednesday: 'چهارشنبه', Thursday: 'پنجشنبه', Friday: 'جمعه', Saturday: 'شنبه' } as Record<string, string>)[weekday] ?? p.value;
+    }
     if (p.type !== 'month' || /^\p{Number}+$/u.test(p.value)) return p.value;
     return calendar === 'persian' ? SOLAR_MONTHS[lang][numericMonth - 1] : lang === 'ps' ? PS_GREGORIAN[numericMonth - 1] : p.value;
-  }).join('');
+  }).join('').trim();
 }
 export function appDateTime(value: Date | string | number, language?: string, options: Intl.DateTimeFormatOptions = {}): string {
   return appDate(value, language, Object.keys(options).length ? options : { dateStyle: 'medium', timeStyle: 'short' });

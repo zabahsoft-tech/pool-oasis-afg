@@ -5,6 +5,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { clearAllPersistedCaches } from "@/lib/queryPersister";
 import { accountingCapabilities } from "./accounting";
 import { resolveAuthContext } from "./contextRefresh";
+import i18n from '@/i18n';
+import { setTenantCalendarPreferences } from '@/lib/dates/calendar';
 
 export type AppRole = "super_admin" | "tenant_admin" | "receptionist" | "shopkeeper" | "attendance_officer" | "customer";
 export type TenantStatus = "pending" | "active" | "suspended";
@@ -26,6 +28,7 @@ export interface TenantInfo {
   locker_rental_price?: number;
   locker_price_week?: number;
   locker_price_month?: number;
+  tenant_calendar_settings?: { en: string; fa: string; ps: string } | null;
 }
 
 interface AuthContextValue {
@@ -58,9 +61,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const qc = useQueryClient();
   const previousAccess = useRef<string | null>(null);
+  const applyCalendar = (t: TenantInfo | null) => {
+    if (setTenantCalendarPreferences(t?.id ?? null, t?.tenant_calendar_settings)) i18n.emit('languageChanged', i18n.language);
+  };
 
   const loadContext = async (uid: string | undefined) => {
     if (!uid) {
+      applyCalendar(null);
       setRoles([]);
       setTenant(null);
       setImpersonating(null);
@@ -100,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (imp?.tenant_id) {
         const { data: t } = await supabase
           .from("tenants")
-          .select("id,name,status,slug,username,logo_url,brand_color,phone,city,address,website,email,locker_rental_price,locker_price_week,locker_price_month")
+          .select("id,name,status,slug,username,logo_url,brand_color,phone,city,address,website,email,locker_rental_price,locker_price_week,locker_price_month,tenant_calendar_settings(en,fa,ps)")
           .eq("id", imp.tenant_id)
           .maybeSingle();
         if (t) impTenant = { ...(t as any), status: t.status as TenantStatus };
@@ -109,6 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setImpersonating(impTenant);
 
     if (impTenant) {
+      applyCalendar(impTenant);
       setTenant(impTenant);
       return;
     }
@@ -117,12 +125,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (tenantId) {
       const { data: t } = await supabase
         .from("tenants")
-        .select("id,name,status,slug,username,logo_url,brand_color,phone,city,address,website,email,locker_rental_price,locker_price_week,locker_price_month")
+        .select("id,name,status,slug,username,logo_url,brand_color,phone,city,address,website,email,locker_rental_price,locker_price_week,locker_price_month,tenant_calendar_settings(en,fa,ps)")
         .eq("id", tenantId)
         .maybeSingle();
-      if (t) setTenant({ ...(t as any), status: t.status as TenantStatus });
-      else setTenant(null);
+      if (t) { applyCalendar(t as TenantInfo); setTenant({ ...(t as any), status: t.status as TenantStatus }); }
+      else { applyCalendar(null); setTenant(null); }
     } else {
+      applyCalendar(null);
       setTenant(null);
     }
   };

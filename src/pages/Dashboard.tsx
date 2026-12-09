@@ -1,4 +1,4 @@
-import { appDateTime } from '@/lib/dates/calendar';
+import { appDateTime , calendarFor } from '@/lib/dates/calendar';
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -18,7 +18,7 @@ export default function Dashboard() {
   const { tenant, canViewAccounting } = useAuth();
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["dashboard", tenant?.id, canViewAccounting, i18n.language],
+    queryKey: ["dashboard", tenant?.id, canViewAccounting, i18n.language, calendarFor(i18n.language)],
     queryFn: async () => {
       const today = new Date();
       today.setHours(0, 0, 0, 0);

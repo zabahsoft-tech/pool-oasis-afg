@@ -1,4 +1,4 @@
-import { appDate, appDateTime } from '@/lib/dates/calendar';
+import { appDate, appDateTime , calendarFor } from '@/lib/dates/calendar';
 import { useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -104,7 +104,7 @@ export default function CustomerDetail() {
       membershipSpend: memberships.filter((m) => m.status !== "cancelled").reduce((a, m) => a + (m.price_paid ?? 0), 0),
       attended: (data?.reservations ?? []).filter((r) => r.status === "checked_in").length,
     };
-  }, [visits, sales, memberships, data, i18n.language]);
+  }, [visits, sales, memberships, data, i18n.language, calendarFor(i18n.language)]);
 
   if (isError) return <Alert variant="destructive"><AlertTitle>{t("customers.loadError")}</AlertTitle><AlertDescription><Button variant="outline" onClick={() => refetch()}>{t("errors.tryAgain")}</Button></AlertDescription></Alert>;
   if (isLoading || !data) {

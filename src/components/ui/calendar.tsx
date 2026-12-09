@@ -58,7 +58,7 @@ function Calendar({
         formatMonthDropdown: date => appDate(date, i18n.language, { month: 'long' }),
         formatYearDropdown: date => appDate(date, i18n.language, { year: 'numeric' }),
         formatDay: date => appDate(date, i18n.language, { day: 'numeric' }),
-        formatWeekdayName: date => appDate(date, i18n.language, { weekday: 'short' }),
+        formatWeekdayName: date => lang === 'en' ? appDate(date, i18n.language, { weekday: 'short' }) : ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش'][date.getDay()],
         ...formatters,
       }}
       classNames={{

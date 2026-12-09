@@ -1,4 +1,4 @@
-import { appDate } from '@/lib/dates/calendar';
+import { appDate , calendarFor } from '@/lib/dates/calendar';
 import { Link } from "react-router-dom";
 import { CashOnHandCard } from "@/components/accounts/CashOnHandCard";
 import { useState } from "react";
@@ -35,7 +35,7 @@ export default function Accounting() {
   });
 
   const { data: history = [], isLoading: historyLoading, isError: historyError, refetch: refetchHistory } = useQuery({
-    queryKey: ["pnl-history", tenant?.id, ym, i18n.language],
+    queryKey: ["pnl-history", tenant?.id, ym, i18n.language, calendarFor(i18n.language)],
     queryFn: async () => {
       const months = Array.from({ length: 6 }, (_, index) => new Date(year, month - 6 + index, 1));
       const results = await Promise.all(months.map((date) =>

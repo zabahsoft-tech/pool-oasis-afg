@@ -11,6 +11,7 @@
  * Intentionally NOT Turing-complete: safe to render user-supplied templates.
  */
 
+import { appDate, appDatePattern, accountingPeriodLabel } from '@/lib/dates/calendar';
 type Ctx = Record<string, any>;
 
 function getPath(ctx: Ctx, path: string): unknown {
@@ -19,19 +20,11 @@ function getPath(ctx: Ctx, path: string): unknown {
   return path.split(".").reduce<any>((a, k) => (a == null ? a : a[k]), ctx);
 }
 
-function pad(n: number) { return String(n).padStart(2, "0"); }
-
 function formatDate(value: unknown, fmt: string): string {
   if (!value) return "";
   const d = value instanceof Date ? value : new Date(String(value));
   if (Number.isNaN(d.getTime())) return String(value);
-  return fmt
-    .replace(/YYYY/g, String(d.getFullYear()))
-    .replace(/MM/g, pad(d.getMonth() + 1))
-    .replace(/DD/g, pad(d.getDate()))
-    .replace(/HH/g, pad(d.getHours()))
-    .replace(/mm/g, pad(d.getMinutes()))
-    .replace(/ss/g, pad(d.getSeconds()));
+  return appDatePattern(value instanceof Date ? value : String(value), fmt);
 }
 
 function formatMoney(value: unknown): string {
@@ -77,8 +70,10 @@ export function renderTemplate(template: string, data: Ctx): string {
   out = out.replace(/\{\{([^}]+)\}\}/g, (_, raw) => {
     const expr = String(raw).trim();
     if (/\s/.test(expr)) return renderHelper(expr, data);
+    if (expr === 'period.label' && data.period?.year && data.period?.month) return escapeHtml(accountingPeriodLabel(Number(data.period.year), Number(data.period.month)));
     const v = getPath(data, expr);
     if (v == null) return "";
+    if (v instanceof Date || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(?:$|T| )/.test(v) && /(?:^now$|_at$|_on$|_time$|date$)/.test(expr))) return escapeHtml(appDate(v));
     return escapeHtml(String(v));
   });
 

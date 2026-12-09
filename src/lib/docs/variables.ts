@@ -84,6 +84,7 @@ const SHIFT_VARS: VarMap = {
 };
 
 const PNL_VARS: VarMap = {
+  "period.label":          { type: "string", sample: "June 2026", doc: "Calendar-aware saved report period. Use this instead of printing year/month numbers; Solar users see the exact period range." },
   "period.year":           { type: "number", sample: 2026, doc: "Report year." },
   "period.month":          { type: "number", sample: 6,    doc: "Report month (1-12)." },
   "pnl.total_revenue":     { type: "money",  sample: 50000, doc: "Total revenue in period." },

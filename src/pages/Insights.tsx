@@ -1,4 +1,4 @@
-import { appDate } from '@/lib/dates/calendar';
+import { appDate , calendarFor } from '@/lib/dates/calendar';
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -53,7 +53,7 @@ export default function Insights() {
     const f = (fc.data?.forecast ?? []).map((r) => ({ label: fmt(r.date), history: null as number | null, predicted: Math.round(Number(r.predicted) * 10) / 10 }));
     if (h.length && f.length) h[h.length - 1].predicted = h[h.length - 1].history; // connect lines
     return { rows: [...h, ...f], todayLabel: h[h.length - 1]?.label };
-  }, [fc.data, lang]);
+  }, [fc.data, lang, calendarFor(lang)]);
   const nextTotal = (fc.data?.forecast ?? []).reduce((a, r) => a + Number(r.predicted), 0);
   const busiest = [...(fc.data?.forecast ?? [])].sort((a, b) => Number(b.predicted) - Number(a.predicted))[0];
 

@@ -1,4 +1,4 @@
-import { appDate } from '@/lib/dates/calendar';
+import { appDate , calendarFor } from '@/lib/dates/calendar';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +16,7 @@ export function PartnerStatement({ partner, tenantId }: { partner: Partner; tena
   const tr = (key: string) => t(`financeClarity.${key}`);
   const [page, setPage] = useState(0);
   const money = (n: number) => <bdi>{Number(n).toLocaleString(i18n.language, { maximumFractionDigits: 2 })} AFN</bdi>;
-  const q = useQuery({ queryKey: ['partners', 'statement', tenantId, partner.id, i18n.language], refetchInterval: 30000, queryFn: async () => {
+  const q = useQuery({ queryKey: ['partners', 'statement', tenantId, partner.id, i18n.language, calendarFor(i18n.language)], refetchInterval: 30000, queryFn: async () => {
     // Page each source independently; no headline or running balance uses a capped list.
     const [credits, payments] = await Promise.all([
       (async () => {

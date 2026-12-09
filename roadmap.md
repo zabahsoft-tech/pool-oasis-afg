@@ -207,7 +207,8 @@
 - [ ] Verify real signed-in supplier receiving/history readback; blocked because the external Supabase project cannot mint a preview session. No live stock or payment was changed.
 
 # Language-specific calendars
-- [ ] Add English Gregorian and Dari/Pashto Afghan Solar defaults, with per-language browser settings.
-- [ ] Apply the selected calendar to shared pickers, dates, charts, receipts and saved-period labels without altering stored dates or financial rules.
-- [ ] Run calendar tests and verify settings, pickers and selected-date readback in English, Dari and Pashto.
-- [ ] Save calendar choices per tenant, shared by all pool staff (user selected pool-wide settings).
+- [x] Add English Gregorian and Dari/Pashto Afghan Solar defaults with independent per-language choices.
+- [x] Apply the selected calendar to shared pickers, dates, charts, receipts and saved-period labels without altering stored dates or financial rules.
+- [x] Calendar/access/regression tests passed; sample English/Dari/Pashto settings save/reload, day selection → ISO filter readback, ledger dates and saved-period picker passed without page errors or overflow.
+- [x] Save calendar choices per tenant, shared by all pool staff; active owners/super admins edit, active tenant users read. Auth refresh loads saved choices and clears them on tenant switches/sign-out.
+- [ ] Verify real signed-in pool-wide settings and another staff member’s readback; blocked because the external Supabase project cannot mint a preview session.

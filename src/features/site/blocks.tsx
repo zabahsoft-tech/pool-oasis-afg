@@ -1,4 +1,4 @@
-import { appDateTime } from '@/lib/dates/calendar';
+import { appDateTime, appDate } from '@/lib/dates/calendar';
 import { PhoneInput } from "@/components/ui/phone-input";
 import { normalizePhone, normalizePhoneFields, isValidPhone } from "@/lib/phone";
 import { useState, type ReactNode } from "react";
@@ -271,11 +271,11 @@ export const BLOCKS: BlockDef[] = [
     render: (p, ctx) => <Section><div className="flex flex-col items-center gap-4"><h2 className="text-xl font-semibold text-foreground">{p.title}</h2><SocialIcons ctx={ctx} override={p} className="justify-center" /></div></Section> },
 
   { type: "footer_simple", category: "footer", defaults: { text: "" }, fields: [{ key: "text", type: "text" }],
-    render: (p, ctx) => <footer className="border-t px-4 py-8 text-center text-sm text-muted-foreground">© <bdi>{new Date().getFullYear()}</bdi> {ctx.tenant.name}{p.text ? ` · ${p.text}` : ""}<SocialIcons ctx={ctx} className="mt-4 justify-center" /></footer> },
+    render: (p, ctx) => <footer className="border-t px-4 py-8 text-center text-sm text-muted-foreground">© <bdi>{appDate(new Date(), undefined, { year: 'numeric' })}</bdi> {ctx.tenant.name}{p.text ? ` · ${p.text}` : ""}<SocialIcons ctx={ctx} className="mt-4 justify-center" /></footer> },
   { type: "footer_columns", category: "footer", defaults: { about: "Your neighbourhood pool for fitness, fun and learning." }, fields: [{ key: "about", type: "textarea" }],
     render: (p, ctx) => <footer className="border-t bg-muted/40 px-4 py-12"><div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-3"><div><div className="flex items-center gap-2"><Logo ctx={ctx} size="h-8 w-8" /><span className="font-bold text-foreground">{ctx.tenant.name}</span></div><p className="mt-3 text-sm text-muted-foreground">{p.about}</p><SocialIcons ctx={ctx} className="mt-4" /></div><nav className="flex flex-col gap-2">{ctx.nav.map((n) => <SiteLink key={n.slug} ctx={ctx} href={pageHref(ctx, n.slug)} className="text-sm text-muted-foreground hover:text-primary">{n.title}</SiteLink>)}</nav><div className="space-y-2 text-sm text-muted-foreground">{ctx.tenant.phone && <p className="flex gap-2"><Phone className="h-4 w-4" /><bdi>{ctx.tenant.phone}</bdi></p>}{ctx.tenant.email && <p className="flex gap-2"><Mail className="h-4 w-4" /><bdi>{ctx.tenant.email}</bdi></p>}{(ctx.tenant.address || ctx.tenant.city) && <p className="flex gap-2"><MapPin className="h-4 w-4" />{[ctx.tenant.address, ctx.tenant.city].filter(Boolean).join(", ")}</p>}</div></div></footer> },
   { type: "footer_dark", category: "footer", defaults: { tagline: "See you in the water!" }, fields: [{ key: "tagline", type: "text" }],
-    render: (p, ctx) => <footer className="bg-primary px-4 pt-0 text-primary-foreground"><WaveDivider flip /><div className="mx-auto flex max-w-6xl flex-col items-center gap-3 py-10 text-center"><Logo ctx={ctx} /><p className="text-lg font-semibold">{p.tagline}</p><SocialIcons ctx={ctx} tone="inverse" className="justify-center" /><p className="text-sm opacity-75">© <bdi>{new Date().getFullYear()}</bdi> {ctx.tenant.name} · <bdi>@{ctx.tenant.username}</bdi></p></div></footer> },
+    render: (p, ctx) => <footer className="bg-primary px-4 pt-0 text-primary-foreground"><WaveDivider flip /><div className="mx-auto flex max-w-6xl flex-col items-center gap-3 py-10 text-center"><Logo ctx={ctx} /><p className="text-lg font-semibold">{p.tagline}</p><SocialIcons ctx={ctx} tone="inverse" className="justify-center" /><p className="text-sm opacity-75">© <bdi>{appDate(new Date(), undefined, { year: 'numeric' })}</bdi> {ctx.tenant.name} · <bdi>@{ctx.tenant.username}</bdi></p></div></footer> },
 ];
 
 BLOCKS.push(...EXTRA_BLOCKS);

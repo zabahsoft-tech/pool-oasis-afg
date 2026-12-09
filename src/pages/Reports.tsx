@@ -1,4 +1,4 @@
-import { appDate, appDateTime } from '@/lib/dates/calendar';
+import { appDate, appDateTime , calendarFor } from '@/lib/dates/calendar';
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -80,7 +80,7 @@ export default function Reports() {
     const firstH = hourly.findIndex((h) => h.value > 0), lastH = 23 - [...hourly].reverse().findIndex((h) => h.value > 0);
     return { done, revenue, prevRevenue, trend, methods: methods.filter((x) => x.value > 0), byKind, top, hourly: firstH < 0 ? [] : hourly.slice(firstH, lastH + 1),
       avg: done.length ? revenue / done.length : 0, prevAvg: data.prevSales.length ? prevRevenue / data.prevSales.length : 0 };
-  }, [data, p, t, i18n.language]);
+  }, [data, p, t, i18n.language, calendarFor(i18n.language)]);
 
   const exportCsv = () => {
     downloadCsv(`sales-${dateInput(p.start)}_${dateInput(new Date(p.end.getTime() - 1))}.csv`, toCsv((data?.sales ?? []).map((s: any) => ({

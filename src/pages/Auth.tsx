@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { appDate } from '@/lib/dates/calendar';
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -78,7 +79,7 @@ export default function Auth() {
             ))}
           </ul>
         </div>
-        <p className="relative text-sm text-primary-foreground/60">© {new Date().getFullYear()} {t("app.name")}</p>
+        <p className="relative text-sm text-primary-foreground/60">© {appDate(new Date(), undefined, { year: 'numeric' })} {t("app.name")}</p>
       </aside>
       <main className="relative flex items-center justify-center px-4 py-10 bg-muted/30">
       <div className="w-full max-w-md">
