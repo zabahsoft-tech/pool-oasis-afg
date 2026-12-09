@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 export type SaleTrendPoint = { total: number; created_at: string };
 export type RevenueTrendPoint = { key: string; d: string; label: string; v: number };
 
@@ -27,7 +28,7 @@ export function buildRevenueTrend(
   }
   return [...totals.entries()].map(([key, value]) => {
     const date = new Date(`${key}T12:00:00`);
-    const label = date.toLocaleDateString(locale, { month: "short", day: "numeric" });
+    const label = appDate(date, locale, { month: "short", day: "numeric" });
     return { key, d: label, label, v: value };
   });
 }

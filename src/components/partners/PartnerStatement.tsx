@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -59,7 +60,7 @@ export function PartnerStatement({ partner, tenantId }: { partner: Partner; tena
       <div className="sm:hidden divide-y">
         {!rows.length && <p className="py-8 text-center text-muted-foreground">{tr('noRecords')}</p>}
         {rows.slice(currentPage * 25, (currentPage + 1) * 25).map(row => <article key={row.id} className="py-4 space-y-2">
-          <div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold">{tr(row.kind)}</h3><bdi className="text-xs text-muted-foreground">{new Date(row.at).toLocaleDateString(i18n.language, { timeZone: 'UTC' })}</bdi></div>
+          <div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold">{tr(row.kind)}</h3><bdi className="text-xs text-muted-foreground">{appDate(new Date(row.at), i18n.language, { timeZone: 'UTC' })}</bdi></div>
           {row.period && <p className="text-xs text-muted-foreground"><bdi>{row.period}</bdi></p>}
           {row.kind === 'dividend' && <p className="text-xs text-muted-foreground leading-relaxed">{t('financeClarity.allocation', { total: Number(row.distributed).toLocaleString(i18n.language), share: Number(row.share).toLocaleString(i18n.language), amount: row.amount.toLocaleString(i18n.language) })}</p>}
           {row.reference && <p className="text-xs text-muted-foreground break-words">{row.reference}</p>}
@@ -68,7 +69,7 @@ export function PartnerStatement({ partner, tenantId }: { partner: Partner; tena
       </div>
       <div className="hidden sm:block"><Table><TableHeader><TableRow><TableHead>{tr('date')}</TableHead><TableHead>{tr('event')}</TableHead><TableHead>{tr('amount')}</TableHead><TableHead>{tr('balance')}</TableHead></TableRow></TableHeader><TableBody>
         {!rows.length ? <TableRow><TableCell colSpan={4} className="py-8 text-center text-muted-foreground">{tr('noRecords')}</TableCell></TableRow> : rows.slice(currentPage * 25, (currentPage + 1) * 25).map(row => <TableRow key={row.id}>
-          <TableCell><bdi>{new Date(row.at).toLocaleDateString(i18n.language, { timeZone: 'UTC' })}</bdi></TableCell>
+          <TableCell><bdi>{appDate(new Date(row.at), i18n.language, { timeZone: 'UTC' })}</bdi></TableCell>
           <TableCell className="min-w-48 whitespace-normal"><p className="font-medium">{tr(row.kind)}</p>{row.period && <p className="text-xs text-muted-foreground"><bdi>{row.period}</bdi></p>}{row.kind === 'dividend' && <p className="text-xs text-muted-foreground mt-1">{t('financeClarity.allocation', { total: Number(row.distributed).toLocaleString(i18n.language), share: Number(row.share).toLocaleString(i18n.language), amount: row.amount.toLocaleString(i18n.language) })}</p>}{row.reference && <p className="text-xs text-muted-foreground break-words">{row.reference}</p>}</TableCell>
           <TableCell className={row.amount < 0 ? 'text-destructive' : 'text-primary'}>{money(row.amount)}</TableCell><TableCell className="font-semibold">{money(row.balance)}</TableCell>
         </TableRow>)}

@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -48,7 +49,7 @@ export function MovementsTab() {
                   </div>
                 </div>
                 <div className="ms-auto text-end text-xs text-muted-foreground shrink-0">
-                  <div><bdi>{new Date(m.created_at).toLocaleString()}</bdi></div>
+                  <div><bdi>{appDateTime(new Date(m.created_at))}</bdi></div>
                   {m.balance_after != null && <div><bdi dir="ltr">= {m.balance_after}</bdi></div>}
                 </div>
               </li>

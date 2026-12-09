@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
@@ -42,8 +43,8 @@ export default function CustomerMemberships() {
                 {m.packages?.name}
               </div>
               <div className="text-xs text-muted-foreground mt-1">
-                {new Date(m.starts_at).toLocaleDateString()}
-                {m.expires_at && ` → ${new Date(m.expires_at).toLocaleDateString()}`}
+                {appDate(new Date(m.starts_at))}
+                {m.expires_at && ` → ${appDate(new Date(m.expires_at))}`}
                 {m.price_paid > 0 && ` · ${m.price_paid} ؋`}
               </div>
             </div>

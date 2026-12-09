@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import i18n from "@/i18n";
 
 export type ReceiptFormat = "thermal" | "a4";
@@ -96,7 +97,7 @@ export function printReceipt(r: ReceiptData) {
     ${r.tenant.tax_id ? `<div class="muted">Tax ID: ${escapeHtml(r.tenant.tax_id)}</div>` : ""}
     ${r.tenant.header ? `<div class="header-note">${escapeHtml(r.tenant.header)}</div>` : ""}
     <hr />
-    <div class="muted">${new Date(r.date).toLocaleString()}</div>
+    <div class="muted">${appDateTime(new Date(r.date))}</div>
     <div class="muted">#${r.saleId.slice(0, 8)}</div>
     ${r.customer ? `<div class="muted">${escapeHtml(r.customer)}${r.memberCode ? " · " + escapeHtml(r.memberCode) : ""}</div>` : ""}
     <hr />
@@ -131,7 +132,7 @@ export function printReceipt(r: ReceiptData) {
     <div class="meta">
       <div>
         <div><strong>Receipt</strong> #${r.saleId.slice(0, 8)}</div>
-        <div>${new Date(r.date).toLocaleString()}</div>
+        <div>${appDateTime(new Date(r.date))}</div>
       </div>
       <div style="text-align:end">
         ${r.customer ? `<div><strong>${escapeHtml(r.customer)}</strong></div>` : ""}

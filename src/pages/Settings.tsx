@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { CalendarPreferences } from "@/components/CalendarPreferences";
 import { TenantLogo } from "@/components/TenantLogo";
 import { TENANT_LOGO_BUCKET, logoStoragePath } from "@/lib/tenantLogo";
 import { toast } from "sonner";
@@ -283,6 +284,7 @@ export default function Settings() {
         <CardHeader><CardTitle className="text-base">{t("settings.language")}</CardTitle></CardHeader>
         <CardContent><LanguageSwitcher /></CardContent>
       </Card>
+      <CalendarPreferences />
       <MyProfileCard />
         </TabsContent>
         <TabsContent value="more" className="space-y-6 mt-4">

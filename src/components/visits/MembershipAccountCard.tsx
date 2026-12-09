@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useTranslation } from 'react-i18next';
 import { BadgeCheck, TicketCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -5,7 +6,7 @@ import type { AccountMembership } from '@/lib/visits/account';
 
 export function MembershipAccountCard({ membership }: { membership: AccountMembership }) {
   const { t, i18n } = useTranslation();
-  const date = (value: string | null) => value ? new Date(value).toLocaleDateString(i18n.language) : '—';
+  const date = (value: string | null) => value ? appDate(new Date(value), i18n.language) : '—';
   const entries = (value: number | null) => value == null ? t('entranceFlow.unlimited') : value;
   return <div className="rounded-lg border border-primary/20 bg-primary/[0.04] p-3 space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">

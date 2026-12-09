@@ -1,3 +1,4 @@
+import { appDate, appDateTime } from '@/lib/dates/calendar';
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -66,7 +67,7 @@ export default function Reports() {
     done.forEach((x) => { const k = localDateKey(x.created_at); if (cur.has(k)) cur.set(k, (cur.get(k) ?? 0) + x.total); });
     const trend = p.days === 1
       ? Array.from({ length: 24 }, (_, h) => ({ label: `${h}:00`, current: sum(done.filter((x) => new Date(x.created_at).getHours() === h), (x) => x.total) }))
-      : dayKeys.map((k) => ({ label: new Date(k + "T12:00:00").toLocaleDateString(i18n.language, { month: "short", day: "numeric" }), current: cur.get(k) ?? 0 }));
+      : dayKeys.map((k) => ({ label: appDate(new Date(k + "T12:00:00"), i18n.language, { month: "short", day: "numeric" }), current: cur.get(k) ?? 0 }));
     const methods = ["cash", "card"].map((k) => ({ key: k, name: t(`analytics.pay.${k}`), value: sum(done.filter((x) => x.payment_method === k), (x) => x.total) }));
     methods.push({ key: "other", name: t("analytics.pay.other"), value: sum(done.filter((x) => !["cash", "card"].includes(x.payment_method)), (x) => x.total) });
     const kinds: Record<string, number> = {};
@@ -86,7 +87,7 @@ export default function Reports() {
       id: s.id, time: s.created_at, customer: s.customers?.full_name ?? "", total: s.total, payment: s.payment_method, status: s.status,
     })), [{ key: "id", label: "Sale ID" }, { key: "time", label: "Time" }, { key: "customer", label: "Customer" }, { key: "total", label: "Total" }, { key: "payment", label: "Payment" }, { key: "status", label: "Status" }]));
   };
-  const fmtTime = (d: string) => new Date(d).toLocaleString(i18n.language, { dateStyle: "short", timeStyle: "short" });
+  const fmtTime = (d: string) => appDateTime(new Date(d), i18n.language, { dateStyle: "short", timeStyle: "short" });
   const net = (m?.revenue ?? 0) - (data?.expenses ?? 0), prevNet = (m?.prevRevenue ?? 0) - (data?.prevExpenses ?? 0);
   const methodTotal = m?.methods.reduce((a, x) => a + x.value, 0) ?? 0;
 

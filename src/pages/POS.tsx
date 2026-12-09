@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useActivePackages } from "@/hooks/useActivePackages";
 import { membershipPurchaseError } from "@/lib/customers/membershipRules";
 import { useEffect, useMemo, useState } from "react";
@@ -698,7 +699,7 @@ export default function POS() {
                     <div className="text-sm font-semibold text-primary mt-1">{p.price} ؋</div>
                     {isOwned && (
                       <Badge variant="secondary" className="mt-1.5 text-[10px]">
-                        {t("memberships.oneActiveOnly")}{until ? ` · ${t("memberships.until")} ${new Date(until).toLocaleDateString()}` : ""}
+                        {t("memberships.oneActiveOnly")}{until ? ` · ${t("memberships.until")} ${appDate(new Date(until))}` : ""}
                       </Badge>
                     )}
                   </button>

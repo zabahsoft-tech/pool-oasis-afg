@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { appDate } from '@/lib/dates/calendar';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -85,7 +86,7 @@ export function AttendanceTab({ mine = false }: { mine?: boolean }) {
     <Card><CardContent className="p-0">
       {recs.isLoading ? <Skeleton className="h-40 m-4" /> : (
       <Table><TableHeader><TableRow><TableHead>{t('hr.date')}</TableHead><TableHead>{t('hr.in')}</TableHead><TableHead>{t('hr.out')}</TableHead><TableHead>{t('hr.att.worked')}</TableHead><TableHead>{t('hr.status')}</TableHead><TableHead>{t('hr.late')}</TableHead><TableHead>{t('hr.early')}</TableHead><TableHead>{t('hr.overtime')}</TableHead></TableRow></TableHeader>
-        <TableBody>{(recs.data ?? []).map((r) => (<TableRow key={r.id}><TableCell><bdi dir="ltr">{r.work_date}</bdi></TableCell><TableCell>{timeOf(r.clock_in, i18n.language)}</TableCell><TableCell>{timeOf(r.clock_out, i18n.language)}</TableCell><TableCell><bdi dir="ltr" className="tabular-nums">{formatHours(workedMinutes(r))}</bdi></TableCell><TableCell>{badge(dayStatus({ rec: r, date: r.work_date, today }), r)}</TableCell>
+        <TableBody>{(recs.data ?? []).map((r) => (<TableRow key={r.id}><TableCell><bdi>{appDate(r.work_date, i18n.language)}</bdi></TableCell><TableCell>{timeOf(r.clock_in, i18n.language)}</TableCell><TableCell>{timeOf(r.clock_out, i18n.language)}</TableCell><TableCell><bdi dir="ltr" className="tabular-nums">{formatHours(workedMinutes(r))}</bdi></TableCell><TableCell>{badge(dayStatus({ rec: r, date: r.work_date, today }), r)}</TableCell>
           <TableCell>{r.late_minutes ? t('hr.minutes', { n: r.late_minutes }) : '—'}</TableCell><TableCell>{r.early_minutes ? t('hr.minutes', { n: r.early_minutes }) : '—'}</TableCell><TableCell>{r.overtime_minutes ? t('hr.minutes', { n: r.overtime_minutes }) : '—'}</TableCell></TableRow>))}</TableBody></Table>)}
     </CardContent></Card>
   );

@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -58,7 +59,7 @@ export function JoinRequestsTab() {
             <div className="flex flex-wrap justify-between gap-2">
               <div>
                 <div className="font-medium">{r.full_name || r.email}</div>
-                <div className="text-xs text-muted-foreground"><bdi dir="ltr">{r.email}</bdi> · <bdi dir="ltr">{new Date(r.created_at).toLocaleString(i18n.language)}</bdi></div>
+                <div className="text-xs text-muted-foreground"><bdi dir="ltr">{r.email}</bdi> · <bdi dir="ltr">{appDateTime(new Date(r.created_at), i18n.language)}</bdi></div>
               </div>
               <div className="text-sm">{t("joinReq.wants")}: <b>{r.requested_tenant_name ?? r.requested_name ?? "—"}</b></div>
             </div>

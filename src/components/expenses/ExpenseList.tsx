@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -49,7 +50,7 @@ export function ExpenseList({ rows, onEdit }: { rows: any[]; onEdit: (e: any) =>
                 </div>
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
                   <div><dt className="text-xs text-muted-foreground">{t("expenses.method", "Method")}</dt><dd>{t(`expenses.method_${row.payment_method}`)}</dd></div>
-                  <div><dt className="text-xs text-muted-foreground">{t("expenses.paidAt")}</dt><dd><bdi dir="ltr">{new Date(row.paid_at).toLocaleDateString(i18n.language)}</bdi></dd></div>
+                  <div><dt className="text-xs text-muted-foreground">{t("expenses.paidAt")}</dt><dd><bdi dir="ltr">{appDate(new Date(row.paid_at), i18n.language)}</bdi></dd></div>
                   {row.vendor && <div className="col-span-2"><dt className="text-xs text-muted-foreground">{t("expenses.vendor", "Vendor")}</dt><dd dir="auto" className="break-words">{row.vendor}</dd></div>}
                   {row.note && <div className="col-span-2"><dt className="text-xs text-muted-foreground">{t("expenses.note", "Note")}</dt><dd dir="auto" className="break-words text-muted-foreground">{row.note}</dd></div>}
                 </dl>
@@ -91,7 +92,7 @@ export function ExpenseList({ rows, onEdit }: { rows: any[]; onEdit: (e: any) =>
                     </TableCell>
                     <TableCell className="text-muted-foreground">{t(`expenses.method_${row.payment_method}`)}</TableCell>
                     <TableCell className="max-w-[260px] truncate text-muted-foreground"><bdi dir="auto">{row.vendor}{row.vendor && row.note ? " — " : ""}{row.note}</bdi></TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground"><bdi dir="ltr">{new Date(row.paid_at).toLocaleDateString(i18n.language)}</bdi></TableCell>
+                    <TableCell className="whitespace-nowrap text-muted-foreground"><bdi dir="ltr">{appDate(new Date(row.paid_at), i18n.language)}</bdi></TableCell>
                     {(canWrite || canDelete) && <TableCell className="whitespace-nowrap text-end">
                       {canWrite && <Button variant="ghost" size="icon" aria-label={t("common.edit")} onClick={() => onEdit(row)}><Pencil className="h-4 w-4" /></Button>}
                       {canDelete && <Button variant="ghost" size="icon" aria-label={t("common.delete")} disabled={del.isPending} onClick={() => confirmDelete(row)}><Trash2 className="h-4 w-4 text-destructive" /></Button>}

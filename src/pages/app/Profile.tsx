@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -81,7 +82,7 @@ export default function ProfilePage({ variant = "staff" }: Props) {
                   {createdAt && (
                     <span className="inline-flex items-center gap-1.5">
                       <CalendarDays className="h-3.5 w-3.5" />
-                      {t("profile.memberSince", { defaultValue: "Member since" })} {createdAt.toLocaleDateString()}
+                      {t("profile.memberSince", { defaultValue: "Member since" })} {appDate(createdAt)}
                     </span>
                   )}
                   {profile?.preferred_language && (

@@ -1,3 +1,4 @@
+import { appDate, accountingPeriodLabel } from '@/lib/dates/calendar';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth/AuthContext';
@@ -30,7 +31,7 @@ export function monthsToDeclare(nextStart: string | null, today: Date = new Date
 }
 
 export function monthLabel(ref: MonthRef, locale: string) {
-  return new Date(Date.UTC(ref.year, ref.month - 1, 15)).toLocaleDateString(locale, { year: 'numeric', month: 'long', timeZone: 'UTC' });
+  return accountingPeriodLabel(ref.year, ref.month, locale);
 }
 
 /** Balance after applying signed movements; used to pre-check transfers before the server confirms. */

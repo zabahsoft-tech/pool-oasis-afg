@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { appDate } from '@/lib/dates/calendar';
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -90,8 +91,8 @@ export function ScheduledTab() {
                       </div>
                       <div className="mt-0.5 flex flex-wrap gap-x-1 gap-y-1 text-xs text-muted-foreground">
                         <bdi dir="ltr">{r.default_amount.toLocaleString()} ؋</bdi>
-                        <span>· {t("expenses.template.nextRun")}: <bdi dir="ltr">{r.next_run_at ?? "—"}</bdi></span>
-                        {r.last_run_at && <span>· {t("expenses.template.lastRun")}: <bdi dir="ltr">{r.last_run_at}</bdi></span>}
+                        <span>· {t("expenses.template.nextRun")}: <bdi>{r.next_run_at ? appDate(r.next_run_at) : "—"}</bdi></span>
+                        {r.last_run_at && <span>· {t("expenses.template.lastRun")}: <bdi>{appDate(r.last_run_at)}</bdi></span>}
                       </div>
                     </div>
                     {isAdmin && (

@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -70,7 +71,7 @@ export default function Memberships() {
                       <bdi dir="ltr" className="block font-medium">{m.price_paid} ؋</bdi>
                       <div className="text-xs text-muted-foreground">
                         {t("memberships.entries")}: <bdi dir="ltr">{remaining}</bdi>
-                        {m.expires_at && <> · <bdi dir="ltr">{new Date(m.expires_at).toLocaleDateString()}</bdi></>}
+                        {m.expires_at && <> · <bdi dir="ltr">{appDate(new Date(m.expires_at))}</bdi></>}
                       </div>
                     </div>
                     <Badge className="ms-2" variant={m.status === "active" ? "default" : "secondary"}>

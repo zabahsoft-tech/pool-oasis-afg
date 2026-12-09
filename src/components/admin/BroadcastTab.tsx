@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -199,7 +200,7 @@ export function BroadcastTab() {
                 {history.map((r: any) => (
                   <tr key={r.id} className="border-b">
                     <td className="py-2 px-2 text-xs text-muted-foreground whitespace-nowrap">
-                      <bdi dir="ltr">{new Date(r.created_at).toLocaleString(i18n.language)}</bdi>
+                      <bdi dir="ltr">{appDateTime(new Date(r.created_at), i18n.language)}</bdi>
                     </td>
                     <td className="py-2 px-2">
                       <div className="font-medium">{r.title}</div>

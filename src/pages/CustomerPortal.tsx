@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -114,7 +115,7 @@ export default function CustomerPortal() {
               </div>
               {m.expires_at && (
                 <div className="text-xs text-muted-foreground">
-                  {t("memberships.status.expired")}: {new Date(m.expires_at).toLocaleDateString()}
+                  {t("memberships.status.expired")}: {appDate(new Date(m.expires_at))}
                 </div>
               )}
             </div>

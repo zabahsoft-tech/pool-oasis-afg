@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { accountingPeriodLabel } from '@/lib/dates/calendar';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -26,7 +27,7 @@ export function printPayslip(p: Payslip, name: string, tenantName: string, t: (k
   const w = window.open('', '_blank', 'width=640,height=800'); if (!w) return;
   const line = (k: string, v: number, neg = false) => `<tr><td>${esc(k)}</td><td style="text-align:end" dir="ltr">${neg && v ? '−' : ''}${money(v)}</td></tr>`;
   w.document.write(`<html dir="${dir}"><head><title>${esc(t('hr.payroll.print'))}</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#111}table{width:100%;border-collapse:collapse}td{padding:8px;border-bottom:1px solid #ddd}.net td{font-weight:700;font-size:18px;border-top:2px solid #111}</style></head><body>
-  <h2>${esc(tenantName)}</h2><h3>${esc(t('hr.payroll.print'))} · ${p.year}-${String(p.month).padStart(2, '0')}</h3><p><b>${esc(name)}</b></p><table>
+  <h2>${esc(tenantName)}</h2><h3>${esc(t('hr.payroll.print'))} · ${esc(accountingPeriodLabel(p.year, p.month))}</h3><p><b>${esc(name)}</b></p><table>
   ${line(t('hr.base'), p.base_salary)}${line(t('hr.allowances'), p.allowances)}${line(t('hr.payroll.overtimePay'), p.overtime_pay)}
   ${line(t('hr.absent'), p.absence_deduction, true)}${line(t('hr.payroll.unpaidLeave'), p.unpaid_leave_deduction, true)}${line(t('hr.late'), p.late_deduction, true)}${line(t('hr.early'), p.early_deduction, true)}
   ${line(t('hr.payroll.adjustment') + (p.adjustment_note ? ` (${p.adjustment_note})` : ''), p.adjustment)}
@@ -129,7 +130,7 @@ export function MyPayslips() {
       <div className="text-sm">{t('hr.mine.salary')}: <bdi dir="ltr" className="font-semibold">{money((sal.data?.base_salary ?? 0) + (sal.data?.allowances ?? 0))}</bdi></div>
       {!(q.data ?? []).length ? <p className="text-sm text-muted-foreground">{t('hr.mine.noPayslips')}</p> : (
         <Table><TableHeader><TableRow><TableHead>{t('hr.payroll.period')}</TableHead><TableHead>{t('hr.payroll.net')}</TableHead><TableHead>{t('hr.status')}</TableHead><TableHead /></TableRow></TableHeader>
-          <TableBody>{q.data!.map((p) => (<TableRow key={p.id}><TableCell><bdi dir="ltr">{p.year}-{String(p.month).padStart(2, '0')}</bdi></TableCell><TableCell><bdi dir="ltr">{money(p.net_pay)}</bdi></TableCell>
+          <TableBody>{(q.data ?? []).map((p) => (<TableRow key={p.id}><TableCell><bdi>{accountingPeriodLabel(p.year, p.month, i18n.language)}</bdi></TableCell><TableCell><bdi dir="ltr">{money(p.net_pay)}</bdi></TableCell>
             <TableCell><Badge variant={p.status === 'paid' ? 'default' : 'secondary'}>{t(p.status === 'paid' ? 'hr.payroll.paid' : 'hr.payroll.final')}</Badge></TableCell>
             <TableCell className="text-end"><Button size="icon" variant="ghost" aria-label={t('hr.payroll.print')} onClick={() => printPayslip(p, myName, tenant?.name ?? '', t, i18n.dir())}><Printer className="h-4 w-4" /></Button></TableCell></TableRow>))}</TableBody></Table>)}
     </CardContent></Card>

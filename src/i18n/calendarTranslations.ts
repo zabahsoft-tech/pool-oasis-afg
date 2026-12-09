@@ -1,0 +1,5 @@
+export const calendarTranslations = {
+  en: { title: 'Calendar preferences', gregory: 'Gregorian (AD)', persian: 'Solar Hijri', language: 'Language', english: 'English', dari: 'Dari', pashto: 'Pashto', choose: 'Choose a date', clear: 'Clear date', today: 'Today', saved: 'Calendar preferences saved', scope: 'Saved for this browser', period: 'Period', time: 'Time', previous: 'Previous month', next: 'Next month' },
+  fa: { title: 'تنظیمات تقویم', gregory: 'میلادی', persian: 'هجری خورشیدی', language: 'زبان', english: 'انگلیسی', dari: 'دری', pashto: 'پشتو', choose: 'انتخاب تاریخ', clear: 'پاک کردن تاریخ', today: 'امروز', saved: 'تنظیمات تقویم ذخیره شد', scope: 'ذخیره در این مرورگر', period: 'دوره', time: 'ساعت', previous: 'ماه قبل', next: 'ماه بعد' },
+  ps: { title: 'د کلیز تنظیمات', gregory: 'میلادي', persian: 'لمریز هجري', language: 'ژبه', english: 'انګلیسي', dari: 'دري', pashto: 'پښتو', choose: 'نېټه وټاکئ', clear: 'نېټه پاکه کړئ', today: 'نن', saved: 'د کلیز تنظیمات خوندي شول', scope: 'په دې براوزر کې خوندي کېږي', period: 'دوره', time: 'وخت', previous: 'تېره میاشت', next: 'راتلونکې میاشت' },
+};

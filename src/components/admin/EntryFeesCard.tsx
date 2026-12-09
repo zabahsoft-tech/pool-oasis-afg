@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -250,7 +251,7 @@ export function EntryFeesCard({ tenantId }: { tenantId: string }) {
                       {" · "}
                       {(d.days_of_week?.length ? d.days_of_week : [0,1,2,3,4,5,6])
                         .map((v: number) => t(`entryFees.dow_${DOW[v].k}`)).join(", ")}
-                      {(d.starts_on || d.ends_on) && <> · <bdi dir="ltr">{d.starts_on ?? "…"} → {d.ends_on ?? "…"}</bdi></>}
+                      {(d.starts_on || d.ends_on) && <> · <bdi dir="ltr">{d.starts_on ? appDate(d.starts_on) : "…"} → {d.ends_on ? appDate(d.ends_on) : "…"}</bdi></>}
                       {d.categories?.length ? " · " + d.categories.map((c: string) => t(`entryFees.cat_${c}`)).join(", ") : ""}
                     </div>
                   </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { appDate } from '@/lib/dates/calendar';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -76,7 +77,7 @@ export function LeaveTab() {
           <TableBody>{rows.map((l) => (<TableRow key={l.id}>
             {isManager && <TableCell className="font-medium">{names.get(l.user_id) ?? '—'}</TableCell>}
             <TableCell>{t(`hr.leave.types.${l.leave_type}`)} <span className="text-xs text-muted-foreground">({t('hr.leave.days', { n: leaveDays(l.starts_on, l.ends_on) })})</span></TableCell>
-            <TableCell><bdi dir="ltr">{l.starts_on}</bdi></TableCell><TableCell><bdi dir="ltr">{l.ends_on}</bdi></TableCell>
+            <TableCell><bdi>{appDate(l.starts_on)}</bdi></TableCell><TableCell><bdi>{appDate(l.ends_on)}</bdi></TableCell>
             <TableCell className="max-w-[220px] truncate">{l.reason}{l.review_note && <div className="text-xs text-muted-foreground">{l.review_note}</div>}</TableCell>
             <TableCell>{badge(l.status)}</TableCell>
             <TableCell className="text-end">{l.status === 'pending' && (isManager ? (

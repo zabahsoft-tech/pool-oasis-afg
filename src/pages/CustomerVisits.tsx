@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,7 +39,7 @@ export default function CustomerVisits() {
                 return (
                   <li key={v.id} className="p-3 flex items-center justify-between text-sm">
                     <div>
-                      <div>{new Date(v.entry_time).toLocaleString()}</div>
+                      <div>{appDateTime(new Date(v.entry_time))}</div>
                       <div className="text-xs text-muted-foreground">{t("keys.code")}: {v.pool_keys?.key_code ?? "—"}</div>
                     </div>
                     <div className="text-end">

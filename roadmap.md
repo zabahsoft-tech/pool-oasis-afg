@@ -205,3 +205,9 @@
 - [x] Route supplier-selected Receive stock through the atomic purchase RPC; default unpaid and refresh supplier balances.
 - [x] Eleven purchase/cash tests passed; sample browser receiving → supplier balance → history/filter flow passed in English and Dari mobile, without overflow or page errors. Supabase accepted both filtered relation queries.
 - [ ] Verify real signed-in supplier receiving/history readback; blocked because the external Supabase project cannot mint a preview session. No live stock or payment was changed.
+
+# Language-specific calendars
+- [ ] Add English Gregorian and Dari/Pashto Afghan Solar defaults, with per-language browser settings.
+- [ ] Apply the selected calendar to shared pickers, dates, charts, receipts and saved-period labels without altering stored dates or financial rules.
+- [ ] Run calendar tests and verify settings, pickers and selected-date readback in English, Dari and Pashto.
+- [ ] Save calendar choices per tenant, shared by all pool staff (user selected pool-wide settings).

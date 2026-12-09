@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -163,7 +164,7 @@ export function NotificationsBell() {
                     <div className="text-sm font-medium">{text.title}</div>
                     {text.body && <div className="text-xs text-muted-foreground whitespace-pre-wrap">{text.body}</div>}
                     <div className="text-[10px] text-muted-foreground mt-1">
-                      {new Date(it.date).toLocaleString(i18n.language)}
+                      {appDateTime(new Date(it.date), i18n.language)}
                     </div>
                   </div>
                   {!it.read && (

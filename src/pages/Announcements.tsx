@@ -1,3 +1,4 @@
+import { appDateTime, appDate } from '@/lib/dates/calendar';
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -146,8 +147,8 @@ export default function Announcements() {
                     </div>
                     {a.body && <div className="text-sm text-muted-foreground whitespace-pre-wrap mt-1">{a.body}</div>}
                     <div className="text-xs text-muted-foreground mt-1">
-                      {new Date(a.published_at).toLocaleString()}
-                      {a.expires_at && ` · ${t("announcements.expires")}: ${new Date(a.expires_at).toLocaleDateString()}`}
+                      {appDateTime(new Date(a.published_at))}
+                      {a.expires_at && ` · ${t("announcements.expires")}: ${appDate(new Date(a.expires_at))}`}
                     </div>
                   </div>
                   <Button variant="ghost" size="sm" onClick={() => del.mutate(a.id)}>

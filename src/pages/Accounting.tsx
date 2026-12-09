@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { Link } from "react-router-dom";
 import { CashOnHandCard } from "@/components/accounts/CashOnHandCard";
 import { useState } from "react";
@@ -44,7 +45,7 @@ export default function Accounting() {
         if (error) throw error;
         const date = months[index];
         return {
-          label: date.toLocaleDateString(i18n.language, { month: "short", year: "2-digit" }),
+          label: appDate(date, i18n.language, { month: "short", year: "2-digit" }),
           revenue: data?.revenue?.total ?? 0,
           expenses: data?.total_expenses ?? 0,
           net: data?.net_profit ?? 0,

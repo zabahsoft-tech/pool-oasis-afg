@@ -3,6 +3,9 @@
 import * as React from "react";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker";
+import { DayPicker as SolarDayPicker, faIR as solarLocale, enUS as solarEnglish } from "react-day-picker/persian";
+import { enGB, faIR } from "date-fns/locale";
+import { appDate, calendarFor, dateLanguage, isoDate, SOLAR_MONTHS } from "@/lib/dates/calendar";
 
 import { useTranslation } from "react-i18next";
 
@@ -17,26 +20,45 @@ function Calendar({
   buttonVariant = "ghost",
   formatters,
   components,
+  locale: explicitLocale,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
 }) {
   const { i18n } = useTranslation();
   const defaultClassNames = getDefaultClassNames();
+  const solar = calendarFor(i18n.language) === "persian";
+  const lang = dateLanguage(i18n.language);
+  const Picker = solar ? SolarDayPicker : DayPicker;
+  const baseLocale = solar ? (lang === 'en' ? solarEnglish : solarLocale) : (lang === 'en' ? enGB : faIR);
+  const locale = { ...baseLocale, ...explicitLocale, localize: { ...baseLocale.localize, ...explicitLocale?.localize, ...(solar ? { month: (index: number) => SOLAR_MONTHS[lang][index] } : {}) } };
 
   return (
-    <DayPicker
+    <Picker
       dir={i18n.dir()}
+      locale={locale}
+      numerals={lang === 'en' ? 'latn' : 'arabext'}
+      weekStartsOn={solar ? 6 : 1}
+      labels={{
+        labelDayButton: date => appDate(date, i18n.language, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+        labelGrid: date => appDate(date, i18n.language, { year: 'numeric', month: 'long' }),
+        labelNext: () => i18n.t('calendar.next'),
+        labelPrevious: () => i18n.t('calendar.previous'),
+      }}
       showOutsideDays={showOutsideDays}
       className={cn(
-        "bg-background group/calendar p-3 [--cell-size:2rem] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
+        "pointer-events-auto bg-background group/calendar p-3 [--cell-size:2rem] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
         className,
       )}
       captionLayout={captionLayout}
       formatters={{
-        formatMonthDropdown: (date) => date.toLocaleString(i18n.language, { month: "short" }),
+        formatCaption: date => appDate(date, i18n.language, { month: 'long', year: 'numeric' }),
+        formatMonthDropdown: date => appDate(date, i18n.language, { month: 'long' }),
+        formatYearDropdown: date => appDate(date, i18n.language, { year: 'numeric' }),
+        formatDay: date => appDate(date, i18n.language, { day: 'numeric' }),
+        formatWeekdayName: date => appDate(date, i18n.language, { weekday: 'short' }),
         ...formatters,
       }}
       classNames={{
@@ -158,7 +180,7 @@ function CalendarDayButton({
       ref={ref}
       variant="ghost"
       size="icon"
-      data-day={day.date.toLocaleDateString()}
+      data-day={isoDate(day.date)}
       data-selected-single={
         modifiers.selected &&
         !modifiers.range_start &&

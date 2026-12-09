@@ -1,3 +1,4 @@
+import { appDateTime, appDate } from '@/lib/dates/calendar';
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -81,7 +82,7 @@ export default function SupplierHistory() {
   </div>;
   const metadata = (r: any) => <dl className="grid gap-2 sm:grid-cols-3 text-xs text-muted-foreground mt-3">
     <div><dt>{tr("recordId")}</dt><dd className="break-all"><bdi>{r.id}</bdi></dd></div>
-    <div><dt>{tr("recordedAt")}</dt><dd><bdi>{new Date(r.created_at).toLocaleString(i18n.language)}</bdi></dd></div>
+    <div><dt>{tr("recordedAt")}</dt><dd><bdi>{appDateTime(new Date(r.created_at), i18n.language)}</bdi></dd></div>
     <div><dt>{tr("recordedBy")}</dt><dd className="break-all"><bdi>{actor(r.created_by)}</bdi></dd></div>
   </dl>;
   return <div dir={i18n.dir()} className="space-y-6 min-w-0">
@@ -103,14 +104,14 @@ export default function SupplierHistory() {
       {invalidDates ? <p role="alert" className="text-destructive">{tr("invalidDates")}</p> : <>
         <section><h2 className="text-lg font-semibold mb-3">{tr("purchases")} {number(purchases.data?.count ?? 0)}</h2>
           {purchases.isPending ? <Skeleton className="h-40" /> : purchases.isError ? <p role="alert" className="text-destructive">{tr("failed")}</p> : !purchases.data?.rows.length ? <p className="text-muted-foreground py-6">{tr("noResults")}</p> : <div className="divide-y border-y">{purchases.data.rows.map(p => <div key={p.id} className="py-4 space-y-3">
-            <div className="flex flex-wrap gap-3 justify-between"><div><bdi className="font-semibold">{p.reference || p.id}</bdi><span className="ms-3 text-sm text-muted-foreground"><bdi>{p.purchased_on}</bdi></span></div><strong>{money(p.total)}</strong></div>
+            <div className="flex flex-wrap gap-3 justify-between"><div><bdi className="font-semibold">{p.reference || p.id}</bdi><span className="ms-3 text-sm text-muted-foreground"><bdi>{appDate(p.purchased_on, i18n.language)}</bdi></span></div><strong>{money(p.total)}</strong></div>
             <Table><TableHeader><TableRow><TableHead>{tr("product")}</TableHead><TableHead>{t("products.receive.qty")}</TableHead><TableHead>{tr("unitCost")}</TableHead><TableHead>{tr("lineTotal")}</TableHead></TableRow></TableHeader><TableBody>{p.supplier_purchase_items.map((item: any) => <TableRow key={item.id}><TableCell><bdi>{item.products?.name ?? item.product_id}</bdi>{item.products?.sku && <span className="ms-2 text-muted-foreground text-xs"><bdi>{item.products.sku}</bdi></span>}</TableCell><TableCell>{number(item.qty)}</TableCell><TableCell>{money(item.unit_cost)}</TableCell><TableCell>{money(item.line_total)}</TableCell></TableRow>)}</TableBody></Table>
-            <div className="text-sm"><span className="text-muted-foreground">{tr("linkedPaid")}: </span>{money((p.supplier_payments ?? []).reduce((sum: number, payment: any) => sum + Number(payment.amount), 0))}{p.supplier_payments?.map((payment: any) => <span key={payment.id} className="ms-3"><bdi>{payment.paid_on}</bdi> · {tr(`m_${payment.payment_method}`)} · {money(payment.amount)}</span>)}</div>
+            <div className="text-sm"><span className="text-muted-foreground">{tr("linkedPaid")}: </span>{money((p.supplier_payments ?? []).reduce((sum: number, payment: any) => sum + Number(payment.amount), 0))}{p.supplier_payments?.map((payment: any) => <span key={payment.id} className="ms-3"><bdi>{appDate(payment.paid_on, i18n.language)}</bdi> · {tr(`m_${payment.payment_method}`)} · {money(payment.amount)}</span>)}</div>
             {p.note && <p className="text-sm whitespace-pre-wrap">{p.note}</p>}{metadata(p)}
           </div>)}</div>}{pager(purchasePage, purchases.data?.count ?? 0, setPurchasePage)}
         </section>
         <section><h2 className="text-lg font-semibold mb-3">{tr("payments")} {number(payments.data?.count ?? 0)}</h2>{product !== "all" && <p className="text-sm text-muted-foreground mb-3">{tr("productPayments")}</p>}
-          {payments.isPending ? <Skeleton className="h-32" /> : payments.isError ? <p role="alert" className="text-destructive">{tr("failed")}</p> : !payments.data?.rows.length ? <p className="text-muted-foreground py-6">{tr("noResults")}</p> : <Table><TableHeader><TableRow>{["date", "reference", "method", "account", "paid"].map(key => <TableHead key={key}>{tr(key)}</TableHead>)}</TableRow></TableHeader><TableBody>{payments.data.rows.map(p => <TableRow key={p.id}><TableCell><bdi>{p.paid_on}</bdi></TableCell><TableCell><p>{p.supplier_purchases?.reference || (p.purchase_id ? tr("purchasePayment") : tr("generalPayment"))}</p>{p.note && <p className="text-sm whitespace-pre-wrap text-muted-foreground">{p.note}</p>}{metadata(p)}</TableCell><TableCell>{tr(`m_${p.payment_method}`)}</TableCell><TableCell>{p.money_accounts?.name ?? "—"}</TableCell><TableCell>{money(p.amount)}</TableCell></TableRow>)}</TableBody></Table>}{pager(paymentPage, payments.data?.count ?? 0, setPaymentPage)}
+          {payments.isPending ? <Skeleton className="h-32" /> : payments.isError ? <p role="alert" className="text-destructive">{tr("failed")}</p> : !payments.data?.rows.length ? <p className="text-muted-foreground py-6">{tr("noResults")}</p> : <Table><TableHeader><TableRow>{["date", "reference", "method", "account", "paid"].map(key => <TableHead key={key}>{tr(key)}</TableHead>)}</TableRow></TableHeader><TableBody>{payments.data.rows.map(p => <TableRow key={p.id}><TableCell><bdi>{appDate(p.paid_on, i18n.language)}</bdi></TableCell><TableCell><p>{p.supplier_purchases?.reference || (p.purchase_id ? tr("purchasePayment") : tr("generalPayment"))}</p>{p.note && <p className="text-sm whitespace-pre-wrap text-muted-foreground">{p.note}</p>}{metadata(p)}</TableCell><TableCell>{tr(`m_${p.payment_method}`)}</TableCell><TableCell>{p.money_accounts?.name ?? "—"}</TableCell><TableCell>{money(p.amount)}</TableCell></TableRow>)}</TableBody></Table>}{pager(paymentPage, payments.data?.count ?? 0, setPaymentPage)}
         </section>
       </>}
     </>}

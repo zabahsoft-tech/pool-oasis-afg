@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -52,7 +53,7 @@ export function ScheduleTab() {
   const tplById = new Map((templates.data ?? []).map((x) => [x.id, x]));
   const hours = settings.data?.opening_hours ?? [];
   const rows = (staff.data ?? []).filter((s) => isManager || s.user_id === userId || (asg.data ?? []).some((a) => a.user_id === s.user_id));
-  const dayLabel = (d: Date) => d.toLocaleDateString(i18n.language, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const dayLabel = (d: Date) => appDate(d, i18n.language, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
   return (
     <div className="space-y-4">

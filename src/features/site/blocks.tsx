@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { PhoneInput } from "@/components/ui/phone-input";
 import { normalizePhone, normalizePhoneFields, isValidPhone } from "@/lib/phone";
 import { useState, type ReactNode } from "react";
@@ -306,7 +307,7 @@ function ScheduleLive({ p, ctx }: { p: BlockProps; ctx: SiteContext }) {
       <div className="mx-auto max-w-3xl divide-y rounded-2xl border bg-card">{ctx.sessions.map((s, i) => (
         <div key={i} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div><div className="font-semibold text-foreground">{s.name}</div><div className="text-xs text-muted-foreground">{t(`site.public.gender.${s.gender}`, s.gender)}</div></div>
-          <bdi className="text-sm text-foreground">{new Date(s.starts_at).toLocaleString(i18n.language, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</bdi>
+          <bdi className="text-sm text-foreground">{appDateTime(new Date(s.starts_at), i18n.language, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</bdi>
         </div>))}</div>}
   </Section>;
 }

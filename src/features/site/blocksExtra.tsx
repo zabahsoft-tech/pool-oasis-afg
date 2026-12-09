@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { PhoneInput } from "@/components/ui/phone-input";
 import { normalizePhone, normalizePhoneFields, isValidPhone } from "@/lib/phone";
 import { useEffect, useState } from "react";
@@ -172,6 +173,6 @@ function EventCards({ p, ctx }: { p: BlockProps; ctx: SiteContext }) {
   const { i18n } = useTranslation();
   return <Section muted><Heading title={p.title} /><div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{list(p, "items").map((e, i) => (
     <SiteLink key={i} ctx={ctx} href={e.url || undefined} className="group block overflow-hidden rounded-3xl border bg-card"><SiteImage src={e.image} className="aspect-video w-full" />
-      <div className="p-5">{e.date && <bdi className="inline-flex items-center gap-1 text-xs font-semibold text-primary"><CalendarDays className="h-3.5 w-3.5" />{new Date(`${e.date}T00:00:00`).toLocaleDateString(i18n.language, { day: "numeric", month: "long", year: "numeric" })}</bdi>}
+      <div className="p-5">{e.date && <bdi className="inline-flex items-center gap-1 text-xs font-semibold text-primary"><CalendarDays className="h-3.5 w-3.5" />{appDate(new Date(`${e.date}T00:00:00`), i18n.language, { day: "numeric", month: "long", year: "numeric" })}</bdi>}
         <h3 className="mt-1 text-lg font-semibold text-foreground group-hover:text-primary">{e.title}</h3><p className="mt-1 text-sm text-muted-foreground">{e.text}</p></div></SiteLink>))}</div></Section>;
 }

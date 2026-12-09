@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -69,7 +70,7 @@ export default function AttendanceDesk() {
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-semibold"><ClipboardCheck className="h-6 w-6 text-primary" />{t('desk.title')}</h1>
           <p className="text-sm text-muted-foreground">{t('desk.subtitle')}</p>
-          <p className="mt-1 text-sm font-medium">{today.toLocaleDateString(i18n.language, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} · <span className="text-muted-foreground">{t('desk.todayOnly')}</span></p>
+          <p className="mt-1 text-sm font-medium">{appDate(today, i18n.language, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} · <span className="text-muted-foreground">{t('desk.todayOnly')}</span></p>
         </div>
         <div className="relative w-full sm:w-72">
           <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

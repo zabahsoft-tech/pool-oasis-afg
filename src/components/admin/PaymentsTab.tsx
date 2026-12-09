@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -112,7 +113,7 @@ function Table({ topups, onApprove, onReject, t, locale }: any) {
         <tbody>
           {topups.map((r: any) => (
             <tr key={r.id} className="border-b">
-              <td className="py-2 px-2 text-start text-xs whitespace-nowrap"><bdi dir="ltr">{new Date(r.created_at).toLocaleString(locale)}</bdi></td>
+              <td className="py-2 px-2 text-start text-xs whitespace-nowrap"><bdi dir="ltr">{appDateTime(new Date(r.created_at), locale)}</bdi></td>
               <td className="py-2 px-2 text-start font-medium">{r.tenants?.name || "—"}</td>
               <td className="py-2 px-2 text-start"><bdi dir="auto">{t(`wallet.m_${r.method === "bank_transfer" ? "bank" : r.method}`, r.method)}</bdi></td>
               <td className="py-2 px-2 text-start"><bdi dir="auto">{r.reference || "—"}</bdi><div className="text-xs text-muted-foreground">{r.note}</div></td>

@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Archive, CalendarDays, CreditCard, KeyRound, LogOut, Pencil, Settings2, UserRound } from "lucide-react";
@@ -39,7 +40,7 @@ export function LockerDetailsDialog({
 }: Props) {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
-  const formatDate = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString(i18n.language, { year: "numeric", month: "short", day: "numeric" });
+  const formatDate = (value: string) => appDate(new Date(`${value}T12:00:00`), i18n.language, { year: "numeric", month: "short", day: "numeric" });
 
   const end = useMutation({
     mutationFn: async () => {
@@ -114,7 +115,7 @@ export function LockerDetailsDialog({
             </div>
 
             {rental.payment_status === "paid" && (
-              <p className="text-xs text-muted-foreground">{t("lockers.paidVia", { method: t(`lockers.method_${rental.payment_method ?? "other"}`), date: rental.paid_at ? new Date(rental.paid_at).toLocaleDateString(i18n.language) : "—" })}</p>
+              <p className="text-xs text-muted-foreground">{t("lockers.paidVia", { method: t(`lockers.method_${rental.payment_method ?? "other"}`), date: rental.paid_at ? appDate(new Date(rental.paid_at), i18n.language) : "—" })}</p>
             )}
             {rental.notes && <p className="rounded-xl border p-3 text-sm text-muted-foreground">{rental.notes}</p>}
 

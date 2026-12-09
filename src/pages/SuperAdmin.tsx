@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -291,7 +292,7 @@ export default function SuperAdmin() {
                           <td className="py-3 px-3 text-end"><bdi dir="ltr">{r.revenue.toLocaleString(i18n.language)}</bdi></td>
                           <td className="py-3 px-3 text-end"><bdi dir="ltr">{r.visits.toLocaleString(i18n.language)}</bdi></td>
                           <td className="py-3 px-3 text-start text-xs text-muted-foreground whitespace-nowrap">
-                            <bdi dir="ltr">{new Date(r.created_at).toLocaleDateString(i18n.language)}</bdi>
+                            <bdi dir="ltr">{appDate(new Date(r.created_at), i18n.language)}</bdi>
                           </td>
                           <td className="py-3 px-3 text-end">
                             <Button size="sm" variant="ghost" aria-label={t("superAdmin.viewAs")} onClick={(e) => handleViewAs(r.id, e)}>

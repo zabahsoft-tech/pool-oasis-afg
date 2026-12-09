@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -32,7 +33,7 @@ export function ChatWindow({ messages, mySide, emptyHint }: Props) {
       {messages.map((m) => {
         const isMe = m.sender_role === mySide;
         const date = new Date(m.created_at);
-        const day = date.toLocaleDateString(i18n.language);
+        const day = appDate(date, i18n.language);
         const showSep = day !== lastDate;
         lastDate = day;
         return (

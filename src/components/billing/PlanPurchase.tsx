@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -89,7 +90,7 @@ export function PlanPurchase() {
               <Badge variant={overview.expired ? "destructive" : "secondary"}>{t(`superAdmin.planName.${overview.plan_code}`, overview.plan_name)}</Badge>
               <div className="mt-1 text-xs text-muted-foreground">
                 {overview.paid_until
-                  ? `${t(overview.expired ? "billing.expiredOn" : "billing.paidThrough")}: ${new Date(overview.paid_until).toLocaleDateString(i18n.language)}`
+                  ? `${t(overview.expired ? "billing.expiredOn" : "billing.paidThrough")}: ${appDate(new Date(overview.paid_until), i18n.language)}`
                   : t("billing.noExpiry")}
               </div>
             </div>
@@ -163,7 +164,7 @@ export function PlanPurchase() {
                     <div className="flex justify-between gap-3"><span>{t("billing.charge")}</span><bdi dir="ltr" className="font-semibold">{quote.amount.toLocaleString(i18n.language)} {currency}</bdi></div>
                     <div className="flex justify-between gap-3"><span>{t("billing.availableBalance")}</span><bdi dir="ltr">{balance.toLocaleString(i18n.language)} {currency}</bdi></div>
                     <div className="flex justify-between gap-3"><span>{t("billing.balanceAfter")}</span><bdi dir="ltr">{quote.amount <= balance ? `${(balance - quote.amount).toLocaleString(i18n.language)} ${currency}` : "—"}</bdi></div>
-                    {quote.paidUntil && <div className="flex justify-between gap-3"><span>{t("billing.paidThrough")}</span><bdi dir="ltr">{new Date(quote.paidUntil).toLocaleDateString(i18n.language)}</bdi></div>}
+                    {quote.paidUntil && <div className="flex justify-between gap-3"><span>{t("billing.paidThrough")}</span><bdi dir="ltr">{appDate(new Date(quote.paidUntil), i18n.language)}</bdi></div>}
                   </div>
                 )}
                 {quote && quote.amount > balance && (

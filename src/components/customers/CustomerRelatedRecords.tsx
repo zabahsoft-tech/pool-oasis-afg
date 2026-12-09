@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -79,7 +80,7 @@ export function CustomerRelatedRecords({ customerId, memberships, sales, canMana
       <h2 className="text-lg font-semibold">{t("lockers.history")}</h2>
       {rentals.isError ? <Button variant="outline" onClick={() => rentals.refetch()}>{t("errors.tryAgain")}</Button> : rentals.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ul className="divide-y rounded-lg border">
         {rentals.data?.map((r) => <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <div className="space-y-1"><div className="font-medium"><bdi>{r.lockers?.code ?? "—"}</bdi> · {t(r.status === "active" ? "lockers.rental_current" : "lockers.rental_closed")}</div><p className="text-xs text-muted-foreground"><bdi>{new Date(`${r.starts_on}T12:00:00`).toLocaleDateString(i18n.language)} — {new Date(`${r.ends_on}T12:00:00`).toLocaleDateString(i18n.language)}</bdi> · <bdi>{r.price.toLocaleString()} ؋</bdi> · {t(`lockers.payment_${r.payment_status}`)}</p></div>
+          <div className="space-y-1"><div className="font-medium"><bdi>{r.lockers?.code ?? "—"}</bdi> · {t(r.status === "active" ? "lockers.rental_current" : "lockers.rental_closed")}</div><p className="text-xs text-muted-foreground"><bdi>{appDate(new Date(`${r.starts_on}T12:00:00`), i18n.language)} — {appDate(new Date(`${r.ends_on}T12:00:00`), i18n.language)}</bdi> · <bdi>{r.price.toLocaleString()} ؋</bdi> · {t(`lockers.payment_${r.payment_status}`)}</p></div>
           {canManage && r.status === "active" && <Button size="sm" variant="outline" onClick={() => openAction({ kind: "locker", id: r.id, name: r.lockers?.code ?? "—" })}>{t("lockers.confirmEnd")}</Button>}
         </li>)}
         {rentals.data?.length === 0 && <li className="p-4 text-sm text-muted-foreground">—</li>}

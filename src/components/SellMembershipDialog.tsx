@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -141,7 +142,7 @@ export function SellMembershipDialog({ customerId: fixedCustomerId, trigger, for
                   return (
                   <SelectItem key={p.id} value={p.id} disabled={isOwned}>
                     {p.name} — {p.price} ؋
-                    {isOwned && <span className="ms-2 text-xs text-primary">· {t("memberships.oneActiveOnly")}{until ? ` (${t("memberships.until")} ${new Date(until).toLocaleDateString()})` : ""}</span>}
+                    {isOwned && <span className="ms-2 text-xs text-primary">· {t("memberships.oneActiveOnly")}{until ? ` (${t("memberships.until")} ${appDate(new Date(until))})` : ""}</span>}
                   </SelectItem>
                   );
                 })}

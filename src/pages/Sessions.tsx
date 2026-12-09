@@ -1,3 +1,4 @@
+import { appDate, appDateTime } from '@/lib/dates/calendar';
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -148,7 +149,7 @@ export default function Sessions() {
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <span className="text-sm font-medium px-2">
-            {weekStart.toLocaleDateString()} – {new Date(weekEnd.getTime() - 86400000).toLocaleDateString()}
+            {appDate(weekStart)} – {appDate(new Date(weekEnd.getTime() - 86400000))}
           </span>
           <Button variant="outline" size="icon" onClick={() => setWeekStart(new Date(weekStart.getTime() + 7 * 86400000))}>
             <ChevronRight className="h-4 w-4" />
@@ -221,7 +222,7 @@ export default function Sessions() {
             <Card key={d.toDateString()}>
               <CardContent className="p-2 space-y-1 min-h-32">
                 <div className="text-xs font-semibold mb-1">
-                  {d.toLocaleDateString(undefined, { weekday: "short", day: "numeric" })}
+                  {appDate(d, undefined, { weekday: "short", day: "numeric" })}
                 </div>
                 {items.length === 0 && <div className="text-[10px] text-muted-foreground">—</div>}
                 {items.map((s: any) => (
@@ -245,7 +246,7 @@ export default function Sessions() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base flex items-center justify-between">
-              <span>{selected.name} — {new Date(selected.starts_at).toLocaleString()}</span>
+              <span>{selected.name} — {appDateTime(new Date(selected.starts_at))}</span>
               <Button variant="ghost" size="icon" onClick={() => setSelected(null)}><X className="h-4 w-4" /></Button>
             </CardTitle>
           </CardHeader>

@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -135,7 +136,7 @@ export default function WalletPage() {
             </bdi>
             {wallet?.updated_at && (
               <div className="text-xs text-muted-foreground mt-2">
-                {t("wallet.updated")}: {new Date(wallet.updated_at).toLocaleString()}
+                {t("wallet.updated")}: {appDateTime(new Date(wallet.updated_at))}
               </div>
             )}
           </CardContent>
@@ -228,7 +229,7 @@ export default function WalletPage() {
               <tbody>
                 {topups.map((r: any) => (
                   <tr key={r.id} className="border-b">
-                    <td className="py-1 px-2 text-xs"><bdi dir="ltr">{new Date(r.created_at).toLocaleString()}</bdi></td>
+                    <td className="py-1 px-2 text-xs"><bdi dir="ltr">{appDateTime(new Date(r.created_at))}</bdi></td>
                     <td className="py-1 px-2">{t(`wallet.m_${r.method === "bank_transfer" ? "bank" : r.method === "cash_deposit" ? "cash" : r.method === "mobile_money" ? "mobile" : "other"}`)}</td>
                     <td className="py-1 px-2"><bdi dir="auto">{r.reference || "—"}</bdi></td>
                     <td className="py-1 px-2 text-end"><bdi dir="ltr">{r.amount.toLocaleString()}</bdi></td>
@@ -263,7 +264,7 @@ export default function WalletPage() {
                   <bdi dir="ltr" className={l.amount >= 0 ? "block text-emerald-600 font-medium" : "block text-rose-600 font-medium"}>
                     {l.amount >= 0 ? "+" : ""}{l.amount.toLocaleString()}
                   </bdi>
-                  <bdi dir="ltr" className="block text-xs text-muted-foreground">{new Date(l.created_at).toLocaleString()}</bdi>
+                  <bdi dir="ltr" className="block text-xs text-muted-foreground">{appDateTime(new Date(l.created_at))}</bdi>
                 </div>
               </li>
             ))}

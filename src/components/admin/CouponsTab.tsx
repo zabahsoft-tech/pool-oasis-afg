@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -109,7 +110,7 @@ export function CouponsTab() {
                       <bdi dir="ltr">{c.percent_off ? `${c.percent_off}%` : c.amount_off ? c.amount_off.toLocaleString(i18n.language) : "—"}</bdi>
                     </td>
                     <td className="py-2 px-2 text-end"><bdi dir="ltr">{c.redeemed_count} / {c.max_redemptions ?? "∞"}</bdi></td>
-                    <td className="py-2 px-2 text-start text-xs whitespace-nowrap"><bdi dir="ltr">{c.expires_at ? new Date(c.expires_at).toLocaleDateString(i18n.language) : "—"}</bdi></td>
+                    <td className="py-2 px-2 text-start text-xs whitespace-nowrap"><bdi dir="ltr">{c.expires_at ? appDate(new Date(c.expires_at), i18n.language) : "—"}</bdi></td>
                     <td className="py-2 px-2">
                       <Badge variant="secondary" className={c.active ? "bg-emerald-500/10 text-emerald-600" : "bg-muted text-muted-foreground"}>
                         {c.active ? t("coupons.active") : t("coupons.inactive")}

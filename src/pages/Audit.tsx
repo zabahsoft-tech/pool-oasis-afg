@@ -1,3 +1,4 @@
+import { appDateFormatter } from '@/lib/dates/calendar';
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -74,7 +75,7 @@ export default function Audit() {
     return c;
   }, [data]);
 
-  const fmt = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
+  const fmt = appDateFormatter(i18n.language, { dateStyle: "medium", timeStyle: "short" });
   const filtered = table !== "all" || kind !== "all" || date || search;
   const Prev = rtl ? ChevronRight : ChevronLeft, Next = rtl ? ChevronLeft : ChevronRight;
 

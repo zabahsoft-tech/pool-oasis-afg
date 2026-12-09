@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,7 +35,7 @@ export default function CustomerPurchases() {
         <Card key={s.id}>
           <CardContent className="p-4 space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <span>{new Date(s.created_at).toLocaleString()}</span>
+              <span>{appDateTime(new Date(s.created_at))}</span>
               <div className="flex items-center gap-2">
                 <span className={s.status === "voided" ? "line-through text-muted-foreground" : "font-semibold"}>{s.total} ؋</span>
                 {s.status === "voided" && <Badge variant="secondary">{t("pos.voided")}</Badge>}

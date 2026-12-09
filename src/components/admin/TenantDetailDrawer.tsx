@@ -1,3 +1,4 @@
+import { appDate, appDateTime } from '@/lib/dates/calendar';
 import { PhoneInput } from "@/components/ui/phone-input";
 import { normalizePhone, normalizePhoneFields, isValidPhone } from "@/lib/phone";
 import { useEffect, useState } from "react";
@@ -257,7 +258,7 @@ export function TenantDetailDrawer({
               <Kpi label={t("superAdmin.revenue30d")} value={(usage?.revenue_30d ?? 0).toLocaleString()} />
               <Kpi label={t("superAdmin.visits30d")} value={usage?.visits_30d ?? 0} />
               <Kpi label={t("superAdmin.openShifts")} value={usage?.open_shifts ?? 0} />
-              <Kpi label={t("superAdmin.created")} value={tenant ? new Date(tenant.created_at).toLocaleDateString(i18n.language) : "—"} />
+              <Kpi label={t("superAdmin.created")} value={tenant ? appDate(new Date(tenant.created_at), i18n.language) : "—"} />
             </div>
             <div className="rounded-lg border p-3 text-sm space-y-1">
               <div><span className="text-muted-foreground">{t("common.phone")}:</span> <bdi dir="ltr">{tenant?.phone || "—"}</bdi></div>
@@ -366,7 +367,7 @@ export function TenantDetailDrawer({
                   <li key={a.id} className="py-2">
                     <div className="flex justify-between gap-2">
                       <span className="font-medium"><bdi dir="auto">{a.module}</bdi> · <bdi dir="auto">{a.action}</bdi></span>
-                      <span className="text-xs text-muted-foreground whitespace-nowrap"><bdi dir="ltr">{new Date(a.created_at).toLocaleString(i18n.language)}</bdi></span>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap"><bdi dir="ltr">{appDateTime(new Date(a.created_at), i18n.language)}</bdi></span>
                     </div>
                   </li>
                 ))}

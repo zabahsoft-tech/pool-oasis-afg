@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eye } from 'lucide-react';
@@ -38,7 +39,7 @@ export function ShiftReview({ data, onChanged }: { data: ReviewData; onChanged: 
       </TabsContent>
       <TabsContent value="payments">
         <Table><TableHeader><TableRow><TableHead>{t('pos.customer')}</TableHead><TableHead>{t('pos.payment')}</TableHead><TableHead>{t('shifts.payments')}</TableHead><TableHead>{t('common.status')}</TableHead><TableHead /></TableRow></TableHeader><TableBody>
-          {data.sales.map(sale=><TableRow key={sale.id}><TableCell className="whitespace-normal">{sale.customers?.full_name ?? t('memberships.walkIn')}<div className="text-xs text-muted-foreground"><bdi>{new Date(sale.created_at).toLocaleString(i18n.language)}</bdi></div></TableCell><TableCell>{t(sale.payment_method === 'other' ? 'pos.otherPay' : `pos.${sale.payment_method}`)}</TableCell><TableCell>{money(sale.total)}</TableCell><TableCell><Badge variant={sale.status==='voided'?'outline':'secondary'}>{t(sale.status==='voided'?'pos.voided':'shifts.transactions')}</Badge></TableCell><TableCell><Button variant="ghost" size="icon" aria-label={t('shifts.details')} title={t('shifts.details')} onClick={()=>setAction({sale,mode:'view',key:Date.now()})}><Eye className="h-4 w-4" /></Button></TableCell></TableRow>)}
+          {data.sales.map(sale=><TableRow key={sale.id}><TableCell className="whitespace-normal">{sale.customers?.full_name ?? t('memberships.walkIn')}<div className="text-xs text-muted-foreground"><bdi>{appDateTime(new Date(sale.created_at), i18n.language)}</bdi></div></TableCell><TableCell>{t(sale.payment_method === 'other' ? 'pos.otherPay' : `pos.${sale.payment_method}`)}</TableCell><TableCell>{money(sale.total)}</TableCell><TableCell><Badge variant={sale.status==='voided'?'outline':'secondary'}>{t(sale.status==='voided'?'pos.voided':'shifts.transactions')}</Badge></TableCell><TableCell><Button variant="ghost" size="icon" aria-label={t('shifts.details')} title={t('shifts.details')} onClick={()=>setAction({sale,mode:'view',key:Date.now()})}><Eye className="h-4 w-4" /></Button></TableCell></TableRow>)}
           {!data.sales.length && <TableRow><TableCell colSpan={5} className="py-8 text-center text-muted-foreground">{t('shifts.noSales')}</TableCell></TableRow>}
         </TableBody></Table>
       </TabsContent>

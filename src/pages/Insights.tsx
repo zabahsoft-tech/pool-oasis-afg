@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -29,7 +30,7 @@ export default function Insights() {
   const lang = i18n.language;
   const [start, setStart] = useState(dateInput(new Date(Date.now() - 30 * 86400000)));
   const [end, setEnd] = useState(dateInput(new Date()));
-  const dayName = (dow: number, style: "short" | "long" = "short") => new Date(2023, 0, 1 + dow).toLocaleDateString(lang, { weekday: style });
+  const dayName = (dow: number, style: "short" | "long" = "short") => appDate(new Date(2023, 0, 1 + dow), lang, { weekday: style });
 
   const ltv = useQuery({ queryKey: ["analytics-ltv"], queryFn: () => rpc<LTV>("analytics_customer_ltv") });
   const cohort = useQuery({ queryKey: ["analytics-cohort"], queryFn: () => rpc<CohortPayload>("analytics_cohort_retention") });
@@ -47,7 +48,7 @@ export default function Insights() {
   }, [heatmap]);
 
   const trend = useMemo(() => {
-    const fmt = (d: string) => new Date(d + "T12:00:00").toLocaleDateString(lang, { month: "short", day: "numeric" });
+    const fmt = (d: string) => appDate(new Date(d + "T12:00:00"), lang, { month: "short", day: "numeric" });
     const h = (fc.data?.history ?? []).map((r) => ({ label: fmt(r.date), history: r.visits, predicted: null as number | null }));
     const f = (fc.data?.forecast ?? []).map((r) => ({ label: fmt(r.date), history: null as number | null, predicted: Math.round(Number(r.predicted) * 10) / 10 }));
     if (h.length && f.length) h[h.length - 1].predicted = h[h.length - 1].history; // connect lines
@@ -84,7 +85,7 @@ export default function Insights() {
           {!trend.rows.length ? <Empty height={260} /> : (<>
             <div className="mb-3 grid grid-cols-2 gap-3">
               <div className="rounded-lg bg-muted/50 p-3"><div className="text-xs text-muted-foreground">{t("analytics.insights.expectedNext")}</div><div className="text-xl font-bold"><bdi>{fmtNum(nextTotal)}</bdi></div></div>
-              <div className="rounded-lg bg-muted/50 p-3"><div className="flex items-center gap-1 text-xs text-muted-foreground"><CalendarClock className="h-3.5 w-3.5" />{t("analytics.insights.busiestDay")}</div><div className="text-xl font-bold">{busiest ? <bdi>{new Date(busiest.date + "T12:00:00").toLocaleDateString(lang, { weekday: "long", month: "short", day: "numeric" })}</bdi> : "—"}</div></div>
+              <div className="rounded-lg bg-muted/50 p-3"><div className="flex items-center gap-1 text-xs text-muted-foreground"><CalendarClock className="h-3.5 w-3.5" />{t("analytics.insights.busiestDay")}</div><div className="text-xl font-bold">{busiest ? <bdi>{appDate(new Date(busiest.date + "T12:00:00"), lang, { weekday: "long", month: "short", day: "numeric" })}</bdi> : "—"}</div></div>
             </div>
             <div className="h-[240px]" dir="ltr"><ResponsiveContainer><ComposedChart data={trend.rows} margin={{ left: 0, right: 8, top: 8 }}>
               <defs><linearGradient id="histFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.3} /><stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} /></linearGradient></defs>
@@ -148,7 +149,7 @@ export default function Insights() {
               {Array.from({ length: maxOffset }, (_, i) => <TableHead key={i} className="text-center">{t("analytics.insights.m", { n: i + 1 })}</TableHead>)}</TableRow></TableHeader>
               <TableBody>{cohorts.map((c) => (
                 <TableRow key={c.cohort}>
-                  <TableCell className="whitespace-nowrap font-medium"><bdi>{new Date(c.cohort.length === 7 ? c.cohort + "-01T12:00:00" : c.cohort).toLocaleDateString(lang, { year: "numeric", month: "short" })}</bdi></TableCell>
+                  <TableCell className="whitespace-nowrap font-medium"><bdi>{appDate(new Date(c.cohort.length === 7 ? c.cohort + "-01T12:00:00" : c.cohort), lang, { year: "numeric", month: "short" })}</bdi></TableCell>
                   <TableCell><bdi>{c.size}</bdi></TableCell>
                   {Array.from({ length: maxOffset }, (_, i) => { const r = Number(c.retention?.[String(i + 1)] ?? 0); const pct = c.size ? (r / c.size) * 100 : 0; return (
                     <TableCell key={i} className="p-1 text-center"><div className="rounded-md px-2 py-1.5 text-xs" style={{ background: r ? `color-mix(in oklch, var(--primary) ${Math.round(10 + pct * 0.8)}%, transparent)` : "transparent", color: pct > 60 ? "var(--primary-foreground)" : undefined }}>{r ? <bdi>{pct.toFixed(0)}%</bdi> : <span className="text-muted-foreground">—</span>}</div></TableCell>); })}

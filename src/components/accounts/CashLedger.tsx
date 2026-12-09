@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { appDate } from '@/lib/dates/calendar';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -47,7 +48,7 @@ export function CashLedger({ accounts, canEdit, onChanged }: { accounts: (MoneyA
       <p className="text-sm text-muted-foreground">{tr('totalOut')}: {money(q.data.total_out)}</p>
       <Table><TableHeader><TableRow><TableHead>{tr('date')}</TableHead><TableHead>{tr('kind')}</TableHead><TableHead>{tr('note')}</TableHead><TableHead>{tr('recordedBy')}</TableHead><TableHead>{tr('amount')}</TableHead><TableHead>{tr('runningBalance')}</TableHead></TableRow></TableHeader>
         <TableBody>{!q.data.rows.length ? <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">{tr('empty')}</TableCell></TableRow> : q.data.rows.map(r => <TableRow key={r.id}>
-          <TableCell><bdi>{r.occurred_on}</bdi></TableCell>
+          <TableCell><bdi>{appDate(r.occurred_on, i18n.language)}</bdi></TableCell>
           <TableCell>{tr(`m_${r.kind}`)}{r.reversed && <Badge variant="outline" className="ms-2">{tr('reversed')}</Badge>}</TableCell>
           <TableCell className="max-w-xs truncate">{r.note ?? '—'}</TableCell><TableCell>{r.by ?? tr('automatic')}</TableCell>
           <TableCell className={r.amount < 0 ? 'text-destructive' : 'text-primary'}><bdi>{r.amount > 0 ? '+' : ''}{Number(r.amount).toLocaleString(i18n.language, { maximumFractionDigits: 2 })}</bdi></TableCell>

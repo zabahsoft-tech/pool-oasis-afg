@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -216,7 +217,7 @@ export default function Dashboard() {
                     </div>
                   </div>
                   <div className="text-xs text-muted-foreground text-end">
-                    <div>{new Date(v.entry_time).toLocaleString()}</div>
+                    <div>{appDateTime(new Date(v.entry_time))}</div>
                     {v.exit_time ? (
                       <div className="text-emerald-600">↩ {new Date(v.exit_time).toLocaleTimeString()}</div>
                     ) : (

@@ -1,3 +1,4 @@
+import { appDate } from '@/lib/dates/calendar';
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -215,7 +216,7 @@ export default function Lockers() {
     setDetailsLockerId(null);
     setPaymentRental(detailsRental);
   };
-  const formatDate = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString(i18n.language, { year: "numeric", month: "short", day: "numeric" });
+  const formatDate = (value: string) => appDate(new Date(`${value}T12:00:00`), i18n.language, { year: "numeric", month: "short", day: "numeric" });
   const loading = lockersLoading || rentalsLoading;
 
   return (

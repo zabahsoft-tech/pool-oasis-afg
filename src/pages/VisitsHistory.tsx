@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -68,7 +69,7 @@ export default function VisitsHistory() {
   };
 
   const open = rows.find((r) => r.v.id === openId);
-  const fmt = (d?: string | null) => d ? new Date(d).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }) : "—";
+  const fmt = (d?: string | null) => d ? appDateTime(new Date(d), i18n.language, { dateStyle: "medium", timeStyle: "short" }) : "—";
 
   return (
     <div dir={i18n.dir()} className="min-w-0 space-y-5">

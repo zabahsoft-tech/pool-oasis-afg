@@ -1,3 +1,4 @@
+import { appDate, calendarFor } from '../dates/calendar';
 // Never split a locked legacy period into invented monthly allocations.
 export function isCalendarMonth(start: string, end: string) {
   const first = new Date(`${start}T00:00:00Z`);
@@ -8,21 +9,8 @@ export function isCalendarMonth(start: string, end: string) {
 }
 
 export function partnerPeriodLabel(start: string, end: string, language: string) {
-  const monthly = isCalendarMonth(start, end);
-  // Chromium does not ship Pashto Gregorian month names on every platform.
-  if (language.split('-')[0] === 'ps') {
-    const months = ['جنوري', 'فبروري', 'مارچ', 'اپرېل', 'مې', 'جون', 'جولای', 'اګست', 'سپتمبر', 'اکتوبر', 'نومبر', 'دسمبر'];
-    const number = new Intl.NumberFormat(language, { useGrouping: false });
-    const formatDate = (value: string) => {
-      const date = new Date(`${value}T00:00:00Z`);
-      return `${monthly ? '' : `${number.format(date.getUTCDate())} `}${months[date.getUTCMonth()]} ${number.format(date.getUTCFullYear())}`;
-    };
-    return monthly ? formatDate(start) : `${formatDate(start)} – ${formatDate(end)}`;
-  }
-  const format = new Intl.DateTimeFormat(language, {
-    calendar: 'gregory', timeZone: 'UTC', month: 'long', year: 'numeric',
-    ...(monthly ? {} : { day: 'numeric' as const }),
-  });
-  const first = format.format(new Date(`${start}T00:00:00Z`));
-  return monthly ? first : `${first} – ${format.format(new Date(`${end}T00:00:00Z`))}`;
+  const monthly = isCalendarMonth(start, end) && calendarFor(language) === 'gregory';
+  const options: Intl.DateTimeFormatOptions = { timeZone: 'UTC', month: 'long', year: 'numeric', ...(monthly ? {} : { day: 'numeric' }) };
+  const first = appDate(`${start}T00:00:00Z`, language, options);
+  return monthly ? first : `${first} – ${appDate(`${end}T00:00:00Z`, language, options)}`;
 }

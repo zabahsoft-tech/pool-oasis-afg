@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { appDate } from '@/lib/dates/calendar';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -54,7 +55,7 @@ export default function MoneyAccounts() {
       <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">{tr('history')}</h2><Select value={filter} onValueChange={setFilter}><SelectTrigger className="w-56"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{tr('allAccounts')}</SelectItem>{accounts.map(a => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}</SelectContent></Select></div>
         <Table><TableHeader><TableRow><TableHead>{tr('date')}</TableHead><TableHead>{tr('name')}</TableHead><TableHead>{tr('kind')}</TableHead><TableHead>{tr('amount')}</TableHead><TableHead>{tr('note')}</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{movements.isPending ? <TableRow><TableCell colSpan={6}><Skeleton className="h-8" /></TableCell></TableRow> : !movements.data?.length ? <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">{tr('empty')}</TableCell></TableRow> : movements.data.map(m => <TableRow key={m.id}>
-            <TableCell><bdi>{m.occurred_on}</bdi></TableCell><TableCell>{name(m.account_id)}</TableCell><TableCell>{tr(`m_${m.kind}`)}{m.reversed_at && <Badge variant="outline" className="ms-2">{tr('reversed')}</Badge>}</TableCell>
+            <TableCell><bdi>{appDate(m.occurred_on, i18n.language)}</bdi></TableCell><TableCell>{name(m.account_id)}</TableCell><TableCell>{tr(`m_${m.kind}`)}{m.reversed_at && <Badge variant="outline" className="ms-2">{tr('reversed')}</Badge>}</TableCell>
             <TableCell className={Number(m.amount) < 0 ? 'text-destructive' : 'text-primary'}><bdi>{Number(m.amount) > 0 ? '+' : ''}{Number(m.amount).toLocaleString(i18n.language)}</bdi></TableCell><TableCell className="whitespace-normal max-w-xs">{m.note}</TableCell>
             <TableCell>{canEdit && !m.reversed_at && !['reversal', 'payout', 'payout_reversal'].includes(m.kind) && <Button size="sm" variant="ghost" onClick={() => setModal({ reverse: m })}><Undo2 className="h-4 w-4" />{tr('reverse')}</Button>}</TableCell></TableRow>)}</TableBody></Table></section>
     </>}

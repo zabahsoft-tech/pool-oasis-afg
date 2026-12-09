@@ -20,6 +20,7 @@ import { supplierTranslations } from "./supplierTranslations";
 
 import { financeClarityTranslations } from "./financeClarityTranslations";
 import { rentalTranslations } from "./rentalTranslations";
+import { calendarTranslations } from "./calendarTranslations";
 
 export const SUPPORTED_LANGUAGES = [
   { code: "fa-AF", label: "دری", dir: "rtl" },
@@ -53,5 +54,9 @@ function applyDir(lang: string) {
 }
 applyDir(i18n.language);
 i18n.on("languageChanged", applyDir);
+
+for (const [language, labels] of Object.entries(calendarTranslations)) {
+  i18n.addResourceBundle(language === 'fa' ? 'fa-AF' : language, 'translation', { calendar: labels }, true, true);
+}
 
 export default i18n;

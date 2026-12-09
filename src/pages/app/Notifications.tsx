@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -121,7 +122,7 @@ export default function NotificationsPage() {
                         </div>
                       )}
                       <div className="text-[10px] text-muted-foreground mt-1">
-                        {new Date(n.created_at).toLocaleString(i18n.language)}
+                        {appDateTime(new Date(n.created_at), i18n.language)}
                       </div>
                     </div>
                   </div>

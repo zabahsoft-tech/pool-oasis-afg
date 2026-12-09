@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -80,7 +81,7 @@ export default function CustomerBook() {
                   <div>
                     <div className="font-medium">{r.session_slots.name}</div>
                     <div className="text-xs text-muted-foreground">
-                      {new Date(r.session_slots.starts_at).toLocaleString()}
+                      {appDateTime(new Date(r.session_slots.starts_at))}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -116,7 +117,7 @@ export default function CustomerBook() {
                     <div>
                       <div className="font-medium">{s.name}</div>
                       <div className="text-xs text-muted-foreground">
-                        {new Date(s.starts_at).toLocaleString()} · <Users className="inline h-3 w-3" /> {taken}/{s.capacity}
+                        {appDateTime(new Date(s.starts_at))} · <Users className="inline h-3 w-3" /> {taken}/{s.capacity}
                       </div>
                     </div>
                     <Button size="sm"

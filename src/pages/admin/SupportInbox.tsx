@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useSuperAdminThreads, useSupportThreadView } from "@/lib/chat/useSupportChat";
@@ -85,7 +86,7 @@ export default function SupportInbox() {
                   {th.status === "archived" && <Badge variant="outline" className="text-[10px]">{t("support.archivedStatus")}</Badge>}
                 </div>
                 {th.last_message_at && (
-                  <span className="text-[10px] text-muted-foreground"><bdi dir="ltr">{new Date(th.last_message_at).toLocaleString(i18n.language)}</bdi></span>
+                  <span className="text-[10px] text-muted-foreground"><bdi dir="ltr">{appDateTime(new Date(th.last_message_at), i18n.language)}</bdi></span>
                 )}
               </button>
             ))}

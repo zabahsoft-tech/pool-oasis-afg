@@ -1,3 +1,4 @@
+import { appDateTime } from '@/lib/dates/calendar';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -311,7 +312,7 @@ export default function WebsiteBuilder() {
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2 font-medium"><Mail className="h-4 w-4 text-primary" />{m.name}{m.phone && <bdi className="text-sm text-muted-foreground">{m.phone}</bdi>}{m.email && <bdi className="text-sm text-muted-foreground">{m.email}</bdi>}</div>
                     <p className="whitespace-pre-line text-sm">{m.message}</p>
-                    <p className="text-xs text-muted-foreground"><bdi>{new Date(m.created_at).toLocaleString(i18n.language)}</bdi></p>
+                    <p className="text-xs text-muted-foreground"><bdi>{appDateTime(new Date(m.created_at), i18n.language)}</bdi></p>
                   </div>
                   <div className="flex gap-1">
                     {!m.read_at && <Button size="sm" variant="outline" onClick={async () => { await supabase.from("tenant_site_messages").update({ read_at: new Date().toISOString() }).eq("id", m.id); messages.refetch(); }}>{t("site.messages.markRead")}</Button>}

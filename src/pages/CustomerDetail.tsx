@@ -1,3 +1,4 @@
+import { appDate, appDateTime } from '@/lib/dates/calendar';
 import { useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -22,8 +23,8 @@ import { CustomerRelatedRecords } from "@/components/customers/CustomerRelatedRe
 import { useAuth } from "@/lib/auth/AuthContext";
 
 const money = (n: number) => `${Math.round(n).toLocaleString()} ؋`;
-const fmtD = (s?: string | null) => (s ? new Date(s).toLocaleDateString() : "—");
-const fmtDT = (s?: string | null) => (s ? new Date(s).toLocaleString() : "—");
+const fmtD = (s?: string | null) => (s ? appDate(new Date(s)) : "—");
+const fmtDT = (s?: string | null) => (s ? appDateTime(new Date(s)) : "—");
 const esc = (s: any) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] ?? c));
 
 export default function CustomerDetail() {
@@ -81,7 +82,7 @@ export default function CustomerDetail() {
     for (let i = 11; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-      months.push({ key, label: d.toLocaleDateString(i18n.language, { month: "short" }), visits: 0, spent: 0 });
+      months.push({ key, label: appDate(d, i18n.language, { month: "short" }), visits: 0, spent: 0 });
     }
     const idx = Object.fromEntries(months.map((m, i) => [m.key, i]));
     visits.forEach((v) => { const i = idx[v.entry_time.slice(0, 7)]; if (i != null) months[i].visits++; });
@@ -112,7 +113,7 @@ export default function CustomerDetail() {
   if (!data.customer) return <div className="text-muted-foreground p-8 text-center">404</div>;
   const c = data.customer;
   const canManageCustomers = roles.includes("tenant_admin") || roles.includes("super_admin");
-  const dayName = (i: number) => new Date(2024, 0, 7 + i).toLocaleDateString(i18n.language, { weekday: "short" });
+  const dayName = (i: number) => appDate(new Date(2024, 0, 7 + i), i18n.language, { weekday: "short" });
   const maxHour = Math.max(1, ...stats.hours);
 
   const printReport = () => {
@@ -124,13 +125,13 @@ export default function CustomerDetail() {
 .muted{color:#666;font-size:12px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.k{border:1px solid #ddd;border-radius:8px;padding:8px}.k b{display:block;font-size:16px}
 table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid #eee;padding:4px;text-align:start}</style></head><body>
 <div class="muted">${esc(tenant?.name ?? "")}</div><h1>${esc(c.full_name)}</h1>
-<div class="muted">${esc(c.member_code)} · ${esc(c.phone ?? "")} · ${esc(t("customers.cx.period"))}: ${esc(from || "…")} → ${esc(to || "…")}</div>
+<div class="muted">${esc(c.member_code)} · ${esc(c.phone ?? "")} · ${esc(t("customers.cx.period"))}: ${esc(from ? appDate(from) : "…")} → ${esc(to ? appDate(to) : "…")}</div>
 <div class="kpis"><div class="k">${esc(t("customers.cx.totalVisits"))}<b>${stats.totalVisits}</b></div><div class="k">${esc(t("customers.cx.totalSpent"))}<b>${money(stats.spent)}</b></div>
 <div class="k">${esc(t("customers.cx.avgStay"))}<b>${stats.avgStay} min</b></div><div class="k">${esc(t("customers.cx.lastVisit"))}<b>${fmtD(stats.lastVisit)}</b></div></div>
 <h2>${esc(t("memberships.history"))}</h2><table>${rows(memberships, [(m) => m.packages?.name, (m) => fmtD(m.starts_at), (m) => fmtD(m.expires_at), (m) => m.entries_total != null ? `${m.entries_used}/${m.entries_total}` : "∞", (m) => money(m.price_paid), (m) => m.status])}</table>
 <h2>${esc(t("customers.cx.purchases"))}</h2><table>${rows(allSales, [(s) => fmtDT(s.created_at), (s) => s.sale_items?.map((i: any) => `${i.products?.name ?? i.packages?.name ?? (i.kind === "locker" ? t("lockers.title") : i.kind)} ×${i.qty}`).join(", "), (s) => s.payment_method, (s) => money(s.total), (s) => s.status === "voided" ? t("pos.voided") : t("pos.correction.completed")])}</table>
 <h2>${esc(t("visits.title"))}</h2><table>${rows(visits.slice(0, 200), [(v) => fmtDT(v.entry_time), (v) => fmtDT(v.exit_time), (v) => v.duration_minutes != null ? `${v.duration_minutes} min` : "", (v) => v.pool_keys?.key_code])}</table>
-<p class="muted">${new Date().toLocaleString()}</p><script>window.onload=()=>window.print()</script></body></html>`;
+<p class="muted">${appDateTime(new Date())}</p><script>window.onload=()=>window.print()</script></body></html>`;
     const w = window.open("", "_blank"); if (!w) return; w.document.write(html); w.document.close();
   };
 
