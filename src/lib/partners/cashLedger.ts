@@ -5,7 +5,7 @@ import { useAuth } from '@/lib/auth/AuthContext';
 export type LedgerGroup = 'all' | 'income' | 'expense' | 'withdrawal' | 'transfer' | 'adjustment';
 export type LedgerRow = { id: string; kind: string; amount: number; note: string | null; occurred_on: string; created_at: string; balance: number; by: string | null; reversed: boolean };
 export type Ledger = { account_id: string | null; opening: number; closing: number; total_in: number; total_out: number; by_kind: Record<string, number>; count: number; rows: LedgerRow[] };
-export type CashSummary = { cash_on_hand: number; all_accounts: number; income: number; expenses: number; withdrawals: number };
+export type CashSummary = { cash_on_hand: number; all_accounts: number; income: number; expenses: number; withdrawals: number; pos_drawer?: number; shift_variance?: number };
 
 /** Which ledger group a movement kind belongs to — mirrors the money_ledger SQL. */
 export function ledgerGroup(kind: string): Exclude<LedgerGroup, 'all'> {

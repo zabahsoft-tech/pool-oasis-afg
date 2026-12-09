@@ -1340,6 +1340,7 @@ export type Database = {
           id: string
           is_default_bank: boolean
           is_default_cash: boolean
+          is_pos_drawer: boolean
           kind: string
           name: string
           tenant_id: string
@@ -1354,6 +1355,7 @@ export type Database = {
           id?: string
           is_default_bank?: boolean
           is_default_cash?: boolean
+          is_pos_drawer?: boolean
           kind: string
           name: string
           tenant_id: string
@@ -1367,6 +1369,7 @@ export type Database = {
           id?: string
           is_default_bank?: boolean
           is_default_cash?: boolean
+          is_pos_drawer?: boolean
           kind?: string
           name?: string
           tenant_id?: string

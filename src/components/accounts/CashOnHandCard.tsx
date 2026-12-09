@@ -13,7 +13,7 @@ export function CashOnHandCard() {
   return <Card><CardContent className="p-5" dir={i18n.dir()}>
     {q.isPending ? <Skeleton className="h-20" /> : q.isError ? <p role="alert" className="text-sm text-destructive">{tr('failed')}</p> : <div className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-3"><span className="rounded-md bg-primary/10 p-2 text-primary"><Wallet className="h-6 w-6" /></span>
-        <div><p className="text-sm text-muted-foreground">{tr('cashOnHand')}</p><p className="text-2xl font-bold">{money(q.data.cash_on_hand)}</p><p className="text-xs text-muted-foreground">{tr('allAccountsTotal')}: {money(q.data.all_accounts)}</p></div></div>
+        <div><p className="text-sm text-muted-foreground">{tr('cashOnHand')}</p><p className="text-2xl font-bold">{money(q.data.cash_on_hand)}</p><p className="text-xs text-muted-foreground">{tr('allAccountsTotal')}: {money(q.data.all_accounts)}</p>{Number(q.data.pos_drawer ?? 0) !== 0 && <p className="text-xs text-muted-foreground">{tr('posDrawer')}: {money(q.data.pos_drawer)}</p>}</div></div>
       <div className="space-y-2"><p className="text-xs text-muted-foreground">{t("financeClarity.todayScope")}</p><div className="flex flex-wrap gap-5 text-sm" aria-label={t("financeClarity.todayScope")}>
         <span className="flex items-center gap-1"><ArrowDownLeft className="h-4 w-4 text-primary" />{tr('todayIn')}: {money(q.data.income)}</span>
         <span className="flex items-center gap-1"><ArrowUpRight className="h-4 w-4 text-destructive" />{tr('todayExpenses')}: {money(q.data.expenses)}</span>
