@@ -194,6 +194,8 @@
 - [ ] Verify real signed-in customer saves and discounted membership purchases; blocked because the user-managed Supabase project cannot mint a preview session. Sample-data browser flows passed; no real sale was made.
 
 # Supplier history and stock purchases
+- [x] Finance clarity: localized cash reconciliation, explicit reported-profit limitations, saved-share partner statements with dated reversals; existing financial rules unchanged. 26 tests passed and sample English/Dari/Pashto desktop/mobile finance flows passed without page errors.
+- [ ] Verify finance balances and statements while genuinely signed in; blocked because the user-managed Supabase project cannot mint a preview session. No live financial records changed.
 - [x] Replace supplier history dialog with a full detail page, date/product filters, and paged purchases/payments.
 - [x] Route supplier-selected Receive stock through the atomic purchase RPC; default unpaid and refresh supplier balances.
 - [x] Eleven purchase/cash tests passed; sample browser receiving → supplier balance → history/filter flow passed in English and Dari mobile, without overflow or page errors. Supabase accepted both filtered relation queries.

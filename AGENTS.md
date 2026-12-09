@@ -35,3 +35,5 @@
 - Supplier purchases go through `create_supplier_purchase` (multi-item, stock receive + weighted cost atomically) and `pay_supplier`; amount owed = purchases − payments, overpaying is rejected, and payments post `supplier_payment` out of the default cash/bank account in `money_movements`.
 - Supplier-selected Receive stock uses the same purchase payload/RPC, defaulting unpaid; supplier detail reads are tenant-scoped and paged with server-side date/product filters so stock and supplier debt cannot diverge.
 - Attendance officers (role attendance_officer) are limited by AppShell to /app/attendance-desk and their profile; today's board and staff clocking go through invoker RPCs (attendance_desk_today, officer_clock) into private definer functions that fix the date to the tenant's today and use server time.
+
+- Finance explanations reconcile existing RPC totals without redefining profit; partner statements page tenant-scoped immutable share snapshots and dated payout/reversal events so current share edits cannot rewrite historical earnings.

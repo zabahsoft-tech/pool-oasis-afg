@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { CashOnHandCard } from "@/components/accounts/CashOnHandCard";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -16,7 +18,7 @@ import { hasChartValues } from "@/lib/charts/trend";
 
 export default function Accounting() {
   const { t, i18n } = useTranslation();
-  const { tenant } = useAuth();
+  const { tenant, canManageAccounting } = useAuth();
   const now = new Date();
   const [ym, setYm] = useState(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`);
   const [year, month] = ym.split("-").map(Number);
@@ -77,7 +79,7 @@ export default function Accounting() {
   const exp = data?.expenses_by_category ?? {};
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" dir={i18n.dir()}>
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-2xl font-bold">{t("accounting.title")}</h1>
         <div className="flex items-end gap-2">
@@ -92,11 +94,22 @@ export default function Accounting() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Stat label={t("accounting.totalRevenue")} value={`${rev.total ?? 0} ؋`} tone="text-emerald-600" />
-        <Stat label={t("accounting.totalExpenses")} value={`${data?.total_expenses ?? 0} ؋`} tone="text-rose-600" />
-        <Stat label={t("accounting.netProfit")} value={`${data?.net_profit ?? 0} ؋`} tone={(data?.net_profit ?? 0) >= 0 ? "text-emerald-600" : "text-rose-600"} />
+        <Stat label={t("accounting.totalRevenue")} value={`${rev.total ?? 0} ؋`} tone="text-primary" />
+        <Stat label={t("accounting.totalExpenses")} value={`${data?.total_expenses ?? 0} ؋`} tone="text-destructive" />
+        <Stat label={t("accounting.netProfit")} value={`${data?.net_profit ?? 0} ؋`} tone={(data?.net_profit ?? 0) >= 0 ? "text-primary" : "text-destructive"} />
         <Stat label={t("accounting.salesCount")} value={rev.sales_count ?? 0} />
       </div>
+
+      {data && !isError && <section className="space-y-4 border-y py-5">
+        <h2 className="text-lg font-semibold">{t("financeClarity.profitTitle")}</h2>
+        <dl className="grid gap-4 sm:grid-cols-3">
+          {[["revenue", rev.total ?? 0], ["costs", -(data.total_expenses ?? 0)], [(data.net_profit ?? 0) < 0 ? "loss" : "profit", data.net_profit ?? 0]].map(([key, value]) => <div key={String(key)}><dt className="text-sm text-muted-foreground">{t(`financeClarity.${key}`)}</dt><dd className={`text-xl font-semibold mt-1 ${Number(value) < 0 ? "text-destructive" : "text-primary"}`}><bdi>{Number(value).toLocaleString(i18n.language)} AFN</bdi></dd></div>)}
+        </dl>
+        <p className="text-sm text-muted-foreground leading-relaxed">{t("financeClarity.profitHint")}</p>
+        <p className="text-sm border-s-2 border-primary ps-3 leading-relaxed">{t("financeClarity.limitation")}</p>
+        {canManageAccounting && <Button asChild variant="outline"><Link to="/app/money-accounts#ledger">{t("financeClarity.ledgerLink")}</Link></Button>}
+      </section>}
+      <CashOnHandCard />
 
       {(isError || historyError) && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm">

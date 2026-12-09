@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { moneyError, type MoneyAccount } from '@/lib/partners/accounts';
+import { BalanceExplanation } from './BalanceExplanation';
 import { useLedger, type LedgerGroup } from '@/lib/partners/cashLedger';
 
 const groups: LedgerGroup[] = ['all', 'income', 'expense', 'withdrawal', 'transfer', 'adjustment'];
@@ -42,6 +43,7 @@ export function CashLedger({ accounts, canEdit, onChanged }: { accounts: (MoneyA
         {[['opening', q.data.opening], ['totalIn', q.data.total_in], ['g_income', (q.data.by_kind.sale_in ?? 0) + (q.data.by_kind.sale_void ?? 0)], ['g_expense', -((q.data.by_kind.expense_out ?? 0) + (q.data.by_kind.expense_reversal ?? 0) + (q.data.by_kind.supplier_payment ?? 0))], ['g_withdrawal', -((q.data.by_kind.payout ?? 0) + (q.data.by_kind.payout_reversal ?? 0))], ['closing', q.data.closing]].map(([k, v]) =>
           <Card key={k as string}><CardContent className="p-4"><p className="text-xs text-muted-foreground">{tr(k as string)}</p><p className="text-lg font-semibold">{money(v as number)}</p></CardContent></Card>)}
       </div>
+      <BalanceExplanation ledger={q.data} />
       <p className="text-sm text-muted-foreground">{tr('totalOut')}: {money(q.data.total_out)}</p>
       <Table><TableHeader><TableRow><TableHead>{tr('date')}</TableHead><TableHead>{tr('kind')}</TableHead><TableHead>{tr('note')}</TableHead><TableHead>{tr('recordedBy')}</TableHead><TableHead>{tr('amount')}</TableHead><TableHead>{tr('runningBalance')}</TableHead></TableRow></TableHeader>
         <TableBody>{!q.data.rows.length ? <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">{tr('empty')}</TableCell></TableRow> : q.data.rows.map(r => <TableRow key={r.id}>
