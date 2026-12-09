@@ -36,9 +36,9 @@
 - Supplier-selected Receive stock uses the same purchase payload/RPC, defaulting unpaid; supplier detail reads are tenant-scoped and paged with server-side date/product filters so stock and supplier debt cannot diverge.
 - Attendance officers (role attendance_officer) are limited by AppShell to /app/attendance-desk and their profile; today's board and staff clocking go through invoker RPCs (attendance_desk_today, officer_clock) into private definer functions that fix the date to the tenant's today and use server time.
 
-- Finance explanations reconcile existing RPC totals without redefining profit; partner statements page tenant-scoped immutable share snapshots and dated payout/reversal events so current share edits cannot rewrite historical earnings.
+- Finance explanations reconcile RPC totals without redefining profit; partner statements read immutable share snapshots and dated payout events.
 - Partner month summaries display saved distribution/share records in the selected calendar; Solar labels show exact saved-period ranges so historical allocations are never invented or split.
 - Date presentation and shared date/month/datetime inputs use tenant-wide calendar settings and helpers; form and database values remain ISO/Gregorian, and saved financial periods keep their original boundaries to preserve accounting history.
 
 - Shared day pickers use Persian DayPicker with Afghan month/year grids; navigation preserves ISO record dates.
-- Cash sales/expenses in an open shift post to a per-tenant POS drawer account; close_shift deposits counted cash minus opening float into Cash on hand and posts any variance as shift_variance on the drawer.
+- Open-shift cash posts to a POS drawer account; close_shift deposits counted−float to Cash on hand and posts variance as shift_variance.
