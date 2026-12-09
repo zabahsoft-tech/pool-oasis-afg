@@ -9,9 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Skeleton } from "@/components/ui/skeleton";
-import { lineTotal, paymentError, purchaseError, purchaseTotal, supplierDue, supplierErrorKey, type PurchaseLine } from "@/lib/suppliers/purchase";
+import { lineTotal, paymentError, purchaseError, purchaseTotal, supplierDue, supplierErrorKey, supplierPurchasePayload, type PurchaseLine } from "@/lib/suppliers/purchase";
 
 export type SupplierRow = { id: string; name: string; due: number };
 const methods = ["cash", "card", "bank", "other"] as const;
@@ -22,8 +20,8 @@ function useMoney() {
   const { i18n } = useTranslation();
   return (n: number) => <bdi>{Number(n ?? 0).toLocaleString(i18n.language, { maximumFractionDigits: 2 })} AFN</bdi>;
 }
-function invalidateAll(qc: ReturnType<typeof useQueryClient>) {
-  ["supplier-balances", "supplier-history", "products", "stock-movements", "money-movements", "money-accounts"].forEach(k => qc.invalidateQueries({ queryKey: [k] }));
+export function invalidateSupplierPurchase(qc: ReturnType<typeof useQueryClient>) {
+  ["supplier-balances", "supplier-history", "products", "stock_movements", "money-movements", "money-accounts"].forEach(k => qc.invalidateQueries({ queryKey: [k] }));
 }
 
 function MethodSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -43,10 +41,11 @@ export function PurchaseDialog({ supplier, onClose }: { supplier: SupplierRow | 
   const set = (i: number, patch: Partial<PurchaseLine>) => setLines(ls => ls.map((l, j) => j === i ? { ...l, ...patch } : l));
   const save = useMutation({
     mutationFn: async () => {
-      const { error } = await (supabase.rpc as any)("create_supplier_purchase", { _supplier: supplier!.id, _items: lines.map(l => ({ product_id: l.product_id, qty: Number(l.qty), unit_cost: Number(l.unit_cost) })), _paid: Number(paid || 0), _method: method, _on: on, _reference: reference, _note: note, _request_id: rid });
+      if (!supplier) throw new Error("supplier_not_found");
+      const { error } = await (supabase.rpc as any)("create_supplier_purchase", supplierPurchasePayload(supplier.id, lines, Number(paid || 0), method, on, reference, note, rid));
       if (error) throw error;
     },
-    onSuccess: () => { toast.success(tr("saved")); invalidateAll(qc); onClose(); },
+    onSuccess: () => { toast.success(tr("saved")); invalidateSupplierPurchase(qc); onClose(); },
     onError: e => toast.error(tr(supplierErrorKey(e))),
   });
   return <Dialog open={!!supplier} onOpenChange={o => !o && onClose()}><DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" dir={i18n.dir()}>
@@ -82,8 +81,8 @@ export function PayDialog({ supplier, onClose }: { supplier: SupplierRow | null;
   useEffect(() => { if (supplier) { setAmount(String(supplier.due)); setMethod("cash"); setOn(today()); setNote(""); setRid(crypto.randomUUID()); } }, [supplier]);
   const err = supplier ? paymentError(Number(amount), supplier.due) : null;
   const save = useMutation({
-    mutationFn: async () => { const { error } = await (supabase.rpc as any)("pay_supplier", { _supplier: supplier!.id, _purchase: null, _amount: Number(amount), _method: method, _on: on, _note: note, _request_id: rid }); if (error) throw error; },
-    onSuccess: () => { toast.success(tr("saved")); invalidateAll(qc); onClose(); }, onError: e => toast.error(tr(supplierErrorKey(e))),
+    mutationFn: async () => { if (!supplier) throw new Error("supplier_not_found"); const { error } = await (supabase.rpc as any)("pay_supplier", { _supplier: supplier.id, _purchase: null, _amount: Number(amount), _method: method, _on: on, _note: note, _request_id: rid }); if (error) throw error; },
+    onSuccess: () => { toast.success(tr("saved")); invalidateSupplierPurchase(qc); onClose(); }, onError: e => toast.error(tr(supplierErrorKey(e))),
   });
   return <Dialog open={!!supplier} onOpenChange={o => !o && onClose()}><DialogContent className="max-w-md" dir={i18n.dir()}>
     <DialogHeader><DialogTitle>{tr("pay")} — {supplier?.name}</DialogTitle><DialogDescription>{tr("owedTo")}: {money(supplier?.due ?? 0)}</DialogDescription></DialogHeader>
@@ -99,25 +98,3 @@ export function PayDialog({ supplier, onClose }: { supplier: SupplierRow | null;
   </DialogContent></Dialog>;
 }
 
-export function HistoryDialog({ supplier, onClose }: { supplier: SupplierRow | null; onClose: () => void }) {
-  const { t, i18n } = useTranslation(); const tr = (k: string) => t(`supplierFlow.${k}`); const money = useMoney();
-  const q = useQuery({ queryKey: ["supplier-history", supplier?.id], enabled: !!supplier, queryFn: async () => {
-    const [p, pay] = await Promise.all([
-      (supabase as any).from("supplier_purchases").select("id,purchased_on,reference,total,supplier_purchase_items(qty,unit_cost,line_total,products(name))").eq("supplier_id", supplier!.id).order("purchased_on", { ascending: false }).limit(100),
-      (supabase as any).from("supplier_payments").select("id,paid_on,amount,payment_method,note").eq("supplier_id", supplier!.id).order("paid_on", { ascending: false }).limit(100),
-    ]);
-    if (p.error) throw p.error; if (pay.error) throw pay.error; return { purchases: p.data as any[], payments: pay.data as any[] };
-  } });
-  return <Dialog open={!!supplier} onOpenChange={o => !o && onClose()}><DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" dir={i18n.dir()}>
-    <DialogHeader><DialogTitle>{tr("history")} — {supplier?.name}</DialogTitle><DialogDescription>{tr("due")}: {money(supplier?.due ?? 0)}</DialogDescription></DialogHeader>
-    {q.isPending ? <Skeleton className="h-40" /> : q.isError ? <p className="text-destructive">{tr("failed")}</p> : <div className="space-y-5">
-      <section><h3 className="font-semibold mb-2">{tr("purchases")}</h3>{!q.data.purchases.length ? <p className="text-sm text-muted-foreground">{tr("noHistory")}</p> :
-        <Table><TableHeader><TableRow><TableHead>{tr("date")}</TableHead><TableHead>{tr("reference")}</TableHead><TableHead>{tr("items")}</TableHead><TableHead>{tr("purchaseTotal")}</TableHead></TableRow></TableHeader>
-          <TableBody>{q.data.purchases.map(p => <TableRow key={p.id}><TableCell><bdi>{p.purchased_on}</bdi></TableCell><TableCell>{p.reference ?? "—"}</TableCell>
-            <TableCell className="text-sm">{p.supplier_purchase_items.map((i: any, n: number) => <div key={n}>{i.products?.name} × <bdi>{Number(i.qty)}</bdi> @ <bdi>{Number(i.unit_cost)}</bdi></div>)}</TableCell><TableCell>{money(p.total)}</TableCell></TableRow>)}</TableBody></Table>}</section>
-      <section><h3 className="font-semibold mb-2">{tr("payments")}</h3>{!q.data.payments.length ? <p className="text-sm text-muted-foreground">{tr("noHistory")}</p> :
-        <Table><TableHeader><TableRow><TableHead>{tr("date")}</TableHead><TableHead>{tr("method")}</TableHead><TableHead>{tr("note")}</TableHead><TableHead>{tr("paid")}</TableHead></TableRow></TableHeader>
-          <TableBody>{q.data.payments.map(p => <TableRow key={p.id}><TableCell><bdi>{p.paid_on}</bdi></TableCell><TableCell>{tr(`m_${p.payment_method}`)}</TableCell><TableCell>{p.note ?? "—"}</TableCell><TableCell>{money(p.amount)}</TableCell></TableRow>)}</TableBody></Table>}</section>
-    </div>}
-  </DialogContent></Dialog>;
-}

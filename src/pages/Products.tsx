@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -63,6 +64,7 @@ function Stat({ icon: Icon, label, value }: { icon: any; label: string; value: s
 export default function Products() {
   const { t, i18n } = useTranslation();
   const dir = i18n.dir();
+  const [searchParams, setSearchParams] = useSearchParams();
   const qc = useQueryClient();
   const { canManageAccounting } = useAuth();
   const [open, setOpen] = useState(false);
@@ -241,7 +243,7 @@ export default function Products() {
         <Stat icon={Boxes} label={t("products.stockValue")} value={`${Math.round(stats.value)} ؋`} />
       </div>
 
-      <Tabs dir={dir} defaultValue="products">
+      <Tabs dir={dir} value={searchParams.get("tab") ?? "products"} onValueChange={tab => setSearchParams({ tab })}>
         <TabsList className="max-w-full overflow-x-auto">
           <TabsTrigger value="products">{t("products.tabs.products")}</TabsTrigger>
           <TabsTrigger value="movements">{t("products.tabs.movements")}</TabsTrigger>

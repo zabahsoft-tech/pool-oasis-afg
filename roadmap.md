@@ -192,3 +192,9 @@
 - [x] Keep newest membership for existing overlaps; cancel older ones with audit records and preserve payments.
 
 - [ ] Verify real signed-in customer saves and discounted membership purchases; blocked because the user-managed Supabase project cannot mint a preview session. Sample-data browser flows passed; no real sale was made.
+
+# Supplier history and stock purchases
+- [x] Replace supplier history dialog with a full detail page, date/product filters, and paged purchases/payments.
+- [x] Route supplier-selected Receive stock through the atomic purchase RPC; default unpaid and refresh supplier balances.
+- [x] Eleven purchase/cash tests passed; sample browser receiving → supplier balance → history/filter flow passed in English and Dari mobile, without overflow or page errors. Supabase accepted both filtered relation queries.
+- [ ] Verify real signed-in supplier receiving/history readback; blocked because the external Supabase project cannot mint a preview session. No live stock or payment was changed.

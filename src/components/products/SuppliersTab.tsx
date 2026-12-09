@@ -1,6 +1,7 @@
 import { PhoneInput } from "@/components/ui/phone-input";
 import { normalizePhone } from "@/lib/phone";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,7 +18,7 @@ import {
 import { Plus, Pencil, ShoppingCart, HandCoins, History } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PurchaseDialog, PayDialog, HistoryDialog, type SupplierRow } from "@/components/products/SupplierPurchaseDialogs";
+import { PurchaseDialog, PayDialog, type SupplierRow } from "@/components/products/SupplierPurchaseDialogs";
 import { toast } from "sonner";
 
 const empty = {
@@ -31,7 +32,6 @@ export function SuppliersTab() {
   const qc = useQueryClient();
   const [buy, setBuy] = useState<SupplierRow | null>(null);
   const [pay, setPay] = useState<SupplierRow | null>(null);
-  const [hist, setHist] = useState<SupplierRow | null>(null);
   const balances = useQuery({ queryKey: ["supplier-balances"], queryFn: async () => {
     const { data, error } = await (supabase.rpc as any)("supplier_balances"); if (error) throw error;
     return (data ?? []) as { supplier_id: string; qty: number; purchases: number; total: number; paid: number; due: number }[];
@@ -157,7 +157,7 @@ export function SuppliersTab() {
                     <TableCell><div className="flex flex-wrap gap-1">
                       <Button size="sm" onClick={() => setBuy(row)}><ShoppingCart className="h-4 w-4" />{tf("newPurchase")}</Button>
                       <Button size="sm" variant="outline" disabled={!(Number(b.due) > 0)} onClick={() => setPay(row)}><HandCoins className="h-4 w-4" />{tf("pay")}</Button>
-                      <Button size="sm" variant="ghost" onClick={() => setHist(row)}><History className="h-4 w-4" />{tf("history")}</Button>
+                      <Button size="sm" variant="ghost" asChild><Link to={`/app/products/suppliers/${s.id}`}><History className="h-4 w-4" />{tf("history")}</Link></Button>
                       <Button variant="ghost" size="sm" aria-label={t("common.edit")} onClick={() => edit(s)}><Pencil className="h-4 w-4" /></Button>
                     </div></TableCell>
                   </TableRow>); })}
@@ -169,7 +169,6 @@ export function SuppliersTab() {
       </Card>
       <PurchaseDialog supplier={buy} onClose={() => setBuy(null)} />
       <PayDialog supplier={pay} onClose={() => setPay(null)} />
-      <HistoryDialog supplier={hist} onClose={() => setHist(null)} />
     </div>
   );
 }

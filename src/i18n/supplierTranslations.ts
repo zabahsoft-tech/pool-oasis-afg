@@ -1,4 +1,5 @@
 const en = {
+  historyTitle: 'Supplier history', fromDate: 'From date', toDate: 'To date', allProducts: 'All products', clearFilters: 'Clear filters', back: 'Suppliers', account: 'Money account', recordId: 'Record ID', recordedAt: 'Recorded at', recordedBy: 'Recorded by', allTime: 'All-time balance', purchasePayment: 'Purchase-linked payment', generalPayment: 'Supplier account payment', productPayments: 'With a product filter, only payments linked to matching purchases are shown; account payments remain in the all-time balance.', invalidDates: 'The end date must be on or after the start date.', previous: 'Previous', next: 'Next', page: 'Page', refresh: 'Refresh', noResults: 'No records match these filters.', linkedPaid: 'Payments linked to this purchase', contact: 'Contact',
   purchases: 'Purchases', qty: 'Total qty', total: 'Total bought', paid: 'Paid', due: 'Remaining', actions: 'Actions',
   newPurchase: 'New purchase', pay: 'Pay', history: 'History', product: 'Product', unitCost: 'Unit cost', lineTotal: 'Line total', addItem: 'Add item', remove: 'Remove',
   paidNow: 'Paid now', method: 'Payment method', m_cash: 'Cash', m_card: 'Card', m_bank: 'Bank', m_other: 'Other', date: 'Date', reference: 'Invoice / reference', note: 'Note',
@@ -9,6 +10,7 @@ const en = {
 };
 type T = typeof en;
 const fa: T = {
+  historyTitle: 'تاریخچه تأمین‌کننده', fromDate: 'از تاریخ', toDate: 'تا تاریخ', allProducts: 'همه محصولات', clearFilters: 'پاک کردن فیلترها', back: 'تأمین‌کنندگان', account: 'حساب پول', recordId: 'شناسه ثبت', recordedAt: 'زمان ثبت', recordedBy: 'ثبت‌کننده', allTime: 'مانده کل حساب', purchasePayment: 'پرداخت مرتبط با خرید', generalPayment: 'پرداخت حساب تأمین‌کننده', productPayments: 'با فیلتر محصول فقط پرداخت‌های مرتبط با خریدهای مطابق نمایش داده می‌شوند؛ پرداخت‌های عمومی در مانده کل حساب شامل هستند.', invalidDates: 'تاریخ پایان باید برابر یا بعد از تاریخ شروع باشد.', previous: 'قبلی', next: 'بعدی', page: 'صفحه', refresh: 'تازه‌سازی', noResults: 'هیچ ثبتی مطابق فیلترها نیست.', linkedPaid: 'پرداخت‌های مرتبط با این خرید', contact: 'تماس',
   purchases: 'خریدها', qty: 'مجموع تعداد', total: 'مجموع خرید', paid: 'پرداخت شده', due: 'باقی‌مانده', actions: 'عملیات',
   newPurchase: 'خرید جدید', pay: 'پرداخت', history: 'تاریخچه', product: 'محصول', unitCost: 'قیمت فی واحد', lineTotal: 'مجموع ردیف', addItem: 'افزودن قلم', remove: 'حذف',
   paidNow: 'پرداخت فعلی', method: 'روش پرداخت', m_cash: 'نقد', m_card: 'کارت', m_bank: 'بانک', m_other: 'دیگر', date: 'تاریخ', reference: 'فاکتور / مرجع', note: 'یادداشت',
@@ -18,6 +20,7 @@ const fa: T = {
   supplier_overpay: 'نمی‌توانید بیشتر از بدهی پرداخت کنید.', supplier_no_items: 'حداقل یک قلم اضافه کنید.', supplier_invalid: 'مبالغ و فیلدها را بررسی کنید.', supplier_not_found: 'تأمین‌کننده پیدا نشد.', product_not_found: 'محصول پیدا نشد.', plan_expired_read_only: 'پلان شما ختم شده است. فقط خواندنی.', not_authorized: 'شما اجازه ندارید.', failed: 'مشکلی پیش آمد. دوباره کوشش کنید.',
 };
 const ps: T = {
+  historyTitle: 'د عرضه کوونکي تاریخچه', fromDate: 'له نیټې', toDate: 'تر نیټې', allProducts: 'ټول محصولات', clearFilters: 'فلټرونه پاک کړئ', back: 'عرضه کوونکي', account: 'د پیسو حساب', recordId: 'د ثبت پېژند', recordedAt: 'د ثبت وخت', recordedBy: 'ثبت کوونکی', allTime: 'د ټول حساب پاتې', purchasePayment: 'له پېرود سره تړلې ورکړه', generalPayment: 'د عرضه کوونکي حساب ورکړه', productPayments: 'د محصول په فلټر کې یوازې د اړوندو پېرودنو تړلې ورکړې ښکاري؛ عمومي ورکړې په ټول حساب کې شاملې دي.', invalidDates: 'د پای نیټه باید د پیل نیټې سره برابره یا وروسته وي.', previous: 'مخکینی', next: 'راتلونکی', page: 'پاڼه', refresh: 'تازه کول', noResults: 'له فلټرونو سره برابر ثبت نشته.', linkedPaid: 'له دې پېرود سره تړلې ورکړې', contact: 'اړیکه',
   purchases: 'پېرودنې', qty: 'ټول شمېر', total: 'ټول پېرود', paid: 'ورکړل شوي', due: 'پاتې', actions: 'کړنې',
   newPurchase: 'نوی پېرود', pay: 'ورکړه', history: 'تاریخچه', product: 'محصول', unitCost: 'د یوه بیه', lineTotal: 'د کرښې ټول', addItem: 'توکی زیات کړئ', remove: 'لرې کول',
   paidNow: 'اوس ورکړه', method: 'د ورکړې طریقه', m_cash: 'نغد', m_card: 'کارت', m_bank: 'بانک', m_other: 'نور', date: 'نیټه', reference: 'بل / مرجع', note: 'یادښت',

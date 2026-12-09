@@ -33,6 +33,7 @@ import Visits from "@/pages/Visits";
 import Packages from "@/pages/Packages";
 import Memberships from "@/pages/Memberships";
 import Products from "@/pages/Products";
+import SupplierHistory from "@/pages/SupplierHistory";
 import POS from "@/pages/POS";
 import Shifts from "@/pages/Shifts";
 import ShiftDetail from "@/pages/ShiftDetail";
@@ -191,6 +192,9 @@ export default function App() {
                     <Route path="/app/packages" element={<Packages />} />
                     <Route path="/app/memberships" element={<Memberships />} />
                     <Route path="/app/products" element={<Products />} />
+                    <Route element={<AccountingRoute manage />}>
+                      <Route path="/app/products/suppliers/:id" element={<SupplierHistory />} />
+                    </Route>
                     <Route path="/app/reports" element={<Reports />} />
                     <Route path="/app/expenses" element={<Expenses />} />
                     <Route element={<FeatureRoute feature="accounting" />}>
