@@ -3,7 +3,14 @@ import { useLocation } from "react-router-dom";
 import { useMaintenance } from "@/lib/maintenance/useMaintenance";
 import { MaintenanceScreen } from "./MaintenanceScreen";
 
-const ALLOWED_PATHS = ["/auth", "/signup-pool", "/customer-signup", "/pending"];
+const ALLOWED_PATHS = [
+  "/desktop-login",
+  "/desktop-callback",
+  "/auth",
+  "/signup-pool",
+  "/customer-signup",
+  "/pending",
+];
 
 export function MaintenanceGate({ children }: PropsWithChildren) {
   const location = useLocation();

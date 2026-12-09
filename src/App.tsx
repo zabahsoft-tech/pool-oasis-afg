@@ -15,6 +15,7 @@ import { AppShell } from "@/components/AppShell";
 import { BrandingEffects } from "@/components/BrandingEffects";
 import { CustomerShell } from "@/components/CustomerShell";
 import Landing from "@/pages/Landing";
+import DesktopSignIn from "@/pages/DesktopSignIn";
 import Auth from "@/pages/Auth";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
@@ -147,6 +148,8 @@ export default function App() {
               <SuperAdminBypassBar />
               <MaintenanceGate>
               <Routes>
+                <Route path="/desktop-login" element={<DesktopSignIn />} />
+                <Route path="/desktop-callback" element={<DesktopSignIn />} />
                 <Route path="/" element={<Landing />} />
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />

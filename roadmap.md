@@ -1,3 +1,8 @@
+# Desktop Google sign-in
+- [x] Add public `/desktop-login` and `/desktop-callback` routes with the supplied URL validation and local Electron handoff.
+- [x] Bypass maintenance on both desktop routes and disable browser PKCE session detection there while preserving normal web authentication.
+- [x] Verify valid authorization, invalid-request blocking, local callback delivery, no browser code exchange, and a clean preview build.
+
 # POS equipment rentals
 - [x] Add rental catalog quantities, per-visit prices, and protected issue/return tracking.
 - [x] Add localized POS rental controls and pool-key billing, with live available/in-use counts.
