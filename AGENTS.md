@@ -37,3 +37,4 @@
 - Attendance officers (role attendance_officer) are limited by AppShell to /app/attendance-desk and their profile; today's board and staff clocking go through invoker RPCs (attendance_desk_today, officer_clock) into private definer functions that fix the date to the tenant's today and use server time.
 
 - Finance explanations reconcile existing RPC totals without redefining profit; partner statements page tenant-scoped immutable share snapshots and dated payout/reversal events so current share edits cannot rewrite historical earnings.
+- Partner month summaries display saved distribution/share records with Gregorian month names in the active language; legacy date ranges remain intact so historical allocations are never invented or split.

@@ -193,6 +193,11 @@
 
 - [ ] Verify real signed-in customer saves and discounted membership purchases; blocked because the user-managed Supabase project cannot mint a preview session. Sample-data browser flows passed; no real sale was made.
 
+# Partner monthly clarity
+- [x] Show month names, recorded results, carry-forward and each partner's saved allocation on the Partners overview; preserve legacy multi-month periods.
+- [x] Month-boundary tests and English/Dari/Pashto sample-data monthly summaries and statement labels passed; no page errors or horizontal overflow.
+- [ ] Verify month summaries while genuinely signed in; blocked because the user-managed Supabase project cannot mint a preview session. No financial records changed.
+
 # Supplier history and stock purchases
 - [x] Finance clarity: localized cash reconciliation, explicit reported-profit limitations, saved-share partner statements with dated reversals; existing financial rules unchanged. 26 tests passed and sample English/Dari/Pashto desktop/mobile finance flows passed without page errors.
 - [ ] Verify finance balances and statements while genuinely signed in; blocked because the user-managed Supabase project cannot mint a preview session. No live financial records changed.

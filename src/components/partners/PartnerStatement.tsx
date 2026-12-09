@@ -8,13 +8,14 @@ import { Button } from '@/components/ui/button';
 import { DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
+import { partnerPeriodLabel } from '@/lib/partners/monthLabel';
 
 export function PartnerStatement({ partner, tenantId }: { partner: Partner; tenantId: string }) {
   const { t, i18n } = useTranslation();
   const tr = (key: string) => t(`financeClarity.${key}`);
   const [page, setPage] = useState(0);
   const money = (n: number) => <bdi>{Number(n).toLocaleString(i18n.language, { maximumFractionDigits: 2 })} AFN</bdi>;
-  const q = useQuery({ queryKey: ['partners', 'statement', tenantId, partner.id], refetchInterval: 30000, queryFn: async () => {
+  const q = useQuery({ queryKey: ['partners', 'statement', tenantId, partner.id, i18n.language], refetchInterval: 30000, queryFn: async () => {
     // Page each source independently; no headline or running balance uses a capped list.
     const [credits, payments] = await Promise.all([
       (async () => {
@@ -24,7 +25,7 @@ export function PartnerStatement({ partner, tenantId }: { partner: Partner; tena
           if (error) throw error;
           for (const row of data ?? []) {
             const month = row.partner_distributions;
-            events.push({ id: row.id, at: row.created_at, kind: 'dividend', amount: Number(row.amount), share: Number(row.share_percentage), distributed: Number(month.distributed), period: `${month.period_start} – ${month.period_end}` });
+            events.push({ id: row.id, at: row.created_at, kind: 'dividend', amount: Number(row.amount), share: Number(row.share_percentage), distributed: Number(month.distributed), period: partnerPeriodLabel(month.period_start, month.period_end, i18n.language) });
           }
           if (!data || data.length < 500) break;
         }
