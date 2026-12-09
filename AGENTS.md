@@ -39,3 +39,5 @@
 - Finance explanations reconcile existing RPC totals without redefining profit; partner statements page tenant-scoped immutable share snapshots and dated payout/reversal events so current share edits cannot rewrite historical earnings.
 - Partner month summaries display saved distribution/share records in the selected calendar; Solar labels show exact saved-period ranges so historical allocations are never invented or split.
 - Date presentation and shared date/month/datetime inputs use tenant-wide calendar settings and helpers; form and database values remain ISO/Gregorian, and saved financial periods keep their original boundaries to preserve accounting history.
+
+- Shared day pickers use Persian DayPicker with Afghan month/year grids; navigation preserves ISO record dates.

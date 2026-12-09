@@ -2,6 +2,7 @@ import * as React from 'react';
 import { CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Calendar } from '@/components/ui/calendar';
+import { DateNavigation } from '@/components/ui/date-navigation';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { appDate, accountingPeriodLabel, isoDate, parseDate } from '@/lib/dates/calendar';
@@ -35,7 +36,13 @@ export const DateInput = React.forwardRef<HTMLInputElement, React.ComponentProps
       setValue(type === 'datetime-local' ? `${next}T${time}` : next);
       setOpen(false);
     };
-    const bound = (v: typeof min) => v ? parseDate(String(v).slice(0, 10)) : undefined;
+    const bound = (v: typeof min) => {
+      if (!v) return undefined;
+      const date = parseDate(String(v).slice(0, 10));
+      if (!Number.isFinite(date.getTime())) return undefined;
+      date.setHours(0, 0, 0, 0);
+      return date;
+    };
     const minDate = bound(min), maxDate = bound(max);
     const text = validSelected ? type === 'month'
       ? accountingPeriodLabel(validSelected.getFullYear(), validSelected.getMonth() + 1, i18n.language)
@@ -60,8 +67,10 @@ export const DateInput = React.forwardRef<HTMLInputElement, React.ComponentProps
               const iso = `${year}-${String(index + 1).padStart(2, '0')}`;
               return <Button key={iso} type="button" variant={raw === iso ? 'default' : 'ghost'} className="h-auto min-h-10 whitespace-normal text-xs" disabled={Boolean((min && iso < String(min)) || (max && iso > String(max)))} onClick={() => { setValue(iso); setOpen(false); }}><bdi>{accountingPeriodLabel(year, index + 1, i18n.language)}</bdi></Button>;
             })}</div>
-          </div> : <Calendar mode="single" selected={validSelected} onSelect={choose} month={month} onMonthChange={setMonth} captionLayout="dropdown" startMonth={minDate ?? new Date(1900, 0)} endMonth={maxDate ?? new Date(2100, 11)}
-            disabled={[...(minDate ? [{ before: minDate }] : []), ...(maxDate ? [{ after: maxDate }] : [])]} autoFocus className="pointer-events-auto" />}
+          </div> : <DateNavigation key={open ? 'open' : 'closed'} month={month} onMonthChange={setMonth} min={minDate ?? new Date(1900, 0)} max={maxDate ?? new Date(2100, 11)}>
+            <Calendar mode="single" selected={validSelected} onSelect={choose} month={month} onMonthChange={setMonth} startMonth={minDate ?? new Date(1900, 0)} endMonth={maxDate ?? new Date(2100, 11)}
+              disabled={[...(minDate ? [{ before: minDate }] : []), ...(maxDate ? [{ after: maxDate }] : [])]} autoFocus className="pointer-events-auto w-full p-0 [--cell-size:2.5rem]" classNames={{ nav: 'hidden', month_caption: 'hidden', month: 'flex w-full flex-col gap-2', day: 'relative flex-1 aspect-square p-0 text-center', weekdays: 'flex w-full', week: 'flex w-full mt-1' }} />
+          </DateNavigation>}
           <div className="flex justify-between gap-2 border-t p-2">
             <Button type="button" variant="ghost" size="sm" disabled={required} onClick={() => { setValue(''); setOpen(false); }}>{t('calendar.clear')}</Button>
             {type !== 'month' && <Button type="button" variant="ghost" size="sm" disabled={Boolean((minDate && new Date() < minDate) || (maxDate && isoDate(new Date()) > isoDate(maxDate)))} onClick={() => choose(new Date())}>{t('calendar.today')}</Button>}

@@ -212,3 +212,8 @@
 - [x] Calendar/access/regression tests passed; sample English/Dari/Pashto settings save/reload, day selection → ISO filter readback, ledger dates and saved-period picker passed without page errors or overflow.
 - [x] Save calendar choices per tenant, shared by all pool staff; active owners/super admins edit, active tenant users read. Auth refresh loads saved choices and clears them on tenant switches/sign-out.
 - [ ] Verify real signed-in pool-wide settings and another staff member’s readback; blocked because the external Supabase project cannot mint a preview session.
+
+# Solar picker refinement
+- [x] Add Afghan Solar month/year grids and civil-calendar navigation without changing ISO values or creation timestamps.
+- [x] Nineteen date tests passed; English/Dari/Pashto sample month/year selection and ISO filter readback passed with no errors or overflow.
+- [ ] Verify real signed-in picker saves; blocked because the external Supabase project cannot mint a preview session. No creation timestamps or financial records changed.
