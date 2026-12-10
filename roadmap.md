@@ -226,5 +226,6 @@
 # Super-admin pool maintenance
 - [x] Keep existing pool detail and plan editing; add separate owner-requested reset and whole-pool deletion workflows.
 - [x] Add record previews, reasons, exact-name confirmations, platform audit history, and cleanup of accounts used only by the deleted pool.
-- [x] Test reset and permanent deletion on a temporary pool during migration without touching existing pools.
+- [x] Test reset and permanent deletion on temporary pools, including a visit, open shift, cash sale, stock movement, and ledger entry; no temporary records remain.
+- [x] Pass 18 access/localization tests and sample browser reset/delete confirmation flows with no page errors.
 - [ ] Verify the controls with a real signed-in super admin; blocked because the external Supabase project cannot mint a preview session.

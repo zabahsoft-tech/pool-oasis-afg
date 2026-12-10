@@ -183,12 +183,12 @@ export function TenantMaintenance({ tenant, onDeleted }: { tenant: Tenant; onDel
           </AlertDialogHeader>
           <div className="space-y-3">
             <div className="space-y-1">
-              <Label>{t("superAdmin.maintenance.reasonLabel")}</Label>
-              <Textarea rows={3} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} />
+              <Label htmlFor="maintenance-reason">{t("superAdmin.maintenance.reasonLabel")}</Label>
+              <Textarea id="maintenance-reason" rows={3} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>{t("superAdmin.typeToConfirm", { name: tenant.name })}</Label>
-              <Input dir="auto" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
+              <Label htmlFor="maintenance-confirmation">{t("superAdmin.typeToConfirm", { name: tenant.name })}</Label>
+              <Input id="maintenance-confirmation" dir="auto" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
             </div>
           </div>
           <AlertDialogFooter>
