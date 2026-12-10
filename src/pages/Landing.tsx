@@ -1,10 +1,6 @@
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { BrandLogo } from "@/components/BrandLogo";
-import { useBranding } from "@/lib/branding/useBranding";
 import { SEO } from "@/components/SEO";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { fetchPublishedLanding, fetchDraftLanding } from "@/lib/landing/api";
@@ -16,12 +12,13 @@ import { Pricing } from "@/components/landing/Pricing";
 import { Testimonials } from "@/components/landing/Testimonials";
 import { LogoCloud } from "@/components/landing/LogoCloud";
 import { FAQ } from "@/components/landing/FAQ";
-import { Footer } from "@/components/landing/Footer";
+import { MarketingLayout } from "@/components/marketing/MarketingLayout";
+import { Reveal } from "@/components/marketing/Reveal";
+import { StatsBand, HowItWorks, CtaBand } from "@/components/marketing/Sections";
 
 export default function Landing() {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const { session, loading, roles, tenant } = useAuth();
-  const brand = useBranding();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const previewMode = params.get("preview") === "draft" && roles.includes("super_admin");
@@ -46,35 +43,19 @@ export default function Landing() {
   const lang = i18n.language || "en";
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/40">
+    <MarketingLayout content={content} banner={previewMode ? (
+      <div className="bg-amber-500 text-amber-950 text-center text-sm py-2 font-medium">Draft preview — only super admins see this</div>
+    ) : undefined}>
       <SEO title="AquaPool — Swimming Pool Management Software" description="Run your pool with memberships, visits, lockers, POS, sessions, and reports — built for Afghanistan in Dari, Pashto, and English." path="/" />
-      {previewMode && (
-        <div className="bg-amber-500 text-amber-950 text-center text-sm py-2 font-medium">
-          Draft preview — only super admins see this
-        </div>
-      )}
-      <header className="flex items-center justify-between px-6 py-4 max-w-6xl mx-auto">
-        <div className="flex items-center gap-2">
-          <BrandLogo size={40} />
-          <span className="font-semibold text-lg">{brand.name}</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="w-36"><LanguageSwitcher /></div>
-          <Button variant="ghost" asChild>
-            <Link to="/auth">{t("landing.signIn")}</Link>
-          </Button>
-        </div>
-      </header>
-
-      <main>
-        <Hero data={content.hero} lang={lang} />
-        <FeatureGrid data={content.features} lang={lang} />
-        <Pricing data={content.pricing} lang={lang} />
-        <LogoCloud data={content.logos} lang={lang} />
-        <Testimonials data={content.testimonials} lang={lang} />
-        <FAQ data={content.faq} lang={lang} />
-      </main>
-      <Footer data={content.footer} lang={lang} />
-    </div>
+      <Hero data={content.hero} lang={lang} />
+      <StatsBand />
+      <Reveal><FeatureGrid data={content.features} lang={lang} /></Reveal>
+      <HowItWorks />
+      <Reveal><Pricing data={content.pricing} lang={lang} /></Reveal>
+      <Reveal><LogoCloud data={content.logos} lang={lang} /></Reveal>
+      <Reveal><Testimonials data={content.testimonials} lang={lang} /></Reveal>
+      <Reveal><FAQ data={content.faq} lang={lang} /></Reveal>
+      <CtaBand />
+    </MarketingLayout>
   );
 }

@@ -231,3 +231,6 @@
 - [x] Read the real **Amu Swimming Pool** preview: zero customers, sales, visits, memberships, expenses, cash/stock movements, documents, open activity and partner finance; four user accesses would remain.
 - [ ] Execute Amu’s protected reset with exact-name confirmation and read it back; blocked because this external Supabase project cannot provide a signed-in super-admin session. No reset or real data change ran.
 - [ ] After the reset, compare sales, shifts, partner distributions, shares and payouts against the saved baseline; every other pool must remain unchanged.
+
+## Website redesign
+- [x] Shared site menu, animated home sections, Features/Pricing/About/Contact pages (en/fa/ps)

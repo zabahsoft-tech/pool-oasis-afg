@@ -15,6 +15,10 @@ import { AppShell } from "@/components/AppShell";
 import { BrandingEffects } from "@/components/BrandingEffects";
 import { CustomerShell } from "@/components/CustomerShell";
 import Landing from "@/pages/Landing";
+import FeaturesPage from "@/pages/site/FeaturesPage";
+import PricingPage from "@/pages/site/PricingPage";
+import AboutPage from "@/pages/site/AboutPage";
+import ContactPage from "@/pages/site/ContactPage";
 import DesktopSignIn from "@/pages/DesktopSignIn";
 import Auth from "@/pages/Auth";
 import ForgotPassword from "@/pages/ForgotPassword";
@@ -151,6 +155,10 @@ export default function App() {
                 <Route path="/desktop-login" element={<DesktopSignIn />} />
                 <Route path="/desktop-callback" element={<DesktopSignIn />} />
                 <Route path="/" element={<Landing />} />
+                <Route path="/features" element={<FeaturesPage />} />
+                <Route path="/pricing" element={<PricingPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/contact" element={<ContactPage />} />
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/reset-password" element={<ResetPassword />} />

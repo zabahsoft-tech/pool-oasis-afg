@@ -60,3 +60,8 @@ for (const [language, labels] of Object.entries(calendarTranslations)) {
 }
 
 export default i18n;
+
+import { marketingTranslations } from "./marketingTranslations";
+for (const [language, labels] of Object.entries(marketingTranslations)) {
+  i18n.addResourceBundle(language === 'fa' ? 'fa-AF' : language, 'translation', { marketing: labels }, true, true);
+}
