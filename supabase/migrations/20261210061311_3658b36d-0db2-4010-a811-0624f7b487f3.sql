@@ -1,0 +1,1 @@
+revoke all on function public.partner_month_lock() from public, anon, authenticated;

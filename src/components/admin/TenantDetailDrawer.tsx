@@ -21,9 +21,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Eye, Trash2, Save } from "lucide-react";
+import { Eye, Save } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { TenantUsersTab } from "@/components/admin/TenantUsersTab";
+import { TenantMaintenance } from "@/components/admin/TenantMaintenance";
 import { callTenantBilling, type Plan } from "@/lib/billing";
 
 type Tenant = {
@@ -180,20 +181,6 @@ export function TenantDetailDrawer({
       toast.success(t("common.saved"));
       qc.invalidateQueries({ queryKey: ["admin-tenant", tenantId] });
       qc.invalidateQueries({ queryKey: ["admin-tenants"] });
-    },
-    onError: (e: any) => toast.error(e.message),
-  });
-
-  const [confirmText, setConfirmText] = useState("");
-  const deleteTenant = useMutation({
-    mutationFn: async () => {
-      const { error } = await (supabase.rpc as any)("delete_tenant_if_empty", { _tenant_id: tenantId });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast.success(t("superAdmin.deleted"));
-      qc.invalidateQueries({ queryKey: ["admin-tenants"] });
-      onClose();
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -388,20 +375,7 @@ export function TenantDetailDrawer({
               </div>
             </div>
 
-            <div className="rounded-lg border border-rose-300 p-3 space-y-2 bg-rose-50/50">
-              <div className="text-sm font-medium text-rose-700">{t("superAdmin.dangerZone")}</div>
-              <p className="text-xs text-muted-foreground">{t("superAdmin.deleteHint")}</p>
-              <Label className="text-xs">{t("superAdmin.typeToConfirm", { name: tenant?.name ?? "" })}</Label>
-              <Input value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />
-              <Button
-                variant="destructive"
-                size="sm"
-                disabled={!tenant || confirmText !== tenant.name || deleteTenant.isPending}
-                onClick={() => deleteTenant.mutate()}
-              >
-                <Trash2 className="h-4 w-4 me-1" /> {t("superAdmin.deleteTenant")}
-              </Button>
-            </div>
+            {tenant && <TenantMaintenance tenant={tenant} onDeleted={onClose} />}
           </TabsContent>
         </Tabs>
       </SheetContent>

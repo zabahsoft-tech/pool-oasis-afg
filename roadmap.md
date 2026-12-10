@@ -222,3 +222,9 @@
 - [x] Add Afghan Solar month/year grids and civil-calendar navigation without changing ISO values or creation timestamps.
 - [x] Nineteen date tests passed; English/Dari/Pashto sample month/year selection and ISO filter readback passed with no errors or overflow.
 - [ ] Verify real signed-in picker saves; blocked because the external Supabase project cannot mint a preview session. No creation timestamps or financial records changed.
+
+# Super-admin pool maintenance
+- [x] Keep existing pool detail and plan editing; add separate owner-requested reset and whole-pool deletion workflows.
+- [x] Add record previews, reasons, exact-name confirmations, platform audit history, and cleanup of accounts used only by the deleted pool.
+- [x] Test reset and permanent deletion on a temporary pool during migration without touching existing pools.
+- [ ] Verify the controls with a real signed-in super admin; blocked because the external Supabase project cannot mint a preview session.
