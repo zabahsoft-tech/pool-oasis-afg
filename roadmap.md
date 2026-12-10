@@ -228,4 +228,6 @@
 - [x] Add record previews, reasons, exact-name confirmations, platform audit history, and cleanup of accounts used only by the deleted pool.
 - [x] Test reset and permanent deletion on temporary pools, including a visit, open shift, cash sale, stock movement, and ledger entry; no temporary records remain.
 - [x] Pass 18 access/localization tests and sample browser reset/delete confirmation flows with no page errors.
-- [ ] Verify the controls with a real signed-in super admin; blocked because the external Supabase project cannot mint a preview session.
+- [x] Read the real **Amu Swimming Pool** preview: zero customers, sales, visits, memberships, expenses, cash/stock movements, documents, open activity and partner finance; four user accesses would remain.
+- [ ] Execute Amu’s protected reset with exact-name confirmation and read it back; blocked because this external Supabase project cannot provide a signed-in super-admin session. No reset or real data change ran.
+- [ ] After the reset, compare sales, shifts, partner distributions, shares and payouts against the saved baseline; every other pool must remain unchanged.
