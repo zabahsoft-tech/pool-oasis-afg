@@ -2779,6 +2779,40 @@ export type Database = {
           },
         ]
       }
+      super_admin_actions: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          reason: string
+          tenant_id: string | null
+          tenant_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          reason: string
+          tenant_id?: string | null
+          tenant_name: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          reason?: string
+          tenant_id?: string | null
+          tenant_name?: string
+        }
+        Relationships: []
+      }
       super_admin_impersonations: {
         Row: {
           created_at: string
@@ -5106,6 +5140,32 @@ export type Database = {
       subscription_allows_writes: {
         Args: { _tenant_id: string }
         Returns: boolean
+      }
+      super_admin_delete_tenant: {
+        Args: {
+          _actor_id: string
+          _confirmation: string
+          _reason: string
+          _tenant_id: string
+        }
+        Returns: Json
+      }
+      super_admin_maintenance_allowed: {
+        Args: { _tenant_id: string }
+        Returns: boolean
+      }
+      super_admin_reset_tenant: {
+        Args: {
+          _actor_id: string
+          _confirmation: string
+          _reason: string
+          _tenant_id: string
+        }
+        Returns: Json
+      }
+      super_admin_tenant_preview: {
+        Args: { _actor_id: string; _tenant_id: string }
+        Returns: Json
       }
       supplier_balances: { Args: Record<PropertyKey, never>; Returns: Json }
       tenant_billing_overview_for: {
