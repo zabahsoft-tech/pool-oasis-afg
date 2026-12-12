@@ -13,7 +13,7 @@
 - Signed-in users with no roles and no tenant are routed to `/welcome`, where they either create a pool (`create_own_tenant`) or file a `tenant_join_requests` row that only super admins can approve or decline through RPCs.
 
 - Staff accounting capabilities are tenant-scoped role-assignment fields, mirrored in route/action guards and enforced by RLS and financial RPCs; never infer privileges from self-editable profiles or persisted caches.
-- Staff role changes use an atomic service-only RPC and tenant-row locks; profile and role triggers preserve the last active owner and block self-escalation.
+- Staff deletion uses the Auth admin API; anonymized profiles retain financial/HR history. Preserve the last active owner; block shared identities and open shifts.
 - Tenant entitlements, expiry read-only locks, and wallet purchases must remain database-enforced; browser billing calls go through the authenticated `tenant-billing` Edge Function so plan fields and wallet balances are never trusted from client state.
 
 - Shared tabs, selection menus, context menus, dropdowns, calendars, and scroll areas default to the active language direction while allowing explicit overrides; Radix defaults must not override RTL pages.

@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
 import { phoneSchema } from "../_shared/phone.ts";
+import { permanentlyDeleteStaff, staffDeletionScopeError } from "./removal.ts";
 import {
   ACCOUNTING_ACCESS,
   STAFF_ROLES,
@@ -260,6 +261,9 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === "remove") {
+      const { data: callerProfile, error: callerError } = await admin.from("profiles")
+        .select("active").eq("id", callerId).maybeSingle();
+      if (callerError || callerProfile?.active !== true) return json({ error: "forbidden" }, 403);
       const target = await getTargetState(body.tenant_id, body.user_id);
       const guard = staffAccountChangeError({
         action: "remove", callerId, targetUserId: body.user_id,
@@ -267,9 +271,22 @@ Deno.serve(async (req) => {
         activeAdminCount: target.activeAdminCount,
       });
       if (guard) return json({ error: guard }, 400);
-      const { error } = await admin.from("user_roles").delete()
-        .eq("tenant_id", body.tenant_id).eq("user_id", body.user_id).in("role", STAFF_ROLES);
-      if (error) return json({ error: error.message }, 400);
+      const [allRoles, profile, customers, ownedPools] = await Promise.all([
+        admin.from("user_roles").select("role, tenant_id").eq("user_id", body.user_id),
+        admin.from("profiles").select("tenant_id").eq("id", body.user_id).maybeSingle(),
+        admin.from("customers").select("id").or(`user_id.eq.${body.user_id},auth_user_id.eq.${body.user_id}`).limit(1),
+        admin.from("tenants").select("id").eq("created_by", body.user_id).neq("id", body.tenant_id).limit(1),
+      ]);
+      if ([allRoles, profile, customers, ownedPools].some((result) => result.error)) {
+        return json({ error: "staff_delete_failed" }, 400);
+      }
+      const scopeError = staffDeletionScopeError(
+        body.tenant_id, allRoles.data ?? [], profile.data?.tenant_id ?? null,
+        !!customers.data?.length, !!ownedPools.data?.length,
+      );
+      if (scopeError) return json({ error: scopeError }, 400);
+      const deletionError = await permanentlyDeleteStaff(body.user_id, (id, soft) => admin.auth.admin.deleteUser(id, soft));
+      if (deletionError) return json({ error: deletionError }, 400);
       return json({ ok: true });
     }
 

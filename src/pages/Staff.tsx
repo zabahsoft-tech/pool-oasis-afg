@@ -15,16 +15,11 @@ import {
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import {
-  AddUserDialog, callAdmin, type AccountingAccess, type UserRow,
+  AddUserDialog, RemoveButton, callAdmin, type AccountingAccess, type UserRow,
 } from "@/components/admin/TenantUsersTab";
-import { Mail, Pencil, ShieldCheck, ShieldOff, UserMinus } from "lucide-react";
+import { Mail, Pencil, ShieldCheck, ShieldOff } from "lucide-react";
 import { toast } from "sonner";
 import { PlanLimitNotice } from "@/components/billing/PlanLimitNotice";
 
@@ -223,25 +218,7 @@ export default function Staff() {
                           <Mail className="me-1 h-4 w-4" />{t("superAdmin.users.sendReset", "Send reset")}
                         </Button>
                         {!isSelf && (
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button size="sm" variant="ghost" className="text-destructive">
-                                <UserMinus className="me-1 h-4 w-4" />{t("common.remove", "Remove")}
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>{t("superAdmin.users.removeTitle", "Remove user from tenant?")}</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  {t("superAdmin.users.removeDesc", "{{name}} will lose access to this tenant. Their account is kept.", { name: row.full_name || row.email })}
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>{t("common.cancel", "Cancel")}</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => remove.mutate(row)}>{t("common.remove", "Remove")}</AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
+                          <RemoveButton name={row.full_name || row.email || ""} onConfirm={() => remove.mutateAsync(row)} />
                         )}
                       </div>
                       </TableCell>

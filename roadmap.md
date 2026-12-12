@@ -234,3 +234,8 @@
 
 ## Website redesign
 - [x] Shared site menu, animated home sections, Features/Pricing/About/Contact pages (en/fa/ps)
+
+# Permanent staff deletion
+- [ ] Replace role-only removal with protected permanent login deletion and preserve financial/HR history.
+- [ ] Update both staff confirmations and EN/FA/PS feedback.
+- [ ] Run deletion/recreation and authorization regressions; verify available browser flow.

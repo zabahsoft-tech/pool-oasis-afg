@@ -284,7 +284,7 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
                   </Button>
                   <SetPasswordDialog tenantId={tenantId} userId={u.user_id} />
                   {u.user_id !== user?.id && <RemoveButton
-                    onConfirm={() => remove.mutate(u.user_id)}
+                    onConfirm={() => remove.mutateAsync(u.user_id)}
                     name={u.full_name || u.email || ""}
                   />}
                 </div>
@@ -562,30 +562,42 @@ function SetPasswordDialog({ tenantId, userId }: { tenantId: string; userId: str
   );
 }
 
-function RemoveButton({ onConfirm, name }: { onConfirm: () => void; name: string }) {
+export function RemoveButton({ onConfirm, name }: { onConfirm: () => Promise<unknown>; name: string }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  const confirm = async () => {
+    setPending(true);
+    try {
+      await onConfirm();
+      setOpen(false);
+    } catch {
+      // The caller displays a localized error; retain the dialog for retry.
+    } finally {
+      setPending(false);
+    }
+  };
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setOpen(true)}>
+    <AlertDialog open={open} onOpenChange={(next) => { if (!pending) setOpen(next); }}>
+      <Button size="sm" variant="ghost" className="text-destructive" aria-label={t("superAdmin.users.removeTitle")} onClick={() => setOpen(true)}>
         <Trash2 className="h-3 w-3" />
       </Button>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {t("superAdmin.users.removeTitle", "Remove user from tenant?")}
+            {t("superAdmin.users.removeTitle", "Permanently delete staff account?")}
           </AlertDialogTitle>
           <AlertDialogDescription>
             {t(
               "superAdmin.users.removeDesc",
-              "{{name}} will lose access to this tenant. Their account is kept.",
+              "{{name}}’s login will be permanently deleted. Their email can be used again. Sales, shifts and payroll history remain. Close their open shift first. Shared or customer accounts cannot be deleted here.",
               { name },
             )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{t("common.cancel", "Cancel")}</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>{t("common.remove", "Remove")}</AlertDialogAction>
+          <AlertDialogCancel disabled={pending}>{t("common.cancel", "Cancel")}</AlertDialogCancel>
+          <AlertDialogAction disabled={pending} onClick={(event) => { event.preventDefault(); void confirm(); }}>{t("common.delete", "Delete")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
