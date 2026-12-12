@@ -25,7 +25,7 @@ async function getBotUsername(): Promise<string | null> {
 }
 
 function randomCode(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 Deno.serve(async (req) => {

@@ -4,7 +4,9 @@ export function toCsv<T extends Record<string, any>>(
 ): string {
   const escape = (val: any): string => {
     if (val === null || val === undefined) return "";
-    const s = typeof val === "object" ? JSON.stringify(val) : String(val);
+    const raw = typeof val === "object" ? JSON.stringify(val) : String(val);
+    // Keep real numeric cells numeric; never execute user-written text formulas.
+    const s = typeof val !== "number" && /^[\s\uFEFF]*[=+\-@\t\r\n]/.test(raw) ? `'${raw}` : raw;
     if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
     return s;
   };

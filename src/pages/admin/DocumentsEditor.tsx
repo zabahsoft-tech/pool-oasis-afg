@@ -20,6 +20,7 @@ import { DOC_VARS, sampleContextFor, variableReferenceMarkdown, type DocKind } f
 import { printDocument, renderTemplate } from "@/lib/docs/render";
 import { useAuth } from "@/lib/auth/AuthContext";
 import TemplateGallery from "@/components/docs/TemplateGallery";
+import { supabase } from "@/integrations/supabase/client";
 
 const KINDS: DocKind[] = [
   "pos_receipt", "membership_invoice", "package_invoice", "refund_slip",
@@ -534,6 +535,7 @@ function AiPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (b: bool
   ];
 
   async function send(prompt?: string) {
+    if (!active) return;
     const message = (prompt ?? input).trim();
     if (!message || streaming) return;
     setInput("");
@@ -542,19 +544,24 @@ function AiPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (b: bool
     const newHistory = [...history, { role: "user" as const, content: message }];
     setHistory(newHistory);
     try {
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session) {
+        toast.error(t("feedback.errors.authentication_required"));
+        return;
+      }
       const url = `${(import.meta as any).env.VITE_SUPABASE_URL}/functions/v1/docs-ai`;
       const res = await fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${(import.meta as any).env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
-          kind: active!.kind,
-          paper: active!.paper,
+          kind: active.kind,
+          paper: active.paper,
           currentHtml: store.draftHtml,
           currentCss: store.draftCss,
-          variableReference: variableReferenceMarkdown(active!.kind),
+          variableReference: variableReferenceMarkdown(active.kind),
           message,
           history,
         }),
@@ -563,11 +570,14 @@ function AiPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (b: bool
         const e = await res.json().catch(() => ({}));
         if (res.status === 402) toast.error(t("documents.ai.creditsOut"));
         else if (res.status === 429) toast.error(t("documents.ai.rateLimited"));
-        else toast.error(e.error || t("documents.ai.error"));
+        else if (res.status === 401) toast.error(t("feedback.errors.authentication_required"));
+        else if (res.status === 403) toast.error(t("feedback.errors.not_authorized"));
+        else toast.error(t("documents.ai.error"));
         setStreaming(false);
         return;
       }
-      const reader = res.body!.getReader();
+      if (!res.body) throw new Error("empty_stream");
+      const reader = res.body.getReader();
       const dec = new TextDecoder();
       let acc = "";
       while (true) {
@@ -580,8 +590,8 @@ function AiPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (b: bool
       const html = acc.match(/```html\s*([\s\S]*?)```/i)?.[1]?.trim();
       const css = acc.match(/```css\s*([\s\S]*?)```/i)?.[1]?.trim();
       lastApplied.current = { html, css };
-    } catch (e: any) {
-      toast.error(e.message || t("documents.ai.error"));
+    } catch {
+      toast.error(t("documents.ai.error"));
     } finally {
       setStreaming(false);
     }

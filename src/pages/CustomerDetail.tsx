@@ -21,6 +21,7 @@ import { CustomerArchiveDialog } from "@/components/customers/CustomerArchiveDia
 import { CustomerDeleteDialog } from "@/components/customers/CustomerDeleteDialog";
 import { CustomerRelatedRecords } from "@/components/customers/CustomerRelatedRecords";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { safePrintColor } from "@/lib/security/printColor";
 
 const money = (n: number) => `${Math.round(n).toLocaleString()} ؋`;
 const fmtD = (s?: string | null) => (s ? appDate(new Date(s)) : "—");
@@ -121,7 +122,7 @@ export default function CustomerDetail() {
     const dir = i18n.dir();
     const rows = (arr: any[], cols: ((x: any) => any)[]) => arr.map((x) => `<tr>${cols.map((f) => `<td>${esc(f(x))}</td>`).join("")}</tr>`).join("");
     const html = `<!doctype html><html dir="${dir}"><head><meta charset="utf-8"><title>${esc(c.full_name)} – ${esc(t("customers.cx.report"))}</title>
-<style>body{font-family:system-ui,sans-serif;color:#111;margin:24px}h1{margin:0}h2{font-size:15px;margin:22px 0 6px;border-bottom:2px solid ${tenant?.brand_color || "#0ea5e9"};padding-bottom:4px}
+<style>body{font-family:system-ui,sans-serif;color:#111;margin:24px}h1{margin:0}h2{font-size:15px;margin:22px 0 6px;border-bottom:2px solid ${safePrintColor(tenant?.brand_color, "#0ea5e9")};padding-bottom:4px}
 .muted{color:#666;font-size:12px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.k{border:1px solid #ddd;border-radius:8px;padding:8px}.k b{display:block;font-size:16px}
 table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid #eee;padding:4px;text-align:start}</style></head><body>
 <div class="muted">${esc(tenant?.name ?? "")}</div><h1>${esc(c.full_name)}</h1>

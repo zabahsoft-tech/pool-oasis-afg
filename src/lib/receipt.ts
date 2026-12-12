@@ -1,5 +1,6 @@
 import { appDateTime } from '@/lib/dates/calendar';
 import i18n from "@/i18n";
+import { safePrintColor } from "@/lib/security/printColor";
 
 export type ReceiptFormat = "thermal" | "a4";
 
@@ -39,7 +40,7 @@ export function printReceipt(r: ReceiptData) {
   const format: ReceiptFormat = r.format ?? "thermal";
   const w = window.open("", "_blank", format === "a4" ? "width=900,height=1100" : "width=400,height=600");
   if (!w) return;
-  const brand = r.tenant.brand_color || "#0f172a";
+  const brand = safePrintColor(r.tenant.brand_color);
   const rows = r.items
     .map(
       (i) =>
