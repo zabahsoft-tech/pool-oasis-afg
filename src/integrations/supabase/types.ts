@@ -4327,11 +4327,22 @@ export type Database = {
           full_name: string
           late_minutes: number
           on_leave: boolean
+          record_date: string
           record_id: string
           role: string
           shift_end: string
           shift_name: string
           shift_start: string
+          user_id: string
+          work_date: string
+        }[]
+      }
+      attendance_missing_clockouts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          clock_in: string
+          full_name: string
+          record_id: string
           user_id: string
           work_date: string
         }[]
