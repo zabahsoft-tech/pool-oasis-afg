@@ -3311,6 +3311,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["system_notification_kind"]
           link: string | null
           read_at: string | null
+          telegram_dispatched_at: string | null
           tenant_id: string
           title: string
           user_id: string | null
@@ -3324,6 +3325,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["system_notification_kind"]
           link?: string | null
           read_at?: string | null
+          telegram_dispatched_at?: string | null
           tenant_id: string
           title: string
           user_id?: string | null
@@ -3336,6 +3338,7 @@ export type Database = {
           kind?: Database["public"]["Enums"]["system_notification_kind"]
           link?: string | null
           read_at?: string | null
+          telegram_dispatched_at?: string | null
           tenant_id?: string
           title?: string
           user_id?: string | null
@@ -4943,6 +4946,17 @@ export type Database = {
       platform_health_snapshot: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      pos_line_price_ok: {
+        Args: {
+          _customer: string
+          _item: Json
+          _kind: string
+          _price: number
+          _t: string
+          _tab: string[]
+        }
+        Returns: boolean
       }
       preview_monthly_distribution: {
         Args: {
