@@ -256,3 +256,7 @@
 - [x] Enforce declared capacity for staff and customer bookings in the database; show taken/capacity and a Full state on the Sessions screen.
 - [x] Owner can delete a session (with its bookings) after confirmation; cancelled/no-show bookings can be booked again when a place is free.
 - [ ] Open the Sessions screen signed in to confirm visually; blocked because a signed-in preview session is unavailable.
+
+# Rental item deletion
+- [x] Staff who manage money can delete a rental item in POS after confirmation; items still out are refused, never-rented items are erased, items with history are hidden; audited and localized EN/FA/PS.
+- [ ] Open POS signed in to confirm the delete button visually; blocked because a signed-in preview session is unavailable.
