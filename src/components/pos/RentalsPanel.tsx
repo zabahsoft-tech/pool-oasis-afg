@@ -10,10 +10,11 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { ListSkeleton } from "@/components/skeletons/Skeletons";
-import { Plus, Pencil, LifeBuoy, Undo2, KeyRound } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Plus, Pencil, LifeBuoy, Undo2, KeyRound, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { localizedError } from "@/lib/feedback";
-import { rentalAvailable, rentalInventoryValid, rentalQuantityValid } from "@/lib/pos/rentals";
+import { rentalAvailable, rentalDeletable, rentalInventoryValid, rentalQuantityValid } from "@/lib/pos/rentals";
 
 type RentalItem = { id: string; name: string; total_qty: number; used_qty: number; price: number; active: boolean };
 const empty = { id: "", name: "", total_qty: 1, used_qty: 0, price: 0, active: true };
@@ -26,10 +27,11 @@ export function RentalsPanel({ visitId, search, onIssued }: { visitId: string | 
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<RentalItem | null>(null);
   const [qty, setQty] = useState(1);
+  const [deleting, setDeleting] = useState<RentalItem | null>(null);
   const catalog = useQuery({
     queryKey: ["rental-items", tenant?.id], enabled: !!tenant?.id,
     queryFn: async () => {
-      const { data, error } = await supabase.from("rental_items").select("*").eq("tenant_id", tenant?.id ?? "").order("name");
+      const { data, error } = await supabase.from("rental_items").select("*").eq("tenant_id", tenant?.id ?? "").is("deleted_at", null).order("name");
       if (error) throw error;
       return data;
     }, refetchInterval: 15000,
@@ -72,6 +74,15 @@ export function RentalsPanel({ visitId, search, onIssued }: { visitId: string | 
     onSuccess: async () => { setSelected(null); toast.success(t("rentals.issued")); await refresh(); await onIssued(); },
     onError: async e => { toast.error(localizedError(e)); await refresh(); },
   });
+  const remove = useMutation({
+    mutationFn: async (item: RentalItem) => {
+      if (!rentalDeletable(item.used_qty)) throw new Error("rental_item_in_use");
+      const { error } = await (supabase.rpc as any)("delete_rental_item", { _id: item.id });
+      if (error) throw error;
+    },
+    onSuccess: async () => { setDeleting(null); toast.success(t("rentals.deleted")); await refresh(); },
+    onError: async e => { toast.error(localizedError(e)); await refresh(); },
+  });
   const returnRental = useMutation({
     mutationFn: async (id: string) => { const { error } = await supabase.rpc("return_equipment_rental", { _rental_id: id }); if (error) throw error; },
     onSuccess: async () => { toast.success(t("rentals.returnSuccess")); await refresh(); },
@@ -86,7 +97,8 @@ export function RentalsPanel({ visitId, search, onIssued }: { visitId: string | 
     {catalog.isLoading ? <ListSkeleton rows={3} /> : catalog.isError ? <p className="text-destructive">{localizedError(catalog.error)}</p> : <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
       {(catalog.data ?? []).filter(item => item.name.toLowerCase().includes(search.toLowerCase())).map(item => <div key={item.id} className="rounded-lg border bg-card p-4 space-y-3">
         <div className="flex items-start justify-between gap-2"><div className="flex items-center gap-2 min-w-0"><LifeBuoy className="h-5 w-5 shrink-0 text-primary" /><bdi className="font-semibold break-words">{item.name}</bdi></div>
-          {canManageAccounting && <Button size="icon" variant="ghost" aria-label={`${t("rentals.edit")}: ${item.name}`} title={t("rentals.edit")} onClick={() => { setForm(item); setEditing(true); }}><Pencil className="h-4 w-4" /></Button>}
+          {canManageAccounting && <div className="flex shrink-0"><Button size="icon" variant="ghost" aria-label={`${t("rentals.edit")}: ${item.name}`} title={t("rentals.edit")} onClick={() => { setForm(item); setEditing(true); }}><Pencil className="h-4 w-4" /></Button>
+            <Button size="icon" variant="ghost" className="text-destructive" aria-label={`${t("rentals.delete")}: ${item.name}`} title={t("rentals.delete")} onClick={() => setDeleting(item)}><Trash2 className="h-4 w-4" /></Button></div>}
         </div>
         <dl className="grid grid-cols-3 gap-2 text-sm">{[["total", item.total_qty], ["used", item.used_qty], ["available", rentalAvailable(item.total_qty, item.used_qty)]].map(([key, value]) => <div key={key}><dt className="text-xs text-muted-foreground">{t(`rentals.${key}`)}</dt><dd className="font-semibold tabular-nums"><bdi>{value}</bdi></dd></div>)}</dl>
         <div className="flex items-center justify-between gap-2 flex-wrap"><bdi className="text-primary font-semibold">{item.price} ؋</bdi><Button size="sm" disabled={!canManageAccounting || !visitId || !item.active || rentalAvailable(item.total_qty,item.used_qty)<1} onClick={() => { setSelected(item); setQty(1); }}><KeyRound className="h-4 w-4 me-2" />{t("rentals.issue")}</Button></div>
@@ -101,6 +113,12 @@ export function RentalsPanel({ visitId, search, onIssued }: { visitId: string | 
         <div className="flex justify-between items-center gap-3"><Label htmlFor="rental-active">{t("rentals.active")}</Label><Switch id="rental-active" checked={form.active} onCheckedChange={active => setForm({ ...form, active })} /></div>
       </div><DialogFooter><Button variant="outline" onClick={() => setEditing(false)}>{t("common.cancel")}</Button><Button disabled={save.isPending || !rentalInventoryValid(form.name,form.total_qty,form.used_qty,form.price)} onClick={() => save.mutate()}>{t("common.save")}</Button></DialogFooter>
     </DialogContent></Dialog>
+    <AlertDialog open={!!deleting} onOpenChange={open => { if (!open && !remove.isPending) setDeleting(null); }}><AlertDialogContent>
+      <AlertDialogHeader><AlertDialogTitle>{t("rentals.deleteTitle")}</AlertDialogTitle>
+        <AlertDialogDescription>{deleting && !rentalDeletable(deleting.used_qty) ? t("rentals.errors.rental_item_in_use") : t("rentals.deleteDesc", { name: deleting?.name ?? "" })}</AlertDialogDescription></AlertDialogHeader>
+      <AlertDialogFooter><AlertDialogCancel disabled={remove.isPending}>{t("common.cancel")}</AlertDialogCancel>
+        <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={remove.isPending || !deleting || !rentalDeletable(deleting.used_qty)} onClick={e => { e.preventDefault(); if (deleting) remove.mutate(deleting); }}>{t("rentals.delete")}</AlertDialogAction></AlertDialogFooter>
+    </AlertDialogContent></AlertDialog>
     <Dialog open={!!selected} onOpenChange={open => { if (!open) setSelected(null); }}><DialogContent><DialogHeader><DialogTitle><bdi>{selected?.name}</bdi></DialogTitle></DialogHeader>
       <Label htmlFor="rental-qty">{t("rentals.quantity")}</Label><Input id="rental-qty" type="number" min="1" step="1" max={currentSelected ? rentalAvailable(currentSelected.total_qty,currentSelected.used_qty) : 0} value={Number.isFinite(qty) ? qty : ""} onChange={e => setQty(e.target.value === "" ? NaN : Number(e.target.value))} />
       <div className="flex justify-between gap-3"><span>{t("rentals.amount")}</span><bdi className="font-semibold">{Number.isFinite(qty) ? qty * (selected?.price ?? 0) : 0} ؋</bdi></div>

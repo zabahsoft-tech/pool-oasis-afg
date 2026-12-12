@@ -5,7 +5,8 @@ export const rentalTranslations = {
     quantity: "Quantity", issue: "Rent to pool key", returned: "Returned", return: "Return items",
     issued: "Rental added to the customer’s exit bill", saved: "Rental item saved", returnSuccess: "Items returned; rental fee remains on the bill",
     current: "This customer’s rentals", empty: "No rental items", choose: "Select an in-pool customer or scan their key",
-    amount: "Rental charge", active: "Available for rental", errors: {
+    amount: "Rental charge", delete: "Delete rental item", deleteTitle: "Delete this rental item?", deleteDesc: "“{{name}}” will be removed from the rental list. Past bills and receipts are kept.", deleted: "Rental item deleted", active: "Available for rental", errors: {
+      rental_item_in_use: "Customers still have this item. Return all of it before deleting.",
       invalid_rental_inventory: "Enter a name, a whole quantity, and a non-negative price.",
       rental_quantity_in_use: "Total quantity cannot be lower than the quantity currently in use.",
       rental_insufficient_quantity: "Not enough items available. Refresh and choose a smaller quantity.",
@@ -21,7 +22,8 @@ export const rentalTranslations = {
     quantity: "تعداد", issue: "کرایه به حساب کلید", returned: "برگردانده شده", return: "برگرداندن وسایل",
     issued: "کرایه به صورت‌حساب خروج مشتری اضافه شد", saved: "وسیله کرایی ذخیره شد", returnSuccess: "وسایل برگشت؛ هزینه کرایه در صورت‌حساب باقی می‌ماند",
     current: "وسایل کرایی این مشتری", empty: "وسیله کرایی موجود نیست", choose: "مشتری داخل حوض را انتخاب یا کلید او را اسکن کنید",
-    amount: "هزینه کرایه", active: "قابل کرایه", errors: {
+    amount: "هزینه کرایه", delete: "حذف وسیله کرایی", deleteTitle: "این وسیله کرایی حذف شود؟", deleteDesc: "«{{name}}» از فهرست کرایه حذف می‌شود. صورت‌حساب‌ها و رسیدهای قبلی حفظ می‌شوند.", deleted: "وسیله کرایی حذف شد", active: "قابل کرایه", errors: {
+      rental_item_in_use: "این وسیله هنوز نزد مشتریان است. پیش از حذف، همه را برگردانید.",
       invalid_rental_inventory: "نام، تعداد صحیح و قیمت غیرمنفی را وارد کنید.",
       rental_quantity_in_use: "تعداد کل نمی‌تواند کمتر از تعداد در حال استفاده باشد.",
       rental_insufficient_quantity: "تعداد کافی موجود نیست. تازه‌سازی کرده و تعداد کمتر انتخاب کنید.",
@@ -37,7 +39,8 @@ export const rentalTranslations = {
     quantity: "شمېر", issue: "د کیلي حساب ته کرایه", returned: "بېرته سپارل شوی", return: "وسایل بېرته سپارل",
     issued: "کرایه د پېرودونکي د وتلو بل ته زیاته شوه", saved: "کرایي وسیله خوندي شوه", returnSuccess: "وسایل بېرته وسپارل شول؛ کرایه په بل کې پاتې ده",
     current: "د دې پېرودونکي کرایي وسایل", empty: "کرایي وسایل نشته", choose: "د حوض دننه پېرودونکی وټاکئ یا کیلي یې سکن کړئ",
-    amount: "د کرایې لګښت", active: "د کرایې لپاره موجود", errors: {
+    amount: "د کرایې لګښت", delete: "کرایي وسیله حذف کړئ", deleteTitle: "دا کرایي وسیله حذف شي؟", deleteDesc: "«{{name}}» به د کرایې له لېست څخه لرې شي. پخواني بلونه او رسیدونه ساتل کېږي.", deleted: "کرایي وسیله حذف شوه", active: "د کرایې لپاره موجود", errors: {
+      rental_item_in_use: "دا وسیله لا هم له پېرودونکو سره ده. له حذف مخکې ټول بېرته وسپارئ.",
       invalid_rental_inventory: "نوم، بشپړ شمېر او غیر منفي بیه ولیکئ.",
       rental_quantity_in_use: "ټول شمېر له کارېدونکي شمېر څخه کم نه شي کېدای.",
       rental_insufficient_quantity: "کافي وسایل نشته. تازه یې کړئ او لږ شمېر وټاکئ.",

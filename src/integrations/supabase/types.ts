@@ -2266,6 +2266,7 @@ export type Database = {
         Row: {
           active: boolean
           created_at: string
+          deleted_at: string | null
           id: string
           name: string
           price: number
@@ -2279,6 +2280,7 @@ export type Database = {
         Insert: {
           active?: boolean
           created_at?: string
+          deleted_at?: string | null
           id?: string
           name: string
           price: number
@@ -2291,6 +2293,7 @@ export type Database = {
         Update: {
           active?: boolean
           created_at?: string
+          deleted_at?: string | null
           id?: string
           name?: string
           price?: number
@@ -4690,6 +4693,7 @@ export type Database = {
         Args: { _customer_id: string; _member_code: string }
         Returns: Json
       }
+      delete_rental_item: { Args: { _id: string }; Returns: string }
       delete_tenant_if_empty: {
         Args: { _tenant_id: string }
         Returns: undefined

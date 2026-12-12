@@ -6,6 +6,7 @@ for (const [name, body] of Object.entries({
   save_rental_item: { _id: null, _name: "Life jacket", _total_qty: 10, _price: 50, _active: true },
   issue_equipment_rental: { _visit_id: crypto.randomUUID(), _item_id: crypto.randomUUID(), _qty: 1 },
   return_equipment_rental: { _rental_id: crypto.randomUUID() },
+  delete_rental_item: { _id: crypto.randomUUID() },
 })) {
   test(`anonymous callers cannot use ${name}`, async () => {
     const response = await fetch(`${url}/rest/v1/rpc/${name}`, { method: "POST", headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });

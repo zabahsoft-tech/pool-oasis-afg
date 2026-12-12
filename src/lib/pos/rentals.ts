@@ -10,3 +10,7 @@ export function rentalInventoryValid(name: string, total: number, used: number, 
   return name.trim().length > 0 && Number.isInteger(total) && total >= used &&
     Number.isInteger(price) && price >= 0;
 }
+/** A rental item can be deleted only when none of it is out with customers. */
+export function rentalDeletable(usedQty: number): boolean {
+  return usedQty === 0;
+}
