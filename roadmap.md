@@ -251,3 +251,8 @@
 - [ ] Independent shift cash approval: awaiting confirmation because it changes cash counting and closing.
 - [ ] Revoke withdrawn public-site and landing photos: awaiting confirmation because existing published links must be replaced/revoked.
 - [ ] Verify real signed-in owner/staff flows: blocked because the external Supabase project cannot mint an authorized session.
+
+# Session capacity and deletion
+- [x] Enforce declared capacity for staff and customer bookings in the database; show taken/capacity and a Full state on the Sessions screen.
+- [x] Owner can delete a session (with its bookings) after confirmation; cancelled/no-show bookings can be booked again when a place is free.
+- [ ] Open the Sessions screen signed in to confirm visually; blocked because a signed-in preview session is unavailable.
