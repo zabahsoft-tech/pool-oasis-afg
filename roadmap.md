@@ -240,3 +240,13 @@
 - [x] Share a retryable confirmation across both staff screens, localize EN/FA/PS feedback and immediately refresh staff-plan usage.
 - [x] Pass 26 Bun and 7 Deno tests, deployed anonymous-access checks, isolated rolled-back history/open-shift tests, and sample English deletion/recreation plus Dari mobile failure/retry/readback flows.
 - [ ] Verify a real signed-in permanent deletion and same-email recreation; blocked because the external Supabase project cannot mint a preview session. No real staff account was deleted. Previously orphaned logins were not bulk-erased.
+
+# Selected security findings
+- [x] Protect POS catalog/entry/tab prices, analytics/customer access, support threads and booking cancellation.
+- [x] Prevent self-edited salary, attendance corrections and payroll adjustments; reject negative payroll rates.
+- [x] Secure AI generation, notification dispatch and Telegram codes; protect print colors and CSV exports.
+- [ ] Verify selected fixes with regression tests and deployed access checks; update only selected finding statuses.
+- [ ] Customer-signup approval: awaiting confirmation because it changes the existing public signup workflow.
+- [ ] Independent shift cash approval: awaiting confirmation because it changes cash counting and closing.
+- [ ] Revoke withdrawn public-site and landing photos: awaiting confirmation because existing published links must be replaced/revoked.
+- [ ] Verify real signed-in owner/staff flows: blocked because the external Supabase project cannot mint an authorized session.

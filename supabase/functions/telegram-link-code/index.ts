@@ -82,8 +82,8 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ code, deep_link: deepLink, bot_username: username }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
-  } catch (e) {
-    return new Response(JSON.stringify({ error: String(e?.message ?? e) }), {
+  } catch {
+    return new Response(JSON.stringify({ error: "telegram_link_failed" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
