@@ -15,7 +15,13 @@ import {
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
-import { Plus, ChevronLeft, ChevronRight, Users, X } from "lucide-react";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Plus, ChevronLeft, ChevronRight, Users, X, Trash2 } from "lucide-react";
+import { localizedError } from "@/lib/feedback";
+import { activeBookings, isSlotFull } from "@/lib/sessions/capacity";
 import { toast } from "sonner";
 
 function startOfWeek(d: Date) {
@@ -29,9 +35,11 @@ export default function Sessions() {
   const { t } = useTranslation();
   const { tenant, roles, user } = useAuth();
   const canWrite = roles.includes("tenant_admin") || roles.includes("receptionist");
+  const canDelete = roles.includes("tenant_admin");
   const qc = useQueryClient();
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
-  const [selected, setSelected] = useState<any | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     name: "Pool session",
@@ -49,7 +57,7 @@ export default function Sessions() {
     queryKey: ["slots", tenant?.id, weekStart.toISOString()],
     queryFn: async () => {
       const { data } = await (supabase as any).from("session_slots")
-        .select("*")
+        .select("*, reservations(id, status)")
         .gte("starts_at", weekStart.toISOString())
         .lt("starts_at", weekEnd.toISOString())
         .order("starts_at");
@@ -57,6 +65,8 @@ export default function Sessions() {
     },
     enabled: !!tenant,
   });
+
+  const selected = slots.find((s: any) => s.id === selectedId) ?? null;
 
   const { data: reservations = [] } = useQuery({
     queryKey: ["reservations-slot", selected?.id],
@@ -103,7 +113,7 @@ export default function Sessions() {
       setOpen(false);
       qc.invalidateQueries({ queryKey: ["slots"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(localizedError(e)),
   });
 
   const addReservation = useMutation({
@@ -118,8 +128,11 @@ export default function Sessions() {
       });
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["reservations-slot"] }),
-    onError: (e: any) => toast.error(e.message),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["reservations-slot"] });
+      qc.invalidateQueries({ queryKey: ["slots"] });
+    },
+    onError: (e: unknown) => toast.error(localizedError(e)),
   });
 
   const setResStatus = useMutation({
@@ -127,8 +140,26 @@ export default function Sessions() {
       const { error } = await (supabase as any).from("reservations").update({ status }).eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["reservations-slot"] }),
-    onError: (e: any) => toast.error(e.message),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["reservations-slot"] });
+      qc.invalidateQueries({ queryKey: ["slots"] });
+    },
+    onError: (e: unknown) => toast.error(localizedError(e)),
+  });
+
+  const removeSlot = useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await (supabase as any).from("session_slots").delete().eq("id", id).select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("session_delete_failed");
+    },
+    onSuccess: () => {
+      toast.success(t("sessions.deleted"));
+      setDeleteOpen(false);
+      setSelectedId(null);
+      qc.invalidateQueries({ queryKey: ["slots"] });
+    },
+    onError: (e: unknown) => toast.error(localizedError(e)),
   });
 
   const days = Array.from({ length: 7 }, (_, i) => new Date(weekStart.getTime() + i * 86400000));
@@ -138,7 +169,8 @@ export default function Sessions() {
     (slotsByDay[k] = slotsByDay[k] || []).push(s);
   });
 
-  const reservedCount = reservations.filter((r: any) => r.status === "reserved" || r.status === "checked_in").length;
+  const reservedCount = activeBookings(reservations);
+  const full = !!selected && isSlotFull(selected.capacity, reservations);
 
   return (
     <div className="space-y-6">
@@ -185,8 +217,8 @@ export default function Sessions() {
                     </div>
                     <div className="space-y-1">
                       <Label>{t("sessions.capacity")}</Label>
-                      <Input type="number" value={form.capacity}
-                        onChange={(e) => setForm({ ...form, capacity: Number(e.target.value) || 1 })} />
+                      <Input type="number" min={1} step={1} value={form.capacity}
+                        onChange={(e) => setForm({ ...form, capacity: Math.max(1, Math.floor(Number(e.target.value)) || 1) })} />
                     </div>
                     <div className="space-y-1">
                       <Label>{t("sessions.gender")}</Label>
@@ -228,12 +260,13 @@ export default function Sessions() {
                 {items.map((s: any) => (
                   <button
                     key={s.id}
-                    onClick={() => setSelected(s)}
+                    onClick={() => setSelectedId(s.id)}
                     className="w-full text-start text-[11px] rounded px-2 py-1 border hover:opacity-80"
                     style={{ borderColor: s.color || "#0ea5e9", background: (s.color || "#0ea5e9") + "20" }}
                   >
                     <div className="font-medium truncate">{s.name}</div>
                     <div>{new Date(s.starts_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
+                    <div className="text-muted-foreground"><bdi dir="ltr">{activeBookings(s.reservations ?? [])} / {s.capacity}</bdi></div>
                   </button>
                 ))}
               </CardContent>
@@ -247,22 +280,52 @@ export default function Sessions() {
           <CardHeader>
             <CardTitle className="text-base flex items-center justify-between">
               <span>{selected.name} — {appDateTime(new Date(selected.starts_at))}</span>
-              <Button variant="ghost" size="icon" onClick={() => setSelected(null)}><X className="h-4 w-4" /></Button>
+              <span className="flex items-center gap-1">
+                {canDelete && (
+                  <AlertDialog open={deleteOpen} onOpenChange={(o) => { if (!removeSlot.isPending) setDeleteOpen(o); }}>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="ghost" size="sm" className="text-destructive">
+                        <Trash2 className="h-4 w-4 me-1" />{t("sessions.delete")}
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>{t("sessions.deleteTitle")}</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          {t("sessions.deleteDesc", { name: selected.name, count: reservations.length })}
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel disabled={removeSlot.isPending}>{t("common.cancel")}</AlertDialogCancel>
+                        <AlertDialogAction
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          disabled={removeSlot.isPending}
+                          onClick={(e) => { e.preventDefault(); removeSlot.mutate(selected.id); }}
+                        >
+                          {t("sessions.delete")}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )}
+                <Button variant="ghost" size="icon" onClick={() => setSelectedId(null)}><X className="h-4 w-4" /></Button>
+              </span>
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex items-center gap-3 text-sm">
               <Badge variant="outline">
                 <Users className="h-3 w-3 me-1" />
-                {reservedCount} / {selected.capacity}
+                <bdi dir="ltr">{reservedCount} / {selected.capacity}</bdi>
               </Badge>
+              {full && <Badge variant="destructive">{t("sessions.full")}</Badge>}
               <Badge variant="secondary">{t(`sessions.gender_${selected.gender_restriction}`)}</Badge>
             </div>
 
             {canWrite && (
               <div className="flex items-center gap-2">
-                <Select onValueChange={(v) => addReservation.mutate(v)}>
-                  <SelectTrigger className="max-w-sm"><SelectValue placeholder={t("sessions.addCustomer")} /></SelectTrigger>
+                <Select value="" disabled={full || addReservation.isPending} onValueChange={(v) => addReservation.mutate(v)}>
+                  <SelectTrigger className="max-w-sm"><SelectValue placeholder={full ? t("sessions.fullHint") : t("sessions.addCustomer")} /></SelectTrigger>
                   <SelectContent>
                     {customers
                       .filter((c: any) => !reservations.find((r: any) => r.customer_id === c.id))
@@ -297,6 +360,12 @@ export default function Sessions() {
                           {t("common.cancel")}
                         </Button>
                       </>
+                    )}
+                    {canWrite && (r.status === "cancelled" || r.status === "no_show") && (
+                      <Button size="sm" variant="outline" disabled={full || setResStatus.isPending}
+                        onClick={() => setResStatus.mutate({ id: r.id, status: "reserved" })}>
+                        {t("sessions.restore")}
+                      </Button>
                     )}
                   </div>
                 </li>

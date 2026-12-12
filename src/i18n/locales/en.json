@@ -1210,7 +1210,20 @@
     "addCustomer": "Add customer",
     "gender_any": "Any",
     "gender_male": "Male only",
-    "gender_female": "Female only"
+    "gender_female": "Female only",
+    "full": "Full",
+    "fullHint": "Session is full",
+    "delete": "Delete session",
+    "deleteTitle": "Delete this session?",
+    "deleteDesc": "“{{name}}” and its {{count}} booking(s) will be removed permanently. This cannot be undone.",
+    "deleted": "Session deleted",
+    "restore": "Book again",
+    "errors": {
+      "slot_full": "This session is full. No more customers can be added.",
+      "slot_unavailable": "This session is no longer available.",
+      "capacity_below_booked": "Capacity cannot be lower than the number of people already booked.",
+      "session_delete_failed": "The session could not be deleted. Only the pool owner can delete sessions."
+    }
   },
   "reservation": {
     "reserved": "Reserved",

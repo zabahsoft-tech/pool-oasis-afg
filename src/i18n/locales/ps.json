@@ -1210,7 +1210,20 @@
     "addCustomer": "پېرودونکی اضافه کړئ",
     "gender_any": "ټول",
     "gender_male": "یوازې نارینه",
-    "gender_female": "یوازې ښځینه"
+    "gender_female": "یوازې ښځینه",
+    "full": "ډک",
+    "fullHint": "دا سیشن ډک دی",
+    "delete": "سیشن حذف کړئ",
+    "deleteTitle": "دا سیشن حذف شي؟",
+    "deleteDesc": "«{{name}}» او د هغه {{count}} بکینګونه به د تل لپاره حذف شي. دا کار بېرته نه راګرځي.",
+    "deleted": "سیشن حذف شو",
+    "restore": "بیا بک کړئ",
+    "errors": {
+      "slot_full": "دا سیشن ډک دی. نور پېرودونکي نشي اضافه کېدای.",
+      "slot_unavailable": "دا سیشن نور شتون نلري.",
+      "capacity_below_booked": "ظرفیت د بک شویو کسانو له شمېر څخه کم نشي کېدای.",
+      "session_delete_failed": "سیشن حذف نشو. یوازې د حوض مالک کولی شي سیشنونه حذف کړي."
+    }
   },
   "reservation": {
     "reserved": "رزرو شوی",

@@ -1210,7 +1210,20 @@
     "addCustomer": "افزودن مشتری",
     "gender_any": "همه",
     "gender_male": "فقط آقایان",
-    "gender_female": "فقط بانوان"
+    "gender_female": "فقط بانوان",
+    "full": "تکمیل",
+    "fullHint": "این نوبت تکمیل است",
+    "delete": "حذف نوبت",
+    "deleteTitle": "این نوبت حذف شود؟",
+    "deleteDesc": "«{{name}}» و {{count}} رزرو آن برای همیشه حذف می‌شود. این کار قابل برگشت نیست.",
+    "deleted": "نوبت حذف شد",
+    "restore": "رزرو دوباره",
+    "errors": {
+      "slot_full": "این نوبت تکمیل است. مشتری بیشتری اضافه نمی‌شود.",
+      "slot_unavailable": "این نوبت دیگر در دسترس نیست.",
+      "capacity_below_booked": "ظرفیت نمی‌تواند کمتر از تعداد افراد رزروشده باشد.",
+      "session_delete_failed": "نوبت حذف نشد. فقط مالک حوض می‌تواند نوبت‌ها را حذف کند."
+    }
   },
   "reservation": {
     "reserved": "رزرو شده",

@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/feedback";
 import { appDateTime } from '@/lib/dates/calendar';
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -47,7 +48,7 @@ export default function CustomerBook() {
       qc.invalidateQueries({ queryKey: ["my-reservations"] });
       qc.invalidateQueries({ queryKey: ["available-slots"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(localizedError(e)),
   });
 
   const cancel = useMutation({
@@ -60,7 +61,7 @@ export default function CustomerBook() {
       qc.invalidateQueries({ queryKey: ["my-reservations"] });
       qc.invalidateQueries({ queryKey: ["available-slots"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: unknown) => toast.error(localizedError(e)),
   });
 
   const reservedIds = new Set(myRes.map((r: any) => r.session_slot_id));
