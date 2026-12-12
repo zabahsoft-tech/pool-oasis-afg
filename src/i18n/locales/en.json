@@ -2122,6 +2122,10 @@
     "subtitle": "Today's staff attendance. Tap a person to record their clock in or clock out.",
     "search": "Search staff",
     "todayOnly": "Only today can be recorded here.",
-    "empty": "No staff found"
+    "empty": "No staff found",
+    "all": "Everyone",
+    "notIn": "Not in yet",
+    "filter": "Filter staff",
+    "fromYesterday": "Since yesterday"
   }
 }

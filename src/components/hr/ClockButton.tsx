@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { localizedError } from '@/lib/feedback';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { timeOf } from '@/lib/hr/useHR';
-import { formatHours, workedMinutes } from '@/lib/hr/attendanceStatus';
+import { formatHours, isStaleOpen, workedMinutes } from '@/lib/hr/attendanceStatus';
 
 /** Header clock in/out. Server time and the clock_in/clock_out RPCs are authoritative. */
 export function ClockButton() {
@@ -33,7 +33,7 @@ export function ClockButton() {
   });
   if (!isStaff || !tenant) return null;
   const rec = q.data;
-  const open = rec && !rec.clock_out;
+  const open = rec && !rec.clock_out && !isStaleOpen(rec);
   const done = rec && rec.clock_out && rec.work_date === today;
   if (done) return <span className="hidden sm:inline-flex items-center gap-1 text-xs text-muted-foreground"><CheckCircle2 className="h-3.5 w-3.5 text-primary" />{t('hr.doneToday')}</span>;
   return (

@@ -16,7 +16,7 @@ import { toast } from 'sonner';
 import { localizedError } from '@/lib/feedback';
 import { hhmm, timeOf, useHRAccess, useShiftTemplates, useStaffList } from '@/lib/hr/useHR';
 import { useEffect } from 'react';
-import { dayStatus, formatHours, workedMinutes, type DayStatus } from '@/lib/hr/attendanceStatus';
+import { dayStatus, formatHours, shiftEndAt, workedMinutes, type DayStatus } from '@/lib/hr/attendanceStatus';
 import { LogIn, LogOut } from 'lucide-react';
 
 type Rec = { id: string; user_id: string; work_date: string; clock_in: string; clock_out: string | null; late_minutes: number; early_minutes: number; overtime_minutes: number; correction_reason: string | null };
@@ -71,6 +71,11 @@ export function AttendanceTab({ mine = false }: { mine?: boolean }) {
     },
     onSuccess: (k) => { toast.success(t(k === 'in' ? 'hr.clockedIn' : 'hr.clockedOut')); qc.invalidateQueries({ queryKey: ['hr'] }); }, onError: (e) => toast.error(localizedError(e)),
   });
+  const missing = useQuery({
+    queryKey: ['hr', 'attendance', 'missing', tenantId], enabled: !!tenantId && !mine,
+    queryFn: async () => { const { data, error } = await (supabase.rpc as any)('attendance_missing_clockouts'); if (error) throw error;
+      return (data ?? []) as { record_id: string; user_id: string; full_name: string; work_date: string; clock_in: string }[]; },
+  });
   const today = new Date().toLocaleDateString('en-CA');
   const badge = (st: DayStatus, r?: Rec) => {
     const map: Record<DayStatus, [string, 'default' | 'secondary' | 'destructive' | 'outline']> = {
@@ -95,7 +100,7 @@ export function AttendanceTab({ mine = false }: { mine?: boolean }) {
   const rows = list.map((s) => {
     const r = (recs.data ?? []).find((x) => x.user_id === s.user_id); const a = (asg.data ?? []).find((x) => x.user_id === s.user_id); const tp = a ? tpl.get(a.template_id) : undefined;
     const onLeave = (leaves.data ?? []).some((l) => l.user_id === s.user_id);
-    const shiftEnd = tp ? new Date(`${date}T${hhmm(tp.end_time)}`) : undefined;
+    const shiftEnd = tp ? shiftEndAt(date, hhmm(tp.start_time), hhmm(tp.end_time)) : undefined;
     return { s, r, tp, st: dayStatus({ rec: r, onLeave, scheduled: !!tp, date, today, shiftEnd }) };
   });
   const c = (f: (x: typeof rows[number]) => boolean) => rows.filter(f).length;
@@ -108,6 +113,17 @@ export function AttendanceTab({ mine = false }: { mine?: boolean }) {
         <div><h3 className="font-semibold">{t('hr.att.dayView')}</h3><p className="text-sm text-muted-foreground">{t('hr.att.dayHint')}</p></div>
         <div className="space-y-1"><Label>{t('hr.date')}</Label><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-44" /></div>
       </div>
+      {(missing.data?.length ?? 0) > 0 && (
+        <Card className="border-destructive/40"><CardContent className="space-y-2 p-4">
+          <div><div className="font-semibold text-destructive">{t('hr.att.missingTitle', { n: missing.data!.length })}</div><p className="text-sm text-muted-foreground">{t('hr.att.missingHint')}</p></div>
+          <div className="divide-y">{missing.data!.map((m) => (
+            <div key={m.record_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+              <span className="font-medium">{m.full_name}</span>
+              <span className="text-muted-foreground"><bdi>{appDate(m.work_date, i18n.language)}</bdi> · {t('hr.in')} {timeOf(m.clock_in, i18n.language)}</span>
+              <Button size="sm" variant="outline" onClick={() => { setDate(m.work_date); setEdit({ user_id: m.user_id, name: m.full_name, rec: { id: m.record_id, user_id: m.user_id, work_date: m.work_date, clock_in: m.clock_in, clock_out: null, late_minutes: 0, early_minutes: 0, overtime_minutes: 0, correction_reason: null } });
+                setForm({ in: toLocalInput(m.clock_in), out: '', reason: '' }); }}>{t('hr.att.addClockOut')}</Button>
+            </div>))}</div>
+        </CardContent></Card>)}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {stats.map(([l, n]) => <Card key={l}><CardContent className="p-3"><div className="text-xs text-muted-foreground">{l}</div><div className="text-2xl font-semibold tabular-nums">{n}</div></CardContent></Card>)}
       </div>
