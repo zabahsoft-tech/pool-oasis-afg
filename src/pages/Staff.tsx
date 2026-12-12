@@ -48,7 +48,10 @@ export default function Staff() {
     const message = error instanceof Error ? error.message : String(error);
     return t(`superAdmin.users.errors.${message}`, message);
   };
-  const invalidate = () => qc.invalidateQueries({ queryKey });
+  const invalidate = () => Promise.all([
+    qc.invalidateQueries({ queryKey }),
+    qc.invalidateQueries({ queryKey: ["tenant-billing", tenantId] }),
+  ]);
   const mutationOptions = {
     onSuccess: invalidate,
     onError: (error: unknown) => toast.error(errorText(error)),

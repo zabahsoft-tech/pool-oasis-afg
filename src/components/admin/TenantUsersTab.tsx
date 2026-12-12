@@ -147,7 +147,10 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
     },
   });
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["admin-tenant-users", tenantId] });
+  const invalidate = () => Promise.all([
+    qc.invalidateQueries({ queryKey: ["admin-tenant-users", tenantId] }),
+    qc.invalidateQueries({ queryKey: ["tenant-billing", tenantId] }),
+  ]);
 
   const setRole = useMutation({
     mutationFn: (v: { user_id: string; role: StaffRole }) =>

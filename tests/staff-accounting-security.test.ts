@@ -6,6 +6,19 @@ if (!url || !key) throw new Error("The configured app connection is required");
 const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
 const rpc = (name: string, body: object) => fetch(`${url}/rest/v1/rpc/${name}`, { method: "POST", headers, body: JSON.stringify(body) });
 
+test("visitors cannot permanently delete staff through the account service", async () => {
+  const response = await fetch(`${url}/functions/v1/admin-users`, {
+    method: "POST", headers,
+    body: JSON.stringify({ action: "remove", tenant_id: crypto.randomUUID(), user_id: crypto.randomUUID() }),
+  });
+  expect([401, 403]).toContain(response.status);
+});
+
+test("clients cannot use the retired role-only staff deletion RPC", async () => {
+  const response = await rpc("admin_remove_staff", { _user_id: crypto.randomUUID() });
+  expect(response.ok).toBe(false);
+});
+
 test("visitors cannot change a staff role through the atomic role service", async () => {
   const response = await rpc("set_staff_role_atomic", { _tenant_id: crypto.randomUUID(), _user_id: crypto.randomUUID(), _role: "tenant_admin" });
   expect(response.ok).toBe(false);

@@ -236,6 +236,7 @@
 - [x] Shared site menu, animated home sections, Features/Pricing/About/Contact pages (en/fa/ps)
 
 # Permanent staff deletion
-- [ ] Replace role-only removal with protected permanent login deletion and preserve financial/HR history.
-- [ ] Update both staff confirmations and EN/FA/PS feedback.
-- [ ] Run deletion/recreation and authorization regressions; verify available browser flow.
+- [x] Replace role-only removal with protected permanent login deletion and preserve financial/HR history; block shared/customer identities, self-deletion, last-owner deletion and open shifts.
+- [x] Share a retryable confirmation across both staff screens, localize EN/FA/PS feedback and immediately refresh staff-plan usage.
+- [x] Pass 26 Bun and 7 Deno tests, deployed anonymous-access checks, isolated rolled-back history/open-shift tests, and sample English deletion/recreation plus Dari mobile failure/retry/readback flows.
+- [ ] Verify a real signed-in permanent deletion and same-email recreation; blocked because the external Supabase project cannot mint a preview session. No real staff account was deleted. Previously orphaned logins were not bulk-erased.
