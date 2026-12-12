@@ -85,7 +85,7 @@ BEGIN
   IF manager IS NULL OR seller IS NULL THEN RAISE EXCEPTION 'Missing test actors'; END IF;
   BEGIN
     PERFORM set_config('request.jwt.claim.sub','',true); PERFORM set_config('request.jwt.claims','{}',true); PERFORM set_config('request.headers','{}',true);
-    INSERT INTO public.tenants(id,name,slug) VALUES(t,'Booking rollback test','booking-rollback-'||t::text);
+    INSERT INTO public.tenants(id,name,slug,plan_id,paid_until) VALUES(t,'Booking rollback test','booking-rollback-'||t::text,(SELECT id FROM public.plans WHERE coalesce((features->>'sessions')::boolean,true) LIMIT 1),now()+interval '1 day');
     INSERT INTO public.user_roles(user_id,tenant_id,role) VALUES(manager,t,'tenant_admin'),(seller,t,'shopkeeper');
     INSERT INTO public.customers(tenant_id,full_name) VALUES(t,'Unlinked customer') RETURNING id INTO customer;
     INSERT INTO public.session_slots(tenant_id,name,starts_at,ends_at) VALUES(t,'Test',now()+interval '1 day',now()+interval '1 day 1 hour') RETURNING id INTO slot;

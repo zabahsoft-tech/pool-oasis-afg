@@ -245,7 +245,8 @@
 - [x] Protect POS catalog/entry/tab prices, analytics/customer access, support threads and booking cancellation.
 - [x] Prevent self-edited salary, attendance corrections and payroll adjustments; reject negative payroll rates.
 - [x] Secure AI generation, notification dispatch and Telegram codes; protect print colors and CSV exports.
-- [ ] Verify selected fixes with regression tests and deployed access checks; update only selected finding statuses.
+- [x] Pass 35 app tests, 6 function tests and isolated rolled-back price/discount/payroll/privacy/booking checks; deployed visitor denials passed and function types/preview passed.
+- [x] Mark the 19 verified selected findings fixed; leave four workflow/photo findings active pending confirmation. No unselected finding was fixed or ignored.
 - [ ] Customer-signup approval: awaiting confirmation because it changes the existing public signup workflow.
 - [ ] Independent shift cash approval: awaiting confirmation because it changes cash counting and closing.
 - [ ] Revoke withdrawn public-site and landing photos: awaiting confirmation because existing published links must be replaced/revoked.
