@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { DEFAULT_HOURS, type DayHours } from './model';
-import { canEditHRRecord } from './recordAccess';
+import { canEditHRRecord, canEditHRSalary } from './recordAccess';
 
 export type HRSettings = {
   tenant_id: string; timezone: string; opening_hours: DayHours[]; grace_minutes: number; late_per_minute: number; early_per_minute: number;
@@ -17,7 +17,12 @@ export function useHRAccess() {
   const { roles, canManageAccounting, tenant, user } = useAuth();
   const isManager = canManageAccounting || roles.includes('tenant_admin');
   const canEditRecord = (targetId: string) => canEditHRRecord(user?.id, targetId, isManager, roles.includes('super_admin'));
-  return { isManager, tenantId: tenant?.id, userId: user?.id, canEditRecord };
+  const sole = useQuery({
+    queryKey: ['hr', 'own-salary-allowed', tenant?.id, user?.id], enabled: !!tenant?.id && !!user?.id && isManager, staleTime: 60000,
+    queryFn: async () => { const { data, error } = await (supabase.rpc as any)('hr_can_set_own_salary'); if (error) throw error; return !!data; },
+  });
+  const canEditSalary = (targetId: string) => canEditHRSalary(user?.id, targetId, isManager, roles.includes('super_admin'), sole.data === true);
+  return { isManager, tenantId: tenant?.id, userId: user?.id, canEditRecord, canEditSalary };
 }
 
 export function useHRSettings() {

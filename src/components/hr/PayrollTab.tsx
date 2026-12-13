@@ -20,7 +20,7 @@ import { money, useHRAccess } from '@/lib/hr/useHR';
 import { useAuth } from '@/lib/auth/AuthContext';
 
 type Payslip = { id: string; user_id: string; year: number; month: number; base_salary: number; allowances: number; overtime_pay: number; absence_deduction: number; late_deduction: number; early_deduction: number; unpaid_leave_deduction: number; adjustment: number; adjustment_note: string | null; net_pay: number; status: string; details: Record<string, number> };
-type Row = { user_id: string; full_name: string; base_salary: number; allowances: number; scheduled_days: number; present_days: number; absent_days: number; paid_leave_days: number; unpaid_leave_days: number; late_minutes: number; early_minutes: number; overtime_minutes: number; absence_deduction: number; unpaid_leave_deduction: number; late_deduction: number; early_deduction: number; overtime_pay: number; net_before_adjustment: number; payslip: Payslip | null };
+type Row = { user_id: string; full_name: string; base_salary: number; allowances: number; scheduled_days: number; present_days: number; unscheduled_days?: number; absent_days: number; paid_leave_days: number; unpaid_leave_days: number; late_minutes: number; early_minutes: number; overtime_minutes: number; absence_deduction: number; unpaid_leave_deduction: number; late_deduction: number; early_deduction: number; overtime_pay: number; net_before_adjustment: number; payslip: Payslip | null };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 export function printPayslip(p: Payslip, name: string, tenantName: string, t: (k: string) => string, dir: string) {
@@ -92,7 +92,7 @@ export function PayrollTab() {
             return (<TableRow key={r.user_id}>
               <TableCell className="font-medium">{r.full_name}{!canEditRecord(r.user_id) && <p className="max-w-64 text-xs font-normal text-muted-foreground">{t('hr.errors.hr_self_change_forbidden')}</p>}</TableCell>
               <TableCell><bdi dir="ltr">{money(r.base_salary + r.allowances)}</bdi></TableCell>
-              <TableCell>{r.present_days}/{r.scheduled_days}{r.paid_leave_days + r.unpaid_leave_days > 0 && <span className="text-xs text-muted-foreground"> · {t('hr.payroll.leaveDays')} {r.paid_leave_days + r.unpaid_leave_days}</span>}</TableCell>
+              <TableCell>{r.present_days - (r.unscheduled_days ?? 0)}/{r.scheduled_days}{(r.unscheduled_days ?? 0) > 0 && <span className="text-xs text-muted-foreground"> · {t('hr.payroll.extraDays', { n: r.unscheduled_days })}</span>}{r.paid_leave_days + r.unpaid_leave_days > 0 && <span className="text-xs text-muted-foreground"> · {t('hr.payroll.leaveDays')} {r.paid_leave_days + r.unpaid_leave_days}</span>}</TableCell>
               <TableCell>{r.absent_days ? <Badge variant="destructive">{r.absent_days}</Badge> : 0}</TableCell>
               <TableCell>{r.late_minutes ? t('hr.minutes', { n: r.late_minutes }) : '—'}</TableCell>
               <TableCell className="text-destructive"><bdi dir="ltr">{ded ? `−${money(ded)}` : '—'}</bdi></TableCell>

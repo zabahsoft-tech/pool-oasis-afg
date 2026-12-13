@@ -18,7 +18,7 @@ import { canUseAttendanceDesk } from '@/lib/hr/attendanceDesk';
 import { LogIn, LogOut, Search, ClipboardCheck } from 'lucide-react';
 
 type Row = { user_id: string; full_name: string; role: string; work_date: string; shift_name: string | null; shift_start: string | null; shift_end: string | null;
-  on_leave: boolean; record_id: string | null; clock_in: string | null; clock_out: string | null; late_minutes: number | null; early_minutes: number | null; record_date: string | null };
+  on_leave: boolean; record_id: string | null; clock_in: string | null; clock_out: string | null; late_minutes: number | null; early_minutes: number | null; record_date: string | null; shift_date?: string | null };
 
 export default function AttendanceDesk() {
   const { t, i18n } = useTranslation();
@@ -51,7 +51,8 @@ export default function AttendanceDesk() {
   const rows = useMemo(() => (data.data ?? []).map((r) => {
     const rec = r.clock_in ? { clock_in: r.clock_in, clock_out: r.clock_out, late_minutes: r.late_minutes ?? 0, early_minutes: r.early_minutes ?? 0 } : undefined;
     const overnight = !!r.record_date && r.record_date < r.work_date;
-    const shiftEnd = r.shift_end && r.shift_start && !overnight ? shiftEndAt(r.work_date, hhmm(r.shift_start), hhmm(r.shift_end)) : undefined;
+    // The shift may belong to yesterday (night shift still running) or tomorrow (starts just after midnight).
+    const shiftEnd = r.shift_end && r.shift_start ? shiftEndAt(r.shift_date ?? r.record_date ?? r.work_date, hhmm(r.shift_start), hhmm(r.shift_end)) : undefined;
     return { r, rec, overnight, st: dayStatus({ rec, onLeave: r.on_leave, scheduled: !!r.shift_start, date: r.work_date, today: r.work_date, shiftEnd }) };
   }), [data.data]);
   if (!allowed) return <Navigate to="/app" replace />;

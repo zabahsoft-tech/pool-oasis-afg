@@ -19,7 +19,7 @@ const num = (v: string) => Math.max(0, Math.round(Number(v) || 0));
 
 export function RulesTab() {
   const { t } = useTranslation();
-  const { tenantId, canEditRecord } = useHRAccess();
+  const { tenantId, userId, canEditSalary: canEditRecord } = useHRAccess();
   const qc = useQueryClient();
   const settings = useHRSettings(); const templates = useShiftTemplates(); const staff = useStaffList();
   const [s, setS] = useState<HRSettings | null>(null);
@@ -107,7 +107,7 @@ export function RulesTab() {
       <Card><CardHeader><CardTitle className="text-base">{t('hr.salaries')}</CardTitle></CardHeader>
         <CardContent className="p-0"><Table><TableHeader><TableRow><TableHead>{t('hr.staff')}</TableHead><TableHead>{t('hr.base')}</TableHead><TableHead>{t('hr.allowances')}</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{(staff.data ?? []).map((m) => { const cur = (salaries.data ?? []).find((x) => x.user_id === m.user_id); const v = sal[m.user_id] ?? { base: String(cur?.base_salary ?? 0), allow: String(cur?.allowances ?? 0) };
-            return (<TableRow key={m.user_id}><TableCell className="font-medium">{m.full_name}{!canEditRecord(m.user_id) && <p className="max-w-64 text-xs font-normal text-muted-foreground">{t('hr.errors.hr_self_change_forbidden')}</p>}</TableCell>
+            return (<TableRow key={m.user_id}><TableCell className="font-medium">{m.full_name}{m.user_id === userId && canEditRecord(m.user_id) && <p className="max-w-64 text-xs font-normal text-muted-foreground">{t('hr.ownSalaryNote')}</p>}{!canEditRecord(m.user_id) && <p className="max-w-64 text-xs font-normal text-muted-foreground">{t('hr.errors.hr_self_change_forbidden')}</p>}</TableCell>
               <TableCell><Input disabled={!canEditRecord(m.user_id)} dir="ltr" type="number" min={0} className="h-8 w-28" value={v.base} onChange={(e) => setSal({ ...sal, [m.user_id]: { ...v, base: e.target.value } })} /></TableCell>
               <TableCell><Input disabled={!canEditRecord(m.user_id)} dir="ltr" type="number" min={0} className="h-8 w-24" value={v.allow} onChange={(e) => setSal({ ...sal, [m.user_id]: { ...v, allow: e.target.value } })} /></TableCell>
               <TableCell className="text-end"><Button size="sm" variant="outline" disabled={!canEditRecord(m.user_id) || !sal[m.user_id] || saveSal.isPending} onClick={() => saveSal.mutate(m.user_id)}>{t('hr.save')}</Button></TableCell></TableRow>); })}</TableBody></Table></CardContent></Card>

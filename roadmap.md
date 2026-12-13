@@ -268,5 +268,6 @@
 
 # Attendance walk and owner salary
 - [x] Night-shift clock-in after midnight, early arrival before a midnight shift, payroll absence for night shifts, desk shows the running shift.
-- [ ] Sole pool owner (no other manager) can set their own salary, with history; blocked again once another manager exists.
-- [ ] Rolled-back owner walk: desk, night shift in/out, unscheduled staff payroll, salary.
+- [x] Sole pool owner (no other manager) can set their own salary, with history; blocked again once another manager exists.
+- [x] Rolled-back owner walk: desk, night shift in/out, unscheduled staff payroll, salary.
+- [ ] Real signed-in walk of the Attendance desk; blocked because this project cannot create a signed-in preview session.
