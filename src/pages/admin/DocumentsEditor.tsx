@@ -21,6 +21,7 @@ import { printDocument, renderTemplate } from "@/lib/docs/render";
 import { useAuth } from "@/lib/auth/AuthContext";
 import TemplateGallery from "@/components/docs/TemplateGallery";
 import { supabase } from "@/integrations/supabase/client";
+import { documentAiRequestHistory } from "@/lib/docs/aiHistory";
 
 const KINDS: DocKind[] = [
   "pos_receipt", "membership_invoice", "package_invoice", "refund_slip",
@@ -563,7 +564,7 @@ function AiPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (b: bool
           currentCss: store.draftCss,
           variableReference: variableReferenceMarkdown(active.kind),
           message,
-          history,
+          history: documentAiRequestHistory(history),
         }),
       });
       if (!res.ok) {
