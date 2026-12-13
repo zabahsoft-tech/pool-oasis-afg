@@ -271,3 +271,8 @@
 - [x] Sole pool owner (no other manager) can set their own salary, with history; blocked again once another manager exists.
 - [x] Rolled-back owner walk: desk, night shift in/out, unscheduled staff payroll, salary.
 - [ ] Real signed-in walk of the Attendance desk; blocked because this project cannot create a signed-in preview session.
+
+# Staff without a login
+- [ ] Add staff who cannot sign in (name and phone only) and include them in attendance, schedules, salary and payroll.
+- [ ] Do not count them toward the plan's staff limit (owner's answer); only staff who can sign in use a place.
+- [ ] Staff screen: add form choice, clear label, hide login-only actions, and a "Give login" action that then counts toward the limit.

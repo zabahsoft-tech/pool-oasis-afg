@@ -5359,6 +5359,7 @@ export type Database = {
         | "shopkeeper"
         | "customer"
         | "attendance_officer"
+        | "employee"
       cashbox_status: "open" | "closed"
       customer_status: "active" | "inactive"
       document_kind:
@@ -5561,6 +5562,7 @@ export const Constants = {
         "shopkeeper",
         "customer",
         "attendance_officer",
+        "employee",
       ],
       cashbox_status: ["open", "closed"],
       customer_status: ["active", "inactive"],
