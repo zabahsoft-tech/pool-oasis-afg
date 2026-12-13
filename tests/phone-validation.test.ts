@@ -37,4 +37,9 @@ describe("platform phone validation", () => {
     expect(() => normalizeWhatsApp("https://example.com/93701234567")).toThrow("invalid_phone");
     expect(() => normalizePhoneContent({ props: { phone: "abc" } })).toThrow("invalid_phone");
   });
+  test("pasted numbers with invisible direction marks or a trailing plus are accepted", () => {
+    for (const value of ["+93764741155", "\u202a+93764741155\u202c", "\u200e+93764741155", "+93764741155\u200f", "\uff0b93764741155", "+93\u00a0764741155", "93764741155+"]) {
+      expect(normalizePhone(value)).toBe("+93764741155");
+    }
+  });
 });

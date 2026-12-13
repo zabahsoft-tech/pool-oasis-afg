@@ -1,11 +1,16 @@
 import { parsePhoneNumberFromString } from "libphonenumber-js/max";
 import { z } from "zod";
 
+/** Removes invisible direction marks that come with pasted or right-to-left typed numbers; a trailing "+" is moved to the front. */
+export function cleanPhoneText(value: string): string {
+  const text = value.replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\u061c]/g, "").replace(/\u00a0|\u202f/g, " ").replace(/\uff0b/g, "+").trim()
+    .replace(/[۰-۹٠-٩]/g, (digit) => String(digit.charCodeAt(0) - (digit >= "۰" ? 0x06f0 : 0x0660)));
+  return /^[\d\s().-]+\+$/.test(text) ? `+${text.slice(0, -1).trim()}` : text;
+}
+
 /** Afghan national numbers or explicit international numbers; never strip letters. */
 export function normalizePhone(value: string): string {
-  const text = value.trim().replace(/[۰-۹٠-٩]/g, (digit) =>
-    String(digit.charCodeAt(0) - (digit >= "۰" ? 0x06f0 : 0x0660)),
-  );
+  const text = cleanPhoneText(value);
   if (!text) return "";
   if (text.length > 40 || !/^\+?[\d\s().-]+$/.test(text)) throw new Error("invalid_phone");
   const number = parsePhoneNumberFromString(text.startsWith("00") ? `+${text.slice(2)}` : text, { defaultCountry: "AF", extract: false });
