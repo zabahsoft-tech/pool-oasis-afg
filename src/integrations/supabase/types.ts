@@ -4333,6 +4333,7 @@ export type Database = {
           record_date: string
           record_id: string
           role: string
+          shift_date: string
           shift_end: string
           shift_name: string
           shift_start: string
