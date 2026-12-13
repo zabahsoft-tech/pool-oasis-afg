@@ -41,10 +41,11 @@ import { Eye, EyeOff, KeyRound, Mail, Plus, Trash2, UserPlus } from "lucide-reac
 import { usePlanBilling } from "@/hooks/usePlanBilling";
 import { isLimitReached } from "@/lib/billing";
 import { PlanLimitNotice } from "@/components/billing/PlanLimitNotice";
+import { LOGIN_ROLES, hasLogin, type HrStaffRole, type LoginRole } from "@/lib/staff/login";
 
-const STAFF_ROLES = ["tenant_admin", "receptionist", "shopkeeper", "attendance_officer"] as const;
+const STAFF_ROLES = LOGIN_ROLES;
 const ACCOUNTING_ACCESS = ["none", "view", "manage"] as const;
-type StaffRole = (typeof STAFF_ROLES)[number];
+type StaffRole = LoginRole;
 export type AccountingAccess = (typeof ACCOUNTING_ACCESS)[number];
 
 export type UserRow = {
@@ -54,7 +55,7 @@ export type UserRow = {
   phone: string;
   avatar_url?: string | null;
   active: boolean;
-  role: StaffRole;
+  role: HrStaffRole;
   accounting_access: AccountingAccess;
   created_at: string;
 };
@@ -226,7 +227,8 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
               </div>
 
               <div className="flex items-center gap-2 flex-wrap">
-                <Select
+                {!hasLogin(u.role) && <Badge variant="outline">{t("staffPage.noLogin", "No login")}</Badge>}
+                {hasLogin(u.role) && <Select
                   dir={i18n.dir()}
                   value={u.role}
                   disabled={setRole.isPending || u.user_id === user?.id}
@@ -244,9 +246,9 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
                       </SelectItem>
                     ))}
                   </SelectContent>
-                </Select>
+                </Select>}
 
-                <Select
+                {hasLogin(u.role) && <Select
                   dir={i18n.dir()}
                   value={u.role === "tenant_admin" ? "manage" : u.accounting_access}
                   disabled={u.role === "tenant_admin" || setAccounting.isPending}
@@ -264,7 +266,7 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
                       </SelectItem>
                     ))}
                   </SelectContent>
-                </Select>
+                </Select>}
 
                 <div className="flex items-center gap-1 text-xs">
                   <Switch
@@ -276,6 +278,7 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
                 </div>
 
                   <div className="ms-auto flex flex-wrap justify-end gap-1">
+                  {hasLogin(u.role) ? <>
                   <Button
                     size="sm"
                     variant="outline"
@@ -286,6 +289,7 @@ export function TenantUsersTab({ tenantId }: { tenantId: string }) {
                     {t("superAdmin.users.sendReset", "Send reset")}
                   </Button>
                   <SetPasswordDialog tenantId={tenantId} userId={u.user_id} />
+                  </> : <GiveLoginDialog tenantId={tenantId} userId={u.user_id} name={u.full_name} onDone={invalidate} />}
                   {u.user_id !== user?.id && <RemoveButton
                     onConfirm={() => remove.mutateAsync(u.user_id)}
                     name={u.full_name || u.email || ""}
@@ -310,15 +314,17 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
   const [role, setRole] = useState<StaffRole>("receptionist");
   const [accountingAccess, setAccountingAccess] = useState<AccountingAccess>("none");
   const [show, setShow] = useState(false);
-  const issue = passwordIssue(password);
+  const [canSignIn, setCanSignIn] = useState(true);
+  const issue = canSignIn ? passwordIssue(password) : null;
   const { data: billing } = usePlanBilling(tenantId);
+  // Staff without a login do not use a place in the plan.
   const staffLimitReached = !!billing && (
-    billing.read_only || isLimitReached(billing.staff_used, billing.staff_cap)
+    billing.read_only || (canSignIn && isLimitReached(billing.staff_used, billing.staff_cap))
   );
 
   const create = useMutation({
     mutationFn: async () =>
-      await callAdmin({
+      canSignIn ? await callAdmin({
         action: "create",
         tenant_id: tenantId,
         email: email.trim(),
@@ -327,14 +333,20 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
         phone: normalizePhone(phone),
         role,
         accounting_access: role === "tenant_admin" ? "manage" : accountingAccess,
+      }) : await callAdmin({
+        action: "create_employee",
+        tenant_id: tenantId,
+        full_name: fullName.trim(),
+        phone: normalizePhone(phone),
       }),
     onSuccess: (res) => {
       if (res?.code === "weak_password") {
         toast.error(adminErrorText(res.error));
         return;
       }
-      toast.success(t("superAdmin.users.created", "User created"));
+      toast.success(canSignIn ? t("superAdmin.users.created", "User created") : t("staffPage.employeeCreated", "Staff member added"));
       setOpen(false);
+      setCanSignIn(true);
       setEmail("");
       setPassword("");
       setFullName("");
@@ -358,14 +370,22 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
         <DialogHeader>
           <DialogTitle>{t("staffPage.add", "Add staff")}</DialogTitle>
         </DialogHeader>
-        <PlanLimitNotice resource="staff" tenantId={tenantId} />
+        {canSignIn && <PlanLimitNotice resource="staff" tenantId={tenantId} />}
         {billing?.read_only && (
           <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
             {t("billing.expiredReadOnly")}
           </p>
         )}
         <form onSubmit={(event) => { event.preventDefault(); if (!create.isPending && !issue) create.mutate(); }} className="space-y-3">
-          <div className="space-y-1">
+          <div className="flex items-start justify-between gap-3 rounded-lg border p-3">
+            <div className="space-y-1">
+              <Label htmlFor="staff-can-sign-in" className="text-sm">{t("staffPage.canSignIn", "Can sign in to the system")}</Label>
+              <p className="text-xs text-muted-foreground">{t("staffPage.canSignInHint", "Turn this off for staff who only need salary, payments and attendance.")}</p>
+            </div>
+            <Switch id="staff-can-sign-in" checked={canSignIn} onCheckedChange={setCanSignIn} />
+          </div>
+          {!canSignIn && <p className="text-xs text-muted-foreground">{t("staffPage.noLoginHint")}</p>}
+          {canSignIn && <><div className="space-y-1">
             <Label htmlFor="staff-email" className="text-xs">{t("common.email", "Email")}</Label>
             <Input id="staff-email" dir="ltr" required maxLength={255} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
@@ -411,18 +431,18 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
                 {t("superAdmin.users.generatePassword", "Generate")}
               </Button>
             </div>
-          </div>
+          </div></>}
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="staff-name" className="text-xs">{t("profile.fields.fullName")}</Label>
-              <Input id="staff-name" dir="auto" maxLength={120} value={fullName} onChange={(e) => setFullName(e.target.value)} />
+              <Input id="staff-name" dir="auto" maxLength={120} required={!canSignIn} value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
             <div className="space-y-1">
               <Label htmlFor="staff-phone" className="text-xs">{t("common.phone")}</Label>
               <PhoneInput id="staff-phone" dir="ltr" type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          {canSignIn && <><div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label className="text-xs">{t("superAdmin.users.roleLabel", "Role")}</Label>
               <Select dir={i18n.dir()} value={role} onValueChange={(v) => setRole(v as StaffRole)}>
@@ -461,16 +481,89 @@ export function AddUserDialog({ tenantId, onCreated }: { tenantId: string; onCre
           </div>
           <p className="text-xs text-muted-foreground">
             {t("superAdmin.users.accountingHint", "View only allows financial reports. Full management also allows POS, payments, and expenses.")}
-          </p>
+          </p></>}
         <DialogFooter>
           <Button type="button" variant="outline" disabled={create.isPending} onClick={() => setOpen(false)}>
             {t("common.cancel", "Cancel")}
           </Button>
-          <Button type="submit" disabled={create.isPending || staffLimitReached || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !!issue}>
+          <Button type="submit" disabled={create.isPending || staffLimitReached || (canSignIn ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !!issue : !fullName.trim())}>
             <Plus className="h-4 w-4 me-1" />
             {t("common.create", "Create")}
           </Button>
         </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function GiveLoginDialog({ tenantId, userId, name, onDone }: { tenantId: string; userId: string; name: string; onDone: () => void }) {
+  const { t, i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState<StaffRole>("receptionist");
+  const [accountingAccess, setAccountingAccess] = useState<AccountingAccess>("none");
+  const issue = passwordIssue(password);
+  const { data: billing } = usePlanBilling(tenantId);
+  const blocked = !!billing && (billing.read_only || isLimitReached(billing.staff_used, billing.staff_cap));
+  const save = useMutation({
+    mutationFn: async () => await callAdmin({
+      action: "grant_login", tenant_id: tenantId, user_id: userId, email: email.trim(), password, role,
+      accounting_access: role === "tenant_admin" ? "manage" : accountingAccess,
+    }),
+    onSuccess: (res) => {
+      if (res?.code === "weak_password") { toast.error(adminErrorText(res.error)); return; }
+      toast.success(t("staffPage.loginGiven", "Login created"));
+      setOpen(false); setEmail(""); setPassword("");
+      onDone();
+    },
+    onError: (e: unknown) => toast.error(t(`superAdmin.users.errors.${getErrorMessage(e)}`, getErrorMessage(e))),
+  });
+  return (
+    <Dialog open={open} onOpenChange={(next) => { if (!save.isPending) setOpen(next); }}>
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline"><KeyRound className="h-3 w-3 me-1" />{t("staffPage.giveLogin", "Give login")}</Button>
+      </DialogTrigger>
+      <DialogContent dir={i18n.dir()} className="max-h-[90vh] overflow-y-auto">
+        <DialogHeader><DialogTitle>{t("staffPage.giveLoginTitle", { name })}</DialogTitle></DialogHeader>
+        <p className="text-sm text-muted-foreground">{t("staffPage.giveLoginHint")}</p>
+        <PlanLimitNotice resource="staff" tenantId={tenantId} />
+        <form className="space-y-3" onSubmit={(event) => { event.preventDefault(); if (!save.isPending && !issue && !blocked) save.mutate(); }}>
+          <div className="space-y-1">
+            <Label htmlFor="login-email" className="text-xs">{t("common.email", "Email")}</Label>
+            <Input id="login-email" dir="ltr" type="email" required maxLength={255} value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="login-password" className="text-xs">{t("common.password", "Password")}</Label>
+            <Input id="login-password" dir="ltr" type="text" autoComplete="new-password" required maxLength={200} minLength={MIN_PASSWORD_LENGTH} value={password} onChange={(e) => setPassword(e.target.value)} />
+            <div className="flex items-center justify-between gap-2">
+              <p className={issue && password ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+                {issue ? t(issue.key, issue.fallback) : t("superAdmin.users.passwordHint")}
+              </p>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setPassword(generateSecurePassword())}>{t("superAdmin.users.generatePassword", "Generate")}</Button>
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label className="text-xs">{t("superAdmin.users.roleLabel", "Role")}</Label>
+              <Select dir={i18n.dir()} value={role} onValueChange={(v) => setRole(v as StaffRole)}>
+                <SelectTrigger aria-label={t("superAdmin.users.roleLabel", "Role")}><SelectValue /></SelectTrigger>
+                <SelectContent>{STAFF_ROLES.map((r) => <SelectItem key={r} value={r}>{t(`superAdmin.users.role.${r}`, r)}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">{t("superAdmin.users.accountingLabel", "Accounting access")}</Label>
+              <Select dir={i18n.dir()} value={role === "tenant_admin" ? "manage" : accountingAccess} disabled={role === "tenant_admin"} onValueChange={(v) => setAccountingAccess(v as AccountingAccess)}>
+                <SelectTrigger aria-label={t("superAdmin.users.accountingLabel", "Accounting access")}><SelectValue /></SelectTrigger>
+                <SelectContent>{ACCOUNTING_ACCESS.map((a) => <SelectItem key={a} value={a}>{t(`superAdmin.users.accounting.${a}`, a)}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={save.isPending} onClick={() => setOpen(false)}>{t("common.cancel", "Cancel")}</Button>
+            <Button type="submit" disabled={save.isPending || blocked || !!issue || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())}>{t("common.save", "Save")}</Button>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

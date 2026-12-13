@@ -1060,7 +1060,8 @@
         "tenant_admin": "Tenant admin",
         "receptionist": "Receptionist",
         "shopkeeper": "Shopkeeper",
-        "attendance_officer": "Attendance officer"
+        "attendance_officer": "Attendance officer",
+        "employee": "Staff without login"
       },
       "accountingLabel": "Accounting access",
       "statusUpdated": "Account status updated",
@@ -1084,7 +1085,12 @@
         "staff_delete_failed": "The account could not be deleted. Nothing was removed; please retry or contact the super admin.",
         "forbidden": "Only a pool owner can manage staff in this pool.",
         "staff_not_in_tenant": "This staff member no longer belongs to this pool.",
-        "plan_expired_read_only": "The paid plan has expired. Renew it before making changes."
+        "plan_expired_read_only": "The paid plan has expired. Renew it before making changes.",
+        "no_login_staff": "This staff member has no login. Give them a login first.",
+        "already_has_login": "This staff member already has a login.",
+        "email_in_use": "This email is already used by another account.",
+        "create_failed": "The staff member could not be saved. Nothing was changed; please try again.",
+        "invalid_phone": "Enter a valid phone number."
       }
     },
     "paidUntilHint": "Leave empty for a complimentary plan without an expiry date. Selecting Free clears this date."
@@ -1751,7 +1757,8 @@
     "receptionist": "Receptionist",
     "shopkeeper": "Shopkeeper",
     "customer": "Customer",
-    "attendance_officer": "Attendance officer"
+    "attendance_officer": "Attendance officer",
+    "employee": "Staff without login"
   },
   "profile": {
     "title": "My profile",
@@ -2055,14 +2062,23 @@
   },
   "staffPage": {
     "add": "Add staff",
-    "accounts": "Staff accounts",
+    "accounts": "Staff",
     "activate": "Activate",
     "deactivate": "Deactivate",
     "editProfile": "Edit staff profile",
     "paymentDenied": "Full accounting access is required to handle payments.",
     "retry": "Try again",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "canSignIn": "Can sign in to the system",
+    "canSignInHint": "Turn this off for staff who only need salary, payments and attendance.",
+    "noLoginHint": "This staff member will not have an email or password. You can record their attendance, shifts, salary and payments. They do not use a place in your plan.",
+    "noLogin": "No login",
+    "giveLogin": "Give login",
+    "giveLoginTitle": "Give {{name}} a login",
+    "giveLoginHint": "They will be able to sign in with this email and password, and will use one staff place in your plan.",
+    "loginGiven": "Login created",
+    "employeeCreated": "Staff member added"
   },
   "loader": {
     "connecting": "Connecting securely…",

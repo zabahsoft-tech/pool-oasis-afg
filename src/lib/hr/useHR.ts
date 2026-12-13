@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { DEFAULT_HOURS, type DayHours } from './model';
+import { HR_STAFF_ROLES } from '@/lib/staff/login';
 import { canEditHRRecord, canEditHRSalary } from './recordAccess';
 
 export type HRSettings = {
@@ -46,7 +47,7 @@ export function useStaffList() {
   return useQuery({
     queryKey: ['hr', 'staff', tenantId], enabled: !!tenantId,
     queryFn: async (): Promise<StaffMember[]> => {
-      const { data: roles, error } = await supabase.from('user_roles').select('user_id, role').eq('tenant_id', tenantId!).in('role', ['tenant_admin', 'receptionist', 'shopkeeper', 'attendance_officer']);
+      const { data: roles, error } = await supabase.from('user_roles').select('user_id, role').eq('tenant_id', tenantId!).in('role', [...HR_STAFF_ROLES]);
       if (error) throw error;
       const ids = [...new Set((roles ?? []).map((r) => r.user_id))];
       if (!ids.length) return [];

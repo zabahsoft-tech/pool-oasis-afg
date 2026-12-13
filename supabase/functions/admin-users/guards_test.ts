@@ -1,6 +1,7 @@
 import { assertEquals } from "jsr:@std/assert";
 import {
   accountingAccessChangeError,
+  noLoginActionError,
   staffAccountChangeError,
 } from "./guards.ts";
 
@@ -77,4 +78,17 @@ Deno.test("pool owners always retain full accounting access", () => {
   assertEquals(accountingAccessChangeError(["tenant_admin"], "view"), "tenant_admin_requires_manage");
   assertEquals(accountingAccessChangeError(["tenant_admin"], "manage"), null);
   assertEquals(accountingAccessChangeError(["receptionist"], "view"), null);
+});
+
+
+Deno.test("staff without a login cannot get a role, money access or a password", () => {
+  for (const action of ["set_role", "set_accounting", "reset_password_email", "set_password"] as const) {
+    assertEquals(noLoginActionError(["employee"], action), "no_login_staff");
+    assertEquals(noLoginActionError(["receptionist"], action), null);
+  }
+});
+
+Deno.test("a login can be given only to staff without one", () => {
+  assertEquals(noLoginActionError(["employee"], "grant_login"), null);
+  assertEquals(noLoginActionError(["shopkeeper"], "grant_login"), "already_has_login");
 });

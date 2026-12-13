@@ -1,4 +1,7 @@
-export const STAFF_ROLES = ["tenant_admin", "receptionist", "shopkeeper", "attendance_officer"] as const;
+export const LOGIN_ROLES = ["tenant_admin", "receptionist", "shopkeeper", "attendance_officer"] as const;
+// "employee" is staff without a login: HR-only, never signs in and is not counted in the plan staff cap.
+export const NO_LOGIN_ROLE = "employee" as const;
+export const STAFF_ROLES = [...LOGIN_ROLES, NO_LOGIN_ROLE] as const;
 export const ACCOUNTING_ACCESS = ["none", "view", "manage"] as const;
 
 export type StaffRole = (typeof STAFF_ROLES)[number];
@@ -49,4 +52,14 @@ export function accountingAccessChangeError(
   return targetRoles.includes("tenant_admin") && access !== "manage"
     ? "tenant_admin_requires_manage"
     : null;
+}
+
+
+type LoginAction = "set_role" | "set_accounting" | "reset_password_email" | "set_password" | "grant_login";
+
+// Login-only actions are refused for staff without a login; a login can be granted only to them.
+export function noLoginActionError(targetRoles: readonly string[], action: LoginAction): string | null {
+  const noLogin = targetRoles.includes(NO_LOGIN_ROLE);
+  if (action === "grant_login") return noLogin ? null : "already_has_login";
+  return noLogin ? "no_login_staff" : null;
 }

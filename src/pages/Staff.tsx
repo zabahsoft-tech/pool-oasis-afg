@@ -17,13 +17,14 @@ import {
 } from "@/components/ui/dialog";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import {
-  AddUserDialog, RemoveButton, callAdmin, type AccountingAccess, type UserRow,
+  AddUserDialog, GiveLoginDialog, RemoveButton, callAdmin, type AccountingAccess, type UserRow,
 } from "@/components/admin/TenantUsersTab";
 import { Mail, Pencil, ShieldCheck, ShieldOff } from "lucide-react";
 import { toast } from "sonner";
+import { LOGIN_ROLES, hasLogin, type LoginRole } from "@/lib/staff/login";
 import { PlanLimitNotice } from "@/components/billing/PlanLimitNotice";
 
-const STAFF_ROLES: UserRow["role"][] = ["tenant_admin", "receptionist", "shopkeeper", "attendance_officer"];
+const STAFF_ROLES: LoginRole[] = [...LOGIN_ROLES];
 const ACCOUNTING_ACCESS: AccountingAccess[] = ["none", "view", "manage"];
 
 export default function Staff() {
@@ -69,7 +70,7 @@ export default function Staff() {
   });
 
   const setRole = useMutation({
-    mutationFn: ({ row, role }: { row: UserRow; role: UserRow["role"] }) => callAdmin({
+    mutationFn: ({ row, role }: { row: UserRow; role: LoginRole }) => callAdmin({
       action: "set_role", tenant_id: tenantId, user_id: row.user_id, role,
     }),
     ...mutationOptions,
@@ -144,6 +145,7 @@ export default function Staff() {
               <TableBody>
               {data.map((row) => {
                 const isSelf = row.user_id === user?.id;
+                const login = hasLogin(row.role);
                 return (
                   <TableRow key={row.user_id}>
                     <TableCell className="min-w-48">
@@ -152,7 +154,7 @@ export default function Staff() {
                         <div className="min-w-0">
                           <div className="truncate font-medium">{row.full_name || row.email || "—"}</div>
                           <div className="truncate text-xs text-muted-foreground"><bdi>{row.email || row.phone || "—"}</bdi></div>
-                          {row.phone && <div className="text-xs text-muted-foreground"><bdi>{row.phone}</bdi></div>}
+                          {row.phone && row.email && <div className="text-xs text-muted-foreground"><bdi>{row.phone}</bdi></div>}
                         </div>
                       </div>
                     </TableCell>
@@ -165,17 +167,19 @@ export default function Staff() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{t(`superAdmin.users.accounting.${row.role === "tenant_admin" ? "manage" : row.accounting_access}`, row.accounting_access)}</Badge>
+                      {login
+                        ? <Badge variant="secondary">{t(`superAdmin.users.accounting.${row.role === "tenant_admin" ? "manage" : row.accounting_access}`, row.accounting_access)}</Badge>
+                        : <span className="text-muted-foreground">—</span>}
                     </TableCell>
 
                     {isAdmin && (
                       <TableCell className="min-w-80">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Select
+                        {login && <><Select
                           dir={i18n.dir()}
                           value={row.role}
                           disabled={isSelf || setRole.isPending}
-                          onValueChange={(role: UserRow["role"]) => setRole.mutate({ row, role })}
+                          onValueChange={(role: LoginRole) => setRole.mutate({ row, role })}
                         >
                           <SelectTrigger className="h-9 w-[160px]" aria-label={t("superAdmin.users.roleLabel", "Role")}>
                             <SelectValue />
@@ -201,7 +205,7 @@ export default function Staff() {
                               <SelectItem key={access} value={access}>{t(`superAdmin.users.accounting.${access}`, access)}</SelectItem>
                             ))}
                           </SelectContent>
-                        </Select>
+                        </Select></>}
 
                         <Button size="sm" variant="outline" onClick={() => setEditing(row)}>
                           <Pencil className="me-1 h-4 w-4" />{t("common.edit", "Edit")}
@@ -217,9 +221,13 @@ export default function Staff() {
                             ? <><ShieldOff className="me-1 h-4 w-4" />{t("staffPage.deactivate", "Deactivate")}</>
                             : <><ShieldCheck className="me-1 h-4 w-4" />{t("staffPage.activate", "Activate")}</>}
                         </Button>
-                        <Button size="sm" variant="outline" disabled={resetPassword.isPending} onClick={() => resetPassword.mutate(row)}>
-                          <Mail className="me-1 h-4 w-4" />{t("superAdmin.users.sendReset", "Send reset")}
-                        </Button>
+                        {login ? (
+                          <Button size="sm" variant="outline" disabled={resetPassword.isPending} onClick={() => resetPassword.mutate(row)}>
+                            <Mail className="me-1 h-4 w-4" />{t("superAdmin.users.sendReset", "Send reset")}
+                          </Button>
+                        ) : tenantId && (
+                          <GiveLoginDialog tenantId={tenantId} userId={row.user_id} name={row.full_name} onDone={invalidate} />
+                        )}
                         {!isSelf && (
                           <RemoveButton name={row.full_name || row.email || ""} onConfirm={() => remove.mutateAsync(row)} />
                         )}

@@ -5,7 +5,10 @@ import { phoneSchema } from "../_shared/phone.ts";
 import { permanentlyDeleteStaff, staffDeletionScopeError } from "./removal.ts";
 import {
   ACCOUNTING_ACCESS,
+  LOGIN_ROLES,
+  NO_LOGIN_ROLE,
   STAFF_ROLES,
+  noLoginActionError,
   accountingAccessChangeError,
   staffAccountChangeError,
   type StaffRole,
@@ -30,10 +33,24 @@ const Body = z.discriminatedUnion("action", [
     password: z.string().min(1).max(200),
     full_name: z.string().trim().max(120).optional().default(""),
     phone: phoneSchema.optional().default(""),
-    role: z.enum(STAFF_ROLES),
+    role: z.enum(LOGIN_ROLES),
     accounting_access: z.enum(ACCOUNTING_ACCESS).optional().default("none"),
   }),
-  z.object({ action: z.literal("set_role"), ...tenantFields, role: z.enum(STAFF_ROLES) }),
+  z.object({
+    action: z.literal("create_employee"),
+    tenant_id: z.string().uuid(),
+    full_name: z.string().trim().min(1).max(120),
+    phone: phoneSchema.optional().default(""),
+  }),
+  z.object({
+    action: z.literal("grant_login"),
+    ...tenantFields,
+    email: z.string().email().max(255),
+    password: z.string().min(1).max(200),
+    role: z.enum(LOGIN_ROLES),
+    accounting_access: z.enum(ACCOUNTING_ACCESS).optional().default("none"),
+  }),
+  z.object({ action: z.literal("set_role"), ...tenantFields, role: z.enum(LOGIN_ROLES) }),
   z.object({ action: z.literal("set_active"), ...tenantFields, active: z.boolean() }),
   z.object({
     action: z.literal("set_accounting"),
@@ -145,7 +162,8 @@ Deno.serve(async (req) => {
           const p: any = profileMap.get(r.user_id) ?? {};
           return {
             user_id: r.user_id,
-            email: emails.get(r.user_id) ?? null,
+            email: r.role === NO_LOGIN_ROLE ? null : emails.get(r.user_id) ?? null,
+            has_login: r.role !== NO_LOGIN_ROLE,
             full_name: p.full_name ?? "",
             phone: p.phone ?? "",
             avatar_url: p.avatar_url ?? null,
@@ -213,8 +231,85 @@ Deno.serve(async (req) => {
       return json({ user_id: userId });
     }
 
+    if (body.action === "create_employee") {
+      const { data: billing, error: billingError } = await admin.rpc("tenant_billing_overview_for", {
+        _tenant_id: body.tenant_id,
+      });
+      if (billingError) return json({ error: billingError.message }, 400);
+      if (billing?.read_only) return json({ error: "plan_expired_read_only", code: "plan_expired_read_only" }, 400);
+      // Auth needs an address; this one is unusable and the account is banned, so nobody can sign in with it.
+      const { data: created, error: createError } = await admin.auth.admin.createUser({
+        email: `staff-${crypto.randomUUID()}@no-login.invalid`,
+        password: `${crypto.randomUUID()}${crypto.randomUUID()}`,
+        email_confirm: true,
+        user_metadata: { full_name: body.full_name, phone: body.phone },
+      });
+      if (createError || !created.user) return json({ error: "create_failed", code: "create_failed" }, 400);
+      const userId = created.user.id;
+      const fail = async (message: string) => {
+        await admin.auth.admin.deleteUser(userId);
+        return json({ error: message.includes("plan_expired_read_only") ? "plan_expired_read_only" : "create_failed" }, 400);
+      };
+      const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
+      if (banError) return await fail(banError.message);
+      const { error: profileError } = await admin.from("profiles").update({
+        full_name: body.full_name, phone: body.phone || null, tenant_id: body.tenant_id, active: true,
+      }).eq("id", userId);
+      if (profileError) return await fail(profileError.message);
+      const { error: roleError } = await admin.from("user_roles").insert({
+        user_id: userId, tenant_id: body.tenant_id, role: NO_LOGIN_ROLE, accounting_access: "none",
+      });
+      if (roleError) return await fail(roleError.message);
+      return json({ user_id: userId });
+    }
+
+    if (body.action === "grant_login") {
+      const passwordError = validatePassword(body.password);
+      if (passwordError) return json({ error: passwordError, code: "weak_password" }, 200);
+      const roles = await ensureMember(body.tenant_id, body.user_id);
+      const guard = noLoginActionError(roles.map((r) => r.role), "grant_login");
+      if (guard) return json({ error: guard }, 400);
+      const { data: billing, error: billingError } = await admin.rpc("tenant_billing_overview_for", {
+        _tenant_id: body.tenant_id,
+      });
+      if (billingError) return json({ error: billingError.message }, 400);
+      if (billing?.read_only) return json({ error: "plan_expired_read_only", code: "plan_expired_read_only" }, 400);
+      if (billing && billing.staff_cap !== null && billing.staff_used >= billing.staff_cap) {
+        return json({ error: "staff_cap_reached", code: "staff_cap_reached" }, 400);
+      }
+      const { data: before } = await admin.auth.admin.getUserById(body.user_id);
+      const previousEmail = before?.user?.email;
+      if (!previousEmail) return json({ error: "staff_not_in_tenant" }, 400);
+      const { data: profile } = await admin.from("profiles").select("active").eq("id", body.user_id).maybeSingle();
+      const { error: authError } = await admin.auth.admin.updateUserById(body.user_id, {
+        email: body.email, password: body.password, email_confirm: true,
+        ban_duration: profile?.active === false ? "876000h" : "none",
+      });
+      if (authError) {
+        const weak = isExpectedWeakPasswordError(authError.message);
+        if (weak) return json({ error: weakPasswordMessage, code: "weak_password" }, 200);
+        const taken = /already|registered|exists/i.test(authError.message);
+        return json({ error: taken ? "email_in_use" : "create_failed" }, 400);
+      }
+      // The staff-limit trigger re-checks the plan here, so a full plan cannot be exceeded by a race.
+      const { error: roleError } = await admin.from("user_roles").update({
+        role: body.role, accounting_access: body.role === "tenant_admin" ? "manage" : body.accounting_access,
+      }).eq("tenant_id", body.tenant_id).eq("user_id", body.user_id).eq("role", NO_LOGIN_ROLE);
+      if (roleError) {
+        await admin.auth.admin.updateUserById(body.user_id, {
+          email: previousEmail, email_confirm: true, ban_duration: "876000h",
+          password: `${crypto.randomUUID()}${crypto.randomUUID()}`,
+        });
+        const code = ["staff_cap_reached", "plan_expired_read_only"].find((c) => roleError.message.includes(c)) ?? "create_failed";
+        return json({ error: code, code }, 400);
+      }
+      return json({ ok: true });
+    }
+
     if (body.action === "set_role") {
       const target = await getTargetState(body.tenant_id, body.user_id);
+      const noLogin = noLoginActionError(target.roles.map((r) => r.role), "set_role");
+      if (noLogin) return json({ error: noLogin }, 400);
       const guard = staffAccountChangeError({
         action: "set_role", callerId, targetUserId: body.user_id,
         targetRoles: target.roles.map((r) => r.role), targetActive: target.active,
@@ -230,6 +325,8 @@ Deno.serve(async (req) => {
 
     if (body.action === "set_accounting") {
       const target = await getTargetState(body.tenant_id, body.user_id);
+      const noLogin = noLoginActionError(target.roles.map((r) => r.role), "set_accounting");
+      if (noLogin) return json({ error: noLogin }, 400);
       const guard = accountingAccessChangeError(target.roles.map((r) => r.role), body.accounting_access);
       if (guard) return json({ error: guard }, 400);
       const { error } = await admin.from("user_roles").update({ accounting_access: body.accounting_access })
@@ -246,13 +343,17 @@ Deno.serve(async (req) => {
         activeAdminCount: target.activeAdminCount, nextActive: body.active,
       });
       if (guard) return json({ error: guard }, 400);
-      const { error: authError } = await admin.auth.admin.updateUserById(body.user_id, {
-        ban_duration: body.active ? "none" : "876000h",
-      });
-      if (authError) return json({ error: authError.message }, 400);
+      // Staff without a login stay blocked from signing in whether active or not.
+      const hasLogin = !target.roles.some((r) => r.role === NO_LOGIN_ROLE);
+      if (hasLogin) {
+        const { error: authError } = await admin.auth.admin.updateUserById(body.user_id, {
+          ban_duration: body.active ? "none" : "876000h",
+        });
+        if (authError) return json({ error: authError.message }, 400);
+      }
       const { error } = await admin.from("profiles").update({ active: body.active }).eq("id", body.user_id);
       if (error) {
-        await admin.auth.admin.updateUserById(body.user_id, {
+        if (hasLogin) await admin.auth.admin.updateUserById(body.user_id, {
           ban_duration: target.active ? "none" : "876000h",
         });
         return json({ error: error.message }, 400);
@@ -291,7 +392,9 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === "reset_password_email") {
-      await ensureMember(body.tenant_id, body.user_id);
+      const members = await ensureMember(body.tenant_id, body.user_id);
+      const noLogin = noLoginActionError(members.map((r) => r.role), "reset_password_email");
+      if (noLogin) return json({ error: noLogin }, 400);
       const { data: target } = await admin.auth.admin.getUserById(body.user_id);
       const email = target?.user?.email;
       if (!email) return json({ error: "no_email" }, 400);
@@ -303,7 +406,9 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === "set_password") {
-      await ensureMember(body.tenant_id, body.user_id);
+      const members = await ensureMember(body.tenant_id, body.user_id);
+      const noLogin = noLoginActionError(members.map((r) => r.role), "set_password");
+      if (noLogin) return json({ error: noLogin }, 400);
       const passwordError = validatePassword(body.password);
       if (passwordError) return json({ error: passwordError, code: "weak_password" }, 200);
       const { error } = await admin.auth.admin.updateUserById(body.user_id, { password: body.password });
