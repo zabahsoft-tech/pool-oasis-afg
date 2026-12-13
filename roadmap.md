@@ -265,3 +265,8 @@
 # Rental item deletion
 - [x] Staff who manage money can delete a rental item in POS after confirmation; items still out are refused, never-rented items are erased, items with history are hidden; audited and localized EN/FA/PS.
 - [ ] Open POS signed in to confirm the delete button visually; blocked because a signed-in preview session is unavailable.
+
+# Attendance walk and owner salary
+- [x] Night-shift clock-in after midnight, early arrival before a midnight shift, payroll absence for night shifts, desk shows the running shift.
+- [ ] Sole pool owner (no other manager) can set their own salary, with history; blocked again once another manager exists.
+- [ ] Rolled-back owner walk: desk, night shift in/out, unscheduled staff payroll, salary.
