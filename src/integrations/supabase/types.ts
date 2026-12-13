@@ -4796,6 +4796,10 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
       }
+      hr_can_set_own_salary: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       hr_is_manager: { Args: { _t?: string }; Returns: boolean }
       hr_leave_used: {
         Args: {
