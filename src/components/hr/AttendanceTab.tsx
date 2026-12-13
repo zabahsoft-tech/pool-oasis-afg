@@ -24,7 +24,7 @@ const toLocalInput = (iso: string | null) => { if (!iso) return ''; const d = ne
 
 export function AttendanceTab({ mine = false }: { mine?: boolean }) {
   const { t, i18n } = useTranslation();
-  const { tenantId, userId } = useHRAccess();
+  const { tenantId, userId, canEditRecord } = useHRAccess();
   const qc = useQueryClient();
   const [date, setDate] = useState(() => new Date().toLocaleDateString('en-CA'));
   const [edit, setEdit] = useState<{ user_id: string; name: string; rec?: Rec } | null>(null);
@@ -56,7 +56,8 @@ export function AttendanceTab({ mine = false }: { mine?: boolean }) {
   });
   const save = useMutation({
     mutationFn: async (del: boolean) => {
-      const { error } = await supabase.rpc('correct_attendance', { _user_id: edit!.user_id, _work_date: date, _clock_in: form.in ? new Date(form.in).toISOString() : null as unknown as string,
+      if (!edit || !canEditRecord(edit.user_id)) throw new Error('hr_self_change_forbidden');
+      const { error } = await supabase.rpc('correct_attendance', { _user_id: edit.user_id, _work_date: date, _clock_in: form.in ? new Date(form.in).toISOString() : null as unknown as string,
         _clock_out: form.out ? new Date(form.out).toISOString() : null as unknown as string, _reason: form.reason, _delete: del });
       if (error) throw error;
     },
@@ -64,8 +65,10 @@ export function AttendanceTab({ mine = false }: { mine?: boolean }) {
   });
   const quick = useMutation({
     mutationFn: async ({ user_id, rec, kind }: { user_id: string; rec?: Rec; kind: 'in' | 'out' }) => {
+      if (!canEditRecord(user_id)) throw new Error('hr_self_change_forbidden');
+      if (kind === 'out' && !rec) return;
       const now = new Date().toISOString();
-      const { error } = await supabase.rpc('correct_attendance', { _user_id: user_id, _work_date: date, _clock_in: kind === 'in' ? now : rec!.clock_in,
+      const { error } = await supabase.rpc('correct_attendance', { _user_id: user_id, _work_date: date, _clock_in: kind === 'in' ? now : rec?.clock_in ?? '',
         _clock_out: kind === 'out' ? now : null as unknown as string, _reason: t('hr.att.quickReason'), _delete: false });
       if (error) throw error; return kind;
     },
@@ -85,7 +88,7 @@ export function AttendanceTab({ mine = false }: { mine?: boolean }) {
     const [label, v] = map[st]; return <Badge variant={v}>{label}</Badge>;
   };
   const tpl = new Map((templates.data ?? []).map((x) => [x.id, x]));
-  const open = (user_id: string, name: string, rec?: Rec) => { setEdit({ user_id, name, rec }); setForm({ in: toLocalInput(rec?.clock_in ?? null) || `${date}T08:00`, out: toLocalInput(rec?.clock_out ?? null), reason: '' }); };
+  const open = (user_id: string, name: string, rec?: Rec) => { if (!canEditRecord(user_id)) return; setEdit({ user_id, name, rec }); setForm({ in: toLocalInput(rec?.clock_in ?? null) || `${date}T08:00`, out: toLocalInput(rec?.clock_out ?? null), reason: '' }); };
 
   if (mine) return (
     <Card><CardContent className="p-0">
@@ -120,7 +123,8 @@ export function AttendanceTab({ mine = false }: { mine?: boolean }) {
             <div key={m.record_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
               <span className="font-medium">{m.full_name}</span>
               <span className="text-muted-foreground"><bdi>{appDate(m.work_date, i18n.language)}</bdi> · {t('hr.in')} {timeOf(m.clock_in, i18n.language)}</span>
-              <Button size="sm" variant="outline" onClick={() => { setDate(m.work_date); setEdit({ user_id: m.user_id, name: m.full_name, rec: { id: m.record_id, user_id: m.user_id, work_date: m.work_date, clock_in: m.clock_in, clock_out: null, late_minutes: 0, early_minutes: 0, overtime_minutes: 0, correction_reason: null } });
+              {!canEditRecord(m.user_id) && <span className="text-xs text-muted-foreground">{t('hr.errors.hr_self_change_forbidden')}</span>}
+              <Button size="sm" variant="outline" disabled={!canEditRecord(m.user_id)} title={!canEditRecord(m.user_id) ? t('hr.errors.hr_self_change_forbidden') : undefined} onClick={() => { if (!canEditRecord(m.user_id)) return; setDate(m.work_date); setEdit({ user_id: m.user_id, name: m.full_name, rec: { id: m.record_id, user_id: m.user_id, work_date: m.work_date, clock_in: m.clock_in, clock_out: null, late_minutes: 0, early_minutes: 0, overtime_minutes: 0, correction_reason: null } });
                 setForm({ in: toLocalInput(m.clock_in), out: '', reason: '' }); }}>{t('hr.att.addClockOut')}</Button>
             </div>))}</div>
         </CardContent></Card>)}
@@ -132,16 +136,16 @@ export function AttendanceTab({ mine = false }: { mine?: boolean }) {
         <Table><TableHeader><TableRow><TableHead>{t('hr.staff')}</TableHead><TableHead>{t('hr.shift')}</TableHead><TableHead>{t('hr.in')}</TableHead><TableHead>{t('hr.out')}</TableHead><TableHead>{t('hr.att.worked')}</TableHead><TableHead>{t('hr.status')}</TableHead><TableHead>{t('hr.overtime')}</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{rows.map(({ s, r, tp, st }) => {
             return (<TableRow key={s.user_id}>
-              <TableCell className="font-medium">{s.full_name}{r?.correction_reason && <Badge variant="outline" className="ms-2 text-[10px]">{t('hr.corrected')}</Badge>}</TableCell>
+              <TableCell className="font-medium">{s.full_name}{r?.correction_reason && <Badge variant="outline" className="ms-2 text-[10px]">{t('hr.corrected')}</Badge>}{!canEditRecord(s.user_id) && <p className="max-w-64 text-xs font-normal text-muted-foreground">{t('hr.errors.hr_self_change_forbidden')}</p>}</TableCell>
               <TableCell>{tp ? <span>{tp.name} <bdi dir="ltr" className="text-xs text-muted-foreground">{hhmm(tp.start_time)}–{hhmm(tp.end_time)}</bdi></span> : '—'}</TableCell>
               <TableCell>{timeOf(r?.clock_in ?? null, i18n.language)}</TableCell><TableCell>{timeOf(r?.clock_out ?? null, i18n.language)}</TableCell>
               <TableCell>{r ? <bdi dir="ltr" className="tabular-nums">{formatHours(workedMinutes(r))}</bdi> : '—'}</TableCell>
               <TableCell>{badge(st, r)}</TableCell>
               <TableCell>{r?.overtime_minutes ? t('hr.minutes', { n: r.overtime_minutes }) : '—'}</TableCell>
               <TableCell className="text-end whitespace-nowrap">
-                {date === today && !r && st !== 'onLeave' && <Button size="sm" variant="outline" className="gap-1" disabled={quick.isPending} onClick={() => quick.mutate({ user_id: s.user_id, kind: 'in' })}><LogIn className="h-3.5 w-3.5 rtl:-scale-x-100" />{t('hr.att.nowIn')}</Button>}
-                {r && !r.clock_out && <Button size="sm" variant="outline" className="gap-1" disabled={quick.isPending} onClick={() => quick.mutate({ user_id: s.user_id, rec: r, kind: 'out' })}><LogOut className="h-3.5 w-3.5 rtl:-scale-x-100" />{t('hr.att.nowOut')}</Button>}
-                <Button size="sm" variant="ghost" onClick={() => open(s.user_id, s.full_name, r)}>{t('hr.correct')}</Button>
+                {date === today && !r && st !== 'onLeave' && <Button size="sm" variant="outline" className="gap-1" disabled={quick.isPending || !canEditRecord(s.user_id)} onClick={() => quick.mutate({ user_id: s.user_id, kind: 'in' })}><LogIn className="h-3.5 w-3.5 rtl:-scale-x-100" />{t('hr.att.nowIn')}</Button>}
+                {r && !r.clock_out && <Button size="sm" variant="outline" className="gap-1" disabled={quick.isPending || !canEditRecord(s.user_id)} onClick={() => quick.mutate({ user_id: s.user_id, rec: r, kind: 'out' })}><LogOut className="h-3.5 w-3.5 rtl:-scale-x-100" />{t('hr.att.nowOut')}</Button>}
+                <Button size="sm" variant="ghost" disabled={!canEditRecord(s.user_id)} title={!canEditRecord(s.user_id) ? t('hr.errors.hr_self_change_forbidden') : undefined} onClick={() => open(s.user_id, s.full_name, r)}>{t('hr.correct')}</Button>
               </TableCell>
             </TableRow>);
           })}</TableBody></Table>)}
@@ -154,8 +158,8 @@ export function AttendanceTab({ mine = false }: { mine?: boolean }) {
             <div className="space-y-1"><Label>{t('hr.reason')}</Label><Textarea value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} /></div>
           </div>
           <DialogFooter className="gap-2">
-            {edit?.rec && <Button variant="destructive" disabled={!form.reason.trim() || save.isPending} onClick={() => save.mutate(true)}>{t('hr.deleteRecord')}</Button>}
-            <Button disabled={!form.reason.trim() || !form.in || save.isPending} onClick={() => save.mutate(false)}>{t('hr.save')}</Button>
+            {edit?.rec && <Button variant="destructive" disabled={!canEditRecord(edit.user_id) || !form.reason.trim() || save.isPending} onClick={() => save.mutate(true)}>{t('hr.deleteRecord')}</Button>}
+            <Button disabled={!edit || !canEditRecord(edit.user_id) || !form.reason.trim() || !form.in || save.isPending} onClick={() => save.mutate(false)}>{t('hr.save')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

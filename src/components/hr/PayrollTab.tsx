@@ -38,7 +38,7 @@ export function printPayslip(p: Payslip, name: string, tenantName: string, t: (k
 
 export function PayrollTab() {
   const { t, i18n } = useTranslation();
-  const { tenantId } = useHRAccess();
+  const { tenantId, canEditRecord } = useHRAccess();
   const { tenant } = useAuth();
   const qc = useQueryClient();
   const [period, setPeriod] = useState(() => new Date().toISOString().slice(0, 7));
@@ -52,6 +52,7 @@ export function PayrollTab() {
   const finalize = useMutation({
     mutationFn: async () => {
       const payload = Object.fromEntries(Object.entries(adj).filter(([, v]) => v.amount || v.note).map(([k, v]) => [k, { amount: Math.round(Number(v.amount) || 0), note: v.note || null }]));
+      if (Object.entries(payload).some(([id, value]) => !canEditRecord(id) && value.amount !== 0)) throw new Error('hr_self_change_forbidden');
       const { error } = await supabase.rpc('finalize_payroll', { _year: y, _month: m, _adjustments: payload }); if (error) throw error;
     },
     onSuccess: () => { toast.success(t('hr.payroll.finalized')); qc.invalidateQueries({ queryKey: ['hr', 'payroll'] }); }, onError: (e) => toast.error(localizedError(e)),
@@ -89,7 +90,7 @@ export function PayrollTab() {
             const a = adjOf(r); const paid = r.payslip?.status === 'paid';
             const ded = r.absence_deduction + r.unpaid_leave_deduction + r.late_deduction + r.early_deduction;
             return (<TableRow key={r.user_id}>
-              <TableCell className="font-medium">{r.full_name}</TableCell>
+              <TableCell className="font-medium">{r.full_name}{!canEditRecord(r.user_id) && <p className="max-w-64 text-xs font-normal text-muted-foreground">{t('hr.errors.hr_self_change_forbidden')}</p>}</TableCell>
               <TableCell><bdi dir="ltr">{money(r.base_salary + r.allowances)}</bdi></TableCell>
               <TableCell>{r.present_days}/{r.scheduled_days}{r.paid_leave_days + r.unpaid_leave_days > 0 && <span className="text-xs text-muted-foreground"> · {t('hr.payroll.leaveDays')} {r.paid_leave_days + r.unpaid_leave_days}</span>}</TableCell>
               <TableCell>{r.absent_days ? <Badge variant="destructive">{r.absent_days}</Badge> : 0}</TableCell>
@@ -97,8 +98,8 @@ export function PayrollTab() {
               <TableCell className="text-destructive"><bdi dir="ltr">{ded ? `−${money(ded)}` : '—'}</bdi></TableCell>
               <TableCell><bdi dir="ltr">{r.overtime_pay ? `+${money(r.overtime_pay)}` : '—'}</bdi></TableCell>
               <TableCell>{paid ? <bdi dir="ltr">{money(r.payslip!.adjustment)}</bdi> : (
-                <div className="flex gap-1"><Input dir="ltr" type="number" className="h-8 w-24" value={a.amount} onChange={(e) => setAdj({ ...adj, [r.user_id]: { ...a, amount: e.target.value } })} />
-                  <Input className="h-8 w-28" placeholder={t('hr.payroll.adjNote')} value={a.note} onChange={(e) => setAdj({ ...adj, [r.user_id]: { ...a, note: e.target.value } })} /></div>)}</TableCell>
+                <div className="flex gap-1"><Input disabled={!canEditRecord(r.user_id)} dir="ltr" type="number" className="h-8 w-24" value={a.amount} onChange={(e) => setAdj({ ...adj, [r.user_id]: { ...a, amount: e.target.value } })} />
+                  <Input disabled={!canEditRecord(r.user_id)} className="h-8 w-28" placeholder={t('hr.payroll.adjNote')} value={a.note} onChange={(e) => setAdj({ ...adj, [r.user_id]: { ...a, note: e.target.value } })} /></div>)}</TableCell>
               <TableCell className="font-semibold"><bdi dir="ltr">{money(paid ? r.payslip!.net_pay : netPay(r.net_before_adjustment, Number(a.amount) || 0))}</bdi></TableCell>
               <TableCell><Badge variant={paid ? 'default' : r.payslip ? 'secondary' : 'outline'}>{t(paid ? 'hr.payroll.paid' : r.payslip ? 'hr.payroll.final' : 'hr.payroll.draft')}</Badge></TableCell>
               <TableCell className="text-end whitespace-nowrap">

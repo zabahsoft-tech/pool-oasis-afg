@@ -1,3 +1,8 @@
+# HR self-edit action clarity
+- [x] Mirror existing self-edit restrictions in attendance corrections, salary fields and payroll adjustments; retain normal self-service clocking and authorized edits of other staff.
+- [x] Pass 27 targeted tests and English/Dari sample browser checks: own actions disabled, other-staff salary/attendance saved and read back, no browser errors. Read related clocking, attendance desk, schedules, leave and salary payment code; existing permissions and paid records unchanged.
+- [ ] Verify with a real signed-in pool admin; blocked because the external Supabase project cannot provide an authorized preview session.
+
 # Desktop Google sign-in
 - [x] Add public `/desktop-login` and `/desktop-callback` routes with the supplied URL validation and local Electron handoff.
 - [x] Bypass maintenance on both desktop routes and disable browser PKCE session detection there while preserving normal web authentication.
