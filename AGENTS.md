@@ -42,3 +42,4 @@
 
 - Shared day pickers use Persian DayPicker with Afghan month/year grids; navigation preserves ISO record dates.
 - Open-shift cash posts to a POS drawer account; close_shift deposits counted−float to Cash on hand and posts variance as shift_variance.
+- Staff without a login are banned Auth users with the `employee` role: HR roster lists (desk, clocking, payroll, shift policy) include it, staff-cap and sign-in/accounting lists must not, so they never gain access or use a plan place.

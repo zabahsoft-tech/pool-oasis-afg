@@ -273,6 +273,8 @@
 - [ ] Real signed-in walk of the Attendance desk; blocked because this project cannot create a signed-in preview session.
 
 # Staff without a login
-- [ ] Add staff who cannot sign in (name and phone only) and include them in attendance, schedules, salary and payroll.
-- [ ] Do not count them toward the plan's staff limit (owner's answer); only staff who can sign in use a place.
-- [ ] Staff screen: add form choice, clear label, hide login-only actions, and a "Give login" action that then counts toward the limit.
+- [x] Add staff who cannot sign in (name and phone only) and include them in attendance, schedules, salary and payroll.
+- [x] Do not count them toward the plan's staff limit (owner's answer); only staff who can sign in use a place.
+- [x] Staff screen: add form choice, clear label, hide login-only actions, and a "Give login" action that then counts toward the limit.
+- [x] Rolled-back database check: desk, clock-in, salary, payroll include them; plan usage unchanged (3 → 3). 17 app + 9 function tests pass.
+- [ ] Open the Staff screen signed in to confirm visually; blocked because a signed-in preview session is unavailable.
