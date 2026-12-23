@@ -440,6 +440,7 @@ export type Database = {
       desktop_command_receipts: {
         Row: {
           command_id: string
+          command_type: string | null
           completed_at: string | null
           payload_hash: string
           result: Json | null
@@ -449,6 +450,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           command_id: string
+          command_type?: string | null
           completed_at?: string | null
           payload_hash: string
           result?: Json | null
@@ -457,6 +459,7 @@ export type Database = {
         }
         Update: {
           command_id?: string
+          command_type?: string | null
           completed_at?: string | null
           payload_hash?: string
           result?: Json | null
@@ -2623,33 +2626,43 @@ export type Database = {
       shift_assignments: {
         Row: {
           created_at: string
+          employee_id: string | null
           id: string
           template_id: string
           tenant_id: string
           updated_at: string
-          user_id: string
+          user_id: string | null
           work_date: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          employee_id?: string | null
           id?: string
           template_id: string
           tenant_id: string
           updated_at?: string
-          user_id: string
+          user_id?: string | null
           work_date: string
         }
         Update: {
           created_at?: string
+          employee_id?: string | null
           id?: string
           template_id?: string
           tenant_id?: string
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
           work_date?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "shift_assignments_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "staff_employees"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "shift_assignments_template_id_fkey"
             columns: ["template_id"]
@@ -2714,6 +2727,259 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "shift_templates_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_attendance_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          device_id: string
+          device_recorded_at: string
+          employee_id: string
+          event_type: string
+          id: string
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          server_received_at: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          device_id: string
+          device_recorded_at: string
+          employee_id: string
+          event_type: string
+          id: string
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          server_received_at?: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          device_id?: string
+          device_recorded_at?: string
+          employee_id?: string
+          event_type?: string
+          id?: string
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          server_received_at?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_attendance_events_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "staff_employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_attendance_events_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_employee_payslips: {
+        Row: {
+          absence_deduction: number
+          adjustment: number
+          adjustment_note: string | null
+          allowances: number
+          base_salary: number
+          created_at: string
+          details: NonNullable<Json>
+          early_deduction: number
+          employee_id: string
+          expense_id: string | null
+          finalized_by: string | null
+          id: string
+          late_deduction: number
+          month: number
+          net_pay: number
+          overtime_pay: number
+          paid_at: string | null
+          status: string
+          tenant_id: string
+          unpaid_leave_deduction: number
+          updated_at: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          absence_deduction?: number
+          adjustment?: number
+          adjustment_note?: string | null
+          allowances?: number
+          base_salary?: number
+          created_at?: string
+          details?: NonNullable<Json>
+          early_deduction?: number
+          employee_id: string
+          expense_id?: string | null
+          finalized_by?: string | null
+          id?: string
+          late_deduction?: number
+          month: number
+          net_pay?: number
+          overtime_pay?: number
+          paid_at?: string | null
+          status?: string
+          tenant_id: string
+          unpaid_leave_deduction?: number
+          updated_at?: string
+          year: number
+        }
+        Update: {
+          absence_deduction?: number
+          adjustment?: number
+          adjustment_note?: string | null
+          allowances?: number
+          base_salary?: number
+          created_at?: string
+          details?: NonNullable<Json>
+          early_deduction?: number
+          employee_id?: string
+          expense_id?: string | null
+          finalized_by?: string | null
+          id?: string
+          late_deduction?: number
+          month?: number
+          net_pay?: number
+          overtime_pay?: number
+          paid_at?: string | null
+          status?: string
+          tenant_id?: string
+          unpaid_leave_deduction?: number
+          updated_at?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_employee_payslips_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "staff_employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_employee_payslips_expense_id_fkey"
+            columns: ["expense_id"]
+            isOneToOne: false
+            referencedRelation: "expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_employee_payslips_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_employee_salaries: {
+        Row: {
+          allowances: number
+          base_salary: number
+          created_at: string
+          employee_id: string
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          allowances?: number
+          base_salary?: number
+          created_at?: string
+          employee_id: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          allowances?: number
+          base_salary?: number
+          created_at?: string
+          employee_id?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_employee_salaries_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "staff_employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_employee_salaries_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_employees: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          department: string | null
+          employee_number: string | null
+          full_name: string
+          id: string
+          job_title: string | null
+          tenant_id: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          department?: string | null
+          employee_number?: string | null
+          full_name: string
+          id: string
+          job_title?: string | null
+          tenant_id: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          department?: string | null
+          employee_number?: string | null
+          full_name?: string
+          id?: string
+          job_title?: string | null
+          tenant_id?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_employees_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -3745,6 +4011,7 @@ export type Database = {
           phone: string | null
           plan_id: string | null
           plan_tier: Database["public"]["Enums"]["plan_tier"]
+          pos_enabled: boolean
           receipt_footer: string | null
           receipt_format: string
           receipt_header: string | null
@@ -3782,6 +4049,7 @@ export type Database = {
           phone?: string | null
           plan_id?: string | null
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
+          pos_enabled?: boolean
           receipt_footer?: string | null
           receipt_format?: string
           receipt_header?: string | null
@@ -3818,6 +4086,7 @@ export type Database = {
           phone?: string | null
           plan_id?: string | null
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
+          pos_enabled?: boolean
           receipt_footer?: string | null
           receipt_format?: string
           receipt_header?: string | null
@@ -4565,6 +4834,10 @@ export type Database = {
         Args: { _month: number; _year: number }
         Returns: Json
       }
+      compute_payroll_accounts: {
+        Args: { _month: number; _year: number }
+        Returns: Json
+      }
       correct_attendance: {
         Args: {
           _clock_in: string
@@ -5089,9 +5362,41 @@ export type Database = {
         Args: { _approve: boolean; _id: string; _note?: string }
         Returns: undefined
       }
+      review_staff_attendance: {
+        Args: { _approved: boolean; _event_id: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          device_id: string
+          device_recorded_at: string
+          employee_id: string
+          event_type: string
+          id: string
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          server_received_at: string
+          tenant_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "staff_attendance_events"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       run_due_expense_templates: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      save_hr_shift: {
+        Args: {
+          _employee_id: string
+          _template_id: string
+          _user_id: string
+          _work_date: string
+        }
+        Returns: string
       }
       save_landing_draft: { Args: { _draft: Json }; Returns: undefined }
       save_rental_item: {
@@ -5192,6 +5497,16 @@ export type Database = {
           _title: string
         }
         Returns: Json
+      }
+      set_staff_employee_salary: {
+        Args: {
+          _allowances: number
+          _base_salary: number
+          _employee_id: string
+          _expected_allowances?: number
+          _expected_base_salary?: number
+        }
+        Returns: undefined
       }
       set_staff_role_atomic: {
         Args: {
@@ -5342,6 +5657,29 @@ export type Database = {
       upload_pool_workspace_rows: {
         Args: { p_changes: Json; p_receipt: string; p_tenant: string }
         Returns: undefined
+      }
+      upload_staff_attendance_command: {
+        Args: {
+          p_command: string
+          p_device_id: string
+          p_device_recorded_at: string
+          p_employee_id: string
+          p_event_id: string
+          p_event_type: string
+          p_tenant: string
+        }
+        Returns: Json
+      }
+      upload_staff_employee_command: {
+        Args: {
+          p_action: string
+          p_command: string
+          p_employee: Json
+          p_employee_id: string
+          p_expected_version: number
+          p_tenant: string
+        }
+        Returns: Json
       }
       username_available: { Args: { _username: string }; Returns: boolean }
       visit_account: { Args: { _visit_ids: string[] }; Returns: Json }
