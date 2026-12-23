@@ -160,7 +160,9 @@
     "cancelled": "Reservation cancelled",
     "myReservations": "My reservations",
     "upcomingSlots": "Upcoming sessions",
-    "full": "Full"
+    "full": "Full",
+    "pendingApproval": "Your registration is waiting for the pool's approval. You can book sessions once the pool approves you.",
+    "signupPending": "Account created. The pool will approve your registration."
   },
   "common": {
     "save": "Save",
@@ -731,7 +733,11 @@
         "intermediate": "Intermediate",
         "advanced": "Advanced"
       }
-    }
+    },
+    "pendingApproval": "Awaiting approval",
+    "approve": "Approve customer",
+    "approvedToast": "Customer approved",
+    "pendingHint": "This person registered online. Approve them so they can book sessions."
   },
   "keys": {
     "title": "Pool Keys",
@@ -1228,7 +1234,8 @@
       "slot_full": "This session is full. No more customers can be added.",
       "slot_unavailable": "This session is no longer available.",
       "capacity_below_booked": "Capacity cannot be lower than the number of people already booked.",
-      "session_delete_failed": "The session could not be deleted. Only the pool owner can delete sessions."
+      "session_delete_failed": "The session could not be deleted. Only the pool owner can delete sessions.",
+      "customer_not_approved": "Your registration has not been approved by the pool yet."
     }
   },
   "reservation": {
@@ -1653,7 +1660,8 @@
     "uploadFailed": "The image could not be uploaded.",
     "imageTooLarge": "The image must be smaller than 5 MB.",
     "noImage": "No image",
-    "removeImage": "Remove image"
+    "removeImage": "Remove image",
+    "cleanupFailed": "Published, but removed photos could not be deleted. Publish again to retry."
   },
   "branding": {
     "title": "Branding",

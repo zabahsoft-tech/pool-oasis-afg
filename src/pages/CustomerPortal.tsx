@@ -24,7 +24,7 @@ export default function CustomerPortal() {
     queryFn: async () => {
       const { data: customer } = await supabase
         .from("customers")
-        .select("id, full_name, phone, member_code, tenant_id, tenants(name)")
+        .select("id, full_name, phone, member_code, tenant_id, status, signup_pending, tenants(name)")
         .eq("user_id", user!.id)
         .maybeSingle();
       if (!customer) return { customer: null };
@@ -55,6 +55,9 @@ export default function CustomerPortal() {
 
   return (
     <div className="space-y-4">
+      {c.signup_pending && c.status !== "active" && (
+        <div role="status" className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">{t("portal.pendingApproval")}</div>
+      )}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-2">

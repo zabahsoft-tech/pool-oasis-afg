@@ -3,6 +3,7 @@ import { toast } from "sonner";
 
 const ERROR_NAMESPACES = [
   "sessions.errors",
+  "shifts.errors",
   "rentals.errors",
   "entranceFlow.errors",
   "hr.errors",

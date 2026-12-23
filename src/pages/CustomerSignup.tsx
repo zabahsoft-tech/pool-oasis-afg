@@ -51,7 +51,7 @@ export default function CustomerSignup() {
         _phone: normalizePhone(form.phone),
       });
       if (rpcErr) throw rpcErr;
-      toast.success(t("portal.signupSuccess"));
+      toast.success(t("portal.signupPending"));
       navigate("/me", { replace: true });
     } catch (e: any) {
       toast.error(e.message ?? String(e));

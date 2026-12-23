@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ShiftSalesCard, type SaleAction } from './ShiftSalesCard';
+import { ShiftOverage } from './ShiftOverage';
 import type { useShiftReview } from '@/lib/pos/useShiftReview';
 type ReviewData = NonNullable<ReturnType<typeof useShiftReview>['data']>;
 export function ShiftReview({ data, onChanged }: { data: ReviewData; onChanged: () => void }) {
@@ -29,6 +30,7 @@ export function ShiftReview({ data, onChanged }: { data: ReviewData; onChanged: 
         {shift.status === 'closed' && <><div className="flex justify-between gap-3 text-sm"><dt>{t('shifts.counted')}</dt><dd>{money(shift.closing_amount ?? 0)}</dd></div><div className="flex justify-between gap-3 text-sm font-semibold"><dt>{t('shifts.mismatch')}</dt><dd className={shift.variance ? 'text-destructive' : 'text-primary'}>{money(shift.variance ?? 0)}</dd></div></>}
       </dl>
     </div>
+    <ShiftOverage shift={shift} onChanged={onChanged} />
     <Tabs defaultValue="items">
       <TabsList className="flex flex-wrap h-auto justify-start"><TabsTrigger value="items">{t('shifts.items')}</TabsTrigger><TabsTrigger value="payments">{t('shifts.payments')}</TabsTrigger><TabsTrigger value="expenses">{t('shifts.allExpenses')}</TabsTrigger></TabsList>
       <TabsContent value="items">

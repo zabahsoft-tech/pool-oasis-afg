@@ -25,6 +25,7 @@ interface CustomerRow {
   phone: string | null;
   gender: string | null;
   status: string;
+  signup_pending?: boolean;
   archived_at: string | null;
 }
 
@@ -48,7 +49,7 @@ export default function Customers() {
     queryFn: async () => {
       let q = supabase
         .from("customers")
-        .select("id, member_code, full_name, phone, gender, status, archived_at")
+        .select("id, member_code, full_name, phone, gender, status, archived_at, signup_pending")
         .order("created_at", { ascending: false })
         .limit(200);
       if (view === "active") q = q.is("archived_at", null);
@@ -104,7 +105,7 @@ export default function Customers() {
                     <div className="flex flex-wrap items-center gap-2">
                       <MembershipBadge customerId={customer.id} />
                       <Badge variant={customer.archived_at ? "outline" : customer.status === "active" ? "default" : "secondary"}>
-                        {customer.archived_at ? t("customers.archived") : customer.status === "active" ? t("customers.active") : t("customers.inactive")}
+                        {customer.archived_at ? t("customers.archived") : customer.status === "active" ? t("customers.active") : customer.signup_pending ? t("customers.pendingApproval") : t("customers.inactive")}
                       </Badge>
                     </div>
                   </Link>

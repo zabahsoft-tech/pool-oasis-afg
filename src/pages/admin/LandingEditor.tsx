@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Save, Send, Undo2, ExternalLink, Plus, Trash2, ArrowUp, ArrowDown } from "lucide-react";
 import { toast } from "sonner";
-import { fetchDraftLanding, saveDraft, publishLanding, revertDraft } from "@/lib/landing/api";
+import { fetchDraftLanding, saveDraft, publishLanding, revertDraft, removeUnusedLandingMedia } from "@/lib/landing/api";
 import type { LandingContent } from "@/lib/landing/types";
 import { ICON_OPTIONS } from "@/lib/landing/types";
 import { DEFAULT_LANDING } from "@/lib/landing/defaults";
@@ -75,13 +75,20 @@ export default function LandingEditor() {
   }
   async function handlePublish() {
     setPublishing(true);
-    try { await saveDraft({ ...c, footer: normalizePhoneFields(c.footer) }); await publishLanding(); toast.success(t("landingEditor.published")); }
+    try {
+      const live = { ...c, footer: normalizePhoneFields(c.footer) };
+      await saveDraft(live); await publishLanding(); toast.success(t("landingEditor.published"));
+      // Withdrawn photos are deleted so their old links stop working.
+      try { await removeUnusedLandingMedia(live); } catch { toast.warning(t("landingEditor.cleanupFailed")); }
+    }
     catch (e: any) { toast.error(e.message); }
     finally { setPublishing(false); }
   }
   async function handleRevert() {
     if (!confirm(t("landingEditor.confirmRevert"))) return;
-    try { await revertDraft(); const fresh = await fetchDraftLanding(); setContent(fresh.hero?.title ? fresh : DEFAULT_LANDING); toast.success(t("landingEditor.reverted")); }
+    try { await revertDraft(); const fresh = await fetchDraftLanding(); setContent(fresh.hero?.title ? fresh : DEFAULT_LANDING); toast.success(t("landingEditor.reverted"));
+      if (fresh.hero?.title) { try { await removeUnusedLandingMedia(fresh); } catch { toast.warning(t("landingEditor.cleanupFailed")); } }
+    }
     catch (e: any) { toast.error(e.message); }
   }
 

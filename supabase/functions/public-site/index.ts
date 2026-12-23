@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
 import { phoneSchema } from "../_shared/phone.ts";
+import { collectMediaRefs, mediaUrl, validMediaPath } from "./media.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status });
@@ -27,24 +28,55 @@ async function sign(bucket: string, path: string) {
   return data?.signedUrl ?? null;
 }
 
-// Media references inside blocks are stored as "media:<path>"; replace with signed URLs.
-async function signMedia(value: unknown, tenantId: string): Promise<unknown> {
+// Media references inside blocks are stored as "media:<path>"; replace them with links to
+// this function, which re-checks on every request that the site is still published.
+function signMedia(value: unknown, tenantId: string, username: string): unknown {
   if (typeof value === "string" && value.startsWith("media:")) {
     const path = value.slice(6);
-    if (!path.startsWith(tenantId + "/")) return null;
-    return await sign(MEDIA, path);
+    if (!path.startsWith(tenantId + "/") || !validMediaPath(path)) return null;
+    return mediaUrl(Deno.env.get("SUPABASE_URL")!, username, path);
   }
-  if (Array.isArray(value)) return Promise.all(value.map((v) => signMedia(v, tenantId)));
+  if (Array.isArray(value)) return value.map((v) => signMedia(v, tenantId, username));
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value)) out[k] = await signMedia(v, tenantId);
+    for (const [k, v] of Object.entries(value)) out[k] = signMedia(v, tenantId, username);
     return out;
   }
   return value;
 }
 
+const MediaQuery = z.object({ u: z.string().min(1).max(40), m: z.string().min(38).max(260).refine(validMediaPath) });
+const notFound = () => new Response("Not found", { status: 404, headers: { ...corsHeaders, "Cache-Control": "no-store" } });
+
+// Serves one photo, only while the pool is active, its site is published and
+// published content still uses that photo.
+async function serveMedia(url: URL): Promise<Response> {
+  const q = MediaQuery.safeParse({ u: url.searchParams.get("u") ?? "", m: url.searchParams.get("m") ?? "" });
+  if (!q.success) return notFound();
+  const username = q.data.u.replace(/^@/, "").toLowerCase();
+  const { data: tenant } = await admin.from("tenants").select("id").ilike("username", username).eq("status", "active").maybeSingle();
+  if (!tenant || !q.data.m.startsWith(tenant.id + "/")) return notFound();
+  const { data: site } = await admin.from("tenant_sites").select("published, theme").eq("tenant_id", tenant.id).maybeSingle();
+  if (!site?.published) return notFound();
+  const { data: pages } = await admin.from("tenant_site_pages").select("published, seo_image").eq("tenant_id", tenant.id).not("published", "is", null);
+  const refs = collectMediaRefs([site.theme, ...(pages ?? []).map((p) => [p.published, p.seo_image])]);
+  if (!refs.has(q.data.m)) return notFound();
+  const { data: file, error } = await admin.storage.from(MEDIA).download(q.data.m);
+  if (error || !file || !file.type.startsWith("image/")) return notFound();
+  return new Response(file, {
+    headers: {
+      ...corsHeaders,
+      "Content-Type": file.type,
+      "Cache-Control": "public, max-age=300",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
+    },
+  });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method === "GET") return serveMedia(new URL(req.url));
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   let raw: unknown;
   try { raw = await req.json(); } catch { return json({ error: "invalid_json" }, 400); }
@@ -53,7 +85,7 @@ Deno.serve(async (req) => {
   const b = parsed.data;
   const username = b.username.replace(/^@/, "").toLowerCase();
 
-  const { data: tenant } = await admin.from("tenants").select("id, logo_url, slug").ilike("username", username).eq("status", "active").maybeSingle();
+  const { data: tenant } = await admin.from("tenants").select("id, logo_url, slug, username").ilike("username", username).eq("status", "active").maybeSingle();
   if (!tenant) return json({ error: "not_found" }, 404);
 
   if (b.action === "contact") {
@@ -78,10 +110,11 @@ Deno.serve(async (req) => {
     site.tenant.slug = tenant.slug;
     site.tenant.logo_url = logo ? (/^https?:/i.test(logo) ? logo : await sign("tenant-logos", logo)) : null;
   }
+  const publicName = tenant.username ?? username;
   if (site.page) {
-    site.page.blocks = await signMedia(site.page.blocks, tenant.id);
-    site.page.seo_image = await signMedia(site.page.seo_image, tenant.id);
+    site.page.blocks = signMedia(site.page.blocks, tenant.id, publicName);
+    site.page.seo_image = signMedia(site.page.seo_image, tenant.id, publicName);
   }
-  if (site.theme) site.theme = await signMedia(site.theme, tenant.id);
+  if (site.theme) site.theme = signMedia(site.theme, tenant.id, publicName);
   return json(site);
 });

@@ -11,7 +11,9 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ArrowLeft, Plus, Pencil, Printer, Activity, Wallet, Clock, CalendarDays, Ticket, TrendingUp, LogIn, Star, Archive, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Printer, Activity, Wallet, Clock, CalendarDays, Ticket, TrendingUp, LogIn, Star, Archive, RotateCcw, Trash2, UserCheck } from "lucide-react";
+import { toast } from "sonner";
+import { localizedError } from "@/lib/feedback";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, AreaChart, Area } from "recharts";
 import { MembershipBadge } from "@/components/MembershipBadge";
 import { SellMembershipDialog } from "@/components/SellMembershipDialog";
@@ -32,6 +34,7 @@ export default function CustomerDetail() {
   const { id } = useParams();
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
+  const [approving, setApproving] = useState(false);
   const nav = useNavigate();
   const { tenant, roles, canViewAccounting, canManageAccounting } = useAuth();
   const [archiveOpen, setArchiveOpen] = useState(false);
@@ -114,6 +117,16 @@ export default function CustomerDetail() {
   if (!data.customer) return <div className="text-muted-foreground p-8 text-center">404</div>;
   const c = data.customer;
   const canManageCustomers = roles.includes("tenant_admin") || roles.includes("super_admin");
+  const canApproveCustomers = canManageCustomers || roles.includes("receptionist");
+  const approveSignup = async () => {
+    setApproving(true);
+    const { data: saved, error } = await (supabase.from("customers") as any).update({ status: "active", signup_pending: false }).eq("id", id).select("id");
+    setApproving(false);
+    if (error || !saved?.length) { toast.error(localizedError(error ?? "not_authorized")); return; }
+    toast.success(t("customers.approvedToast"));
+    qc.invalidateQueries({ queryKey: ["customer-full", id] });
+    qc.invalidateQueries({ queryKey: ["customers"] });
+  };
   const dayName = (i: number) => appDate(new Date(2024, 0, 7 + i), i18n.language, { weekday: "short" });
   const maxHour = Math.max(1, ...stats.hours);
 
@@ -167,12 +180,13 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 <span className="font-mono" dir="ltr">{c.member_code}</span>
                 {c.phone && <span dir="ltr">· {c.phone}</span>}
-                <Badge variant={c.archived_at ? "outline" : c.status === "active" ? "default" : "secondary"}>{c.archived_at ? t("customers.archived") : c.status === "active" ? t("customers.active") : t("customers.inactive")}</Badge>
+                <Badge variant={c.archived_at ? "outline" : c.status === "active" ? "default" : "secondary"}>{c.archived_at ? t("customers.archived") : c.status === "active" ? t("customers.active") : c.signup_pending ? t("customers.pendingApproval") : t("customers.inactive")}</Badge>
                 <MembershipBadge customerId={c.id} size="md" />
               </div>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
+            {!c.archived_at && c.signup_pending && c.status !== "active" && canApproveCustomers && <Button size="sm" title={t("customers.pendingHint")} disabled={approving} onClick={approveSignup}><UserCheck className="h-4 w-4 me-2" />{t("customers.approve")}</Button>}
             {!c.archived_at && <SellMembershipDialog customerId={c.id} trigger={<Button size="sm"><Plus className="h-4 w-4 me-2" />{t("memberships.sell")}</Button>} />}
             {!c.archived_at && <Button size="sm" variant="outline" asChild><Link to="/app/visits"><LogIn className="h-4 w-4 me-2" />{t("visits.checkIn")}</Link></Button>}
             <Button size="sm" variant="outline" asChild><Link to={`/app/customers/${c.id}/edit`}><Pencil className="h-4 w-4 me-2" />{t("customers.cx.edit")}</Link></Button>
