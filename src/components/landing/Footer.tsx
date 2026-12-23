@@ -4,6 +4,8 @@ import { Mail, Phone, MessageCircle, MapPin, Clock, Twitter, Facebook, Instagram
 import { WaveDivider } from "./aquatic/WaveDivider";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useBranding } from "@/lib/branding/useBranding";
+import { useTranslation } from "react-i18next";
+import { DeveloperCredit } from "@/components/DeveloperCredit";
 
 const SOCIAL_ICONS: Record<string, typeof Globe> = {
   twitter: Twitter, x: Twitter, facebook: Facebook, instagram: Instagram,
@@ -15,6 +17,8 @@ function SocialIcon({ platform }: { platform: string }) {
 }
 
 export function Footer({ data, lang }: { data: LandingContent["footer"]; lang: string }) {
+  const { t } = useTranslation();
+  const brand = useBranding();
   const address = pickText(data.address, lang);
   const hours = pickText(data.hours, lang);
   const waNumber = data.whatsapp.replace(/[^\d+]/g, "");
@@ -23,12 +27,12 @@ export function Footer({ data, lang }: { data: LandingContent["footer"]; lang: s
       <div aria-hidden className="absolute -top-px left-0 right-0 -translate-y-full text-muted/60">
         <WaveDivider colorClassName="text-muted/60" />
       </div>
-      <div className="max-w-6xl mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
+      <div className="max-w-6xl mx-auto px-6 py-14 md:py-16 grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8">
 
         <div className="md:col-span-5 space-y-4">
           <div className="flex items-center gap-2">
-            <BrandLogo size={36} />
-            <span className="font-semibold text-lg">{useBranding().name}</span>
+            <BrandLogo size={44} />
+            <span className="font-display font-semibold text-xl">{brand.name}</span>
           </div>
           <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">{pickText(data.tagline, lang)}</p>
           {data.social.length > 0 && (
@@ -45,7 +49,7 @@ export function Footer({ data, lang }: { data: LandingContent["footer"]; lang: s
         </div>
 
         <div className="md:col-span-4">
-          <div className="font-semibold text-sm mb-3">Contact</div>
+          <div className="font-semibold text-sm mb-4">{t("platformFooter.contact")}</div>
           <ul className="space-y-2.5 text-sm">
             {data.email && (
               <li><a href={`mailto:${data.email}`} className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
@@ -81,7 +85,7 @@ export function Footer({ data, lang }: { data: LandingContent["footer"]; lang: s
           </ul>
         </div>
 
-        <div className="md:col-span-3 grid grid-cols-2 gap-6">
+        <nav aria-label={t("platformFooter.links")} className="md:col-span-3 grid grid-cols-2 gap-6">
           {data.columns.map((col) => (
             <div key={col.id}>
               <div className="font-semibold text-sm mb-3">{pickText(col.title, lang)}</div>
@@ -92,11 +96,12 @@ export function Footer({ data, lang }: { data: LandingContent["footer"]; lang: s
               </ul>
             </div>
           ))}
-        </div>
+        </nav>
       </div>
       <div className="border-t">
-        <div className="max-w-6xl mx-auto px-6 py-4 text-xs text-muted-foreground text-center">
-          {pickText(data.copyright, lang)}
+        <div className="max-w-6xl mx-auto flex flex-col items-center justify-between gap-3 px-6 py-5 text-xs text-muted-foreground text-center md:flex-row md:text-start">
+          <p>{pickText(data.copyright, lang)}</p>
+          <DeveloperCredit />
         </div>
       </div>
     </footer>

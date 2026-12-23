@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/BrandLogo";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -8,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { toast } from "sonner";
-import { Waves, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { SEO } from "@/components/SEO";
 
 export default function ForgotPassword() {
@@ -40,9 +41,7 @@ export default function ForgotPassword() {
       <div className="w-full max-w-md">
         <div className="flex justify-between items-center mb-6">
           <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Waves className="h-5 w-5" />
-            </div>
+            <BrandLogo size={36} />
             <span className="font-semibold">{t("app.name")}</span>
           </Link>
           <div className="w-32"><LanguageSwitcher /></div>

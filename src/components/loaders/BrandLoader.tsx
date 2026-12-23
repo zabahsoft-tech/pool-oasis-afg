@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useBranding } from "@/lib/branding/useBranding";
 
 const MESSAGES = ["loader.connecting", "loader.preparing", "loader.almost"] as const;
@@ -26,11 +27,7 @@ export function BrandLoader() {
           <svg aria-hidden viewBox="0 0 200 40" preserveAspectRatio="none" className="absolute bottom-0 h-1/2 w-[200%] animate-loader-wave fill-primary/25">
             <path d="M0 20 Q25 0 50 20 T100 20 T150 20 T200 20 V40 H0Z" />
           </svg>
-          {brand.logoUrl ? (
-            <img src={brand.logoUrl} alt="" className="relative h-12 w-12 object-contain" />
-          ) : (
-            <span className="relative text-3xl font-bold text-primary">{brand.shortName.charAt(0)}</span>
-          )}
+          <BrandLogo size={56} className="relative rounded-full bg-transparent ring-0" />
         </div>
       </div>
       <div className="relative space-y-2 text-center">

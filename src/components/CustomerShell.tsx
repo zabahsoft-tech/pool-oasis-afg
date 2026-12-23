@@ -1,3 +1,4 @@
+import { DeveloperCredit } from "@/components/DeveloperCredit";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -62,7 +63,7 @@ export function CustomerShell() {
       <main className="flex-1 w-full p-4 md:p-6 lg:px-8">
         <Outlet />
       </main>
-      <div className="text-center text-xs text-muted-foreground py-4 truncate">{user?.email}</div>
+      <footer className="flex flex-col items-center gap-2 border-t px-4 py-5"><div className="max-w-full truncate text-xs text-muted-foreground">{user?.email}</div><DeveloperCredit /></footer>
     </div>
   );
 }

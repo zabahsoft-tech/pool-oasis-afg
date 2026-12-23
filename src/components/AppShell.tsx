@@ -1,3 +1,5 @@
+import { DeveloperCredit } from "@/components/DeveloperCredit";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { isOfficerOnly, officerPathAllowed } from "@/lib/hr/attendanceDesk";
 import { useTranslation } from "react-i18next";
@@ -79,7 +81,7 @@ export function AppShell({ variant = "tenant" }: Props) {
                 <AppSidebarTrigger />
               </div>
               <div className="md:hidden flex items-center gap-2 min-w-0">
-                <TenantLogo logoUrl={tenant?.logo_url} name={tenant?.name} size={30} />
+                {variant === "admin" || !tenant ? <BrandLogo size={30} /> : <TenantLogo logoUrl={tenant.logo_url} name={tenant.name} size={30} />}
                 <span className="font-display font-semibold text-sm truncate">{tenant?.name || brand.shortName}</span>
               </div>
               <div className="hidden md:flex items-center gap-2 min-w-0">
@@ -108,6 +110,7 @@ export function AppShell({ variant = "tenant" }: Props) {
           <main key={typeof window !== "undefined" ? window.location.pathname : ""} className="flex-1 w-full min-w-0 px-4 py-4 md:px-6 lg:px-8 md:py-6 pb-24 md:pb-10 animate-fade-in bg-gradient-to-b from-muted/30 to-background">
             <Outlet />
           </main>
+          <footer className="flex justify-center border-t border-border/60 px-4 pt-4 pb-24 md:pb-5"><DeveloperCredit /></footer>
         </div>
 
         <MobileBottomNav variant={variant} />

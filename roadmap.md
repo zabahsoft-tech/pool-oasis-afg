@@ -278,3 +278,8 @@
 - [x] Staff screen: add form choice, clear label, hide login-only actions, and a "Give login" action that then counts toward the limit.
 - [x] Rolled-back database check: desk, clock-in, salary, payroll include them; plan usage unchanged (3 → 3). 17 app + 9 function tests pass.
 - [ ] Open the Staff screen signed in to confirm visually; blocked because a signed-in preview session is unavailable.
+
+# Consistent Wave Z branding and footer
+- [x] Unify platform and loading logos; preserve tenant logos and branding controls.
+- [x] Enhance footer and add localized ZSoft credit to marketing and signed-in shells.
+- [x] Verify five marketing and five account pages in EN/FA/PS, failed-logo fallback, reduced-motion loader, isolated admin/customer shell credits, developer link and clean build. Real signed-in shell verification remains unavailable.

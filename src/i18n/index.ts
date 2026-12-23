@@ -61,6 +61,14 @@ for (const [language, labels] of Object.entries(calendarTranslations)) {
 
 export default i18n;
 
+for (const [language, labels] of Object.entries({
+  en: { developedBy: "Developed by", contact: "Contact", links: "Footer links" },
+  "fa-AF": { developedBy: "توسعه‌یافته توسط", contact: "تماس با ما", links: "پیوندهای پاورقی" },
+  ps: { developedBy: "جوړ شوی د", contact: "له موږ سره اړیکه", links: "د پاڼې پای لینکونه" },
+})) {
+  i18n.addResourceBundle(language, "translation", { platformFooter: labels }, true, true);
+}
+
 import { marketingTranslations } from "./marketingTranslations";
 for (const [language, labels] of Object.entries(marketingTranslations)) {
   i18n.addResourceBundle(language === 'fa' ? 'fa-AF' : language, 'translation', { marketing: labels }, true, true);

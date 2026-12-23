@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/BrandLogo";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { normalizePhone, isValidPhone } from "@/lib/phone";
 import { useState } from "react";
@@ -10,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { toast } from "sonner";
-import { Waves, Eye, EyeOff, ArrowLeft, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, ArrowRight } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { SEO } from "@/components/SEO";
 
@@ -115,9 +116,7 @@ export default function SignupPool() {
       <div className="w-full max-w-lg">
         <div className="flex justify-between items-center mb-6">
           <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Waves className="h-5 w-5" />
-            </div>
+            <BrandLogo size={36} />
             <span className="font-semibold">{t("app.name")}</span>
           </Link>
           <div className="w-32"><LanguageSwitcher /></div>

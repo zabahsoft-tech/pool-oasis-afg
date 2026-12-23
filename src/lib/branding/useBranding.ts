@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
+export const PLATFORM_LOGO = "/brand/logo-z-wave.png";
+
 export type Branding = {
   name: string;
   shortName: string;
@@ -16,7 +18,7 @@ export type Branding = {
 const DEFAULTS: Branding = {
   name: "AquaPool",
   shortName: "AquaPool",
-  logoUrl: null,
+  logoUrl: PLATFORM_LOGO,
   logoDarkUrl: null,
   faviconUrl: null,
   ogImageUrl: null,
@@ -41,7 +43,7 @@ export function useBranding(): Branding {
   return {
     name: data.brand_name || DEFAULTS.name,
     shortName: data.brand_short_name || data.brand_name || DEFAULTS.shortName,
-    logoUrl: data.logo_url || null,
+    logoUrl: data.logo_url || PLATFORM_LOGO,
     logoDarkUrl: data.logo_dark_url || null,
     faviconUrl: data.favicon_url || null,
     ogImageUrl: data.og_image_url || null,
