@@ -218,6 +218,7 @@ export type Database = {
       cashbox_sessions: {
         Row: {
           closed_at: string | null
+          closed_by: string | null
           closing_amount: number | null
           created_at: string
           expected_cash: number | null
@@ -226,6 +227,9 @@ export type Database = {
           opened_at: string
           opening_float: number
           operator_id: string
+          overage_approved_at: string | null
+          overage_approved_by: string | null
+          overage_held: number
           status: Database["public"]["Enums"]["cashbox_status"]
           tenant_id: string
           updated_at: string
@@ -234,6 +238,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           closed_at?: string | null
+          closed_by?: string | null
           closing_amount?: number | null
           created_at?: string
           expected_cash?: number | null
@@ -242,6 +247,9 @@ export type Database = {
           opened_at?: string
           opening_float?: number
           operator_id: string
+          overage_approved_at?: string | null
+          overage_approved_by?: string | null
+          overage_held?: number
           status?: Database["public"]["Enums"]["cashbox_status"]
           tenant_id: string
           updated_at?: string
@@ -249,6 +257,7 @@ export type Database = {
         }
         Update: {
           closed_at?: string | null
+          closed_by?: string | null
           closing_amount?: number | null
           created_at?: string
           expected_cash?: number | null
@@ -257,6 +266,9 @@ export type Database = {
           opened_at?: string
           opening_float?: number
           operator_id?: string
+          overage_approved_at?: string | null
+          overage_approved_by?: string | null
+          overage_held?: number
           status?: Database["public"]["Enums"]["cashbox_status"]
           tenant_id?: string
           updated_at?: string
@@ -356,6 +368,7 @@ export type Database = {
           photo_url: string | null
           postal_code: string | null
           preferred_language: string | null
+          signup_pending: boolean
           status: Database["public"]["Enums"]["customer_status"]
           swim_level: string | null
           tenant_id: string
@@ -389,6 +402,7 @@ export type Database = {
           photo_url?: string | null
           postal_code?: string | null
           preferred_language?: string | null
+          signup_pending?: boolean
           status?: Database["public"]["Enums"]["customer_status"]
           swim_level?: string | null
           tenant_id: string
@@ -421,6 +435,7 @@ export type Database = {
           photo_url?: string | null
           postal_code?: string | null
           preferred_language?: string | null
+          signup_pending?: boolean
           status?: Database["public"]["Enums"]["customer_status"]
           swim_level?: string | null
           tenant_id?: string
@@ -4552,6 +4567,34 @@ export type Database = {
         }
         Returns: undefined
       }
+      approve_shift_overage: {
+        Args: { _session_id: string }
+        Returns: {
+          closed_at: string | null
+          closed_by: string | null
+          closing_amount: number | null
+          created_at: string
+          expected_cash: number | null
+          id: string
+          notes: string | null
+          opened_at: string
+          opening_float: number
+          operator_id: string
+          overage_approved_at: string | null
+          overage_approved_by: string | null
+          overage_held: number
+          status: Database["public"]["Enums"]["cashbox_status"]
+          tenant_id: string
+          updated_at: string
+          variance: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "cashbox_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       approve_topup: { Args: { _id: string }; Returns: undefined }
       archive_package: { Args: { _package_id: string }; Returns: Json }
       assign_locker_rental: {
@@ -4809,6 +4852,7 @@ export type Database = {
         Args: { _closing_amount: number; _session_id: string }
         Returns: {
           closed_at: string | null
+          closed_by: string | null
           closing_amount: number | null
           created_at: string
           expected_cash: number | null
@@ -4817,6 +4861,9 @@ export type Database = {
           opened_at: string
           opening_float: number
           operator_id: string
+          overage_approved_at: string | null
+          overage_approved_by: string | null
+          overage_held: number
           status: Database["public"]["Enums"]["cashbox_status"]
           tenant_id: string
           updated_at: string
@@ -5203,6 +5250,7 @@ export type Database = {
         Args: { _opening_float: number }
         Returns: {
           closed_at: string | null
+          closed_by: string | null
           closing_amount: number | null
           created_at: string
           expected_cash: number | null
@@ -5211,6 +5259,9 @@ export type Database = {
           opened_at: string
           opening_float: number
           operator_id: string
+          overage_approved_at: string | null
+          overage_approved_by: string | null
+          overage_held: number
           status: Database["public"]["Enums"]["cashbox_status"]
           tenant_id: string
           updated_at: string
@@ -5468,6 +5519,7 @@ export type Database = {
           photo_url: string | null
           postal_code: string | null
           preferred_language: string | null
+          signup_pending: boolean
           status: Database["public"]["Enums"]["customer_status"]
           swim_level: string | null
           tenant_id: string
