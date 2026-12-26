@@ -21,6 +21,7 @@ import { supplierTranslations } from "./supplierTranslations";
 import { financeClarityTranslations } from "./financeClarityTranslations";
 import { rentalTranslations } from "./rentalTranslations";
 import { calendarTranslations } from "./calendarTranslations";
+import { publicPricingTranslations } from "./publicPricingTranslations";
 
 export const SUPPORTED_LANGUAGES = [
   { code: "fa-AF", label: "دری", dir: "rtl" },
@@ -60,6 +61,10 @@ for (const [language, labels] of Object.entries(calendarTranslations)) {
 }
 
 export default i18n;
+
+for (const [language, labels] of Object.entries(publicPricingTranslations)) {
+  i18n.addResourceBundle(language, "translation", { publicPricing: labels }, true, true);
+}
 
 for (const [language, labels] of Object.entries({
   en: { title: "Free trial", active: "Trial active", expired: "Trial expired", remaining: "{{days}} days remaining", ends: "Trial expires", none: "No free trial" },

@@ -14,7 +14,7 @@ export default function PricingPage() {
     <MarketingLayout content={content}>
       <SEO title="Pricing — ZPool" description="Simple wallet-funded plans for swimming pools. Upgrade any time and keep your records." path="/pricing" />
       <PageHero eyebrow={t("marketing.nav.pricing")} title={t("marketing.pricing.title")} subtitle={t("marketing.pricing.subtitle")} />
-      <Reveal><Pricing data={{ ...content.pricing, enabled: true }} lang={i18n.language || "en"} /></Reveal>
+      <Reveal><Pricing data={{ ...content.pricing, enabled: true }} lang={i18n.language || "en"} detailed /></Reveal>
       <section className="max-w-3xl mx-auto px-6 py-12">
         <Accordion type="single" collapsible>
           {[1, 2, 3].map((n, i) => (
