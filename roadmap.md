@@ -289,3 +289,8 @@
 - [x] Allow editing and safe removal/restoration of built-in paid plans; show saved plan names.
 - [x] Verify filtering, editing, removal and restore with sample browser responses in EN/FA/PS; public pricing reads real Pro/Enterprise, 25 tests pass and preview build is clean.
 - [x] Owner chose paid access after trial expiry. Confirmed saved after-trial setting is already `locked` and the existing enforcement requires a current paid plan; no subscription dates or balances changed.
+
+# Website contact form and settings
+- [ ] Store validated contact submissions and restrict the inbox to super admins.
+- [ ] Add localized contact form, inbox, and shared dynamic social links.
+- [ ] Verify submission readback, privacy, settings, and layouts.
