@@ -12,6 +12,11 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { toast } from "sonner";
 import { Plus, Save, Archive } from "lucide-react";
 import { TrialSettingsCard } from "./TrialSettingsCard";
+import { isPaidCatalogPlan } from "@/lib/planCatalog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const FEATURE_KEYS = [
   "pos", "lockers", "sessions", "keys_management",
@@ -31,7 +36,7 @@ export function PlansTab() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [editing, setEditing] = useState<Plan | null>(null);
-  const planName = (code: string) => t(`superAdmin.planName.${code}`, code);
+  const [showRemoved, setShowRemoved] = useState(false);
 
   const { data: plans = [] } = useQuery<Plan[]>({
     queryKey: ["admin-plans"],
@@ -54,7 +59,7 @@ export function PlansTab() {
       return data;
     },
     onSuccess: (p: any) => { qc.invalidateQueries({ queryKey: ["admin-plans"] }); setEditing(p as Plan); },
-    onError: (e: any) => toast.error(e.message),
+    onError: () => toast.error(t("plans.saveFailed")),
   });
 
   return (
@@ -68,14 +73,18 @@ export function PlansTab() {
 
       <TrialSettingsCard plans={plans} />
 
+      <p className="text-sm text-muted-foreground">{t("plans.catalogHint")}</p>
+      <Button variant="outline" size="sm" onClick={() => setShowRemoved(!showRemoved)}>
+        {showRemoved ? t("plans.showActive") : t("plans.showRemoved")}
+      </Button>
+
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
-        {plans.map((p) => (
-          <Card key={p.id} className={p.archived_at ? "opacity-50" : "cursor-pointer hover:bg-accent/30"}
-            onClick={() => setEditing(p)}>
+        {plans.filter(isPaidCatalogPlan).filter((p) => showRemoved ? !!p.archived_at : !p.archived_at).map((p) => (
+          <Card key={p.id} className={p.archived_at ? "opacity-70" : ""}>
             <CardHeader>
               <CardTitle className="text-base flex items-center justify-between">
-                <span>{["free", "pro", "enterprise"].includes(p.code) ? planName(p.code) : p.name}</span>
-                {p.is_default && <Badge variant="secondary">{t("plans.default")}</Badge>}
+                <span>{p.name}</span>
+                {p.archived_at && <Badge variant="secondary">{t("plans.removed")}</Badge>}
               </CardTitle>
               <div className="text-xs text-muted-foreground"><bdi dir="ltr">{p.code}</bdi></div>
             </CardHeader>
@@ -88,6 +97,9 @@ export function PlansTab() {
               <div className="text-xs text-muted-foreground">
                 {Object.values(p.features ?? {}).filter(Boolean).length} / {FEATURE_KEYS.length} {t("plans.featuresOn")}
               </div>
+              <Button variant="outline" size="sm" onClick={() => setEditing(p)} aria-label={t("plans.editNamed", { name: p.name })}>
+                {t("common.edit")}
+              </Button>
             </CardContent>
           </Card>
         ))}
@@ -102,7 +114,14 @@ function PlanDrawer({ plan, onClose }: { plan: Plan | null; onClose: () => void 
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [form, setForm] = useState<Plan | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   useEffect(() => { setForm(plan); }, [plan?.id]);
+
+  const refreshPlans = () => {
+    for (const key of ["admin-plans", "tenant-available-plans", "admin-tenant-plan-options", "tenant-billing", "plan-features", "trial-settings"]) {
+      qc.invalidateQueries({ queryKey: [key] });
+    }
+  };
 
   const save = useMutation({
     mutationFn: async () => {
@@ -117,8 +136,8 @@ function PlanDrawer({ plan, onClose }: { plan: Plan | null; onClose: () => void 
       }).eq("id", form.id);
       if (error) throw error;
     },
-    onSuccess: () => { toast.success(t("common.saved")); qc.invalidateQueries({ queryKey: ["admin-plans"] }); },
-    onError: (e: any) => toast.error(e.message),
+    onSuccess: () => { toast.success(t("common.saved")); refreshPlans(); onClose(); },
+    onError: () => toast.error(t("plans.saveFailed")),
   });
   const archive = useMutation({
     mutationFn: async () => {
@@ -128,8 +147,8 @@ function PlanDrawer({ plan, onClose }: { plan: Plan | null; onClose: () => void 
         .eq("id", form.id);
       if (error) throw error;
     },
-    onSuccess: () => { toast.success(t("common.saved")); qc.invalidateQueries({ queryKey: ["admin-plans"] }); onClose(); },
-    onError: (e: any) => toast.error(e.message),
+    onSuccess: () => { toast.success(t("common.saved")); refreshPlans(); onClose(); },
+    onError: () => toast.error(t("plans.saveFailed")),
   });
 
   return (
@@ -138,12 +157,12 @@ function PlanDrawer({ plan, onClose }: { plan: Plan | null; onClose: () => void 
         {form && (
           <>
             <SheetHeader>
-              <SheetTitle>{["free", "pro", "enterprise"].includes(form.code) ? t(`superAdmin.planName.${form.code}`) : form.name}</SheetTitle>
+              <SheetTitle>{form.name}</SheetTitle>
               <div className="text-xs text-muted-foreground"><bdi dir="ltr">{form.code}</bdi></div>
             </SheetHeader>
             <div className="space-y-3 mt-4">
               <Field label={t("common.name")}>
-                <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                <Input aria-label={t("common.name")} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               </Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label={t("superAdmin.customerCap")}>
@@ -189,17 +208,30 @@ function PlanDrawer({ plan, onClose }: { plan: Plan | null; onClose: () => void 
                 <Button onClick={() => save.mutate()} disabled={save.isPending}>
                   <Save className="h-4 w-4 me-1" /> {t("common.save")}
                 </Button>
-                {!form.is_default && (
-                  <Button variant="outline" onClick={() => archive.mutate()}>
-                    <Archive className="h-4 w-4 me-1" />
-                    {form.archived_at ? t("plans.unarchive") : t("plans.archive")}
-                  </Button>
-                )}
+                <Button variant="outline" disabled={archive.isPending || save.isPending}
+                  onClick={() => form.archived_at ? archive.mutate() : setConfirmRemove(true)}>
+                  <Archive className="h-4 w-4 me-1" />
+                  {form.archived_at ? t("plans.unarchive") : t("plans.remove")}
+                </Button>
               </div>
             </div>
           </>
         )}
       </SheetContent>
+      <AlertDialog open={confirmRemove} onOpenChange={setConfirmRemove}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("plans.removeTitle", { name: plan?.name })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("plans.removeDescription")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction disabled={archive.isPending} onClick={(event) => { event.preventDefault(); archive.mutate(); }}>
+              {t("plans.remove")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Sheet>
   );
 }

@@ -7,6 +7,7 @@ import { pickText } from "@/lib/landing/text";
 import { Check } from "lucide-react";
 import { PoolTilePattern } from "./aquatic/PoolTilePattern";
 import { WaterDrop } from "./aquatic/WaterDrop";
+import { isPaidCatalogPlan } from "@/lib/planCatalog";
 
 type Plan = {
   id: string;
@@ -22,7 +23,8 @@ export function Pricing({ data, lang }: { data: LandingContent["pricing"]; lang:
   useEffect(() => {
     supabase.from("plans").select("id, name, monthly_fee, features, code")
       .is("archived_at", null)
-      .then(({ data }) => setPlans((data as any) || []));
+      .order("monthly_fee")
+      .then(({ data }) => setPlans(((data as Plan[]) || []).filter(isPaidCatalogPlan)));
   }, []);
 
   if (!data.enabled) return null;

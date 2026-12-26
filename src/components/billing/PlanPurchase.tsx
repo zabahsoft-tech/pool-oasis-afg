@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { callTenantBilling, priceForPeriod, quotePlan, type BillingPeriod, type Plan, type PurchaseResult } from "@/lib/billing";
 import { usePlanBilling } from "@/hooks/usePlanBilling";
+import { isOfferedPlan } from "@/lib/planCatalog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -57,10 +58,7 @@ export function PlanPurchase() {
     [selected, period, overview],
   );
 
-  const planName = (plan: Plan) =>
-    ["free", "pro", "enterprise"].includes(plan.code)
-      ? t(`superAdmin.planName.${plan.code}`, plan.name)
-      : plan.name;
+  const planName = (plan: Plan) => plan.name;
 
   if (isLoading || plansLoading) {
     return <div className="space-y-3"><Skeleton className="h-24 w-full" /><Skeleton className="h-64 w-full" /></div>;
@@ -87,7 +85,7 @@ export function PlanPurchase() {
               <p className="mt-1 text-sm text-muted-foreground">{t("billing.chooseSubtitle")}</p>
             </div>
             <div className="text-end">
-              <Badge variant={overview.expired ? "destructive" : "secondary"}>{t(`superAdmin.planName.${overview.plan_code}`, overview.plan_name)}</Badge>
+              <Badge variant={overview.expired ? "destructive" : "secondary"}>{overview.plan_name}</Badge>
               <div className="mt-1 text-xs text-muted-foreground">
                 {overview.paid_until
                   ? `${t(overview.expired ? "billing.expiredOn" : "billing.paidThrough")}: ${appDate(new Date(overview.paid_until), i18n.language)}`
@@ -108,7 +106,7 @@ export function PlanPurchase() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {plans.map((plan) => {
+            {plans.filter(isOfferedPlan).map((plan) => {
               const amount = priceForPeriod(plan, period);
               const isCurrent = overview.plan_id === plan.id;
               const savings = plan.monthly_fee * plan.annual_free_months;

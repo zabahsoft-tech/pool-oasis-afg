@@ -41,7 +41,7 @@ export default function LandingEditor() {
       const seeded = c && c.hero && c.hero.title ? c : DEFAULT_LANDING;
       setContent(seeded);
     }).catch(() => setContent(DEFAULT_LANDING));
-    supabase.from("plans").select("id, name").is("archived_at", null)
+    supabase.from("plans").select("id, name").is("archived_at", null).neq("code", "free")
       .then(({ data }) => setPlans((data as any) || []));
   }, []);
 

@@ -48,11 +48,10 @@ export function TrialSettingsCard({ plans }: { plans: PlanOption[] }) {
     onError: (e: any) => toast.error(t(`plans.trial.errors.${e?.message}`, { defaultValue: t("plans.trial.errors.generic") })),
   });
 
-  const planLabel = (p: PlanOption) =>
-    ["free", "pro", "enterprise"].includes(p.code) ? t(`superAdmin.planName.${p.code}`) : p.name;
+  const planLabel = (p: PlanOption) => p.name;
   const daysOk = trialDaysValid(form.trial_days);
   const end = trialEndFor(form, new Date());
-  const options = plans.filter((p) => !p.archived_at || p.id === form.trial_plan_id);
+  const options = plans.filter((p) => p.code !== "free" && (!p.archived_at || p.id === form.trial_plan_id));
 
   return (
     <Card>

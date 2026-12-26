@@ -283,3 +283,9 @@
 - [x] Unify platform and loading logos; preserve tenant logos and branding controls.
 - [x] Enhance footer and add localized ZSoft credit to marketing and signed-in shells.
 - [x] Verify five marketing and five account pages in EN/FA/PS, failed-logo fallback, reduced-motion loader, isolated admin/customer shell credits, developer link and clean build. Real signed-in shell verification remains unavailable.
+
+# Paid plan catalog
+- [x] Hide Free from the plan catalog and purchase choices; preserve the existing fallback.
+- [x] Allow editing and safe removal/restoration of built-in paid plans; show saved plan names.
+- [x] Verify filtering, editing, removal and restore with sample browser responses in EN/FA/PS; public pricing reads real Pro/Enterprise, 25 tests pass and preview build is clean.
+- [ ] Decide whether trial expiry should also stop Free fallback access; awaiting the owner's answer.

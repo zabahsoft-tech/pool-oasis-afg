@@ -290,9 +290,9 @@ export function TenantDetailDrawer({
               <Select dir={i18n.dir()} value={plan.plan_id ?? ""} onValueChange={(plan_id) => setPlan({ ...plan, plan_id })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {plans.map((item) => (
+                  {plans.filter((item) => item.code !== "free" && (!item.archived_at || item.id === tenant?.plan_id)).map((item) => (
                     <SelectItem key={item.id} value={item.id}>
-                      {["free", "pro", "enterprise"].includes(item.code) ? t(`superAdmin.planName.${item.code}`) : item.name}
+                      {item.name}
                     </SelectItem>
                   ))}
                 </SelectContent>

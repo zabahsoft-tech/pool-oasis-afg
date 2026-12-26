@@ -1507,6 +1507,15 @@
     "turnOff": "Turn off"
   },
   "plans": {
+    "catalogHint": "Paid plans start with Pro and Enterprise. Edit a name to offer Plus or add another paid plan. Free is not offered here.",
+    "showRemoved": "Show removed plans",
+    "showActive": "Show active plans",
+    "removed": "Removed",
+    "editNamed": "Edit {{name}}",
+    "remove": "Remove plan",
+    "removeTitle": "Remove {{name}}?",
+    "removeDescription": "Hide this plan from new purchase choices. Existing subscriptions and payment history are preserved. You can restore it later.",
+    "saveFailed": "The plan could not be saved. Please try again.",
     "title": "Plans",
     "customPlan": "Custom plan",
     "perMonth": "AFN / month",
