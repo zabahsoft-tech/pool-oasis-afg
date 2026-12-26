@@ -291,6 +291,6 @@
 - [x] Owner chose paid access after trial expiry. Confirmed saved after-trial setting is already `locked` and the existing enforcement requires a current paid plan; no subscription dates or balances changed.
 
 # Website contact form and settings
-- [ ] Store validated contact submissions and restrict the inbox to super admins.
-- [ ] Add localized contact form, inbox, and shared dynamic social links.
-- [ ] Verify submission readback, privacy, settings, and layouts.
+- [x] Store validated contact submissions and restrict the inbox to super admins.
+- [x] Add localized contact form, inbox, and shared dynamic social links.
+- [x] Verify real submission/readback and owner email, anonymous privacy, sample inbox/settings, and EN/FA/PS layouts; real signed-in admin verification remains unavailable.
