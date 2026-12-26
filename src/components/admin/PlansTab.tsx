@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "sonner";
 import { Plus, Save, Archive } from "lucide-react";
+import { TrialSettingsCard } from "./TrialSettingsCard";
 
 const FEATURE_KEYS = [
   "pos", "lockers", "sessions", "keys_management",
@@ -64,6 +65,8 @@ export function PlansTab() {
           <Plus className="h-4 w-4 me-1" /> {t("plans.new")}
         </Button>
       </div>
+
+      <TrialSettingsCard plans={plans} />
 
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
         {plans.map((p) => (

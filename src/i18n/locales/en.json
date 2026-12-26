@@ -1519,7 +1519,34 @@
     "archive": "Archive",
     "unarchive": "Restore",
     "annualFreeMonths": "Free months on annual billing",
-    "annualDiscountHint": "Annual price = monthly fee × (12 − free months)."
+    "annualDiscountHint": "Annual price = monthly fee × (12 − free months).",
+    "trial": {
+      "title": "Free trial for new pools",
+      "subtitle": "Decide whether new pools start with a free trial, how long it lasts and what it unlocks. The desktop app reads the same settings.",
+      "on": "On",
+      "off": "Off",
+      "enabled": "Give new pools a free trial",
+      "enabledHint": "When off, new pools start directly on the Free plan.",
+      "days": "Trial length (days)",
+      "access": "Access during the trial",
+      "fullAccess": "Everything, no limits",
+      "planAccess": "Same as {{plan}}",
+      "after": "When the trial ends",
+      "afterLocked": "Lock the pool until a plan is bought",
+      "afterFree": "Continue on the Free plan",
+      "previewOn": "A pool created today would be on trial until {{date}}.",
+      "previewOff": "A pool created today would start on the Free plan with no trial.",
+      "runningHint": "Pools already on a trial keep their end date; changes to access and to what happens afterwards apply to them too.",
+      "saved": "Trial settings saved",
+      "errors": {
+        "generic": "The trial settings could not be saved. Please try again.",
+        "load": "The trial settings could not be loaded.",
+        "not_authorized": "Only a super admin can change the trial settings.",
+        "invalid_trial_days": "Enter a whole number of days from 1 to 365.",
+        "invalid_trial_after": "Choose what happens when the trial ends.",
+        "plan_not_found": "That plan no longer exists or is archived. Choose another one."
+      }
+    }
   },
   "coupons": {
     "title": "Coupons",
