@@ -4034,6 +4034,8 @@ export type Database = {
           staff_cap: number | null
           status: Database["public"]["Enums"]["tenant_status"]
           tax_id: string | null
+          trial_ends_at: string | null
+          trial_started_at: string | null
           updated_at: string
           username: string | null
           website: string | null
@@ -4072,6 +4074,8 @@ export type Database = {
           staff_cap?: number | null
           status?: Database["public"]["Enums"]["tenant_status"]
           tax_id?: string | null
+          trial_ends_at?: string | null
+          trial_started_at?: string | null
           updated_at?: string
           username?: string | null
           website?: string | null
@@ -4109,6 +4113,8 @@ export type Database = {
           staff_cap?: number | null
           status?: Database["public"]["Enums"]["tenant_status"]
           tax_id?: string | null
+          trial_ends_at?: string | null
+          trial_started_at?: string | null
           updated_at?: string
           username?: string | null
           website?: string | null
@@ -4439,15 +4445,26 @@ export type Database = {
         Returns: string
       }
       _hr_recompute: { Args: { _id: string }; Returns: undefined }
-      _purchase_plan_for: {
-        Args: {
-          _period: string
-          _plan_id: string
-          _tenant_id: string
-          _user_id: string
-        }
-        Returns: Json
-      }
+      _purchase_plan_for:
+        | {
+            Args: {
+              _period: string
+              _plan_id: string
+              _tenant_id: string
+              _user_id: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _period: string
+              _plan_id: string
+              _request_id?: string
+              _tenant_id: string
+              _user_id: string
+            }
+            Returns: Json
+          }
       _wallet_write: {
         Args: {
           _amount: number
@@ -5013,6 +5030,10 @@ export type Database = {
       delete_customer_permanently: {
         Args: { _customer_id: string; _member_code: string }
         Returns: Json
+      }
+      delete_inactive_partner: {
+        Args: { _partner_id: string }
+        Returns: undefined
       }
       delete_rental_item: { Args: { _id: string }; Returns: string }
       delete_tenant_if_empty: {
@@ -5639,7 +5660,15 @@ export type Database = {
         Returns: Json
       }
       supplier_balances: { Args: Record<PropertyKey, never>; Returns: Json }
+      tenant_billing_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       tenant_billing_overview_for: {
+        Args: { _tenant_id: string }
+        Returns: Json
+      }
+      tenant_billing_overview_without_trial: {
         Args: { _tenant_id: string }
         Returns: Json
       }
