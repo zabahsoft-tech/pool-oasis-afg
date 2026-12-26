@@ -2020,6 +2020,10 @@ export type Database = {
           primary_color: string | null
           support_email: string | null
           support_phone: string | null
+          trial_after: string
+          trial_days: number
+          trial_enabled: boolean
+          trial_plan_id: string | null
           updated_at: string
           updated_by: string | null
         }
@@ -2041,6 +2045,10 @@ export type Database = {
           primary_color?: string | null
           support_email?: string | null
           support_phone?: string | null
+          trial_after?: string
+          trial_days?: number
+          trial_enabled?: boolean
+          trial_plan_id?: string | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -2061,10 +2069,22 @@ export type Database = {
           primary_color?: string | null
           support_email?: string | null
           support_phone?: string | null
+          trial_after?: string
+          trial_days?: number
+          trial_enabled?: boolean
+          trial_plan_id?: string | null
           updated_at?: string
           updated_by?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "platform_settings_trial_plan_id_fkey"
+            columns: ["trial_plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pool_keys: {
         Row: {
@@ -5125,6 +5145,7 @@ export type Database = {
           status: Database["public"]["Enums"]["tenant_status"]
         }[]
       }
+      get_trial_settings: { Args: Record<PropertyKey, never>; Returns: Json }
       has_feature: { Args: { _key: string }; Returns: boolean }
       has_role: {
         Args: {
@@ -5588,6 +5609,15 @@ export type Database = {
           _user_id: string
         }
         Returns: undefined
+      }
+      set_trial_settings: {
+        Args: {
+          _after: string
+          _days: number
+          _enabled: boolean
+          _plan_id: string
+        }
+        Returns: Json
       }
       settle_locker_rental: {
         Args: {
