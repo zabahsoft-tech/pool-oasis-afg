@@ -5,6 +5,8 @@ import { WaveDivider } from "./aquatic/WaveDivider";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useBranding } from "@/lib/branding/useBranding";
 import { useTranslation } from "react-i18next";
+import { SocialLinks } from "./SocialLinks";
+import { safeSocialUrl } from "@/lib/websiteContact";
 import { DeveloperCredit } from "@/components/DeveloperCredit";
 
 const SOCIAL_ICONS: Record<string, typeof Globe> = {
@@ -37,13 +39,7 @@ export function Footer({ data, lang }: { data: LandingContent["footer"]; lang: s
           <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">{pickText(data.tagline, lang)}</p>
           {data.social.length > 0 && (
             <div className="flex gap-2 pt-1">
-              {data.social.map((s) => (
-                <a key={s.id} href={s.href} target="_blank" rel="noopener noreferrer"
-                   aria-label={s.platform}
-                   className="h-9 w-9 inline-flex items-center justify-center rounded-full border bg-background hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors">
-                  <SocialIcon platform={s.platform} />
-                </a>
-              ))}
+              <SocialLinks links={data.social} />
             </div>
           )}
         </div>
@@ -69,7 +65,7 @@ export function Footer({ data, lang }: { data: LandingContent["footer"]; lang: s
             )}
             {address && (
               <li>
-                <a href={data.mapUrl || `https://maps.google.com/?q=${encodeURIComponent(address)}`}
+                <a href={safeSocialUrl(data.mapUrl) || `https://maps.google.com/?q=${encodeURIComponent(address)}`}
                    target="_blank" rel="noopener noreferrer"
                    className="flex items-start gap-2 text-muted-foreground hover:text-foreground">
                   <MapPin className="h-4 w-4 shrink-0 mt-0.5 text-primary" />

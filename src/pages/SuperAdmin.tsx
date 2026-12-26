@@ -14,6 +14,7 @@ import {
 import { Building2, Download, Eye, Search, ArrowUpDown } from "lucide-react";
 import { downloadCsv, toCsv } from "@/lib/csv";
 import { TenantDetailDrawer } from "@/components/admin/TenantDetailDrawer";
+import { ContactInbox } from "@/components/admin/ContactInbox";
 import { TenantTrial } from "@/components/admin/TenantTrial";
 import { PaymentsTab } from "@/components/admin/PaymentsTab";
 import { PlansTab } from "@/components/admin/PlansTab";
@@ -192,6 +193,7 @@ export default function SuperAdmin() {
             <TabsTrigger value="coupons">{t("superAdmin.tabCoupons")}</TabsTrigger>
             <TabsTrigger value="health">{t("superAdmin.tabHealth")}</TabsTrigger>
             <TabsTrigger value="broadcast">{t("superAdmin.tabBroadcast")}</TabsTrigger>
+            <TabsTrigger value="contact">{t("websiteContact.inbox")}</TabsTrigger>
             <TabsTrigger value="join" className="gap-1.5">{t("joinReq.tab")}{joinCount > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">{joinCount}</span>}</TabsTrigger>
           </TabsList>
         </div>
@@ -321,6 +323,7 @@ export default function SuperAdmin() {
         <TabsContent value="coupons" className="mt-4"><CouponsTab /></TabsContent>
         <TabsContent value="health" className="mt-4"><PlatformHealthTab /></TabsContent>
         <TabsContent value="broadcast" className="mt-4"><BroadcastTab /></TabsContent>
+        <TabsContent value="contact" className="mt-4"><ContactInbox /></TabsContent>
         <TabsContent value="join" className="mt-4"><JoinRequestsTab /></TabsContent>
       </Tabs>
 

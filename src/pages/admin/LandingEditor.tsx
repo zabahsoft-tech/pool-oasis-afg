@@ -17,6 +17,7 @@ import { ICON_OPTIONS } from "@/lib/landing/types";
 import { DEFAULT_LANDING } from "@/lib/landing/defaults";
 import { LocalizedField } from "@/components/admin/landing/LocalizedField";
 import { ImagePicker } from "@/components/admin/landing/ImagePicker";
+import { validateContactSettings } from "@/lib/websiteContact";
 import { supabase } from "@/integrations/supabase/client";
 
 const empty = <T,>(): T => ({} as T);
@@ -68,12 +69,14 @@ export default function LandingEditor() {
   };
 
   async function handleSave() {
+    if (!validateContactSettings(c.footer)) { toast.error(t("websiteContact.settingsInvalid")); return; }
     setSaving(true);
     try { await saveDraft({ ...c, footer: normalizePhoneFields(c.footer) }); toast.success(t("landingEditor.draftSaved")); }
     catch (e: any) { toast.error(e.message); }
     finally { setSaving(false); }
   }
   async function handlePublish() {
+    if (!validateContactSettings(c.footer)) { toast.error(t("websiteContact.settingsInvalid")); return; }
     setPublishing(true);
     try {
       const live = { ...c, footer: normalizePhoneFields(c.footer) };
@@ -313,7 +316,7 @@ export default function LandingEditor() {
 
       {/* FOOTER */}
       <Card>
-        <CardHeader><CardTitle>{t("landingEditor.footer")}</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("websiteContact.settingsTitle")}</CardTitle><p className="text-sm text-muted-foreground">{t("websiteContact.settingsDescription")}</p></CardHeader>
         <CardContent className="space-y-4">
           <LocalizedField label={t("landingEditor.tagline")} value={c.footer.tagline} onChange={(v) => set((d) => { d.footer.tagline = v; })} multiline />
           <div className="grid grid-cols-2 gap-3">

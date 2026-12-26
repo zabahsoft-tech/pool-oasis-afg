@@ -5,6 +5,9 @@ import { SEO } from "@/components/SEO";
 import { MarketingLayout, PageHero } from "@/components/marketing/MarketingLayout";
 import { Reveal } from "@/components/marketing/Reveal";
 import { useLandingContent } from "@/components/marketing/useLandingContent";
+import { ContactForm } from "@/components/landing/ContactForm";
+import { SocialLinks } from "@/components/landing/SocialLinks";
+import { safeSocialUrl } from "@/lib/websiteContact";
 import { pickText } from "@/lib/landing/text";
 
 export default function ContactPage() {
@@ -18,13 +21,17 @@ export default function ContactPage() {
     f.email && { icon: Mail, label: t("marketing.contact.email"), value: f.email, href: `mailto:${f.email}`, ltr: true },
     f.phone && { icon: Phone, label: t("marketing.contact.phone"), value: f.phone, href: `tel:${f.phone.replace(/\s+/g, "")}`, ltr: true },
     f.whatsapp && { icon: MessageCircle, label: t("marketing.contact.whatsapp"), value: f.whatsapp, href: `https://wa.me/${wa}`, ltr: true },
-    address && { icon: MapPin, label: t("marketing.contact.address"), value: address, href: f.mapUrl || `https://maps.google.com/?q=${encodeURIComponent(address)}` },
+    address && { icon: MapPin, label: t("marketing.contact.address"), value: address, href: safeSocialUrl(f.mapUrl) || `https://maps.google.com/?q=${encodeURIComponent(address)}` },
     pickText(f.hours, lang) && { icon: Clock, label: t("marketing.contact.hours"), value: pickText(f.hours, lang) },
   ].filter(Boolean) as { icon: typeof Mail; label: string; value: string; href?: string; ltr?: boolean }[];
   return (
     <MarketingLayout content={content}>
       <SEO title="Contact — ZPool" description="Get a demo or help setting up your pool management software." path="/contact" />
       <PageHero eyebrow={t("marketing.nav.contact")} title={t("marketing.contact.title")} subtitle={t("marketing.contact.subtitle")} />
+      <section className="max-w-5xl mx-auto px-6 pb-10 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <ContactForm />
+        <div className="rounded-3xl bg-primary/5 border border-primary/15 p-8 space-y-5"><h2 className="font-display text-2xl font-semibold">{t("websiteContact.connect")}</h2><p className="text-muted-foreground">{t("websiteContact.connectDescription")}</p><SocialLinks links={f.social} />{f.phone && <a className="block text-primary font-semibold" href={`tel:${f.phone.replace(/\s/g, "")}`}><bdi dir="ltr">{f.phone}</bdi></a>}{f.email && <a className="block text-primary break-words" href={`mailto:${f.email}`}><bdi dir="ltr">{f.email}</bdi></a>}</div>
+      </section>
       <section className="max-w-5xl mx-auto px-6 pb-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c, i) => {
           const body = (

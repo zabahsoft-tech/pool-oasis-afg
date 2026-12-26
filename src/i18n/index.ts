@@ -22,6 +22,7 @@ import { financeClarityTranslations } from "./financeClarityTranslations";
 import { rentalTranslations } from "./rentalTranslations";
 import { calendarTranslations } from "./calendarTranslations";
 import { publicPricingTranslations } from "./publicPricingTranslations";
+import { websiteContactTranslations } from "./websiteContactTranslations";
 
 export const SUPPORTED_LANGUAGES = [
   { code: "fa-AF", label: "دری", dir: "rtl" },
@@ -61,6 +62,10 @@ for (const [language, labels] of Object.entries(calendarTranslations)) {
 }
 
 export default i18n;
+
+for (const [language, labels] of Object.entries(websiteContactTranslations)) {
+  i18n.addResourceBundle(language, "translation", { websiteContact: labels }, true, true);
+}
 
 for (const [language, labels] of Object.entries(publicPricingTranslations)) {
   i18n.addResourceBundle(language, "translation", { publicPricing: labels }, true, true);
