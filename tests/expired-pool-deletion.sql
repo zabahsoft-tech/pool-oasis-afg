@@ -45,6 +45,23 @@ BEGIN
     RAISE EXCEPTION USING ERRCODE = 'ZX001', MESSAGE = 'rollback successful probe';
   EXCEPTION WHEN SQLSTATE 'ZX001' THEN NULL;
   END;
+  -- Every pool, including POS-disabled ones whose stock is zeroed with UPDATEs
+  -- during cleanup, must be deletable and resettable by a confirmed super admin.
+  FOR pool IN SELECT * FROM public.tenants LOOP
+    BEGIN
+      PERFORM public.super_admin_delete_tenant(actor, pool.id, pool.name, 'Regression test');
+      RAISE EXCEPTION USING ERRCODE = 'ZX001', MESSAGE = 'rollback';
+    EXCEPTION WHEN SQLSTATE 'ZX001' THEN NULL;
+    END;
+    BEGIN
+      PERFORM public.super_admin_reset_tenant(actor, pool.id, pool.name, 'Regression test');
+      RAISE EXCEPTION USING ERRCODE = 'ZX001', MESSAGE = 'rollback';
+    EXCEPTION WHEN SQLSTATE 'ZX001' THEN NULL;
+    END;
+  END LOOP;
+  SELECT * INTO STRICT pool FROM public.tenants
+    WHERE EXISTS (SELECT 1 FROM public.user_roles WHERE tenant_id = tenants.id AND role = 'tenant_admin')
+    ORDER BY created_at LIMIT 1;
   IF NOT EXISTS(SELECT 1 FROM public.tenants WHERE id = pool.id)
     OR roles_before <> (SELECT count(*) FROM public.user_roles WHERE tenant_id = pool.id) THEN
     RAISE EXCEPTION 'probe_did_not_restore_pool';
