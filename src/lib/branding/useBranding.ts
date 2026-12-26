@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export const PLATFORM_LOGO = "/brand/logo-z-badge.png";
+export const PLATFORM_LOGO = "/brand/logo-waves.svg";
 
 export type Branding = {
   name: string;
