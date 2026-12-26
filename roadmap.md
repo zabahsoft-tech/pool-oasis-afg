@@ -294,3 +294,11 @@
 - [x] Store validated contact submissions and restrict the inbox to super admins.
 - [x] Add localized contact form, inbox, and shared dynamic social links.
 - [x] Verify real submission/readback and owner email, anonymous privacy, sample inbox/settings, and EN/FA/PS layouts; real signed-in admin verification remains unavailable.
+
+# Help center (3 languages, super-admin managed)
+- [ ] Storage, access rules, read/publish functions
+- [ ] Complete guide + FAQs loaded in English, Dari, Pashto
+- [ ] Rebuilt help page: home, topics, FAQ, deep search, table of contents
+- [ ] Super admin Help center editor with draft/publish
+- [ ] Links from website and admin menu; old hard-coded content removed
+- [ ] Browser check in three languages, desktop and phone
