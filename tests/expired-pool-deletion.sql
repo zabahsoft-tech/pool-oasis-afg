@@ -10,11 +10,13 @@ BEGIN
   SELECT user_id INTO STRICT actor FROM public.user_roles
     WHERE role = 'super_admin' LIMIT 1;
   SELECT * INTO STRICT pool FROM public.tenants
-    WHERE NOT coalesce(public.subscription_allows_writes(id), false)
+    WHERE EXISTS (SELECT 1 FROM public.user_roles WHERE tenant_id = tenants.id AND role = 'tenant_admin')
     ORDER BY created_at LIMIT 1;
   SELECT count(*) INTO roles_before FROM public.user_roles WHERE tenant_id = pool.id;
 
   -- Ordinary deletes must still encounter expiry or last-owner protection.
+  -- During confirmed tenant deletion the parent disappears before FK cascades;
+  -- subscription lookup must not block those cascades or the audit insert.
   PERFORM set_config('app.super_admin_actor', '', true);
   PERFORM set_config('app.super_admin_tenant', '', true);
   BEGIN
