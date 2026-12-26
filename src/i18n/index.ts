@@ -62,6 +62,14 @@ for (const [language, labels] of Object.entries(calendarTranslations)) {
 export default i18n;
 
 for (const [language, labels] of Object.entries({
+  en: { title: "Free trial", active: "Trial active", expired: "Trial expired", remaining: "{{days}} days remaining", ends: "Trial expires", none: "No free trial" },
+  "fa-AF": { title: "دوره آزمایشی رایگان", active: "دوره آزمایشی فعال", expired: "دوره آزمایشی پایان یافته", remaining: "{{days}} روز باقی‌مانده", ends: "پایان دوره آزمایشی", none: "بدون دوره آزمایشی رایگان" },
+  ps: { title: "وړیا ازمایښتي موده", active: "ازمایښتي موده فعاله ده", expired: "ازمایښتي موده پای ته رسېدلې", remaining: "{{days}} ورځې پاتې دي", ends: "د ازمایښتي مودې پای", none: "وړیا ازمایښتي موده نشته" },
+})) {
+  i18n.addResourceBundle(language, "translation", { tenantTrial: labels }, true, true);
+}
+
+for (const [language, labels] of Object.entries({
   en: { developedBy: "Developed by", contact: "Contact", links: "Footer links" },
   "fa-AF": { developedBy: "توسعه‌یافته توسط", contact: "تماس با ما", links: "پیوندهای پاورقی" },
   ps: { developedBy: "جوړ شوی د", contact: "له موږ سره اړیکه", links: "د پاڼې پای لینکونه" },

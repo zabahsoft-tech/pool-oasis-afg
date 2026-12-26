@@ -25,6 +25,7 @@ import { Eye, Save } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { TenantUsersTab } from "@/components/admin/TenantUsersTab";
 import { TenantMaintenance } from "@/components/admin/TenantMaintenance";
+import { TenantTrial } from "@/components/admin/TenantTrial";
 import { callTenantBilling, type Plan } from "@/lib/billing";
 
 type Tenant = {
@@ -38,6 +39,7 @@ type Tenant = {
   plan_tier: "free" | "pro" | "enterprise";
   plan_id: string | null;
   paid_until: string | null;
+  trial_ends_at: string | null;
   customer_cap: number | null;
   staff_cap: number | null;
   monthly_fee: number;
@@ -76,7 +78,7 @@ export function TenantDetailDrawer({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tenants")
-        .select("id,name,slug,city,phone,email,status,plan_tier,plan_id,paid_until,customer_cap,staff_cap,monthly_fee,billing_notes,created_at")
+        .select("id,name,slug,city,phone,email,status,plan_tier,plan_id,paid_until,customer_cap,staff_cap,monthly_fee,billing_notes,created_at,trial_ends_at")
         .eq("id", tenantId!)
         .maybeSingle();
       if (error) throw error;
@@ -239,6 +241,7 @@ export function TenantDetailDrawer({
           </div>
 
           <TabsContent value="overview" className="space-y-3 pt-4">
+            {tenant && <div className="rounded-lg border p-3 space-y-2"><div className="text-sm font-medium">{t("tenantTrial.title")}</div><TenantTrial endsAt={tenant.trial_ends_at} /></div>}
             <div className="grid grid-cols-2 gap-3">
               <Kpi label={t("superAdmin.customers")} value={usage?.customers ?? 0} />
               <Kpi label={t("superAdmin.activeMemberships")} value={usage?.memberships_active ?? 0} />
@@ -286,6 +289,7 @@ export function TenantDetailDrawer({
           </TabsContent>
 
           <TabsContent value="plan" className="space-y-3 pt-4">
+            {tenant && <div className="rounded-lg border p-3 space-y-2"><div className="text-sm font-medium">{t("tenantTrial.title")}</div><TenantTrial endsAt={tenant.trial_ends_at} /></div>}
             <Field label={t("superAdmin.planTier")}>
               <Select dir={i18n.dir()} value={plan.plan_id ?? ""} onValueChange={(plan_id) => setPlan({ ...plan, plan_id })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>

@@ -14,6 +14,7 @@ import {
 import { Building2, Download, Eye, Search, ArrowUpDown } from "lucide-react";
 import { downloadCsv, toCsv } from "@/lib/csv";
 import { TenantDetailDrawer } from "@/components/admin/TenantDetailDrawer";
+import { TenantTrial } from "@/components/admin/TenantTrial";
 import { PaymentsTab } from "@/components/admin/PaymentsTab";
 import { PlansTab } from "@/components/admin/PlansTab";
 import { CouponsTab } from "@/components/admin/CouponsTab";
@@ -46,6 +47,7 @@ type Tenant = {
   plan_tier: "free" | "pro" | "enterprise";
   customer_cap: number | null; staff_cap: number | null;
   monthly_fee: number; created_at: string;
+  trial_ends_at: string | null;
 };
 type OverviewRow = {
   id: string; name: string; slug: string; status: string;
@@ -72,7 +74,7 @@ export default function SuperAdmin() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tenants")
-        .select("id,name,slug,city,phone,email,status,plan_tier,customer_cap,staff_cap,monthly_fee,created_at")
+        .select("id,name,slug,city,phone,email,status,plan_tier,customer_cap,staff_cap,monthly_fee,created_at,trial_ends_at")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data as unknown as Tenant[]) ?? [];
@@ -258,6 +260,7 @@ export default function SuperAdmin() {
                       <Th label={t("superAdmin.pool")} k="name" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
                       <Th label={t("common.status")} k="status" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
                       <Th label={t("superAdmin.plan")} k="plan_tier" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                      <th className="py-2 px-3 text-start font-medium">{t("tenantTrial.title")}</th>
                       <Th label={t("superAdmin.customers")} k="customers" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} align="end" />
                       <Th label={t("superAdmin.revenue")} k="revenue" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} align="end" />
                       <Th label={t("superAdmin.visits")} k="visits" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} align="end" />
@@ -281,6 +284,7 @@ export default function SuperAdmin() {
                           <td className="py-3 px-3 text-start">
                             <Badge className={PLAN_TONE[r.plan_tier]} variant="secondary">{t(`superAdmin.planName.${r.plan_tier}`)}</Badge>
                           </td>
+                          <td className="py-3 px-3 text-start"><TenantTrial endsAt={r.trial_ends_at} /></td>
                           <td className="py-3 px-3 text-end">
                             <bdi dir="ltr" className={overCap ? "text-rose-600 font-medium" : ""}>
                               {r.customers}
@@ -303,7 +307,7 @@ export default function SuperAdmin() {
                       );
                     })}
                     {rows.length === 0 && (
-                      <tr><td colSpan={8} className="py-6 text-center text-muted-foreground">—</td></tr>
+                      <tr><td colSpan={9} className="py-6 text-center text-muted-foreground">—</td></tr>
                     )}
                   </tbody>
                 </table>
