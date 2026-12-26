@@ -288,4 +288,4 @@
 - [x] Hide Free from the plan catalog and purchase choices; preserve the existing fallback.
 - [x] Allow editing and safe removal/restoration of built-in paid plans; show saved plan names.
 - [x] Verify filtering, editing, removal and restore with sample browser responses in EN/FA/PS; public pricing reads real Pro/Enterprise, 25 tests pass and preview build is clean.
-- [ ] Decide whether trial expiry should also stop Free fallback access; awaiting the owner's answer.
+- [x] Owner chose paid access after trial expiry. Confirmed saved after-trial setting is already `locked` and the existing enforcement requires a current paid plan; no subscription dates or balances changed.
