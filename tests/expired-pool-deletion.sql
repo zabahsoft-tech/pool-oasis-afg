@@ -14,14 +14,14 @@ BEGIN
     ORDER BY created_at LIMIT 1;
   SELECT count(*) INTO roles_before FROM public.user_roles WHERE tenant_id = pool.id;
 
-  -- Ordinary deletes must still encounter the expired-plan lock.
+  -- Ordinary deletes must still encounter expiry or last-owner protection.
   PERFORM set_config('app.super_admin_actor', '', true);
   PERFORM set_config('app.super_admin_tenant', '', true);
   BEGIN
     DELETE FROM public.user_roles WHERE tenant_id = pool.id;
     RAISE EXCEPTION 'ordinary_delete_was_allowed';
   EXCEPTION WHEN raise_exception THEN
-    IF SQLERRM <> 'plan_expired_read_only' THEN RAISE; END IF;
+    IF SQLERRM NOT IN ('plan_expired_read_only', 'last_active_tenant_admin') THEN RAISE; END IF;
   END;
 
   BEGIN
