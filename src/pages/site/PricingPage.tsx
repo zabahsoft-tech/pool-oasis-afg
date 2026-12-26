@@ -12,7 +12,7 @@ export default function PricingPage() {
   const content = useLandingContent();
   return (
     <MarketingLayout content={content}>
-      <SEO title="Pricing — AquaPool" description="Simple wallet-funded plans for swimming pools. Upgrade any time and keep your records." path="/pricing" />
+      <SEO title="Pricing — ZPool" description="Simple wallet-funded plans for swimming pools. Upgrade any time and keep your records." path="/pricing" />
       <PageHero eyebrow={t("marketing.nav.pricing")} title={t("marketing.pricing.title")} subtitle={t("marketing.pricing.subtitle")} />
       <Reveal><Pricing data={{ ...content.pricing, enabled: true }} lang={i18n.language || "en"} /></Reveal>
       <section className="max-w-3xl mx-auto px-6 py-12">

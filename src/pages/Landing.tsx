@@ -46,7 +46,7 @@ export default function Landing() {
     <MarketingLayout content={content} banner={previewMode ? (
       <div className="bg-amber-500 text-amber-950 text-center text-sm py-2 font-medium">Draft preview — only super admins see this</div>
     ) : undefined}>
-      <SEO title="AquaPool — Swimming Pool Management Software" description="Run your pool with memberships, visits, lockers, POS, sessions, and reports — built for Afghanistan in Dari, Pashto, and English." path="/" />
+      <SEO title="ZPool — Swimming Pool Management Software" description="Run your pool with memberships, visits, lockers, POS, sessions, and reports — built for Afghanistan in Dari, Pashto, and English." path="/" />
       <Hero data={content.hero} lang={lang} />
       <StatsBand />
       <Reveal><FeatureGrid data={content.features} lang={lang} /></Reveal>

@@ -2,7 +2,7 @@ import { PLATFORM_LOGO, useBranding } from "@/lib/branding/useBranding";
 import { useState } from "react";
 
 /**
- * Renders the platform logo (with immediate Wave Z fallback) at a given pixel size,
+ * Renders the platform logo (with immediate Z badge fallback) at a given pixel size,
  * inside a rounded primary tile. Used in headers and sidebars.
  */
 export function BrandLogo({ size = 36, className = "" }: { size?: number; className?: string }) {

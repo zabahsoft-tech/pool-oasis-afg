@@ -80,7 +80,7 @@ export const DEFAULT_LANDING: LandingContent = {
       },
     ],
     social: [],
-    copyright: T("© AquaPool. All rights reserved.", "© AquaPool. تمامی حقوق محفوظ است.", "© AquaPool. ټول حقونه خوندي دي."),
+    copyright: T("© ZPool. All rights reserved.", "© ZPool. تمامی حقوق محفوظ است.", "© ZPool. ټول حقونه خوندي دي."),
   },
 };
 

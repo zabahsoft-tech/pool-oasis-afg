@@ -17,7 +17,7 @@ export default function FeaturesPage() {
   const content = useLandingContent();
   return (
     <MarketingLayout content={content}>
-      <SEO title="Features — AquaPool pool management" description="Entrance keys, memberships, lockers, POS, shift reconciliation, partners, payroll and reports for swimming pools." path="/features" />
+      <SEO title="Features — ZPool pool management" description="Entrance keys, memberships, lockers, POS, shift reconciliation, partners, payroll and reports for swimming pools." path="/features" />
       <PageHero eyebrow={t("marketing.nav.features")} title={t("marketing.features.title")} subtitle={t("marketing.features.subtitle")} />
       {GROUPS.map(([g, items], gi) => (
         <section key={g} className="max-w-6xl mx-auto px-6 py-12">

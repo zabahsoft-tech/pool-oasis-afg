@@ -23,7 +23,7 @@ export default function ContactPage() {
   ].filter(Boolean) as { icon: typeof Mail; label: string; value: string; href?: string; ltr?: boolean }[];
   return (
     <MarketingLayout content={content}>
-      <SEO title="Contact — AquaPool" description="Get a demo or help setting up your pool management software." path="/contact" />
+      <SEO title="Contact — ZPool" description="Get a demo or help setting up your pool management software." path="/contact" />
       <PageHero eyebrow={t("marketing.nav.contact")} title={t("marketing.contact.title")} subtitle={t("marketing.contact.subtitle")} />
       <section className="max-w-5xl mx-auto px-6 pb-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c, i) => {

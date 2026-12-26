@@ -12,7 +12,7 @@ export default function AboutPage() {
   const values = [[Languages, "v1"], [ShieldCheck, "v2"], [Sparkles, "v3"]] as const;
   return (
     <MarketingLayout content={content}>
-      <SEO title="About — AquaPool" description="Pool management software made for Afghanistan, in Dari, Pashto and English." path="/about" />
+      <SEO title="About — ZPool" description="Pool management software made for Afghanistan, in Dari, Pashto and English." path="/about" />
       <PageHero eyebrow={t("marketing.about.eyebrow")} title={t("marketing.about.title")} />
       <Reveal className="max-w-3xl mx-auto px-6 text-lg md:text-xl leading-relaxed text-muted-foreground text-center">
         <p>{t("marketing.about.body")}</p>

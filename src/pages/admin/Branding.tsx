@@ -121,11 +121,11 @@ export default function Branding() {
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label className="text-xs">{t("branding.brandName", "Brand name")}</Label>
-                <Input value={form.brand_name} placeholder="AquaPool" onChange={(e) => update("brand_name", e.target.value)} />
+                <Input value={form.brand_name} placeholder="ZPool" onChange={(e) => update("brand_name", e.target.value)} />
               </div>
               <div>
                 <Label className="text-xs">{t("branding.shortName", "Short name (sidebar / browser tab)")}</Label>
-                <Input value={form.brand_short_name} placeholder="AquaPool" onChange={(e) => update("brand_short_name", e.target.value)} />
+                <Input value={form.brand_short_name} placeholder="ZPool" onChange={(e) => update("brand_short_name", e.target.value)} />
               </div>
               <div>
                 <Label className="text-xs">{t("branding.supportEmail", "Support email")}</Label>

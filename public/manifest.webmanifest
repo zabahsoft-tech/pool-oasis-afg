@@ -1,6 +1,6 @@
 {
-  "name": "AquaPool — Pool Management",
-  "short_name": "AquaPool",
+  "name": "ZPool — Pool Management",
+  "short_name": "ZPool",
   "description": "Modern multi-tenant swimming pool management.",
   "start_url": "/dashboard",
   "scope": "/",

@@ -15,7 +15,7 @@ export default function PendingApproval() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">
-      <SEO title="Pending approval — AquaPool" description="Your AquaPool account is awaiting approval from your administrator." path="/pending" />
+      <SEO title="Pending approval — ZPool" description="Your ZPool account is awaiting approval from your administrator." path="/pending" />
       <h1 className="sr-only">{t("pending.title")}</h1>
       <Card className="w-full max-w-md">
         <CardHeader>

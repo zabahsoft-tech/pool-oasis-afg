@@ -54,7 +54,7 @@ export default function Auth() {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-background">
-      <SEO title="Sign in — AquaPool" description="Sign in to your AquaPool account to manage your pool, memberships, visits, and point-of-sale." path="/auth" />
+      <SEO title="Sign in — ZPool" description="Sign in to your ZPool account to manage your pool, memberships, visits, and point-of-sale." path="/auth" />
       <h1 className="sr-only">{t("auth.signInTitle")}</h1>
       <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground">
         <div aria-hidden className="pointer-events-none absolute -top-24 -end-24 h-96 w-96 rounded-full bg-primary-foreground/10 blur-3xl" />

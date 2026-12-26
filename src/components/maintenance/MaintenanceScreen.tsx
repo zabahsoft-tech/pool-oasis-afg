@@ -47,7 +47,7 @@ export function MaintenanceScreen({
             {status.message ||
               t(
                 "maintenance.message",
-                "AquaPool is undergoing scheduled maintenance. Thanks for your patience.",
+                "ZPool is undergoing scheduled maintenance. Thanks for your patience.",
               )}
           </p>
         </div>

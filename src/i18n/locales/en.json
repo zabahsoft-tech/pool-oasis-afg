@@ -69,7 +69,7 @@
     }
   },
   "app": {
-    "name": "AquaPool",
+    "name": "ZPool",
     "tagline": "Modern swimming pool management"
   },
   "nav": {
@@ -205,7 +205,7 @@
     "signInTitle": "Welcome back",
     "signInDesc": "Sign in to manage your pool",
     "registerPool": "Register your pool",
-    "registerPoolDesc": "Create your AquaPool account. Approval is required before you can start.",
+    "registerPoolDesc": "Create your ZPool account. Approval is required before you can start.",
     "noAccount": "Don't have an account?",
     "alreadyAccount": "Already have an account?",
     "poolName": "Pool name",
@@ -1588,7 +1588,7 @@
     "inboxNav": "Support inbox",
     "title": "Support chat",
     "inboxTitle": "Support inbox",
-    "tenantSubtitle": "Direct line to the AquaPool team. Send messages, photos, files or voice notes.",
+    "tenantSubtitle": "Direct line to the ZPool team. Send messages, photos, files or voice notes.",
     "adminsOnly": "Only the pool admin can use support chat.",
     "loading": "Loading…",
     "emptyTenant": "Start the conversation — we're here to help.",
