@@ -2200,5 +2200,33 @@
     "notIn": "Not in yet",
     "filter": "Filter staff",
     "fromYesterday": "Since yesterday"
+  },
+  "desktopSignIn": {
+    "supportTitle": "Here to help",
+    "supportDescription": "Questions about your workspace? Reach our team using the contact details published on the Pool ZDB website.",
+    "contactUs": "Contact us",
+    "whatsapp": "WhatsApp",
+    "helpTitle": "Keep Pool ZDB open on this computer",
+    "helpDescription": "Choose your Google account, then return to the desktop app. If you opened this link on another computer, restart Google sign-in from Pool ZDB on the computer you want to use.",
+    "afterSignInTitle": "Ready for your first day",
+    "afterSignInDescription": "After sign-in, choose or create your pool and download its workspace. Supported daily tasks stay available offline after the first download.",
+    "desktopApp": "Desktop app",
+    "title": "Sign in to Pool ZDB",
+    "description": "Continue securely with Google to connect this browser session to the Pool ZDB desktop app.",
+    "returningToApp": "Sending your Google response to Pool ZDB. The desktop app will finish signing you in.",
+    "invalidCallback": "This sign-in link is invalid or expired. Restart Google sign-in from Pool ZDB.",
+    "invalidRequest": "This sign-in request is not valid. Start again from the Pool ZDB desktop app.",
+    "unexpectedAuthorizationParameter": "This sign-in request contains unexpected information. Start again from Pool ZDB.",
+    "cannotStart": "We could not start desktop sign-in. Return to Pool ZDB and try again.",
+    "continueWithGoogle": "Continue with Google",
+    "secureNotice": "Your Google sign-in is protected. The desktop app completes authentication; this page never receives or stores your password.",
+    "accountPickerNotice": "Choose the Google account you want to use in Pool ZDB.",
+    "heroTitle": "Your pool.\nOne calm workspace.",
+    "heroDescription": "Visits, memberships, payments and reports. A clearer day at your pool.",
+    "chooseAccount": "Choose your Google account",
+    "finishInApp": "Continue in the desktop app",
+    "preparing": "Preparing your secure sign-in…",
+    "errorTitle": "Start a fresh sign-in",
+    "returnTitle": "Returning to Pool ZDB"
   }
 }
