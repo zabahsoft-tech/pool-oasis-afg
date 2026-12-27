@@ -275,7 +275,7 @@ function HelpAssistantChat({ topic }: { topic?: string }) {
               size="sm"
               variant="ghost"
               onClick={() => setShowHistory((v) => !v)}
-              disabled={status !== "ready"}
+              disabled={status !== "ready" || manage.isPending}
             >
               <History className="size-4 me-2" />
               {t("helpAI.history")}
@@ -283,7 +283,9 @@ function HelpAssistantChat({ topic }: { topic?: string }) {
             <Button
               size="sm"
               variant="ghost"
-              disabled={!chatId || status !== "ready" || transcript.data?.active}
+              disabled={
+                !chatId || status !== "ready" || transcript.data?.active || manage.isPending
+              }
               onClick={() => setConfirmDelete(true)}
             >
               <Trash2 className="size-4 me-2" />
