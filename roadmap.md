@@ -305,6 +305,7 @@
 - [ ] Real signed-in super-admin editor check; blocked because the user-managed account cannot be signed in from this environment.
 
 # Public multilingual help assistant
-- [ ] Add protected published-guide indexing and assistant controls.
-- [ ] Add streaming public chat with complete conversation context and EN/FA/PS source links.
-- [ ] Verify live answers, audience privacy, switch controls, and phone layouts.
+- [x] Add protected published-guide indexing and assistant controls.
+- [x] Add streaming public chat with complete conversation context and EN/FA/PS source links.
+- [x] Verify live answers in all three languages, out-of-scope and platform-only questions, private index access, full-context chat, and phone layout. Admin switch/refresh/publication checks passed with isolated sample data.
+- [ ] Verify real signed-in super-admin indexing and switch writes; blocked because this external Supabase project does not provide an authorized preview session.
