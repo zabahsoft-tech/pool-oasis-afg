@@ -991,6 +991,156 @@ export type Database = {
           },
         ]
       }
+      help_articles: {
+        Row: {
+          audience: string
+          created_at: string
+          draft: NonNullable<Json>
+          id: string
+          position: number
+          published: Json | null
+          published_at: string | null
+          section_id: string
+          slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: string
+          created_at?: string
+          draft?: NonNullable<Json>
+          id?: string
+          position?: number
+          published?: Json | null
+          published_at?: string | null
+          section_id: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          created_at?: string
+          draft?: NonNullable<Json>
+          id?: string
+          position?: number
+          published?: Json | null
+          published_at?: string | null
+          section_id?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "help_articles_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "help_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      help_faqs: {
+        Row: {
+          audience: string
+          category: string
+          created_at: string
+          draft: NonNullable<Json>
+          id: string
+          position: number
+          published: Json | null
+          published_at: string | null
+          slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: string
+          category?: string
+          created_at?: string
+          draft?: NonNullable<Json>
+          id?: string
+          position?: number
+          published?: Json | null
+          published_at?: string | null
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          category?: string
+          created_at?: string
+          draft?: NonNullable<Json>
+          id?: string
+          position?: number
+          published?: Json | null
+          published_at?: string | null
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      help_imports: {
+        Row: {
+          created_at: string
+          doc: string
+          id: number
+          lang: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          doc: string
+          id?: never
+          lang: string
+        }
+        Update: {
+          created_at?: string
+          doc?: string
+          id?: never
+          lang?: string
+        }
+        Relationships: []
+      }
+      help_sections: {
+        Row: {
+          audience: string
+          created_at: string
+          description: NonNullable<Json>
+          icon: string
+          id: string
+          is_published: boolean
+          position: number
+          slug: string
+          title: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: string
+          created_at?: string
+          description?: NonNullable<Json>
+          icon?: string
+          id?: string
+          is_published?: boolean
+          position?: number
+          slug: string
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          created_at?: string
+          description?: NonNullable<Json>
+          icon?: string
+          id?: string
+          is_published?: boolean
+          position?: number
+          slug?: string
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       hr_settings: {
         Row: {
           absence_fixed: number
@@ -5154,6 +5304,7 @@ export type Database = {
         Args: { _adjustments?: Json; _month: number; _year: number }
         Returns: number
       }
+      get_help_center: { Args: { _lang: string }; Returns: Json }
       get_landing_published: { Args: Record<PropertyKey, never>; Returns: Json }
       get_maintenance_status: {
         Args: Record<PropertyKey, never>
@@ -5188,6 +5339,10 @@ export type Database = {
       has_tenant_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
+      }
+      help_publish: {
+        Args: { _action: string; _id: string; _kind: string }
+        Returns: undefined
       }
       hr_can_set_own_salary: {
         Args: Record<PropertyKey, never>
