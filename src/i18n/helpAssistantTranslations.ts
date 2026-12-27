@@ -1,5 +1,34 @@
 export const helpAssistantTranslations = {
   en: {
+    history: "Chat history",
+    deleteChat: "Delete chat",
+    deleteNote: "Permanently delete this conversation and all its messages? This cannot be undone.",
+    historyFailed:
+      "Chat history could not load or save. Please retry; do not assume your last question was saved.",
+    loadingHistory: "Loading saved chats…",
+    emptyHistory: "No saved chats yet.",
+    previous: "Previous",
+    next: "Next",
+    older: "Load earlier messages",
+    incomplete: "This answer did not finish. Retry when the assistant is available.",
+    pendingAnswer:
+      "This answer is still pending. Saved content will appear here; if it was interrupted, you can retry.",
+    visitorHistory:
+      "Visitor history is available only in this browser. Clearing browser data removes access to it.",
+    accountHistory:
+      "Your saved chats are available when you sign in again. Very old details may need repeating in long chats.",
+    adminChats: "Assistant chats",
+    adminChatsNote:
+      "Review saved visitor and account conversations to improve your guides. Chats remain until deleted.",
+    searchChats: "Search chat messages",
+    chatLanguage: "Chat language",
+    allLanguages: "All languages",
+    account: "Signed-in user",
+    visitor: "Visitor",
+    duplicate: "This question was already submitted. Its saved answer will appear in this chat.",
+    storage: "Allow browser storage to recover visitor history.",
+    contextNote: "In long chats, repeat important details from earlier messages.",
+
     open: "Ask the assistant",
     title: "ZPool help assistant",
     subtitle: "Answers from your help guides",
@@ -12,7 +41,7 @@ export const helpAssistantTranslations = {
     welcome: "How can I help?",
     intro: "Ask in English, Dari or Pashto. I’ll find the steps in the ZPool guides.",
     sources: "Read the guides",
-    note: "AI can make mistakes. Check the linked guides. This chat is not saved.",
+    note: "AI can make mistakes. Check the linked guides. Chats are saved until deleted and super admins can read them. Do not share passwords or sensitive information.",
     newChat: "New chat",
     starter: "How do I use {{topic}}?",
     starter1: "How do I check in a customer?",
@@ -37,6 +66,35 @@ export const helpAssistantTranslations = {
     saved: "Assistant settings saved.",
   },
   "fa-AF": {
+    history: "تاریخچه گفتگو",
+    deleteChat: "حذف گفتگو",
+    deleteNote: "این گفتگو و همه پیام‌های آن برای همیشه حذف شود؟ این کار برگشت‌پذیر نیست.",
+    historyFailed:
+      "تاریخچه گفتگو بار یا ذخیره نشد. دوباره امتحان کنید؛ ذخیره شدن پرسش آخر را فرض نکنید.",
+    loadingHistory: "گفتگوهای ذخیره‌شده بار می‌شوند…",
+    emptyHistory: "هنوز گفتگوی ذخیره‌شده ندارید.",
+    previous: "قبلی",
+    next: "بعدی",
+    older: "بار کردن پیام‌های پیشین",
+    incomplete: "این پاسخ تکمیل نشد. وقتی دستیار در دسترس بود دوباره امتحان کنید.",
+    pendingAnswer:
+      "این پاسخ هنوز در انتظار است. محتوای ذخیره‌شده اینجا نمایش داده می‌شود؛ اگر قطع شده باشد می‌توانید دوباره امتحان کنید.",
+    visitorHistory:
+      "تاریخچه مهمان فقط در همین مرورگر در دسترس است. پاک کردن معلومات مرورگر دسترسی به آن را از بین می‌برد.",
+    accountHistory:
+      "با ورود دوباره، گفتگوهای ذخیره‌شده شما در دسترس است. در گفتگوهای طولانی جزئیات بسیار قدیمی را تکرار کنید.",
+    adminChats: "گفتگوهای دستیار",
+    adminChatsNote:
+      "گفتگوهای ذخیره‌شده مهمانان و کاربران را برای بهبود راهنما بررسی کنید. گفتگوها تا زمان حذف باقی می‌مانند.",
+    searchChats: "جستجوی پیام‌های گفتگو",
+    chatLanguage: "زبان گفتگو",
+    allLanguages: "همه زبان‌ها",
+    account: "کاربر واردشده",
+    visitor: "مهمان",
+    duplicate: "این پرسش قبلاً ارسال شده است. پاسخ ذخیره‌شده در این گفتگو نمایش داده می‌شود.",
+    storage: "برای بازیابی تاریخچه مهمان ذخیره‌سازی مرورگر را اجازه دهید.",
+    contextNote: "در گفتگوهای طولانی، جزئیات مهم پیام‌های پیشین را تکرار کنید.",
+
     open: "از دستیار بپرسید",
     title: "دستیار راهنمای ZPool",
     subtitle: "پاسخ‌ها از راهنمای برنامه",
@@ -49,7 +107,7 @@ export const helpAssistantTranslations = {
     welcome: "چطور کمک کنم؟",
     intro: "به انگلیسی، دری یا پشتو بپرسید. مراحل را در راهنمای ZPool پیدا می‌کنم.",
     sources: "راهنماها را بخوانید",
-    note: "هوش مصنوعی ممکن است اشتباه کند. راهنمای پیوندشده را بررسی کنید. این گفتگو ذخیره نمی‌شود.",
+    note: "هوش مصنوعی ممکن است اشتباه کند. راهنمای پیوندشده را بررسی کنید. گفتگوها تا زمان حذف ذخیره می‌شوند و مدیران کل می‌توانند آن‌ها را بخوانند. رمز عبور یا معلومات حساس را نفرستید.",
     newChat: "گفتگوی تازه",
     starter: "چطور از {{topic}} استفاده کنم؟",
     starter1: "چطور مشتری را وارد حوض کنم؟",
@@ -73,6 +131,35 @@ export const helpAssistantTranslations = {
     saved: "تنظیمات دستیار ثبت شد.",
   },
   ps: {
+    history: "د خبرو تاریخچه",
+    deleteChat: "خبرې ړنګول",
+    deleteNote: "دا خبرې او ټول پیغامونه یې د تل لپاره ړنګ شي؟ دا کار بېرته نه راګرځي.",
+    historyFailed:
+      "د خبرو تاریخچه بار یا ثبت نه شوه. بیا هڅه وکړئ؛ د وروستۍ پوښتنې ثبت کېدل مه فرضوئ.",
+    loadingHistory: "ساتل شوې خبرې بارېږي…",
+    emptyHistory: "تر اوسه ساتل شوې خبرې نشته.",
+    previous: "مخکینی",
+    next: "بل",
+    older: "پخواني پیغامونه بارول",
+    incomplete: "دا ځواب بشپړ نه شو. کله چې مرستیال شتون ولري بیا هڅه وکړئ.",
+    pendingAnswer:
+      "دا ځواب لا په تمه دی. ساتل شوې منځپانګه به دلته ښکاره شي؛ که پرې شوی وي بیا هڅه کولای شئ.",
+    visitorHistory:
+      "د مېلمه تاریخچه یوازې په همدې براوزر کې شته. د براوزر معلوماتو پاکول ورته لاسرسی له منځه وړي.",
+    accountHistory:
+      "کله چې بیا ننوځئ، ستاسو ساتل شوې خبرې شته. په اوږدو خبرو کې ډېر پخواني جزئیات بیا ووایئ.",
+    adminChats: "د مرستیال خبرې",
+    adminChatsNote:
+      "د لارښودونو د ښه کولو لپاره د مېلمنو او کاروونکو ساتل شوې خبرې وګورئ. خبرې تر ړنګولو پورې پاتې کېږي.",
+    searchChats: "د خبرو پیغامونه لټول",
+    chatLanguage: "د خبرو ژبه",
+    allLanguages: "ټولې ژبې",
+    account: "ننوتلی کاروونکی",
+    visitor: "مېلمه",
+    duplicate: "دا پوښتنه مخکې لېږل شوې ده. ساتل شوی ځواب به په دې خبرو کې ښکاره شي.",
+    storage: "د مېلمه تاریخچې د بېرته راوستلو لپاره د براوزر ذخیره اجازه کړئ.",
+    contextNote: "په اوږدو خبرو کې د پخوانیو پیغامونو مهم جزئیات بیا ووایئ.",
+
     open: "له مرستیال څخه وپوښتئ",
     title: "د ZPool لارښود مرستیال",
     subtitle: "ځوابونه د اپ له لارښودونو",
@@ -85,7 +172,7 @@ export const helpAssistantTranslations = {
     welcome: "څنګه مرسته وکړم؟",
     intro: "په انګلیسي، دري یا پښتو وپوښتئ. ګامونه به د ZPool په لارښودونو کې پیدا کړم.",
     sources: "لارښودونه ولولئ",
-    note: "مصنوعي ځیرکتیا تېروتنه کولای شي. تړلي لارښودونه وګورئ. دا خبرې نه ساتل کېږي.",
+    note: "مصنوعي ځیرکتیا تېروتنه کولای شي. تړلي لارښودونه وګورئ. خبرې تر ړنګولو پورې ساتل کېږي او عمومي مدیران یې لوستلای شي. پټنومونه یا حساس معلومات مه شریکوئ.",
     newChat: "نوې خبرې",
     starter: "له {{topic}} څخه څنګه کار واخلم؟",
     starter1: "پېرودونکی څنګه حوض ته داخل کړم؟",

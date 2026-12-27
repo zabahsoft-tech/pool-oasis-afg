@@ -5528,6 +5528,21 @@ export type Database = {
         }
         Returns: boolean
       }
+      help_chat_delete: {
+        Args: { _actor?: string; _id: string }
+        Returns: undefined
+      }
+      help_chat_list: {
+        Args: {
+          _admin: boolean
+          _hash: string
+          _lang?: string
+          _offset?: number
+          _owner: string
+          _search?: string
+        }
+        Returns: Json
+      }
       help_index_sources: {
         Args: { _lang: string }
         Returns: {

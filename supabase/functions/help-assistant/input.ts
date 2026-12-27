@@ -20,3 +20,17 @@ export const chatInput = z
     )
       ctx.addIssue({ code: "custom", message: "invalid_conversation" });
   });
+
+export const savedChatInput = z
+  .object({
+    lang: z.enum(["en", "fa-AF", "ps"]),
+    id: z.string().uuid(),
+    requestId: z.string().uuid(),
+    question: z.string().trim().min(1).max(1000),
+    visitorToken: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
+    retry: z.number().int().positive().optional(),
+  })
+  .strict();

@@ -14,6 +14,8 @@ export type ChatMessage = {
   role: "user" | "assistant";
   parts: { type: "text"; text: string }[];
   sources?: HelpSource[];
+  savedStatus?: "pending" | "complete" | "interrupted" | "failed";
+  turn?: number;
 };
 export function conversationPayload(messages: ChatMessage[]) {
   // Never silently omit previous turns. Start a new chat when the session cap is reached.

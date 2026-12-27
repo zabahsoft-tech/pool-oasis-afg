@@ -1,5 +1,4 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   GatewayError,
   generateEmbeddings,
@@ -7,8 +6,13 @@ import {
 } from "npm:@lovable.dev/ai-gateway@0.4.1";
 import type {} from "../_shared/ai-gateway/models.d.ts";
 import { ensureIndex } from "../_shared/help-index.ts";
-import { authenticatedCaller } from "../_shared/security.ts";
-import { chatInput } from "./input.ts";
+import {
+  serviceClient,
+  chatIdentity,
+  authorizedChat,
+  contextMessages,
+} from "../_shared/help-history.ts";
+import { savedChatInput } from "./input.ts";
 const reply = (error: string, status: number) =>
   new Response(JSON.stringify({ error }), {
     status,
@@ -25,6 +29,9 @@ function failure(error: unknown) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply("method_not_allowed", 405);
+  let persist:
+    | ((text: string, sources: unknown[], status: string, error?: string) => Promise<void>)
+    | null = null;
   try {
     const raw = await req.text();
     if (new TextEncoder().encode(raw).length > 100000) return reply("invalid_request", 413);
@@ -34,12 +41,9 @@ Deno.serve(async (req) => {
     } catch {
       return reply("invalid_request", 400);
     }
-    const parsed = chatInput.safeParse(body);
+    const parsed = savedChatInput.safeParse(body);
     if (!parsed.success) return reply("invalid_request", 400);
-    const client = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
+    const client = serviceClient();
     const { data: settings, error: settingsError } = await client
       .from("help_assistant_settings")
       .select("enabled")
@@ -47,13 +51,53 @@ Deno.serve(async (req) => {
       .single();
     if (settingsError) throw settingsError;
     if (!settings.enabled) return reply("disabled", 503);
-    let admin = false;
-    const caller = await authenticatedCaller(req);
-    if (caller) {
-      const { data, error } = await caller.client.rpc("is_super_admin");
-      admin = !error && data === true;
+    const b = parsed.data;
+    const identity = await chatIdentity(req, b.visitorToken);
+    await authorizedChat(client, b.id, identity);
+    const admin = identity.admin;
+    if (b.retry) {
+      const { data: old } = await client
+        .from("help_chat_messages")
+        .select("privileged")
+        .eq("conversation_id", b.id)
+        .eq("turn", b.retry)
+        .eq("role", "user")
+        .maybeSingle();
+      if (!old || (old.privileged && !admin)) return reply("not_found", 404);
     }
-    const { lang, messages } = parsed.data;
+    const { data: begun, error: beginError } = await client.rpc("help_chat_begin", {
+      _id: b.id,
+      _request: b.requestId,
+      _question: b.question,
+      _lang: b.lang,
+      _retry: b.retry || null,
+      _privileged: admin,
+    });
+    if (beginError) return reply(beginError.message.includes("chat_busy") ? "busy" : "failed", 409);
+    if (begun.duplicate) return reply("duplicate", 409);
+    persist = async (text, sources, status, error) => {
+      const result = await client.rpc("help_chat_checkpoint", {
+        _id: b.id,
+        _request: b.requestId,
+        _body: text,
+        _sources: sources,
+        _status: status,
+        _error: error || null,
+      });
+      if (result.error || !result.data) throw new Error("save_failed");
+    };
+    const { data: recentRows, error: readError } = await client
+      .from("help_chat_messages")
+      .select("role,body,status,privileged,turn")
+      .eq("conversation_id", b.id)
+      .lte("turn", begun.turn)
+      .order("turn", { ascending: false })
+      .order("role")
+      .limit(24);
+    if (readError) throw readError;
+    const rows = (recentRows || []).sort((a, b) => a.turn - b.turn || (a.role === "user" ? -1 : 1));
+    const messages = contextMessages(rows, admin, begun.turn);
+    const lang = b.lang;
     // On first use and after publication, fill missing passages for this language only.
     // Live database joins prevent any stale or newly hidden content being retrieved.
     await ensureIndex(client, lang, admin);
@@ -96,25 +140,65 @@ Deno.serve(async (req) => {
       input: messages.map((m) => ({ role: m.role, content: m.content })),
     });
     const encoder = new TextEncoder();
+    let disconnected = false;
+    let text = "";
+    const save = persist;
     const stream = new ReadableStream<Uint8Array>({
+      cancel() {
+        disconnected = true;
+      },
       async start(controller) {
-        const send = (event: unknown) =>
-          controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+        const send = (event: unknown) => {
+          if (!disconnected) {
+            try {
+              controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+            } catch {
+              disconnected = true;
+            }
+          }
+        };
         try {
           send({ type: "sources", sources });
-          let completed = false;
+          let completed = false,
+            lastSave = Date.now(),
+            savedLength = 0;
           for await (const event of upstream) {
-            if (event.type === "response.output_text.delta")
+            if (event.type === "response.output_text.delta") {
+              text += event.delta;
               send({ type: "text", text: event.delta });
+              if (text.length - savedLength >= 600 || Date.now() - lastSave >= 2000) {
+                await save(text, sources, "pending");
+                savedLength = text.length;
+                lastSave = Date.now();
+              }
+            }
             if (event.type === "response.completed") completed = true;
             if (event.type === "response.incomplete") throw new Error("incomplete");
           }
           if (!completed) throw new Error("incomplete");
+          await save(text, sources, "complete");
           send({ type: "done" });
         } catch (error) {
-          send({ type: "error", error: failure(error) });
+          const code = failure(error);
+          try {
+            await save(
+              code === "filtered" ? "" : text,
+              code === "filtered" ? [] : sources,
+              "failed",
+              code,
+            );
+          } catch {
+            /* Never signal a saved completion on persistence failure. */
+          }
+          send({ type: "error", error: code });
         } finally {
-          controller.close();
+          if (!disconnected) {
+            try {
+              controller.close();
+            } catch {
+              /* disconnected */
+            }
+          }
         }
       },
     });
@@ -126,6 +210,16 @@ Deno.serve(async (req) => {
       },
     });
   } catch (error) {
+    if (persist) {
+      try {
+        await persist("", [], "failed", failure(error));
+      } catch {
+        /* lease enables interrupted recovery */
+      }
+    }
+    const access = error instanceof Error ? error.message : "";
+    if (["unauthorized", "not_found", "forbidden"].includes(access))
+      return reply(access, access === "not_found" ? 404 : 401);
     console.error(
       "help-assistant failure",
       error instanceof GatewayError ? error.code : "application_failed",

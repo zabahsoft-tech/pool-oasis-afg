@@ -1,3 +1,4 @@
+import { AssistantChatReview } from '@/components/docs/AssistantChatReview';
 import { HelpAssistantSettings } from '@/components/docs/HelpAssistantSettings';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -105,6 +106,7 @@ export default function HelpEditor() {
   return <div className="space-y-7">
     <div className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="text-2xl font-bold flex items-center gap-2"><BookOpen className="text-primary size-6" />{t('help.admin')}</h1><p className="text-muted-foreground text-sm mt-2">{t('help.manageSubtitle')}</p></div><Button asChild variant="outline"><Link to="/docs"><Eye className="size-4 me-2" />{t('help.home')}</Link></Button></div>
     <HelpAssistantSettings />
+    <AssistantChatReview />
     {query.isPending ? <p role="status">{t('help.loading')}</p> : query.error ? <div role="alert"><p>{t('help.error')}</p><Button onClick={() => query.refetch()}>{t('help.retry')}</Button></div> : <div className="grid xl:grid-cols-[280px_minmax(0,1fr)] gap-6">
       <aside className="border rounded-xl p-4 space-y-4 self-start xl:sticky xl:top-5">
         <Tabs value={kind} onValueChange={v => choose(v as Kind, null)}><TabsList className="w-full"><TabsTrigger value="section">{t('help.section')}</TabsTrigger><TabsTrigger value="article">{t('help.article')}</TabsTrigger><TabsTrigger value="faq">{t('help.question')}</TabsTrigger></TabsList></Tabs>
