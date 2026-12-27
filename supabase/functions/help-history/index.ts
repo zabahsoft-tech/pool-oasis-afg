@@ -33,7 +33,13 @@ Deno.serve(async (req) => {
   try {
     const raw = await req.text();
     if (raw.length > 5000) return json({ error: "invalid_request" }, 413);
-    const parsed = input.safeParse(JSON.parse(raw));
+    let body: unknown;
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return json({ error: "invalid_request" }, 400);
+    }
+    const parsed = input.safeParse(body);
     if (!parsed.success) return json({ error: "invalid_request" }, 400);
     const b = parsed.data,
       identity = await chatIdentity(req, b.visitorToken),

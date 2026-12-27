@@ -1,0 +1,2 @@
+REVOKE ALL ON public.help_conversations,public.help_chat_messages,public.help_chat_requests FROM anon,authenticated;
+GRANT ALL ON public.help_conversations,public.help_chat_messages,public.help_chat_requests TO service_role;

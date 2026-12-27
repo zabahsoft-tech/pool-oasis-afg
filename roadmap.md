@@ -311,7 +311,7 @@
 - [ ] Verify real signed-in super-admin indexing and switch writes; blocked because this external Supabase project does not provide an authorized preview session.
 
 # Saved assistant chats
-- [ ] Add private visitor/account history, atomic turn persistence, and authorized deletion.
-- [ ] Restore chats, add history/new/delete/retry controls and multilingual privacy notices.
-- [ ] Add super-admin chat review, search, language filters and deletion.
+- [x] Add private visitor/account history, atomic turn persistence, and authorized deletion.
+- [x] Restore chats, add history/new/delete/retry controls and multilingual privacy notices.
+- [x] Add super-admin chat review, search, language filters and deletion.
 - [ ] Verify persistence, isolation, errors, interrupted answers and multilingual layouts.

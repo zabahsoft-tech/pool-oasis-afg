@@ -64,6 +64,7 @@ function HelpAssistantChat({ topic }: { topic?: string }) {
   const ownerKey = user?.id || "visitor";
   const credential = useQuery({
     queryKey: ["help-chat-credential", ownerKey],
+    staleTime: 0,
     enabled: open,
     queryFn: async () => (user ? null : await visitorCredential()),
   });
@@ -71,12 +72,14 @@ function HelpAssistantChat({ topic }: { topic?: string }) {
   const authorized = !!user || !!visitorToken;
   const history = useQuery({
     queryKey: ["help-chat-list", ownerKey, offset],
+    staleTime: 0,
     enabled: open && authorized,
     queryFn: () => historyRequest<{ chats: SavedChat[] }>({ action: "list", visitorToken, offset }),
     refetchOnWindowFocus: true,
   });
   const transcript = useQuery({
     queryKey: ["help-chat-read", ownerKey, chatId],
+    staleTime: 0,
     enabled: open && authorized && !!chatId,
     queryFn: () => historyRequest<ChatRead>({ action: "read", id: chatId, visitorToken }),
     refetchInterval: (q) => (q.state.data?.active ? 3000 : false),
@@ -88,12 +91,6 @@ function HelpAssistantChat({ topic }: { topic?: string }) {
     if (transcript.data && !busy.current)
       setMessages(transcript.data.messages.map(displaySavedMessage));
   }, [transcript.data]);
-  useEffect(() => {
-    setChatId(undefined);
-    setMessages([]);
-    setError("");
-    control.current?.abort();
-  }, [ownerKey]);
   const manage = useMutation({
     mutationFn: async (action: "create" | "delete") => {
       if (action === "delete") {
@@ -431,7 +428,7 @@ function HelpAssistantChat({ topic }: { topic?: string }) {
                                 status !== "ready" ||
                                 !settings.data?.enabled ||
                                 transcript.data?.active ||
-                                m.turn !== Math.max(...messages.map(row=>row.turn||0))
+                                m.turn !== Math.max(...messages.map((row) => row.turn || 0))
                               }
                               onClick={() => {
                                 const q = messages.find(

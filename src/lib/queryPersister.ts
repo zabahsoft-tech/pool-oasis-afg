@@ -33,6 +33,8 @@ const DENY_KEY_FRAGMENTS = [
   "support-messages",
   "support-threads",
   "support-unread",
+  "help-chat",
+  "help-admin-chat",
   "push",
   "wallet",
   "receipt",
