@@ -1039,6 +1039,77 @@ export type Database = {
           },
         ]
       }
+      help_assistant_settings: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      help_chunks: {
+        Row: {
+          audience: string
+          content: string
+          created_at: string
+          embedding: string
+          id: string
+          lang: string
+          part: number
+          path: string
+          revision: string
+          source_id: string
+          source_kind: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience: string
+          content: string
+          created_at?: string
+          embedding: string
+          id?: string
+          lang: string
+          part: number
+          path: string
+          revision: string
+          source_id: string
+          source_kind: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          content?: string
+          created_at?: string
+          embedding?: string
+          id?: string
+          lang?: string
+          part?: number
+          path?: string
+          revision?: string
+          source_id?: string
+          source_kind?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       help_faqs: {
         Row: {
           audience: string
@@ -5340,9 +5411,26 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
       }
+      help_assistant_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      help_index_sources: {
+        Args: { _lang: string }
+        Returns: {
+          audience: string
+          body: string
+          id: string
+          kind: string
+          path: string
+          revision: string
+          title: string
+        }[]
+      }
       help_publish: {
         Args: { _action: string; _id: string; _kind: string }
         Returns: undefined
+      }
+      help_store_chunks: {
+        Args: { _lang: string; _rows: Json }
+        Returns: number
       }
       hr_can_set_own_salary: {
         Args: Record<PropertyKey, never>
@@ -5427,6 +5515,20 @@ export type Database = {
         Returns: string
       }
       mark_support_read: { Args: { _thread_id: string }; Returns: undefined }
+      match_help_chunks: {
+        Args: {
+          _admin?: boolean
+          _embedding: string
+          _k?: number
+          _lang: string
+        }
+        Returns: {
+          content: string
+          path: string
+          score: number
+          title: string
+        }[]
+      }
       money_ledger: {
         Args: {
           _account: string
