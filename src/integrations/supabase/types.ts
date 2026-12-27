@@ -1115,6 +1115,39 @@ export type Database = {
           },
         ]
       }
+      help_chat_requests: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          request_id: string
+          turn: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          request_id: string
+          turn: number
+          updated_at?: string
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          request_id?: string
+          turn?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "help_chat_requests_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "help_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       help_chunks: {
         Row: {
           audience: string

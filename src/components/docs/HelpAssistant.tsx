@@ -48,12 +48,15 @@ export function useAssistantStatus() {
   });
 }
 export function HelpAssistant({ topic }: { topic?: string }) {
+  const { user } = useAuth();
+  return <HelpAssistantChat key={user?.id || "visitor"} topic={topic} />;
+}
+function HelpAssistantChat({ topic }: { topic?: string }) {
   const { t, i18n } = useTranslation();
   const { user, roles } = useAuth();
   const [open, setOpen] = useState(false);
   const settings = useAssistantStatus();
   const qc = useQueryClient();
-  const [visitorToken, setVisitorToken] = useState<string>();
   const [chatId, setChatId] = useState<string>();
   const [showHistory, setShowHistory] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -64,9 +67,7 @@ export function HelpAssistant({ topic }: { topic?: string }) {
     enabled: open,
     queryFn: async () => (user ? null : await visitorCredential()),
   });
-  useEffect(() => {
-    setVisitorToken(credential.data || undefined);
-  }, [credential.data]);
+  const visitorToken = user ? undefined : credential.data || undefined;
   const authorized = !!user || !!visitorToken;
   const history = useQuery({
     queryKey: ["help-chat-list", ownerKey, offset],
@@ -90,7 +91,6 @@ export function HelpAssistant({ topic }: { topic?: string }) {
   useEffect(() => {
     setChatId(undefined);
     setMessages([]);
-    setVisitorToken(undefined);
     setError("");
     control.current?.abort();
   }, [ownerKey]);
@@ -108,7 +108,14 @@ export function HelpAssistant({ topic }: { topic?: string }) {
         })
       ).chat;
     },
-    onSuccess: (chat) => {
+    onSuccess: (chat, action) => {
+      if (action === "delete") {
+        qc.setQueriesData<{ chats: SavedChat[] }>(
+          { queryKey: ["help-chat-list", ownerKey] },
+          (old) => (old ? { chats: old.chats.filter((c) => c.id !== chatId) } : old),
+        );
+        qc.removeQueries({ queryKey: ["help-chat-read", ownerKey, chatId] });
+      }
       setChatId(chat?.id);
       setMessages([]);
       setInput("");
@@ -423,7 +430,8 @@ export function HelpAssistant({ topic }: { topic?: string }) {
                               disabled={
                                 status !== "ready" ||
                                 !settings.data?.enabled ||
-                                transcript.data?.active
+                                transcript.data?.active ||
+                                m.turn !== Math.max(...messages.map(row=>row.turn||0))
                               }
                               onClick={() => {
                                 const q = messages.find(
@@ -514,6 +522,9 @@ export function HelpAssistant({ topic }: { topic?: string }) {
             <p className="text-[11px] text-muted-foreground leading-5">
               {t(user ? "helpAI.accountHistory" : "helpAI.visitorHistory")}
             </p>
+            {!user && (
+              <p className="text-[11px] text-muted-foreground">{t("helpAI.contextNote")}</p>
+            )}
             <div className="flex gap-3 items-center text-xs text-primary">
               <Link to="/contact">{t("help.contact")}</Link>
               {user && (
