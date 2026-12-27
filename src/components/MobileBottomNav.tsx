@@ -36,6 +36,7 @@ export function MobileBottomNav({ variant = "tenant" }: Props) {
         { to: "/admin/landing", icon: LayoutTemplate, label: t("nav.landingCms") },
         { to: "/admin/branding", icon: Palette, label: t("branding.title") },
         { to: "/admin/documents", icon: FileText, label: t("documents.nav") },
+          { to: "/admin/help", icon: FileText, label: t("help.title") },
       ]
     : isOfficerOnly(roles)
     ? [{ to: "/app/attendance-desk", icon: ClipboardCheck, label: t("desk.title") }]

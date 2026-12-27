@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import type { LandingContent } from "@/lib/landing/types";
 import { pickText } from "@/lib/landing/text";
 import { Mail, Phone, MessageCircle, MapPin, Clock, Twitter, Facebook, Instagram, Linkedin, Youtube, Github, Globe } from "lucide-react";
@@ -96,7 +97,7 @@ export function Footer({ data, lang }: { data: LandingContent["footer"]; lang: s
       </div>
       <div className="border-t">
         <div className="max-w-6xl mx-auto flex flex-col items-center justify-between gap-3 px-6 py-5 text-xs text-muted-foreground text-center md:flex-row md:text-start">
-          <p>{pickText(data.copyright, lang)}</p>
+          <div className="flex flex-wrap justify-center gap-4"><p>{pickText(data.copyright, lang)}</p><Link to="/docs" className="hover:text-primary">{t("help.title")}</Link><Link to="/docs/faq" className="hover:text-primary">{t("help.faqShort")}</Link></div>
           <DeveloperCredit />
         </div>
       </div>

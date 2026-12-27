@@ -17,6 +17,7 @@ const LINKS = [
   { to: "/pricing", key: "pricing" },
   { to: "/about", key: "about" },
   { to: "/contact", key: "contact" },
+  { to: "/docs", key: "help" },
 ];
 
 export function MarketingLayout({ content, children, banner }: { content: LandingContent; children: ReactNode; banner?: ReactNode }) {
@@ -46,7 +47,7 @@ export function MarketingLayout({ content, children, banner }: { content: Landin
             <span className="font-display font-semibold text-lg">{brand.name}</span>
           </Link>
           <nav className="hidden lg:flex items-center gap-1" aria-label={t("marketing.nav.menu")}>
-            {LINKS.map((l) => <NavLink key={l.to} to={l.to} end={l.end} className={linkCls}>{t(`marketing.nav.${l.key}`)}</NavLink>)}
+            {LINKS.map((l) => <NavLink key={l.to} to={l.to} end={l.end} className={linkCls}>{(l.key === "help" ? t("help.title") : t(`marketing.nav.${l.key}`))}</NavLink>)}
           </nav>
           <div className="hidden lg:flex items-center gap-2">
             <div className="w-32"><LanguageSwitcher /></div>
@@ -60,7 +61,7 @@ export function MarketingLayout({ content, children, banner }: { content: Landin
             <SheetContent side={i18n.dir() === "rtl" ? "left" : "right"} className="w-72">
               <SheetTitle className="font-display">{brand.name}</SheetTitle>
               <nav className="mt-6 flex flex-col gap-1">
-                {LINKS.map((l) => <NavLink key={l.to} to={l.to} end={l.end} onClick={() => setOpen(false)} className={linkCls}>{t(`marketing.nav.${l.key}`)}</NavLink>)}
+                {LINKS.map((l) => <NavLink key={l.to} to={l.to} end={l.end} onClick={() => setOpen(false)} className={linkCls}>{(l.key === "help" ? t("help.title") : t(`marketing.nav.${l.key}`))}</NavLink>)}
               </nav>
               <div className="mt-6 space-y-3">
                 <LanguageSwitcher />

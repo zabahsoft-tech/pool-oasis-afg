@@ -1,4 +1,5 @@
 import i18n from "i18next";
+import { helpTranslations } from "./helpTranslations";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import en from "./locales/en.json";
@@ -90,4 +91,8 @@ for (const [language, labels] of Object.entries({
 import { marketingTranslations } from "./marketingTranslations";
 for (const [language, labels] of Object.entries(marketingTranslations)) {
   i18n.addResourceBundle(language === 'fa' ? 'fa-AF' : language, 'translation', { marketing: labels }, true, true);
+}
+
+for (const [language, labels] of Object.entries(helpTranslations)) {
+  i18n.addResourceBundle(language, 'translation', { help: labels }, true, true);
 }

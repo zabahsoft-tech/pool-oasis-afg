@@ -76,6 +76,7 @@ import NotificationSettings from "@/pages/app/NotificationSettings";
 import ProfilePage from "@/pages/app/Profile";
 import NotFound from "@/pages/NotFound";
 import Docs from "@/pages/Docs";
+import HelpEditor from "@/pages/admin/HelpEditor";
 import PublicSite from "@/pages/PublicSite";
 import WebsiteBuilder from "@/pages/WebsiteBuilder";
 import { MaintenanceGate } from "@/components/maintenance/MaintenanceGate";
@@ -255,6 +256,7 @@ export default function App() {
                   <Route path="/admin/support" element={<SupportInbox />} />
                   <Route path="/admin/landing" element={<LandingEditor />} />
                   <Route path="/admin/branding" element={<BrandingPage />} />
+                  <Route path="/admin/help" element={<HelpEditor />} />
                   <Route path="/admin/documents" element={<DocumentsEditor mode="global" />} />
                 </Route>
               </Route>
