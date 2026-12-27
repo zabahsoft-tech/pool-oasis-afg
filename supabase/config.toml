@@ -11,3 +11,9 @@ verify_jwt = false
 
 [functions.website-contact]
 verify_jwt = false
+
+[functions.help-assistant]
+verify_jwt = false
+
+[functions.help-index]
+verify_jwt = false

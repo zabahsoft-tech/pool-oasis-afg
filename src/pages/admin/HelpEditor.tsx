@@ -1,3 +1,4 @@
+import { HelpAssistantSettings } from '@/components/docs/HelpAssistantSettings';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -89,7 +90,12 @@ export default function HelpEditor() {
     }
     const { data: saved, error } = await supabase.from(tableFor[kind]).select('*').eq('id', row.id).single(); if (error) throw error;
     setRow(saved); setDirty(false);
-  }, onSuccess: async () => {
+  }, onSuccess: async (_data, action) => {
+    if (['publish', 'unpublish', 'delete', 'discard'].includes(action) || kind === 'section') {
+      const { error } = await supabase.functions.invoke('help-index', { body: {} });
+      if (error) toast.error(t('helpAI.refreshFailed'));
+      qc.invalidateQueries({ queryKey: ['help-assistant-status'] });
+    }
     setConfirm(null); toast.success(t('help.done'));
     await Promise.all([qc.invalidateQueries({ queryKey: ['help-admin'] }), qc.invalidateQueries({ queryKey: ['help-center'] })]);
   }, onError: (e: any) => toast.error(t(e.name === 'ZodError' || /help_invalid|help_empty/.test(e.message || '') ? 'help.invalid' : 'help.failed')) });
@@ -98,6 +104,7 @@ export default function HelpEditor() {
   const textField = (key: string, label: string, multiline = false) => <div className="space-y-2"><Label htmlFor={`help-${key}`}>{t(label)}</Label>{multiline ? <Textarea id={`help-${key}`} value={(current as any)[key] || ''} onChange={e => editText(key, e.target.value)} className="min-h-[380px] leading-7" dir={lang === 'en' ? 'ltr' : 'rtl'} /> : <Input id={`help-${key}`} value={(current as any)[key] || ''} onChange={e => editText(key, e.target.value)} dir={lang === 'en' ? 'ltr' : 'rtl'} />}</div>;
   return <div className="space-y-7">
     <div className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="text-2xl font-bold flex items-center gap-2"><BookOpen className="text-primary size-6" />{t('help.admin')}</h1><p className="text-muted-foreground text-sm mt-2">{t('help.manageSubtitle')}</p></div><Button asChild variant="outline"><Link to="/docs"><Eye className="size-4 me-2" />{t('help.home')}</Link></Button></div>
+    <HelpAssistantSettings />
     {query.isPending ? <p role="status">{t('help.loading')}</p> : query.error ? <div role="alert"><p>{t('help.error')}</p><Button onClick={() => query.refetch()}>{t('help.retry')}</Button></div> : <div className="grid xl:grid-cols-[280px_minmax(0,1fr)] gap-6">
       <aside className="border rounded-xl p-4 space-y-4 self-start xl:sticky xl:top-5">
         <Tabs value={kind} onValueChange={v => choose(v as Kind, null)}><TabsList className="w-full"><TabsTrigger value="section">{t('help.section')}</TabsTrigger><TabsTrigger value="article">{t('help.article')}</TabsTrigger><TabsTrigger value="faq">{t('help.question')}</TabsTrigger></TabsList></Tabs>

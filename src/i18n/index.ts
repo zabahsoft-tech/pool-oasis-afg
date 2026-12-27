@@ -96,3 +96,8 @@ for (const [language, labels] of Object.entries(marketingTranslations)) {
 for (const [language, labels] of Object.entries(helpTranslations)) {
   i18n.addResourceBundle(language, 'translation', { help: labels }, true, true);
 }
+
+import { helpAssistantTranslations } from './helpAssistantTranslations';
+for (const [language, labels] of Object.entries(helpAssistantTranslations)) {
+  i18n.addResourceBundle(language, 'translation', { helpAI: labels }, true, true);
+}

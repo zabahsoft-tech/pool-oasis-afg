@@ -1,3 +1,4 @@
+import { HelpAssistant } from '@/components/docs/HelpAssistant';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -91,5 +92,6 @@ export default function Docs() {
       </main>
       {article && !q && <aside className="hidden xl:block w-56 shrink-0 pe-6 pt-12 sticky top-16 self-start">{toc}</aside>}
     </div>
+    <HelpAssistant topic={article?.title} />
   </div>;
 }

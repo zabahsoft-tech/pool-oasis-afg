@@ -303,3 +303,8 @@
 - [x] Links from website and admin menu; old hard-coded content removed
 - [x] Browser check in three languages, desktop and phone: real public data and privacy checks; sample-data editor preview, save and publish.
 - [ ] Real signed-in super-admin editor check; blocked because the user-managed account cannot be signed in from this environment.
+
+# Public multilingual help assistant
+- [ ] Add protected published-guide indexing and assistant controls.
+- [ ] Add streaming public chat with complete conversation context and EN/FA/PS source links.
+- [ ] Verify live answers, audience privacy, switch controls, and phone layouts.
