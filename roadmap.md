@@ -314,4 +314,5 @@
 - [x] Add private visitor/account history, atomic turn persistence, and authorized deletion.
 - [x] Restore chats, add history/new/delete/retry controls and multilingual privacy notices.
 - [x] Add super-admin chat review, search, language filters and deletion.
-- [ ] Verify persistence, isolation, errors, interrupted answers and multilingual layouts.
+- [x] Verify persistence, isolation, errors, interrupted answers and multilingual layouts: focused app/edge tests, rolled-back database checks, live visitor privacy and multilingual answers, and sample-data administrator checks.
+- [ ] Verify real signed-in account history and super-admin review; blocked because this user-managed Supabase project cannot mint an authorized preview session.
