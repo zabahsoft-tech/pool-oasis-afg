@@ -1061,6 +1061,60 @@ export type Database = {
         }
         Relationships: []
       }
+      help_chat_messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          error_code: string | null
+          id: string
+          privileged: boolean
+          request_id: string | null
+          role: string
+          sources: NonNullable<Json>
+          status: string
+          turn: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          conversation_id: string
+          created_at?: string
+          error_code?: string | null
+          id?: string
+          privileged?: boolean
+          request_id?: string | null
+          role: string
+          sources?: NonNullable<Json>
+          status?: string
+          turn: number
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          error_code?: string | null
+          id?: string
+          privileged?: boolean
+          request_id?: string | null
+          role?: string
+          sources?: NonNullable<Json>
+          status?: string
+          turn?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "help_chat_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "help_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       help_chunks: {
         Row: {
           audience: string
@@ -1107,6 +1161,46 @@ export type Database = {
           source_kind?: string
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      help_conversations: {
+        Row: {
+          active_request: string | null
+          active_until: string | null
+          created_at: string
+          id: string
+          lang: string
+          next_turn: number
+          owner_user_id: string | null
+          title: string
+          updated_at: string
+          visitor_hash: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active_request?: string | null
+          active_until?: string | null
+          created_at?: string
+          id?: string
+          lang?: string
+          next_turn?: number
+          owner_user_id?: string | null
+          title?: string
+          updated_at?: string
+          visitor_hash?: string | null
+        }
+        Update: {
+          active_request?: string | null
+          active_until?: string | null
+          created_at?: string
+          id?: string
+          lang?: string
+          next_turn?: number
+          owner_user_id?: string | null
+          title?: string
+          updated_at?: string
+          visitor_hash?: string | null
         }
         Relationships: []
       }
@@ -5412,6 +5506,28 @@ export type Database = {
         Returns: boolean
       }
       help_assistant_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      help_chat_begin: {
+        Args: {
+          _id: string
+          _lang: string
+          _privileged?: boolean
+          _question: string
+          _request: string
+          _retry?: number
+        }
+        Returns: Json
+      }
+      help_chat_checkpoint: {
+        Args: {
+          _body: string
+          _error?: string
+          _id: string
+          _request: string
+          _sources: Json
+          _status?: string
+        }
+        Returns: boolean
+      }
       help_index_sources: {
         Args: { _lang: string }
         Returns: {

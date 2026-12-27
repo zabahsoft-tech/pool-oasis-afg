@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.help-index]
 verify_jwt = false
+
+[functions.help-history]
+verify_jwt = false
