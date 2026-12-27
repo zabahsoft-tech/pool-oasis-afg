@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useHelpAdmin } from '@/lib/help/api';
-import { helpSlug, helpTranslations, HELP_LANGS, translationMissing, type HelpLang, type HelpTranslations } from '@/lib/help/model';
+import { helpSlug, helpTranslations, HELP_LANGS, translationMissing, translationNeedsReview, type HelpLang, type HelpTranslations } from '@/lib/help/model';
 import { normalizeHelp } from '@/lib/help/search';
 import { HelpBody } from '@/components/docs/HelpBody';
 import { supabase } from '@/integrations/supabase/client';
@@ -41,7 +41,7 @@ export default function HelpEditor() {
   const tr = (row?.draft || {}) as HelpTranslations;
   const current = tr[lang] || {};
   const missing = row && kind !== 'section' ? translationMissing(tr, kind) : [];
-  const review = lang !== 'en' && row?.published && JSON.stringify(tr.en) !== JSON.stringify(row.published.en) && JSON.stringify(tr[lang]) === JSON.stringify(row.published[lang]);
+  const review = translationNeedsReview(tr, row?.published || null, lang);
   const choose = (k: Kind, r: any) => {
     if (dirty) { setPendingRow({ kind: k, row: r }); return; }
     setKind(k); setRow(r ? structuredClone(r) : null); setDirty(false);

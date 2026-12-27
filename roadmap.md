@@ -296,9 +296,10 @@
 - [x] Verify real submission/readback and owner email, anonymous privacy, sample inbox/settings, and EN/FA/PS layouts; real signed-in admin verification remains unavailable.
 
 # Help center (3 languages, super-admin managed)
-- [ ] Storage, access rules, read/publish functions
-- [ ] Complete guide + FAQs loaded in English, Dari, Pashto
-- [ ] Rebuilt help page: home, topics, FAQ, deep search, table of contents
-- [ ] Super admin Help center editor with draft/publish
-- [ ] Links from website and admin menu; old hard-coded content removed
-- [ ] Browser check in three languages, desktop and phone
+- [x] Storage, access rules, read/publish functions
+- [x] 85 guides and 24 FAQs loaded in English, Dari, Pashto (7 guides restricted to super admins)
+- [x] Rebuilt help page: home, topics, FAQ, deep search, table of contents
+- [x] Super admin Help center editor with draft/publish
+- [x] Links from website and admin menu; old hard-coded content removed
+- [x] Browser check in three languages, desktop and phone: real public data and privacy checks; sample-data editor preview, save and publish.
+- [ ] Real signed-in super-admin editor check; blocked because the user-managed account cannot be signed in from this environment.

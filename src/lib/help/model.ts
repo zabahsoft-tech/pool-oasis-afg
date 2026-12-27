@@ -28,3 +28,7 @@ export function parseHelp(text = ''): HelpBlock[] {
   }
   return out;
 }
+export function translationNeedsReview(draft: HelpTranslations, published: HelpTranslations | null, language: HelpLang) {
+  if (!published || JSON.stringify(draft[language]) !== JSON.stringify(published[language])) return false;
+  return HELP_LANGS.some(l => l !== language && JSON.stringify(draft[l]) !== JSON.stringify(published[l]));
+}

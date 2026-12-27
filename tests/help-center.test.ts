@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeHelp, searchHelp, helpMatches } from '../src/lib/help/search';
-import { parseHelp, helpSlug, helpTranslations, translationMissing, type HelpCenter } from '../src/lib/help/model';
+import { parseHelp, helpSlug, helpTranslations, translationMissing, translationNeedsReview, type HelpCenter } from '../src/lib/help/model';
 const help: HelpCenter = {
  sections: [{ slug: 'staff', title: 'Staff', icon: 'Users', description: '', audience: 'public' }],
  articles: [
@@ -34,6 +34,13 @@ describe('help center rules', () => {
  it('marks any language without a title or body as missing', () => {
   expect(translationMissing({ en: { title: 'Guide', body: 'Steps' }, 'fa-AF': { title: 'راهنما', body: ' ' } }, 'article')).toEqual(['fa-AF', 'ps']);
   expect(translationMissing({ en: { question: 'Why?', answer: 'Because' }, 'fa-AF': { question: 'چرا؟', answer: 'دلیل' }, ps: { question: 'ولې؟', answer: 'ځواب' } }, 'faq')).toEqual([]);
+ });
+ it('flags unchanged translations when any other language is edited', () => {
+  const published = { en: { title: 'Guide', body: 'Old' }, 'fa-AF': { title: 'راهنما', body: 'متن' }, ps: { title: 'لارښود', body: 'متن' } };
+  const draft = { ...published, 'fa-AF': { ...published['fa-AF'], body: 'متن جدید' } };
+  expect(translationNeedsReview(draft, published, 'ps')).toBe(true);
+  expect(translationNeedsReview(draft, published, 'en')).toBe(true);
+  expect(translationNeedsReview(draft, published, 'fa-AF')).toBe(false);
  });
  it('rejects invalid links, excessive content and nontext data in drafts', () => {
   expect(helpSlug.safeParse('../bad').success).toBe(false);
