@@ -48,6 +48,12 @@ export interface LandingContent {
     title: LocalizedText;
     items: Array<{ id: string; q: LocalizedText; a: LocalizedText }>;
   };
+  telegram: {
+    enabled: boolean;
+    url: string; // Telegram channel link; the website draws its QR code from this
+    title: LocalizedText;
+    subtitle: LocalizedText;
+  };
   footer: {
     tagline: LocalizedText;
     email: string;

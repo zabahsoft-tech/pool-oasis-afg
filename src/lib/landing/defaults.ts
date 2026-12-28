@@ -54,6 +54,16 @@ export const DEFAULT_LANDING: LandingContent = {
       { id: "q2", q: T("Which languages are supported?", "کدام زبان‌ها پشتیبانی می‌شوند؟", "کومې ژبې ملاتړ کیږي؟"), a: T("English, Dari, and Pashto.", "انگلیسی، دری و پشتو.", "انګلیسي، دري او پښتو.") },
     ],
   },
+  telegram: {
+    enabled: true,
+    url: "",
+    title: T("Join our Telegram channel", "به کانال تلگرام ما بپیوندید", "زموږ د ټلیګرام چینل سره یوځای شئ"),
+    subtitle: T(
+      "Download the desktop app, watch step-by-step video guides and get the latest news in one place.",
+      "برنامهٔ دسکتاپ را دانلود کنید، ویدیوهای آموزشی گام‌به‌گام را ببینید و تازه‌ترین خبرها را یک‌جا دریافت کنید.",
+      "د ډیسکټاپ اپلیکیشن ښکته کړئ، ګام په ګام ویډیويي لارښوونې وګورئ او تازه خبرونه په یوه ځای کې ترلاسه کړئ.",
+    ),
+  },
   footer: {
     tagline: T("Built for Afghanistan's pool owners.", "ساخته شده برای صاحبان استخر افغانستان.", "د افغانستان د حوض مالکانو لپاره جوړ شوی."),
     email: "hello@aquapool.af",

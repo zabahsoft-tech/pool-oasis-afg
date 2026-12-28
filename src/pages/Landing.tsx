@@ -12,6 +12,7 @@ import { Pricing } from "@/components/landing/Pricing";
 import { Testimonials } from "@/components/landing/Testimonials";
 import { LogoCloud } from "@/components/landing/LogoCloud";
 import { FAQ } from "@/components/landing/FAQ";
+import { TelegramChannel } from "@/components/landing/TelegramChannel";
 import { MarketingLayout } from "@/components/marketing/MarketingLayout";
 import { Reveal } from "@/components/marketing/Reveal";
 import { StatsBand, HowItWorks, CtaBand } from "@/components/marketing/Sections";
@@ -51,6 +52,7 @@ export default function Landing() {
       <StatsBand />
       <Reveal><FeatureGrid data={content.features} lang={lang} /></Reveal>
       <HowItWorks />
+      <Reveal><TelegramChannel data={content.telegram} lang={lang} /></Reveal>
       <Reveal><Pricing data={content.pricing} lang={lang} /></Reveal>
       <Reveal><LogoCloud data={content.logos} lang={lang} /></Reveal>
       <Reveal><Testimonials data={content.testimonials} lang={lang} /></Reveal>

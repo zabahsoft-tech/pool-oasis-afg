@@ -6,6 +6,7 @@ import { MarketingLayout, PageHero } from "@/components/marketing/MarketingLayou
 import { Reveal } from "@/components/marketing/Reveal";
 import { useLandingContent } from "@/components/marketing/useLandingContent";
 import { ContactForm } from "@/components/landing/ContactForm";
+import { TelegramChannel } from "@/components/landing/TelegramChannel";
 import { SocialLinks } from "@/components/landing/SocialLinks";
 import { safeSocialUrl } from "@/lib/websiteContact";
 import { pickText } from "@/lib/landing/text";
@@ -32,6 +33,7 @@ export default function ContactPage() {
         <ContactForm />
         <div className="rounded-3xl bg-primary/5 border border-primary/15 p-8 space-y-5"><h2 className="font-display text-2xl font-semibold">{t("websiteContact.connect")}</h2><p className="text-muted-foreground">{t("websiteContact.connectDescription")}</p><SocialLinks links={f.social} />{f.phone && <a className="block text-primary font-semibold" href={`tel:${f.phone.replace(/\s/g, "")}`}><bdi dir="ltr">{f.phone}</bdi></a>}{f.email && <a className="block text-primary break-words" href={`mailto:${f.email}`}><bdi dir="ltr">{f.email}</bdi></a>}</div>
       </section>
+      <Reveal><TelegramChannel data={content.telegram} lang={lang} compact /></Reveal>
       <section className="max-w-5xl mx-auto px-6 pb-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c, i) => {
           const body = (

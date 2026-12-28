@@ -24,6 +24,7 @@ import { rentalTranslations } from "./rentalTranslations";
 import { calendarTranslations } from "./calendarTranslations";
 import { publicPricingTranslations } from "./publicPricingTranslations";
 import { websiteContactTranslations } from "./websiteContactTranslations";
+import { telegramChannelTranslations } from "./telegramChannelTranslations";
 
 export const SUPPORTED_LANGUAGES = [
   { code: "fa-AF", label: "دری", dir: "rtl" },
@@ -100,4 +101,8 @@ for (const [language, labels] of Object.entries(helpTranslations)) {
 import { helpAssistantTranslations } from './helpAssistantTranslations';
 for (const [language, labels] of Object.entries(helpAssistantTranslations)) {
   i18n.addResourceBundle(language, 'translation', { helpAI: labels }, true, true);
+}
+
+for (const [language, labels] of Object.entries(telegramChannelTranslations)) {
+  i18n.addResourceBundle(language, "translation", { telegramChannel: labels }, true, true);
 }

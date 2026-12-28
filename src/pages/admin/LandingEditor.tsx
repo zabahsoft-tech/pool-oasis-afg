@@ -17,7 +17,8 @@ import { ICON_OPTIONS } from "@/lib/landing/types";
 import { DEFAULT_LANDING } from "@/lib/landing/defaults";
 import { LocalizedField } from "@/components/admin/landing/LocalizedField";
 import { ImagePicker } from "@/components/admin/landing/ImagePicker";
-import { validateContactSettings } from "@/lib/websiteContact";
+import { validateContactSettings, telegramChannelUrl } from "@/lib/websiteContact";
+import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "@/integrations/supabase/client";
 
 const empty = <T,>(): T => ({} as T);
@@ -68,18 +69,25 @@ export default function LandingEditor() {
     setContent(next);
   };
 
+  const telegramLink = telegramChannelUrl(c.telegram.url);
+  const telegramOk = !c.telegram.url.trim() || !!telegramLink;
+  // The link is stored in its clean https://t.me/... form so every page draws the same QR code.
+  const prepared = (): LandingContent => ({ ...c, footer: normalizePhoneFields(c.footer), telegram: { ...c.telegram, url: telegramLink ?? "" } });
+
   async function handleSave() {
     if (!validateContactSettings(c.footer)) { toast.error(t("websiteContact.settingsInvalid")); return; }
+    if (!telegramOk) { toast.error(t("telegramChannel.invalid")); return; }
     setSaving(true);
-    try { await saveDraft({ ...c, footer: normalizePhoneFields(c.footer) }); toast.success(t("landingEditor.draftSaved")); }
+    try { await saveDraft(prepared()); toast.success(t("landingEditor.draftSaved")); }
     catch (e: any) { toast.error(e.message); }
     finally { setSaving(false); }
   }
   async function handlePublish() {
     if (!validateContactSettings(c.footer)) { toast.error(t("websiteContact.settingsInvalid")); return; }
+    if (!telegramOk) { toast.error(t("telegramChannel.invalid")); return; }
     setPublishing(true);
     try {
-      const live = { ...c, footer: normalizePhoneFields(c.footer) };
+      const live = prepared();
       await saveDraft(live); await publishLanding(); toast.success(t("landingEditor.published"));
       // Withdrawn photos are deleted so their old links stop working.
       try { await removeUnusedLandingMedia(live); } catch { toast.warning(t("landingEditor.cleanupFailed")); }
@@ -310,6 +318,36 @@ export default function LandingEditor() {
             <Button variant="outline" size="sm" onClick={() => set((d) => { d.faq.items.push({ id: uid(), q: empty(), a: empty() }); })}>
               <Plus className="h-3 w-3 me-1" />{t("landingEditor.addQuestion")}
             </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* TELEGRAM */}
+      <Card>
+        <CardHeader className="flex flex-row items-start justify-between gap-4">
+          <div><CardTitle>{t("telegramChannel.settingsTitle")}</CardTitle><p className="mt-1.5 text-sm text-muted-foreground">{t("telegramChannel.settingsDescription")}</p></div>
+          <Switch aria-label={t("telegramChannel.show")} checked={c.telegram.enabled} onCheckedChange={(v) => set((d) => { d.telegram.enabled = v; })} />
+        </CardHeader>
+        <CardContent className="grid gap-6 md:grid-cols-[1fr_auto]">
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="telegram-url" className="text-xs">{t("telegramChannel.linkLabel")}</Label>
+              <Input id="telegram-url" dir="ltr" inputMode="url" placeholder="https://t.me/your_channel" aria-invalid={!telegramOk} aria-describedby="telegram-url-help"
+                className={telegramOk ? "" : "border-destructive focus-visible:ring-destructive"}
+                value={c.telegram.url} onChange={(e) => set((d) => { d.telegram.url = e.target.value; })} />
+              <p id="telegram-url-help" className={`mt-1 text-xs ${telegramOk ? "text-muted-foreground" : "text-destructive"}`}>{telegramOk ? t("telegramChannel.linkHelp") : t("telegramChannel.invalid")}</p>
+            </div>
+            <LocalizedField label={t("landingEditor.sectionTitle")} value={c.telegram.title} onChange={(v) => set((d) => { d.telegram.title = v; })} />
+            <LocalizedField label={t("landingEditor.sectionSubtitle")} value={c.telegram.subtitle} onChange={(v) => set((d) => { d.telegram.subtitle = v; })} multiline />
+          </div>
+          <div className="flex flex-col items-center gap-2">
+            <div className="text-xs font-medium text-muted-foreground">{t("telegramChannel.preview")}</div>
+            {telegramLink ? (
+              <div className="rounded-2xl border p-3" style={{ background: "#ffffff" }}><QRCodeSVG value={telegramLink} size={148} level="M" marginSize={1} fgColor="#0f172a" bgColor="#ffffff" title={t("telegramChannel.qrAlt")} /></div>
+            ) : (
+              <div className="flex h-[174px] w-[174px] items-center justify-center rounded-2xl border border-dashed p-4 text-center text-xs text-muted-foreground">{t("telegramChannel.previewEmpty")}</div>
+            )}
+            {telegramLink && <bdi dir="ltr" className="max-w-[174px] break-all text-center text-xs text-muted-foreground">{telegramLink}</bdi>}
           </div>
         </CardContent>
       </Card>
